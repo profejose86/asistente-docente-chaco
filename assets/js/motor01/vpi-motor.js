@@ -710,7 +710,9 @@
 
     // Rueda sin Ctrl para zoom centrado en puntero
     viewport.addEventListener('wheel', event => {
-      if (!activeEntry || event.ctrlKey || isInteractive(event.target)) return;
+      const overlayBox = event.target?.closest?.('.dj01-box-input');
+      const allowOverlayWheel = Boolean(overlayBox && (overlayBox.tagName !== 'TEXTAREA' || overlayBox.scrollHeight <= overlayBox.clientHeight + 2));
+      if (!activeEntry || event.ctrlKey || (isInteractive(event.target) && !allowOverlayWheel)) return;
       event.preventDefault();
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1);
       const factor = Math.exp(-Math.max(-100, Math.min(100, delta)) * 0.0015);

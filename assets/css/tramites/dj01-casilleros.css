@@ -1,0 +1,271 @@
+/* CAS-01 · DJ-01 Casilleros editables sobre PDF oficial (Opción A) */
+.dj01-pdf-paper {
+  position: relative;
+  width: 100%;
+  max-width: 1008px;
+  aspect-ratio: 1008 / 612;
+  background: #fff;
+  color: #111;
+  margin: 0 auto;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
+
+.dj01-pdf-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.dj01-pdf-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.dj01-casillas-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.adc-dj01-casilla {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  border: 1px dashed rgba(36, 83, 163, 0.34);
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 2px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  padding: 0;
+  margin: 0;
+}
+
+.adc-dj01-casilla:hover,
+.adc-dj01-casilla:focus-within {
+  border-color: #2453a3;
+  border-style: solid;
+  background: rgba(255, 255, 255, 0.96);
+  z-index: 6;
+}
+
+.adc-dj01-casilla.dj01-casilla-flash {
+  outline: 2px solid #d9822b;
+  box-shadow: 0 0 0 4px rgba(217, 130, 43, 0.28);
+  z-index: 8;
+}
+
+.dj01-box-input {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #111 !important;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 600;
+  line-height: 1.15;
+  padding: 1px 2px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  outline: none !important;
+  resize: none;
+  overflow: hidden;
+  border-radius: 0 !important;
+}
+
+.dj01-box-input[data-dj01-mnc-marked="true"] {
+  color: transparent !important;
+  caret-color: transparent;
+}
+
+/* Mantiene el texto disponible en DOM/textContent y en @media print sin duplicar visualmente en pantalla */
+.dj01-box-print {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: pre-wrap;
+  pointer-events: none;
+  color: #111;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* Adaptación compacta de controles MNC-01 dentro de casilleros del PDF */
+.adc-dj01-casilla .adc-mnc-control {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  position: relative;
+}
+
+.adc-dj01-casilla .adc-mnc-control > input,
+.adc-dj01-casilla .adc-mnc-control > textarea {
+  padding-left: 16px !important;
+}
+
+.adc-dj01-casilla .adc-mnc-button {
+  left: 1px;
+  width: 14px !important;
+  height: 14px;
+  max-height: 100%;
+  min-height: 9px !important;
+  font-size: 9px;
+  line-height: 1;
+}
+
+.adc-dj01-casilla .adc-mnc-button[hidden] + .dj01-box-input,
+.adc-dj01-casilla .adc-mnc-control:has(.adc-mnc-button[hidden]) > input,
+.adc-dj01-casilla .adc-mnc-control:has(.adc-mnc-button[hidden]) > textarea {
+  padding-left: 2px !important;
+}
+
+.dj01-guided-cards {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid #cbd9ec;
+  border-radius: 10px;
+  background: #f6f9fe;
+  color: #152844;
+}
+
+html[data-theme="dark"] .dj01-guided-cards {
+  background: #172334;
+  border-color: #334a6b;
+  color: #e6eefb;
+}
+
+.dj01-guided-cards h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.dj01-guided-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.dj01-guided-card {
+  border: 1px solid #d5e1f1;
+  border-left: 4px solid #2453a3;
+  border-radius: 8px;
+  padding: 10px;
+  background: #fff;
+  color: #152844;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html[data-theme="dark"] .dj01-guided-card {
+  background: #1e2d42;
+  border-color: #395275;
+  color: #e6eefb;
+}
+
+.dj01-guided-card h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.dj01-guided-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.dj01-guided-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dj01-guided-actions button {
+  padding: 5px 9px;
+  font-size: 12px;
+  margin: 0;
+}
+
+.dj01-pdf-preview-wrap {
+  margin: 12px 0;
+  border: 1px solid #bdcfe7;
+  border-radius: 8px;
+  padding: 10px;
+  background: #f8fafd;
+}
+
+.dj01-pdf-preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dj01-pdf-preview-frame {
+  width: 100%;
+  height: 540px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+}
+
+@media print {
+  body.dj-print-mode #djSheet1 .dj01-pdf-paper,
+  body.dj-print-mode #djSheet2 .dj01-pdf-paper {
+    height: 100% !important;
+    width: auto !important;
+    max-width: 100% !important;
+    aspect-ratio: 1008 / 612;
+    border: 0 !important;
+    margin: 0 auto !important;
+  }
+
+  body.dj-print-mode .adc-dj01-casilla {
+    border: 0 !important;
+    background: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  body.dj-print-mode .dj01-box-input,
+  .dj01-guided-cards,
+  .dj01-pdf-preview-wrap,
+  .dj01-pdf-actions {
+    display: none !important;
+  }
+
+  body.dj-print-mode .dj01-box-print {
+    position: static !important;
+    width: 100% !important;
+    height: 100% !important;
+    clip-path: none !important;
+    display: flex !important;
+    align-items: center;
+    padding: 1px 2px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+}

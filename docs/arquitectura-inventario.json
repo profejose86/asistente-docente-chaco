@@ -52,6 +52,7 @@
     "assets/css/tramites/buscador.css",
     "assets/css/tramites/catalogo.css",
     "assets/css/tramites/dj01-advertencias.css",
+    "assets/css/tramites/dj01-casilleros.css",
     "assets/css/tramites/dj01-distribucion.css",
     "assets/css/tramites/dj02-base.css",
     "assets/css/tramites/dj02-formulario.css",
@@ -76,6 +77,7 @@
     "assets/formularios/CF-01.pdf",
     "assets/formularios/Descuento-por-Seguro-pagina-1.png",
     "assets/formularios/Descuento-por-Seguro.pdf",
+    "assets/formularios/DJ-01.pdf",
     "assets/formularios/DJ-02.pdf",
     "assets/formularios/DL-02-pagina-1.png",
     "assets/formularios/DL-02-pagina-2.png",
@@ -186,6 +188,7 @@
     "assets/js/tramites/buscador.js",
     "assets/js/tramites/busqueda-inteligente.js",
     "assets/js/tramites/catalogo-datos.js",
+    "assets/js/tramites/dj01-casilleros.js",
     "assets/js/tramites/dj01-conflictos.js",
     "assets/js/tramites/dj01-distribucion.js",
     "assets/js/tramites/dj01-guia.js",
@@ -314,6 +317,8 @@
     "tests/cursos.test.cjs",
     "tests/descuento-seguro-pdf.test.cjs",
     "tests/dev-server.test.cjs",
+    "tests/dj01-casilleros.test.cjs",
+    "tests/dj01-vpi-maestro.test.cjs",
     "tests/dj02-vpi-prueba.test.cjs",
     "tests/dl01-interfaz.test.cjs",
     "tests/dl02-pdf.test.cjs",
@@ -527,7 +532,8 @@
         "assets/js/motor01/acc1-motor.js",
         "assets/js/motor01/vpi-motor.js",
         "assets/js/motor01/tijera-motor.js",
-        "assets/js/motor01/vpi-maestro-ui.js"
+        "assets/js/motor01/vpi-maestro-ui.js",
+        "assets/js/tramites/dj01-casilleros.js"
       ],
       "styles": [
         "assets/css/acceso/autenticacion.css",
@@ -571,7 +577,8 @@
         "assets/css/perfil/datos-personales.css",
         "assets/css/interfaz/inicio.css",
         "assets/css/tramites/mis-tramites2.css",
-        "assets/css/motor01/vpi-maestro.css"
+        "assets/css/motor01/vpi-maestro.css",
+        "assets/css/tramites/dj01-casilleros.css"
       ]
     }
   ],
@@ -919,6 +926,15 @@
       "storageKeys": []
     },
     {
+      "file": "assets/css/tramites/dj01-casilleros.css",
+      "bytes": 5548,
+      "lines": 272,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "assets/css/tramites/dj01-distribucion.css",
       "bytes": 4705,
       "lines": 80,
@@ -992,8 +1008,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 29450,
-      "lines": 234,
+      "bytes": 31112,
+      "lines": 247,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1019,8 +1035,8 @@
     },
     {
       "file": "assets/datos/ajustes-pagina.json",
-      "bytes": 19444,
-      "lines": 675,
+      "bytes": 21393,
+      "lines": 717,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1922,8 +1938,8 @@
     },
     {
       "file": "assets/js/motor01/vpi-motor.js",
-      "bytes": 37174,
-      "lines": 887,
+      "bytes": 41469,
+      "lines": 999,
       "generated": false,
       "functions": [
         "loadPdfJs",
@@ -1941,6 +1957,10 @@
         "scaleAt",
         "renderPagesAtScale",
         "scheduleCrispRender",
+        "measureMountedElement",
+        "refreshElementMetrics",
+        "unmountElement",
+        "mountElement",
         "unloadPdf",
         "loadPdf",
         "leaveExpanded",
@@ -2325,6 +2345,43 @@
       "storageKeys": []
     },
     {
+      "file": "assets/js/tramites/dj01-casilleros.js",
+      "bytes": 39458,
+      "lines": 828,
+      "generated": false,
+      "functions": [
+        "loadStore",
+        "savePersisted",
+        "formatRowCol",
+        "page2BaseValue",
+        "buildPage1Rows",
+        "boxGeometryPt",
+        "computeBoxes",
+        "renderPage1Svg",
+        "renderBoxHtml",
+        "renderSheetsHtml",
+        "ensurePdfBytes",
+        "ensurePdfBackgrounds",
+        "syncInputEdit",
+        "hydrate",
+        "flashTarget",
+        "mountGuidedCards",
+        "wrapTextLines",
+        "drawPdfCellText",
+        "buildPdf",
+        "mountPdfActions",
+        "splitBox",
+        "updateBox",
+        "resetLayout"
+      ],
+      "globals": [
+        "adcDJ01Casilleros"
+      ],
+      "storageKeys": [
+        "adc_dj_page2_details"
+      ]
+    },
+    {
       "file": "assets/js/tramites/dj01-conflictos.js",
       "bytes": 14167,
       "lines": 146,
@@ -2403,8 +2460,8 @@
     },
     {
       "file": "assets/js/tramites/dj01.js",
-      "bytes": 450685,
-      "lines": 417,
+      "bytes": 451026,
+      "lines": 419,
       "generated": false,
       "functions": [
         "djUid",
@@ -2743,8 +2800,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 17087,
-      "lines": 177,
+      "bytes": 18383,
+      "lines": 199,
       "generated": false,
       "functions": [
         "records",
@@ -2765,8 +2822,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-vista-previa.js",
-      "bytes": 29944,
-      "lines": 743,
+      "bytes": 32478,
+      "lines": 783,
       "generated": false,
       "functions": [
         "resolveImages",
@@ -2788,6 +2845,7 @@
         "renderRecord",
         "showDelayed",
         "showForKeyboard",
+        "showForTouch",
         "attachTarget",
         "wrapCard"
       ],
@@ -3388,7 +3446,7 @@
     },
     {
       "file": "index.html",
-      "bytes": 47224,
+      "bytes": 47355,
       "lines": 164,
       "generated": false,
       "functions": [],
@@ -3612,6 +3670,28 @@
       "globals": [
         "demo"
       ],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/dj01-casilleros.test.cjs",
+      "bytes": 11249,
+      "lines": 210,
+      "generated": false,
+      "functions": [
+        "seedDJ01TwoRows"
+      ],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/dj01-vpi-maestro.test.cjs",
+      "bytes": 13927,
+      "lines": 262,
+      "generated": false,
+      "functions": [
+        "seedDJ01Profile"
+      ],
+      "globals": [],
       "storageKeys": []
     },
     {
@@ -3972,7 +4052,7 @@
     },
     {
       "file": "tests/mis-tramites2-documentos.test.cjs",
-      "bytes": 7427,
+      "bytes": 7769,
       "lines": 89,
       "generated": false,
       "functions": [],
@@ -3983,8 +4063,8 @@
     },
     {
       "file": "tests/mis-tramites2-vista-previa.test.cjs",
-      "bytes": 19900,
-      "lines": 343,
+      "bytes": 12015,
+      "lines": 209,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5219,6 +5299,18 @@
       "exists": true
     },
     {
+      "from": "assets/js/tramites/dj01-casilleros.js",
+      "to": "assets/formularios/DJ-01.pdf",
+      "kind": "web-asset",
+      "exists": true
+    },
+    {
+      "from": "assets/js/tramites/dj01-casilleros.js",
+      "to": "assets/vendor/pdfjs/pdf.min.mjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
       "from": "assets/js/tramites/dl01-interfaz.js",
       "to": "assets/vendor/pdfjs/pdf.min.mjs",
       "kind": "literal-module",
@@ -6113,6 +6205,18 @@
       "exists": true
     },
     {
+      "from": "index.html",
+      "to": "assets/css/tramites/dj01-casilleros.css",
+      "kind": "link",
+      "exists": true
+    },
+    {
+      "from": "index.html",
+      "to": "assets/js/tramites/dj01-casilleros.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
       "from": "tests/acceso-ajustes.test.cjs",
       "to": "tests/support/demo-config.cjs",
       "kind": "literal-module",
@@ -6253,6 +6357,36 @@
     {
       "from": "tests/dev-server.test.cjs",
       "to": "tools/dev-server.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/dj01-casilleros.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/dj01-casilleros.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/dj01-vpi-maestro.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/dj01-vpi-maestro.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/dj01-vpi-maestro.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
       "kind": "literal-module",
       "exists": true
     },
@@ -12824,9 +12958,9 @@
     ]
   },
   "summary": {
-    "files": 383,
-    "ownTextModules": 290,
-    "ownJavaScript": 182,
+    "files": 388,
+    "ownTextModules": 294,
+    "ownJavaScript": 185,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

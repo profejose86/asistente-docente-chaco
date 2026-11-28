@@ -137,6 +137,7 @@ Scripts en orden de carga:
 - `assets/js/motor01/vpi-motor.js`
 - `assets/js/motor01/tijera-motor.js`
 - `assets/js/motor01/vpi-maestro-ui.js`
+- `assets/js/tramites/dj01-casilleros.js`
 
 Hojas de estilo en orden de carga:
 
@@ -182,6 +183,7 @@ Hojas de estilo en orden de carga:
 - `assets/css/interfaz/inicio.css`
 - `assets/css/tramites/mis-tramites2.css`
 - `assets/css/motor01/vpi-maestro.css`
+- `assets/css/tramites/dj01-casilleros.css`
 
 ## Módulos de código propio
 
@@ -237,7 +239,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/motor01/registro-experimental.js` | 54 | 1 | `adcMotor01Registry` |
 | `assets/js/motor01/tijera-motor.js` | 659 | 24 | `adcMotor01Tijera` |
 | `assets/js/motor01/vpi-maestro-ui.js` | 283 | 9 | `adcMotor01Maestro` |
-| `assets/js/motor01/vpi-motor.js` | 887 | 26 | `adcMotor01Vpi` |
+| `assets/js/motor01/vpi-motor.js` | 999 | 30 | `adcMotor01Vpi` |
 | `assets/js/perfil/autoguardado.js` | 33 | 2 | `adcProfileDraft` |
 | `assets/js/perfil/contactos-instituciones.js` | 100 | 5 | `adcSchoolContacts`, `adcSchoolContactsRender` |
 | `assets/js/perfil/datos-personales.js` | 137 | 17 | `adcPreviewRefreshProfile`, `adcAplicarGeografiaPerfil` |
@@ -257,12 +259,13 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/buscador.js` | 112 | 7 | `adcMBIT` |
 | `assets/js/tramites/busqueda-inteligente.js` | 56 | 3 | `adcMBITSearch` |
 | `assets/js/tramites/catalogo-datos.js` | 14 | 0 | `adcFormSearchMetadata` |
+| `assets/js/tramites/dj01-casilleros.js` | 828 | 23 | `adcDJ01Casilleros` |
 | `assets/js/tramites/dj01-conflictos.js` | 146 | 9 |  |
 | `assets/js/tramites/dj01-distribucion.js` | 64 | 3 |  |
 | `assets/js/tramites/dj01-guia.js` | 122 | 6 |  |
 | `assets/js/tramites/dj01-traslados.js` | 71 | 6 |  |
 | `assets/js/tramites/dj01-zoom.js` | 31 | 3 |  |
-| `assets/js/tramites/dj01.js` | 417 | 55 |  |
+| `assets/js/tramites/dj01.js` | 419 | 55 |  |
 | `assets/js/tramites/dj02-base.js` | 188 | 24 |  |
 | `assets/js/tramites/dj02-formulario.js` | 52 | 3 | `dj02Preview` |
 | `assets/js/tramites/dj02-plantilla.js` | 48 | 7 |  |
@@ -273,8 +276,8 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/formularios-oficiales-datos.js` | 1327 | 0 | `adcOfficialFormsData` |
 | `assets/js/tramites/formularios-oficiales.js` | 1525 | 57 | `adcOfficialForms`, `tab`, `adcMotor01Pilot` |
 | `assets/js/tramites/interinos-revision.js` | 60 | 5 | `adcInterinosReview` |
-| `assets/js/tramites/mis-tramites2-documentos.js` | 177 | 9 | `tab`, `adcMT2Documents` |
-| `assets/js/tramites/mis-tramites2-vista-previa.js` | 743 | 21 | `adcMT2Preview` |
+| `assets/js/tramites/mis-tramites2-documentos.js` | 199 | 9 | `tab`, `adcMT2Documents` |
+| `assets/js/tramites/mis-tramites2-vista-previa.js` | 783 | 22 | `adcMT2Preview` |
 | `assets/js/tramites/mis-tramites2.js` | 297 | 22 |  |
 | `assets/js/tramites/mnc-adaptadores.js` | 49 | 1 |  |
 | `assets/js/tramites/ol01.js` | 588 | 41 |  |
@@ -296,6 +299,8 @@ Hojas de estilo en orden de carga:
 | `tests/cursos.test.cjs` | 32 | 0 |  |
 | `tests/descuento-seguro-pdf.test.cjs` | 85 | 0 | `testLines`, `testTexts`, `open`, `testPrint` |
 | `tests/dev-server.test.cjs` | 40 | 0 | `demo` |
+| `tests/dj01-casilleros.test.cjs` | 210 | 1 |  |
+| `tests/dj01-vpi-maestro.test.cjs` | 262 | 1 |  |
 | `tests/dj02-vpi-prueba.test.cjs` | 149 | 1 | `tab` |
 | `tests/dl01-interfaz.test.cjs` | 188 | 0 | `open`, `dlPrintCalls`, `testOriginalReview` |
 | `tests/dl02-pdf.test.cjs` | 197 | 1 | `dl02OriginalOpen`, `open`, `dl02PrintRequested`, `dl02TouchResults` |
@@ -321,7 +326,7 @@ Hojas de estilo en orden de carga:
 | `tests/md01-mnc.test.cjs` | 44 | 0 | `drawLines`, `drawTexts`, `open`, `mdPrint`, `mdOriginalStore`, `adcUserStorage` |
 | `tests/md01-vpi.test.cjs` | 47 | 0 |  |
 | `tests/mis-tramites2-documentos.test.cjs` | 89 | 0 |  |
-| `tests/mis-tramites2-vista-previa.test.cjs` | 343 | 0 |  |
+| `tests/mis-tramites2-vista-previa.test.cjs` | 209 | 0 |  |
 | `tests/mis-tramites2.test.cjs` | 83 | 0 |  |
 | `tests/motor01-acc1-fase2.test.cjs` | 151 | 0 | `__acc1BackupStore`, `adcUserStorage` |
 | `tests/motor01-piloto.test.cjs` | 116 | 0 | `originalPilotStore`, `adcUserStorage` |
@@ -414,6 +419,7 @@ Hojas de estilo en orden de carga:
 | `assets/css/tramites/buscador.css` | `index.html` |
 | `assets/css/tramites/catalogo.css` | `index.html` |
 | `assets/css/tramites/dj01-advertencias.css` | `index.html` |
+| `assets/css/tramites/dj01-casilleros.css` | `index.html` |
 | `assets/css/tramites/dj01-distribucion.css` | `index.html` |
 | `assets/css/tramites/dj02-base.css` | `index.html` |
 | `assets/css/tramites/dj02-formulario.css` | `index.html` |
@@ -438,6 +444,7 @@ Hojas de estilo en orden de carga:
 | `assets/formularios/CF-01.pdf` | `assets/datos/formularios-pdf.js`, `assets/js/motor01/registro-experimental.js` |
 | `assets/formularios/Descuento-por-Seguro-pagina-1.png` | `assets/datos/formularios-pdf.js` |
 | `assets/formularios/Descuento-por-Seguro.pdf` | `assets/datos/formularios-pdf.js`, `assets/js/motor01/registro-experimental.js` |
+| `assets/formularios/DJ-01.pdf` | `assets/js/tramites/dj01-casilleros.js` |
 | `assets/formularios/DJ-02.pdf` | `assets/js/motor01/registro-experimental.js` |
 | `assets/formularios/DL-02-pagina-1.png` | `assets/datos/formularios-pdf.js` |
 | `assets/formularios/DL-02-pagina-2.png` | `assets/datos/formularios-pdf.js` |
@@ -498,7 +505,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/documentos/plantillas-dl01.js` | `index.html` |
 | `assets/js/documentos/visor-pdf.js` | `index.html` |
 | `assets/js/editor/acceso-ajustes.js` | `ADC_Ingreso_Editable.html`, `index.html` |
-| `assets/js/editor/ajustes-proyecto-datos.js` | `ADC_Ingreso_Editable.html`, `index.html`, `tests/admin-github-studio.test.cjs`, `tests/ajustes-proyecto.test.cjs`, `tests/bd02-estandares.test.cjs`, `tests/bd07-pdf.test.cjs`, `tests/cf01-pdf.test.cjs`, `tests/descuento-seguro-pdf.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/dl02-pdf.test.cjs`, `tests/documento-fondo.test.cjs`, `tests/dp01-experiencia.test.cjs`, `tests/editor-elementos.test.cjs`, `tests/editor-herramientas.test.cjs`, `tests/form3-pdf.test.cjs`, `tests/form6-pdf.test.cjs`, `tests/incapacidad-pdf.test.cjs`, `tests/inicio.test.cjs`, `tests/interinos-pdf.test.cjs`, `tests/local-editor-bridge.test.cjs`, `tests/local-editor-ui.test.cjs`, `tests/md01-mnc.test.cjs`, `tests/md01-vpi.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/navegacion.test.cjs`, `tests/reubicacion-pdf.test.cjs`, `tests/sr01-pdf.test.cjs`, `tests/studio-contrato.test.cjs`, `tests/studio-inplace.test.cjs`, `tests/studio.test.cjs`, `tests/traslado-pdf.test.cjs`, `tools/ajustes-store.cjs`, `tools/importar-ajustes.cjs` |
+| `assets/js/editor/ajustes-proyecto-datos.js` | `ADC_Ingreso_Editable.html`, `index.html`, `tests/admin-github-studio.test.cjs`, `tests/ajustes-proyecto.test.cjs`, `tests/bd02-estandares.test.cjs`, `tests/bd07-pdf.test.cjs`, `tests/cf01-pdf.test.cjs`, `tests/descuento-seguro-pdf.test.cjs`, `tests/dj01-casilleros.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/dl02-pdf.test.cjs`, `tests/documento-fondo.test.cjs`, `tests/dp01-experiencia.test.cjs`, `tests/editor-elementos.test.cjs`, `tests/editor-herramientas.test.cjs`, `tests/form3-pdf.test.cjs`, `tests/form6-pdf.test.cjs`, `tests/incapacidad-pdf.test.cjs`, `tests/inicio.test.cjs`, `tests/interinos-pdf.test.cjs`, `tests/local-editor-bridge.test.cjs`, `tests/local-editor-ui.test.cjs`, `tests/md01-mnc.test.cjs`, `tests/md01-vpi.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/navegacion.test.cjs`, `tests/reubicacion-pdf.test.cjs`, `tests/sr01-pdf.test.cjs`, `tests/studio-contrato.test.cjs`, `tests/studio-inplace.test.cjs`, `tests/studio.test.cjs`, `tests/traslado-pdf.test.cjs`, `tools/ajustes-store.cjs`, `tools/importar-ajustes.cjs` |
 | `assets/js/editor/ajustes-proyecto.js` | `ADC_Ingreso_Editable.html`, `index.html` |
 | `assets/js/editor/comun.js` | `ADC_Ingreso_Editable.html`, `index.html` |
 | `assets/js/editor/documento-fondo.js` | `ADC_Ingreso_Editable.html`, `index.html` |
@@ -545,6 +552,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/buscador.js` | `index.html` |
 | `assets/js/tramites/busqueda-inteligente.js` | `index.html` |
 | `assets/js/tramites/catalogo-datos.js` | `index.html` |
+| `assets/js/tramites/dj01-casilleros.js` | `index.html` |
 | `assets/js/tramites/dj01-conflictos.js` | `index.html` |
 | `assets/js/tramites/dj01-distribucion.js` | `index.html` |
 | `assets/js/tramites/dj01-guia.js` | `index.html` |
@@ -568,7 +576,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/sc01.js` | `index.html` |
 | `assets/js/tramites/solicitudes.js` | `index.html` |
 | `assets/vendor/pdf-lib/pdf-lib.min.js` | `index.html` |
-| `assets/vendor/pdfjs/pdf.min.mjs` | `assets/js/editor/elementos.js`, `assets/js/motor01/vpi-motor.js`, `assets/js/tramites/dl01-interfaz.js` |
+| `assets/vendor/pdfjs/pdf.min.mjs` | `assets/js/editor/elementos.js`, `assets/js/motor01/vpi-motor.js`, `assets/js/tramites/dj01-casilleros.js`, `assets/js/tramites/dl01-interfaz.js` |
 | `config/publicacion.json` | `tools/publicar.cjs`, `tools/supabase-auth-settings.cjs` |
 | `config/sincronizacion-staging.json` | `tools/sync-staging.cjs` |
 | `tests/support/ajustes.cjs` | `tests/ajustes-proyecto.test.cjs`, `tests/documento-fondo.test.cjs`, `tests/editor-botones.test.cjs`, `tests/editor-documentos.test.cjs`, `tests/editor-elementos.test.cjs`, `tests/editor-herramientas.test.cjs`, `tests/local-editor-ui.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/studio-inplace.test.cjs`, `tests/studio.test.cjs` |
@@ -582,7 +590,7 @@ Hojas de estilo en orden de carga:
 | `tools/dev-server.cjs` | `tests/dev-server.test.cjs`, `tests/support/md01-server.cjs`, `tools/motor01-preview.cjs` |
 | `tools/env.cjs` | `tests/supabase-config.test.cjs`, `tools/build.cjs`, `tools/configurar-supabase.cjs`, `tools/publicar.cjs`, `tools/sync-staging.cjs` |
 | `tools/local-editor-bridge.cjs` | `tests/documento-fondo.test.cjs`, `tests/local-editor-bridge.test.cjs`, `tests/local-editor-ui.test.cjs`, `tools/dev-server.cjs` |
-| `tools/motor01-preview.cjs` | `tests/dj02-vpi-prueba.test.cjs`, `tests/inicio.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/navegacion.test.cjs`, `tools/inicio-preview.cjs` |
+| `tools/motor01-preview.cjs` | `tests/dj01-casilleros.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/inicio.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/navegacion.test.cjs`, `tools/inicio-preview.cjs` |
 | `tools/publicar.cjs` | `tests/publicacion.test.cjs` |
 | `tools/supabase-auth-settings.cjs` | `tests/publicacion.test.cjs`, `tools/configurar-supabase.cjs`, `tools/sync-staging.cjs` |
 | `tools/sync-sandbox.cjs` | `tests/sync-sandbox.test.cjs` |
