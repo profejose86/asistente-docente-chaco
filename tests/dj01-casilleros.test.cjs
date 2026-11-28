@@ -448,3 +448,153 @@ test('DJ01-CAS-01 Prueba A: autoajuste, centrado, Shift+Enter, rayas -------, ag
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+test('DJ01-CAS-01 conflictos y errores de intervalos: distintos colores en formulario, salto al curso desplegado y toast verde a Mi Perfil Docente', { timeout: 90000 }, async () => {
+  const server = require('../tools/motor01-preview.cjs').createMotor01Server();
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+    await context.route(/^https:\/\//, route => route.abort());
+    await context.route('**/assets/datos/ajustes-pagina.json', route =>
+      route.fulfill({ json: require('../assets/js/editor/ajustes-proyecto-datos.js').empty() })
+    );
+
+    const url = `http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1&adc-motor01=incapacidad`;
+    await page.goto(url);
+    await page.evaluate(() => {
+      adcSetSharedField('perfilApellidos', 'PÉREZ');
+      adcSetSharedField('perfilNombres', 'MARÍA LUJÁN');
+      adcSetSharedField('dni', '31234567');
+      inst = [];
+      addInst({
+        name: 'E.E.S. N° 10 Conflicto A',
+        level: 'Secundario',
+        entries: [{
+          id: 'c1',
+          type: 'asignatura',
+          subject: 'Inglés',
+          course: '1° 1ª',
+          revista: 'Interino',
+          turno: 'Mañana',
+          schedule: [1, 1, 0, 0, 0, 0, 0],
+          djIntervals: [
+            { day: 0, start: '08:00', end: '08:40' },
+            { day: 1, start: '16:00', end: '15:00' }
+          ],
+          djPeriods: [{ id: 'p1', desde: '2026-03-01', hasta: '', modo: 'continua' }]
+        }]
+      });
+      addInst({
+        name: 'E.E.T. N° 20 Conflicto B',
+        level: 'Secundario',
+        entries: [{
+          id: 'c2',
+          type: 'asignatura',
+          subject: 'Matemática',
+          course: '2° 1ª',
+          revista: 'Suplente',
+          turno: 'Mañana',
+          schedule: [1, 0, 0, 0, 0, 0, 0],
+          djIntervals: [
+            { day: 0, start: '08:20', end: '09:00' }
+          ],
+          djPeriods: [{ id: 'p2', desde: '2026-03-01', hasta: '', modo: 'continua' }]
+        }]
+      });
+      djPersist();
+    });
+
+    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcMT2Catalog [data-mt2-form="dj01"]').click();
+    await page.waitForSelector('#dj:not(.hide) #djSheet1 .dj01-pdf-paper');
+
+    // 1. Múltiples conflictos/errores aparecen con distintos colores dentro del formulario (Hoja 1)
+    const r1LunesPill = page.locator('#djSheet1 [data-dj01-box="dj01-p1-r1-lunes"] .dj01-conflict-pill').first();
+    const r2LunesPill = page.locator('#djSheet1 [data-dj01-box="dj01-p1-r2-lunes"] .dj01-conflict-pill').first();
+    const r1MartesPill = page.locator('#djSheet1 [data-dj01-box="dj01-p1-r1-martes"] .dj01-conflict-pill').first();
+    assert.equal(await r1LunesPill.isVisible(), true);
+    assert.equal(await r2LunesPill.isVisible(), true);
+    assert.equal(await r1MartesPill.isVisible(), true);
+    const colorLunes1 = await r1LunesPill.getAttribute('data-dj01-conflict-color');
+    const colorLunes2 = await r2LunesPill.getAttribute('data-dj01-conflict-color');
+    const colorMartes = await r1MartesPill.getAttribute('data-dj01-conflict-color');
+    assert.ok(colorLunes1 && colorMartes);
+    assert.equal(colorLunes1, colorLunes2, 'El par solapado comparte el mismo color en ambas filas');
+    assert.notEqual(colorLunes1, colorMartes, 'Conflictos distintos muestran colores distintos dentro del formulario');
+
+    // 2. Ambos acordeones (institución y curso) empiezan cerrados
+    assert.equal(await page.locator('#djCargoList [data-dj-group]').first().getAttribute('data-dj-open'), 'false');
+    assert.equal(await page.locator('#djCargoList [data-dj-course-toggle]').first().getAttribute('aria-expanded'), 'false');
+
+    // En modo impresión se ocultan las marcas de color de conflictos sin romper la hoja
+    await page.evaluate(() => { document.body.classList.add('dj-print-mode'); });
+    await page.emulateMedia({ media: 'print' });
+    assert.equal(await r1MartesPill.isVisible(), false, 'Las píldoras de conflicto se ocultan al imprimir');
+    await page.emulateMedia({ media: 'screen' });
+    await page.evaluate(() => { document.body.classList.remove('dj-print-mode'); });
+
+    // 3. Clic sobre el color de Martes dentro del formulario despliega institución + curso y enfoca el intervalo erróneo
+    await r1MartesPill.click();
+    assert.equal(await page.locator('#djCargoList [data-dj-group]').first().getAttribute('data-dj-open'), 'true');
+    const courseDetail = page.locator('#djCargoList [data-dj-course]').first().locator('.dj-course-detail');
+    assert.equal(await courseDetail.isVisible(), true, 'Despliega hasta el curso afectado aunque estuviera cerrado');
+    const martesUid = await r1MartesPill.getAttribute('data-dj01-conflict-uid');
+    const isFocusedInMartes = await page.evaluate(uid => {
+      const row = document.querySelector(`#djCargoList [data-dj-interval="${uid}"][data-index="1"]`)?.closest('.dj-hours');
+      return Boolean(row && row.contains(document.activeElement));
+    }, martesUid);
+    assert.equal(isFocusedInMartes, true, 'Enfoca el control del intervalo con error');
+
+    // 4. Corregir 16:00-15:00 a 16:00-16:40 impacta en Mi perfil docente y muestra toast verde abajo a la derecha
+    const endClock = page.locator(`#djCargoList .dj-hours:has([data-dj-interval="${martesUid}"][data-index="1"]) .adc-24-clock[data-clock-field="end"]`);
+    await endClock.locator('[data-clock-hour]').selectOption('16');
+    await endClock.locator('[data-clock-minute]').selectOption('40');
+
+    const toast = page.locator('#djToast');
+    await toast.waitFor({ state: 'visible' });
+    assert.equal((await toast.textContent()).trim(), 'Información actualizada en Mi Perfil Docente');
+    const toastMeta = await toast.evaluate(el => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return { bg: cs.backgroundColor, rightGap: window.innerWidth - r.right, bottomGap: window.innerHeight - r.bottom };
+    });
+    assert.match(toastMeta.bg, /rgb\(21, 128, 61\)|rgb\(20, 83, 45\)/, 'Toast de fondo verde');
+    assert.ok(toastMeta.rightGap >= 0 && toastMeta.rightGap <= 40 && toastMeta.bottomGap >= 0 && toastMeta.bottomGap <= 40, 'Toast ubicado en la esquina inferior derecha');
+
+    // Desaparece el conflicto en Martes dentro del formulario y se refleja en Mi perfil docente
+    assert.equal(await page.locator('#djSheet1 [data-dj01-box="dj01-p1-r1-martes"] .dj01-conflict-pill').count(), 0);
+    await page.locator('.adc-mt2-document-back').click();
+    await page.locator('#tabP').click();
+    const profileEndVal = await page.locator(`[data-profile-schedule="${martesUid}"] [data-pi="${martesUid}"][data-index="1"][data-field="end"]`).inputValue();
+    assert.equal(profileEndVal, '16:40', 'La corrección impacta en Mi perfil docente');
+
+    // 5. Volver a DJ-01 con el segundo acordeón aún cerrado y hacer clic en el color del solapamiento en fila 2 Lunes
+    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcMT2Catalog [data-mt2-form="dj01"]').click();
+    await page.waitForSelector('#dj:not(.hide) #djSheet1 .dj01-pdf-paper');
+    const r2LunesPillAgain = page.locator('#djSheet1 [data-dj01-box="dj01-p1-r2-lunes"] .dj01-conflict-pill').first();
+    assert.equal(await page.locator('#djCargoList [data-dj-group]').nth(1).getAttribute('data-dj-open'), 'false');
+    await r2LunesPillAgain.click();
+    assert.equal(await page.locator('#djCargoList [data-dj-group]').nth(1).getAttribute('data-dj-open'), 'true');
+    const lunes2Uid = await r2LunesPillAgain.getAttribute('data-dj01-conflict-uid');
+    const lunes2StartClock = page.locator(`#djCargoList .dj-hours:has([data-dj-interval="${lunes2Uid}"][data-index="0"]) .adc-24-clock[data-clock-field="start"]`);
+    const lunes2EndClock = page.locator(`#djCargoList .dj-hours:has([data-dj-interval="${lunes2Uid}"][data-index="0"]) .adc-24-clock[data-clock-field="end"]`);
+    await lunes2StartClock.locator('[data-clock-hour]').selectOption('08');
+    await lunes2StartClock.locator('[data-clock-minute]').selectOption('40');
+    await lunes2EndClock.locator('[data-clock-hour]').selectOption('09');
+    await lunes2EndClock.locator('[data-clock-minute]').selectOption('20');
+    assert.equal(await page.locator('#djSheet1 .dj01-conflict-pill').count(), 0, 'Todos los conflictos resueltos y limpiados del formulario');
+    assert.equal((await toast.textContent()).trim(), 'Información actualizada en Mi Perfil Docente');
+
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});

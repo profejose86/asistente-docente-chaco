@@ -73,16 +73,28 @@
  }
  function djHoursPaint(){
   document.getElementById('adc-hour-notices')?.remove();document.querySelectorAll('.adc-hour-jump').forEach(n=>n.remove());
+  document.querySelectorAll('#djSheet1 .dj01-hours-only-overlay, #djSheet1 [data-dj01-hours-extra]').forEach(n=>n.remove());
+  document.querySelectorAll('#djSheet1 .dj01-has-hours-warning').forEach(el=>{
+   el.classList.remove('dj01-has-hours-warning');
+   if(!el.querySelector('.dj01-conflict-lines')){
+    el.classList.remove('dj01-has-conflict');
+    el.style.removeProperty('--adc-conflict-color');
+   }
+  });
   const host=document.getElementById('djCargoList');if(!host)return;
   const {hours}=issues();if(!hours.length)return;
+  const DAY_KEYS=['lunes','martes','miercoles','jueves','viernes'];
+  const palette=window.adcDJ01Conflicts?.palette||['#dc2626','#7c3aed','#0284c7','#d97706','#0f766e','#db2777','#4f46e5','#c2410c','#059669','#9333ea'];
+  const baseOffset=window.adcDJ01Conflicts?.colorCount?.()||0;
   const panel=document.createElement('div');panel.id='adc-hour-notices';panel.className='adc-conflict-actions';
   const cargoTitle=h=>{const x=get().find(x=>x.key===h.uid);if(!x)return 'Cargo sin identificar';const e=x.e;const name=e.type==='cargo'?(e.cargoName||'Cargo'):(e.subject||'Asignatura');const course=typeof djCourseDisplay==='function'?String(djCourseDisplay(e)||'').trim():'';return course?name+' · '+course:name;};
   const safe=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  panel.innerHTML=hours.map((h,i)=>'<div class="adc-conflict-card" id="adc-hour-'+i+'" tabindex="-1" style="--adc-pair-color:#a16207"><div class="adc-conflict-title"><span class="adc-conflict-label">H'+(i+1)+'</span> Horas cátedra para revisar · '+weekdays[h.day]+'</div><div class="adc-h-course"><b>Curso o cargo:</b> '+safe(cargoTitle(h))+'</div><p>Declaraste <b>'+h.declared+' hora(s) cátedra</b> ('+(h.declared*40)+' minutos). Cargaste <b>'+h.count+' intervalo(s)</b>, de los cuales '+h.completed+' tienen horarios completos válidos; suman <b>'+h.actual+' minutos</b>. <br><b>Diferencia respecto de lo declarado:</b> '+(h.declared*40-h.actual===0?'0 minutos':Math.abs(h.declared*40-h.actual)+' minutos '+(h.declared*40>h.actual?'menos':'más')+' de clase')+'. Revisá la cantidad y la duración de los intervalos.</p><div class="adc-conflict-buttons"><button type="button" class="adc-hour-go" data-h="'+i+'">Modificar cantidad de horas cátedra</button><button type="button" class="adc-hour-interval" data-h="'+i+'">Revisar intervalos</button></div></div>').join('');
+  panel.innerHTML=hours.map((h,i)=>{const hColor=palette[(baseOffset+i)%palette.length];return '<div class="adc-conflict-card" id="adc-hour-'+i+'" tabindex="-1" style="--adc-pair-color:'+hColor+'"><div class="adc-conflict-title"><span class="adc-conflict-label">H'+(i+1)+'</span> Horas cátedra para revisar · '+weekdays[h.day]+'</div><div class="adc-h-course"><b>Curso o cargo:</b> '+safe(cargoTitle(h))+'</div><p>Declaraste <b>'+h.declared+' hora(s) cátedra</b> ('+(h.declared*40)+' minutos). Cargaste <b>'+h.count+' intervalo(s)</b>, de los cuales '+h.completed+' tienen horarios completos válidos; suman <b>'+h.actual+' minutos</b>. <br><b>Diferencia respecto de lo declarado:</b> '+(h.declared*40-h.actual===0?'0 minutos':Math.abs(h.declared*40-h.actual)+' minutos '+(h.declared*40>h.actual?'menos':'más')+' de clase')+'. Revisá la cantidad y la duración de los intervalos.</p><div class="adc-conflict-buttons"><button type="button" class="adc-hour-go" data-h="'+i+'">Modificar cantidad de horas cátedra</button><button type="button" class="adc-hour-interval" data-h="'+i+'">Revisar intervalos</button></div></div>';}).join('');
   host.prepend(panel);
   panel.querySelectorAll('.adc-hour-go').forEach(b=>b.onclick=()=>jumpHours(hours[Number(b.dataset.h)]));
   panel.querySelectorAll('.adc-hour-interval').forEach(b=>b.onclick=()=>{
    const h=hours[Number(b.dataset.h)];
+   if(window.adcDJ01Conflicts?.jumpTo?.(h.uid,h.rows?.[0]??null,h.day))return;
    // Abrir institución y subdesplegable del curso exacto antes de buscar el intervalo.
    const group=[...host.querySelectorAll('[data-dj-group]')].find(n=>n.dataset.djGroup===String(h.inst));
    const groupToggle=group?.querySelector('.dj-accordion-toggle');
@@ -97,6 +109,58 @@
    target.classList.remove('adc-friendly-flash');void target.offsetWidth;target.classList.add('adc-friendly-flash');
    input?.focus({preventScroll:true});
   });
+  const sheet=document.getElementById('djSheet1');
+  if(sheet&&sheet.querySelector('[data-dj01-box]')&&(typeof adcDjTransferMode!=='function'||!adcDjTransferMode())){
+   const selected=typeof djOrderedEntries==='function'&&typeof djSelected==='function'?djOrderedEntries().filter(djSelected):[];
+   hours.forEach((h,i)=>{
+    const rowIdx=selected.findIndex(x=>x.key===h.uid);if(rowIdx<0)return;
+    const dayKey=DAY_KEYS[h.day];if(!dayKey)return;
+    const boxEl=sheet.querySelector('[data-dj01-box="dj01-p1-r'+(rowIdx+1)+'-'+dayKey+'"]');
+    if(!boxEl)return;
+    const hColor=palette[(baseOffset+i)%palette.length];
+    const hCode='H'+(i+1);
+    const firstIdx=h.rows?.[0]??null;
+    const tip=hCode+': diferencia de horas cátedra · Clic para ir al curso y corregir';
+    const bindJump=btn=>btn.addEventListener('click',ev=>{
+     ev.preventDefault();ev.stopPropagation();
+     window.adcDJ01Conflicts?.jumpTo?.(h.uid,firstIdx,h.day);
+    });
+    const existingOverlay=boxEl.querySelector('.dj01-conflict-lines');
+    if(existingOverlay){
+     const plainSpans=[...existingOverlay.querySelectorAll('.dj01-conflict-line-plain')];
+     if(plainSpans.length){
+      plainSpans.forEach((sp,spIdx)=>{
+       const idx=h.rows?.[spIdx]??firstIdx;
+       const btn=document.createElement('button');btn.type='button';btn.className='dj01-conflict-pill';
+       btn.dataset.dj01ConflictJump='1';btn.dataset.dj01ConflictId=h.id;btn.dataset.dj01ConflictUid=h.uid;
+       if(idx!==null)btn.dataset.dj01ConflictIndex=String(idx);
+       btn.dataset.dj01ConflictDay=String(h.day);btn.dataset.dj01ConflictColor=hColor;
+       btn.style.setProperty('--adc-pair-color',hColor);btn.title=tip;btn.setAttribute('aria-label',sp.textContent+' · '+tip);
+       btn.textContent=sp.textContent;bindJump(btn);sp.replaceWith(btn);
+      });
+     }else{
+      const extra=document.createElement('button');extra.type='button';extra.className='dj01-conflict-pill dj01-conflict-pill-hours';
+      extra.dataset.dj01HoursExtra='1';extra.dataset.dj01ConflictJump='1';extra.dataset.dj01ConflictId=h.id;
+      extra.dataset.dj01ConflictUid=h.uid;extra.dataset.dj01ConflictDay=String(h.day);extra.dataset.dj01ConflictColor=hColor;
+      extra.style.setProperty('--adc-pair-color',hColor);extra.title=tip;extra.setAttribute('aria-label',tip);
+      extra.textContent=hCode;bindJump(extra);existingOverlay.append(extra);
+     }
+     return;
+    }
+    const x=selected[rowIdx];
+    const dayIntervals=(x?.e?.djIntervals||[]).map((v,index)=>({v,index})).filter(o=>Number(o.v.day)===h.day);
+    boxEl.classList.add('dj01-has-conflict','dj01-has-hours-warning');
+    boxEl.style.setProperty('--adc-conflict-color',hColor);
+    const fontSize=boxEl.querySelector('.dj01-box-input')?.style.fontSize||'7.5px';
+    const overlay=document.createElement('div');overlay.className='dj01-conflict-lines dj01-hours-only-overlay';
+    overlay.dataset.dj01ConflictOverlay='1';overlay.style.fontSize=fontSize;
+    overlay.innerHTML=dayIntervals.length
+     ?dayIntervals.map(o=>{const labelText=(o.v.start||'')+'–'+(o.v.end||'');return '<button type="button" class="dj01-conflict-pill" data-dj01-conflict-jump="1" data-dj01-conflict-id="'+safe(h.id)+'" data-dj01-conflict-uid="'+safe(h.uid)+'" data-dj01-conflict-index="'+o.index+'" data-dj01-conflict-day="'+h.day+'" data-dj01-conflict-color="'+hColor+'" style="--adc-pair-color:'+hColor+'" title="'+safe(tip)+'" aria-label="'+safe(labelText+' · '+tip)+'">'+safe(labelText)+'</button>';}).join('')
+     :'<button type="button" class="dj01-conflict-pill dj01-conflict-pill-hours" data-dj01-conflict-jump="1" data-dj01-conflict-id="'+safe(h.id)+'" data-dj01-conflict-uid="'+safe(h.uid)+'" data-dj01-conflict-day="'+h.day+'" data-dj01-conflict-color="'+hColor+'" style="--adc-pair-color:'+hColor+'" title="'+safe(tip)+'" aria-label="'+safe(tip)+'">'+safe(hCode+' · revisar')+'</button>';
+    overlay.querySelectorAll('[data-dj01-conflict-jump]').forEach(bindJump);
+    boxEl.append(overlay);
+   });
+  }
   for(const h of hours){const x=get().find(x=>x.key===h.uid);if(!x)continue;const btn=[...host.querySelectorAll('[data-cargo-toggle]')].find(n=>n.dataset.cargoToggle===h.uid);const label=btn||[...host.querySelectorAll('[data-dj-group] .dj-accordion-toggle')].find(n=>n.closest('[data-dj-group]')?.dataset.djGroup===String(h.inst));if(!label)continue;const i=hours.indexOf(h);const jump=document.createElement('button');jump.type='button';jump.className='adc-hour-jump';jump.textContent='H'+(i+1);jump.title='Leer advertencia de horas cátedra';jump.onclick=e=>{e.stopPropagation();const target=document.getElementById('adc-hour-'+i);target?.scrollIntoView({behavior:'smooth',block:'center'});target?.focus({preventScroll:true});target?.classList.add('adc-friendly-flash')};label.after(jump)}
  }
  // Confirmation when adding beyond declared hours for that day; never silently add.

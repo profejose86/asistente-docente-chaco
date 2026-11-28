@@ -1621,6 +1621,20 @@
     });
   }
 
+  function clearPage1IntervalOverrides() {
+    const rowCount = lastSnapshot?.rows?.length || 0;
+    let changed = false;
+    for (const key of Object.keys(persisted.values)) {
+      const match = /^dj01-p1-r(\d+)-(lunes|martes|miercoles|jueves|viernes)$/.exec(key);
+      if (match && Number(match[1]) <= rowCount) {
+        delete persisted.values[key];
+        changed = true;
+      }
+    }
+    if (changed) savePersisted();
+    return changed;
+  }
+
   window.adcDJ01Casilleros = Object.freeze({
     mode: 'A',
     PAGE_W,
@@ -1630,6 +1644,7 @@
     renderSheetsHtml,
     hydrate,
     buildPdf,
+    clearPage1IntervalOverrides,
     confirmInstitutionBeforePrint,
     getBoxes: () => computeBoxes(lastSnapshot || { page2: {}, rows: [] }).boxes,
     getBox: id => computeBoxes(lastSnapshot || { page2: {}, rows: [] }).boxes.find(b => b.id === id) || null,

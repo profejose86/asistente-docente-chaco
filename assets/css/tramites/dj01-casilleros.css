@@ -70,6 +70,88 @@
   z-index: 8;
 }
 
+#djSheet1 .adc-dj01-casilla.dj01-has-conflict {
+  border: 1.5px solid var(--adc-conflict-color, #dc2626) !important;
+  border-style: solid !important;
+  background: color-mix(in srgb, var(--adc-conflict-color, #dc2626) 8%, #ffffff) !important;
+  z-index: 5;
+}
+
+#djSheet1 .adc-dj01-casilla.dj01-has-conflict .dj01-box-input {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.dj01-conflict-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 3px 2px 1px 2px;
+  overflow: hidden;
+  pointer-events: auto;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.dj01-conflict-line-plain {
+  display: block;
+  color: #111;
+  font-weight: 600;
+  line-height: 1.12;
+  white-space: nowrap;
+}
+
+.dj01-conflict-pill {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  max-width: 100%;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 3px !important;
+  border: 1px solid var(--adc-pair-color, #dc2626) !important;
+  border-radius: 3px !important;
+  background: color-mix(in srgb, var(--adc-pair-color, #dc2626) 14%, #ffffff) !important;
+  color: var(--adc-pair-color, #dc2626) !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: inherit !important;
+  font-weight: 700 !important;
+  line-height: 1.12 !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dj01-conflict-pill:hover,
+.dj01-conflict-pill:focus-visible {
+  background: color-mix(in srgb, var(--adc-pair-color, #dc2626) 24%, #ffffff) !important;
+  outline: 1.5px solid var(--adc-pair-color, #dc2626);
+  outline-offset: 0;
+}
+
+.dj01-conflict-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.dj-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #15803d;
+  color: #ffffff;
+  border: 1px solid #22c55e;
+  font-weight: 600;
+  z-index: 13000;
+}
+
 .dj01-box-input {
   width: 100% !important;
   height: 100% !important;
@@ -692,6 +774,8 @@ html[data-theme="dark"] .dj01-confirm-value.is-empty {
   }
 
   body.dj-print-mode .dj01-box-input,
+  body.dj-print-mode .dj01-conflict-lines,
+  body.dj-print-mode .dj-toast,
   body.dj-print-mode .dj01-presentada-toggle,
   body.dj-print-mode .dj01-presentada-menu,
   body.dj-print-mode .dj01-fecha-btn,

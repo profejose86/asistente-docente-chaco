@@ -21,6 +21,30 @@ function djSortedItems(items){return [...items].sort((a,b)=>{
 function djCourseDisplay(e){return e.type==='cargo'?String(e.cargoName||'Cargo'):djCourseOrdinal(e)||String(e.subject||'Asignatura')}
 const djCourseAccordionOpen=new Set();
 function djToggleCourse(uid){uid=String(uid);if(djCourseAccordionOpen.has(uid))djCourseAccordionOpen.delete(uid);else djCourseAccordionOpen.add(uid);djRender();}
+function djFocusCourseInterval(uid,index=null,day=null){
+ const x=djEntries().find(e=>e.key===String(uid));if(!x)return false;
+ const expandedShell=document.querySelector('#dj [data-vpi-shell].vpi-expanded');
+ if(expandedShell){
+  if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
+  const exitBtn=expandedShell.querySelector('.vpi-floating-fullscreen');
+  if(exitBtn)exitBtn.click();else expandedShell.classList.remove('vpi-expanded');
+ }
+ djAccordionOpen.add(String(x.i.id));
+ djCourseAccordionOpen.add(String(x.key));
+ djRender();
+ const side=$('djCargoList');if(!side)return true;
+ const course=[...side.querySelectorAll('[data-dj-course]')].find(n=>n.dataset.djCourse===String(x.key));
+ const inputs=[...(course||side).querySelectorAll('[data-dj-interval][data-field="start"]')];
+ const matchByIdx=index!==null&&Number.isFinite(Number(index))?inputs.find(n=>Number(n.dataset.index)===Number(index)):null;
+ const matchByDay=day!==null&&Number.isFinite(Number(day))?inputs.find(n=>Number(n.closest('.dj-hours')?.querySelector('[data-field="day"]')?.value)===Number(day)):null;
+ const row=(matchByIdx||matchByDay)?.closest('.dj-hours');
+ const target=row||course||side;
+ target.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
+ target.classList.remove('adc-friendly-flash');void target.offsetWidth;target.classList.add('adc-friendly-flash');
+ const focusEl=row?.querySelector('.adc-24-clock[data-clock-field="start"] [data-clock-hour], select, input:not([type="hidden"])')||course?.querySelector('[data-dj-add], [data-dj-course-toggle]');
+ focusEl?.focus({preventScroll:true});
+ return true;
+}
 function djToggleGroup(id){
  id=String(id);if(djAccordionOpen.has(id))djAccordionOpen.delete(id);else djAccordionOpen.add(id);
  djRender();
@@ -86,17 +110,17 @@ function djSetPeriod(uid,field,value){
  if(field==='desde'||field==='hasta'){value=djNormalizePeriodDate(value);if(value===null)return djToast('Ingresá una fecha válida como DD/MM/AAAA.');}
  let p=x.e.djPeriods.at(-1);if(!p){p={id:djUid(),desde:'',hasta:'',modo:'continua'};x.e.djPeriods.push(p)}
  p[field]=value;if(field==='hasta'&&value)p.modo='fecha';if(field==='modo'&&value!=='fecha')p.hasta='';
- djPersist('Se guardaron los cambios en tu perfil docente.');djRender()
+ djPersist('Información actualizada en Mi Perfil Docente');djRender();djProfileExtras()
 }
-function djNewPeriod(uid){const x=djEntries().find(x=>x.key===uid);if(!x)return;x.e.djPeriods.push({id:djUid(),desde:'',hasta:'',modo:'fecha'});djPersist('Nueva designación agregada a tu perfil docente.');djRender()}
-function djSetInterval(uid,idx,field,value){const x=djEntries().find(x=>x.key===uid);if(!x||!x.e.djIntervals[idx])return;x.e.djIntervals[idx][field]=field==='day'?Number(value):value;djPersist('');djRender();djProfileExtras();djToast('Horario actualizado también en Mi perfil docente.');requestAnimationFrame(()=>{
+function djNewPeriod(uid){const x=djEntries().find(x=>x.key===uid);if(!x)return;x.e.djPeriods.push({id:djUid(),desde:'',hasta:'',modo:'fecha'});djPersist('Información actualizada en Mi Perfil Docente');djRender();djProfileExtras()}
+function djSetInterval(uid,idx,field,value){const x=djEntries().find(x=>x.key===uid);if(!x||!x.e.djIntervals[idx])return;x.e.djIntervals[idx][field]=field==='day'?Number(value):value;window.adcDJ01Casilleros?.clearPage1IntervalOverrides?.();djPersist('');djRender();djProfileExtras();djToast('Información actualizada en Mi Perfil Docente');requestAnimationFrame(()=>{
  const fields=[...$('djCargoList').querySelectorAll('[data-dj-interval]')];
  const nextField=field==='day'?'start':field==='start'?'end':null;
  const target=fields.find(n=>n.dataset.djInterval===uid&&Number(n.dataset.index)===idx&&n.dataset.field===(nextField||field));
  if(target)target.focus({preventScroll:true});
 })}
-function djAddInterval(uid){const x=djEntries().find(x=>x.key===uid);if(!x)return;x.e.djIntervals.push(adcNextInterval(x.e));djPersist('Intervalo agregado a tu perfil docente.');djRender();djProfileExtras()}
-function djRemoveInterval(uid,idx){const x=djEntries().find(x=>x.key===uid);if(!x)return;x.e.djIntervals.splice(idx,1);djPersist('Se actualizaron los horarios en tu perfil docente.');djRender();djProfileExtras()}
+function djAddInterval(uid){const x=djEntries().find(x=>x.key===uid);if(!x)return;x.e.djIntervals.push(adcNextInterval(x.e));window.adcDJ01Casilleros?.clearPage1IntervalOverrides?.();djPersist('Información actualizada en Mi Perfil Docente');djRender();djProfileExtras()}
+function djRemoveInterval(uid,idx){const x=djEntries().find(x=>x.key===uid);if(!x)return;x.e.djIntervals.splice(idx,1);window.adcDJ01Casilleros?.clearPage1IntervalOverrides?.();djPersist('Información actualizada en Mi Perfil Docente');djRender();djProfileExtras()}
 function djCopyIntervals(uid,day,index){
  const x=djEntries().find(x=>x.key===uid);if(!x)return;
  let source=index===null?x.e.djIntervals.filter(v=>Number(v.day)===Number(day)):[x.e.djIntervals[index]].filter(Boolean);
@@ -112,7 +136,7 @@ function djPasteIntervals(uid,day){
  if(existing.length&&!confirm('El día de destino ya tiene '+existing.length+' intervalo(s). ¿Querés reemplazarlos por los copiados?'))return;
  x.e.djIntervals=x.e.djIntervals.filter(v=>Number(v.day)!==target);
  x.e.djIntervals.push(...djClipboard.items.map(v=>({day:target,start:v.start,end:v.end})));
- djPersist('Horarios pegados y guardados en tu perfil docente.');djRender();djProfileExtras();
+ djPersist('Información actualizada en Mi Perfil Docente');djRender();djProfileExtras();
 }
 function djCopyKeyboard(ev){
  if(!(ev.ctrlKey||ev.metaKey)||!['c','v'].includes(ev.key.toLowerCase()))return;
@@ -280,7 +304,7 @@ side.querySelectorAll('[data-dj-period][data-field="desde"],[data-dj-period][dat
  input.type='text';input.inputMode='numeric';input.value=djFormatPeriodValue(input.getAttribute('value')||'');
  input.placeholder='DD/MM/AAAA';input.maxLength=10;input.autocomplete='off';
 });
-adcBind24Clocks(side);
+adcBind24Clocks(side);adcPaintIntervalIssues(side);
 const toggleAll=side.querySelector('#djToggleAll');if(toggleAll)toggleAll.onclick=djToggleAllGroups;
 side.querySelectorAll('[data-dj-toggle]').forEach(n=>n.onclick=()=>djToggleGroup(n.dataset.djToggle));
 side.querySelectorAll('[data-dj-course-toggle]').forEach(n=>n.onclick=()=>djToggleCourse(n.dataset.djCourseToggle));
