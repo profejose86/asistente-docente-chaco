@@ -57,7 +57,7 @@
     { key: 'cargo', label: 'Cargo en que se obtuvo la Jubilación', x: 232.10, w: 241.70 }
   ]);
 
-  // MNC-01 habilitado únicamente en Actividades privadas (N.º 129-130); Jubilación y Tabla sin MNC-01.
+  // Actividades privadas y Jubilación quedan sin botones X (MNC-01) en Hoja 2.
   const P2_DEFS = Object.freeze([
     { id: 'dj01-p2-apellido', key: 'apellido', label: 'Apellido', page: 2, x: 579.31, top: 168.42, w: 272.15, h: 14, align: 'left', role: 'A', source: 'perfilApellidos' },
     { id: 'dj01-p2-nombre', key: 'nombre', label: 'Nombre', page: 2, x: 573.22, top: 191.22, w: 279.36, h: 14, align: 'left', role: 'A', source: 'perfilNombres' },
@@ -71,8 +71,8 @@
     { id: 'dj01-p2-registro', key: 'registro', label: 'N° de Registro', page: 2, x: 608.47, top: 329.25, w: 92.74, h: 14, align: 'center', role: 'A', source: 'perfilRegistro' },
     { id: 'dj01-p2-antiguedad', key: 'antiguedad', label: 'Antigüedad', page: 2, x: 763.06, top: 329.25, w: 90.97, h: 14, align: 'center', role: 'A', source: 'perfilAntiguedad' },
     { id: 'dj01-p2-presentada', key: 'presentada', label: 'Presentada ante', page: 2, x: 639.79, top: 363.83, w: 215.46, h: 14, align: 'left', role: 'A', source: 'djPresentedAt' },
-    { id: 'dj01-p2-lugar', key: 'lugar', label: 'Lugar de declaración', page: 2, x: 629.71, top: 409.91, w: 100.00, h: 14, align: 'center', role: 'A', source: 'djP2.lugar' },
-    { id: 'dj01-p2-fecha', key: 'fecha', label: 'Fecha de declaración', page: 2, x: 738.00, top: 409.91, w: 137.27, h: 14, align: 'center', role: 'A', source: 'djP2.fecha' },
+    { id: 'dj01-p2-lugar', key: 'lugar', label: 'Lugar de declaración', page: 2, x: 529.71, top: 409.91, w: 200.00, h: 14, align: 'right', role: 'A', source: 'djP2.lugar' },
+    { id: 'dj01-p2-fecha', key: 'fecha', label: 'Fecha de declaración', page: 2, x: 738.00, top: 409.91, w: 195.00, h: 14, align: 'left', role: 'A', source: 'djP2.fecha' },
     { id: 'dj01-p2-jub-beneficio', key: 'jubilacionBeneficio', label: 'Beneficio de Jubilación, Pensión o Retiro', page: 2, x: 54.80, top: 65.50, w: 417.00, h: 48.00, align: 'left', multiline: true, mnc: false, role: 'A', group: 'jubilacion' },
     ...JUB_ROWS.flatMap((row, r) => JUB_COLS.map(col => ({
       id: `dj01-p2-jub-${r}-${col.key}`,
@@ -89,9 +89,9 @@
       group: 'jubilacion',
       baseSize: row.h < 12 ? 7.5 : 9
     }))),
-    { id: 'dj01-p2-act-0', key: 'actividadesPrivadas.0', label: 'Actividades privadas (renglón 1)', page: 2, x: 54.80, top: 224.45, w: 417.00, h: 19.44, align: 'left', mnc: true, role: 'A', group: 'actividades' },
-    { id: 'dj01-p2-act-1', key: 'actividadesPrivadas.1', label: 'Actividades privadas (renglón 2)', page: 2, x: 54.80, top: 244.37, w: 417.00, h: 20.40, align: 'left', mnc: true, role: 'A', group: 'actividades' },
-    { id: 'dj01-p2-nombreizq', key: 'nombreizq', label: 'Comprobante · Apellido y Nombres', page: 2, x: 58.32, top: 298.00, w: 93.46, h: 14, align: 'left', role: 'A', source: 'nombre' },
+    { id: 'dj01-p2-act-0', key: 'actividadesPrivadas.0', label: 'Actividades privadas (renglón 1)', page: 2, x: 54.80, top: 224.45, w: 417.00, h: 19.44, align: 'left', mnc: false, role: 'A', group: 'actividades' },
+    { id: 'dj01-p2-act-1', key: 'actividadesPrivadas.1', label: 'Actividades privadas (renglón 2)', page: 2, x: 54.80, top: 244.37, w: 417.00, h: 20.40, align: 'left', mnc: false, role: 'A', group: 'actividades' },
+    { id: 'dj01-p2-nombreizq', key: 'nombreizq', label: 'Comprobante · Apellido y Nombres', page: 2, x: 54.80, top: 304.50, w: 145.00, h: 14.50, align: 'left', multiline: true, baseSize: 9.5, minSize: 9, role: 'A', source: 'nombre' },
     { id: 'dj01-p2-diaizq', key: 'diaizq', label: 'Comprobante · Día', page: 2, x: 318.88, top: 349.19, w: 61.51, h: 14, align: 'center', role: 'B', receipt: true },
     { id: 'dj01-p2-mesizq', key: 'mesizq', label: 'Comprobante · Mes', page: 2, x: 67.12, top: 383.63, w: 88.50, h: 14, align: 'center', role: 'B', receipt: true },
     { id: 'dj01-p2-anioizq', key: 'anioizq', label: 'Comprobante · Año', page: 2, x: 188.29, top: 383.63, w: 71.03, h: 14, align: 'center', role: 'B', receipt: true }
@@ -329,13 +329,142 @@
     };
   }
 
+  const LOWER_WORDS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'en']);
+
+  function formatLocalityName(raw) {
+    const clean = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return '';
+    const isUniformCase = clean === clean.toUpperCase() || clean === clean.toLowerCase();
+    if (!isUniformCase) return clean;
+    return clean.toLowerCase().split(' ').map((word, idx) => {
+      if (!word) return '';
+      if (idx > 0 && LOWER_WORDS.has(word)) return word;
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    }).join(' ');
+  }
+
+  function formatLugarChaco(raw) {
+    const clean = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return '';
+    const base = clean.replace(/,\s*chaco$/i, '').replace(/,+$/, '').trim();
+    if (!base) return '';
+    return `${formatLocalityName(base)}, Chaco`;
+  }
+
+  function resolvePresentedLugar(presentedName, instId) {
+    const list = typeof inst !== 'undefined' && Array.isArray(inst) ? inst : [];
+    const wantedId = String(instId || (typeof djPresentedAt !== 'undefined' ? djPresentedAt : '') || '').trim();
+    const wantedName = String(presentedName || '').trim();
+    let school = wantedId ? list.find(i => String(i.id) === wantedId) : null;
+    if (!school && wantedName) school = list.find(i => String(i.name || '').trim() === wantedName) || null;
+    let loc = String(school?.localidad || '').trim();
+    if (!loc && (school?.name || wantedName)) {
+      if (window.adcSchoolContacts?.candidates) {
+        const matches = window.adcSchoolContacts.candidates(school?.name || wantedName) || [];
+        const uniqueLocs = [...new Set(matches.map(m => String(m.localidad || '').trim()).filter(Boolean))];
+        if (uniqueLocs.length === 1) loc = uniqueLocs[0];
+      }
+      if (!loc && window.adcEscuelasChaco?.registros) {
+        const normKey = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const q = normKey(school?.name || wantedName);
+        const exact = window.adcEscuelasChaco.registros.find(r => normKey(r.nombre) === q);
+        if (exact?.localidad) loc = String(exact.localidad).trim();
+      }
+    }
+    return formatLugarChaco(loc);
+  }
+
+  function syncLugarFromPresented(presentedName, instId, root, persistSide = true) {
+    const nextLugar = resolvePresentedLugar(presentedName, instId);
+    if (!nextLugar) return '';
+    persisted.values['dj01-p2-lugar'] = nextLugar;
+    const scope = root || document;
+    const lugarBox = scope.querySelector('#djSheet2 [data-dj01-box="dj01-p2-lugar"]') || document.querySelector('#djSheet2 [data-dj01-box="dj01-p2-lugar"]');
+    if (lugarBox) {
+      const inp = lugarBox.querySelector('[data-dj01-input="dj01-p2-lugar"]');
+      if (inp && inp.value !== nextLugar) inp.value = nextLugar;
+      const printSpan = lugarBox.querySelector('.dj01-box-print');
+      if (printSpan) printSpan.textContent = nextLugar;
+    }
+    if (typeof djP2 === 'object') {
+      djP2.lugar = nextLugar;
+      const sideLugar = document.querySelector('#djP2Editor [data-djp2="lugar"]');
+      if (sideLugar && sideLugar.value !== nextLugar) sideLugar.value = nextLugar;
+      if (persistSide) {
+        try {
+          (globalThis.adcUserStorage || localStorage).setItem('adc_dj_page2_details', JSON.stringify({
+            fecha: djP2.fecha || '',
+            lugar: djP2.lugar || '',
+            copiarFecha: djP2.copiarFecha === true
+          }));
+        } catch {}
+      }
+    }
+    savePersisted();
+    return nextLugar;
+  }
+
+  const MESES_ES = Object.freeze(['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']);
+
+  function todayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function formatDateEsFromIso(iso) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim());
+    if (!match) return '';
+    const y = Number(match[1]);
+    const m = Number(match[2]);
+    const d = Number(match[3]);
+    if (m < 1 || m > 12 || d < 1 || d > 31) return '';
+    return `${d} de ${MESES_ES[m - 1]} de ${y}`;
+  }
+
+  function parseDateEsToIso(text) {
+    const clean = String(text || '').trim();
+    if (!clean) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return formatDateEsFromIso(clean) ? clean : '';
+    const slash = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(clean);
+    if (slash) {
+      const iso = `${slash[3]}-${slash[2].padStart(2, '0')}-${slash[1].padStart(2, '0')}`;
+      return formatDateEsFromIso(iso) ? iso : '';
+    }
+    const long = /^(\d{1,2})\s+de\s+([a-záéíóú]+)\s+de\s+(\d{4})$/i.exec(clean);
+    if (long) {
+      const mIdx = MESES_ES.indexOf(long[2].toLowerCase());
+      if (mIdx >= 0) {
+        const iso = `${long[3]}-${String(mIdx + 1).padStart(2, '0')}-${long[1].padStart(2, '0')}`;
+        return formatDateEsFromIso(iso) ? iso : '';
+      }
+    }
+    return '';
+  }
+
+  function computeNombreIzqBox(def, val) {
+    const clean = String(val || '').trim();
+    const wAt9 = clean ? textWidthPt(clean, 9) + 10 : 0;
+    if (wAt9 <= 145) {
+      return { ...def, x: 54.80, top: 304.50, w: 145.00, h: 14.50, baseSize: 9.5, minSize: 9, multiline: true };
+    }
+    if (wAt9 <= 185) {
+      return { ...def, x: 54.80, top: 304.50, w: Number(Math.min(185, Math.ceil(wAt9 + 4)).toFixed(2)), h: 14.50, baseSize: 9, minSize: 9, multiline: true };
+    }
+    return { ...def, x: 54.80, top: 292.50, w: 185.00, h: 26.50, baseSize: 9, minSize: 9, multiline: true };
+  }
+
   function page2BaseValue(def, snapshot) {
     const p = snapshot?.page2 || (typeof djP2 !== 'undefined' ? djP2 : {}) || {};
     const fullname = String(snapshot?.nombre || '').trim();
     const parts = fullname.split(',');
     const surname = parts.length > 1 ? parts[0].trim() : (fullname.split(/\s+/)[0] || '');
     const first = parts.length > 1 ? parts.slice(1).join(',').trim() : fullname.slice(surname.length).trim();
-    const date = typeof djP2Date === 'function' ? djP2Date(p) : null;
+    const typedFechaIso = parseDateEsToIso(persisted.values['dj01-p2-fecha']);
+    const activeIso = typedFechaIso || (/^\d{4}-\d{2}-\d{2}$/.test(String(p.fecha || '')) ? p.fecha : todayIsoDate());
+    const date = typeof djP2Date === 'function' ? djP2Date({ ...p, fecha: activeIso }) : null;
     const fmt = (val, kind) => (typeof adcPersonalFormat === 'function' ? adcPersonalFormat(val, kind) : String(val || ''));
     switch (def.key) {
       case 'apellido': return surname;
@@ -350,8 +479,12 @@
       case 'registro': return fmt(p.registro, 'perfilRegistro');
       case 'antiguedad': return String(p.antiguedad || '');
       case 'presentada': return String(snapshot?.presentedAt || '');
-      case 'lugar': return String(p.lugar || '').trim();
-      case 'fecha': return date ? `${date.dia} de ${date.mes} de ${date.anio}` : '';
+      case 'lugar': {
+        const manual = String(p.lugar || '').trim();
+        if (manual) return manual;
+        return resolvePresentedLugar(snapshot?.presentedAt, typeof djPresentedAt !== 'undefined' ? djPresentedAt : '');
+      }
+      case 'fecha': return (date ? `${date.dia} de ${date.mes} de ${date.anio}` : '') || formatDateEsFromIso(todayIsoDate());
       case 'nombreizq': return fullname;
       case 'diaizq': return p.copiarFecha === true && date ? date.dia : '';
       case 'mesizq': return p.copiarFecha === true && date ? date.mes : '';
@@ -427,12 +560,13 @@
       const computedVal = page2BaseValue(def, snapshot);
       const val = Object.hasOwn(persisted.values, def.id) ? persisted.values[def.id] : computedVal;
       const marked = Boolean(def.mnc && persisted.mnc.includes(def.id));
+      const sizedDef = def.id === 'dj01-p2-nombreizq' ? computeNombreIzqBox(def, marked ? '' : val) : def;
       list.push(boxGeometryPt({
-        ...def,
+        ...sizedDef,
         value: marked ? '' : val,
         marked,
         disabled: jubDisabled,
-        baseSize: def.baseSize || 9.5
+        baseSize: sizedDef.baseSize || 9.5
       }));
     }
 
@@ -490,6 +624,15 @@
     return `<svg class="dj01-pdf-svg" viewBox="0 0 ${PAGE_W} ${PAGE_H}" preserveAspectRatio="none" aria-hidden="true">${parts.join('')}</svg>`;
   }
 
+  function profileInstitutions() {
+    const groups = typeof djInstitutionGroups === 'function'
+      ? djInstitutionGroups().map(g => g?.i).filter(Boolean)
+      : (typeof inst !== 'undefined' && Array.isArray(inst) ? inst : []);
+    return groups
+      .map(item => ({ id: String(item.id ?? ''), name: String(item.name || '').trim() }))
+      .filter(item => item.name);
+  }
+
   function renderBoxHtml(box) {
     const left = ptToPctX(box.x);
     const top = ptToPctY(box.top);
@@ -497,29 +640,55 @@
     const height = ptToPctY(box.h);
     const size = box.baseSize || 8.5;
     const align = box.align || 'left';
+    const isPresentada = box.id === 'dj01-p2-presentada';
+    const isFecha = box.id === 'dj01-p2-fecha';
     const dashAttrs = box.showDash ? ` data-dj01-dash="1" placeholder="${DASH_TEXT}"` : '';
     const stateAttrs = `${box.marked ? ' data-dj01-mnc-marked="true" readonly' : ''}${box.disabled ? ' disabled' : ''}`;
+    const inputClass = `dj01-box-input${isPresentada ? ' dj01-presentada-input' : ''}${isFecha ? ' dj01-fecha-input' : ''}`;
+    const comboboxAttrs = isPresentada ? ' role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dj01PresentadaMenu"' : '';
     const inputHtml = box.multiline
-      ? `<textarea class="dj01-box-input" data-dj01-input="${escHtml(box.id)}" aria-label="${escHtml(box.label)}" style="font-size:${size}px;text-align:${align};"${dashAttrs}${stateAttrs}>${escHtml(box.value)}</textarea>`
-      : `<input class="dj01-box-input" type="text" data-dj01-input="${escHtml(box.id)}" aria-label="${escHtml(box.label)}" value="${escHtml(box.value)}" style="font-size:${size}px;text-align:${align};"${dashAttrs}${stateAttrs}>`;
+      ? `<textarea class="${inputClass}" data-dj01-input="${escHtml(box.id)}" aria-label="${escHtml(box.label)}" style="font-size:${size}px;text-align:${align};"${dashAttrs}${stateAttrs}${comboboxAttrs}>${escHtml(box.value)}</textarea>`
+      : `<input class="${inputClass}" type="text" data-dj01-input="${escHtml(box.id)}" aria-label="${escHtml(box.label)}" value="${escHtml(box.value)}" style="font-size:${size}px;text-align:${align};"${dashAttrs}${stateAttrs}${comboboxAttrs}>`;
+    let extraControlHtml = '';
+    if (isPresentada) {
+      const schools = profileInstitutions();
+      const currentTrim = String(box.value || '').trim();
+      const optionsHtml = schools.length
+        ? schools.map(s => `<button type="button" role="option" class="dj01-presentada-option" data-dj01-presentada-option="${escHtml(s.id)}" data-inst-name="${escHtml(s.name)}" aria-selected="${currentTrim === s.name ? 'true' : 'false'}">${escHtml(s.name)}</button>`).join('')
+        : '<div class="dj01-presentada-empty">Sin escuelas cargadas en Mi perfil docente</div>';
+      extraControlHtml = `<button type="button" class="dj01-presentada-toggle" data-dj01-presentada-toggle aria-label="Elegir institución de Mi perfil docente" aria-expanded="false" aria-controls="dj01PresentadaMenu" title="Elegir escuela declarada en Mi perfil docente">▾</button><div id="dj01PresentadaMenu" class="dj01-presentada-menu" data-dj01-presentada-menu role="listbox" aria-label="Escuelas declaradas en Mi perfil docente" hidden>${optionsHtml}</div>`;
+    } else if (isFecha) {
+      const pickerIso = parseDateEsToIso(box.value) || todayIsoDate();
+      extraControlHtml = `<button type="button" class="dj01-fecha-btn" data-dj01-fecha-btn aria-label="Elegir fecha en el calendario" title="Elegir fecha en el calendario">📅</button><input type="date" class="dj01-fecha-picker" data-dj01-fecha-picker value="${escHtml(pickerIso)}" tabindex="-1" aria-label="Calendario de fecha">`;
+    }
     const printVal = (box.marked || box.disabled) ? '' : (box.showDash ? DASH_TEXT : box.value);
-    return `<div class="adc-design-created adc-dj01-casilla" data-dj01-box="${escHtml(box.id)}" data-dj01-page="${box.page}" data-dj01-role="${box.role || 'A'}"${box.group ? ` data-dj01-group="${escHtml(box.group)}"` : ''}${box.receipt ? ' data-dj01-receipt="1"' : ''}${box.disabled ? ' data-dj01-disabled="1"' : ''} style="left:${left}%;top:${top}%;width:${width}%;height:${height}%;">${inputHtml}<span class="dj01-box-print" style="font-size:${size}px;justify-content:${align === 'center' ? 'center' : 'flex-start'};text-align:${align};">${escHtml(printVal)}</span></div>`;
+    const justify = align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start';
+    return `<div class="adc-design-created adc-dj01-casilla" data-dj01-box="${escHtml(box.id)}" data-dj01-page="${box.page}" data-dj01-role="${box.role || 'A'}"${box.group ? ` data-dj01-group="${escHtml(box.group)}"` : ''}${box.receipt ? ' data-dj01-receipt="1"' : ''}${box.disabled ? ' data-dj01-disabled="1"' : ''} style="left:${left}%;top:${top}%;width:${width}%;height:${height}%;">${inputHtml}${extraControlHtml}<span class="dj01-box-print" style="font-size:${size}px;justify-content:${justify};text-align:${align};">${escHtml(printVal)}</span></div>`;
   }
 
   function renderSheetsHtml(snapshot) {
     lastSnapshot = snapshot;
     const { boxes, layout } = computeBoxes(snapshot || { page2: {}, rows: [] });
+    const minRows = Math.max(9, (snapshot?.rows || []).length);
+    const canRemoveRow = layout.totalRows > minRows;
+    const removeBtnHtml = canRemoveRow
+      ? '<button type="button" class="dj01-remove-row-btn" data-dj01-remove-row title="Eliminar la última fila adicional">− Eliminar última fila</button>'
+      : '';
     const p1Boxes = boxes.filter(b => b.page === 1).map(renderBoxHtml).join('');
     const p2Boxes = boxes.filter(b => b.page === 2).map(renderBoxHtml).join('');
     const bg1 = pageBgCache[0] ? `<img class="dj01-pdf-bg" src="${pageBgCache[0]}" alt="" aria-label="Hoja 1 oficial DJ-01">` : '<img class="dj01-pdf-bg" data-dj01-bg="0" alt="" aria-label="Hoja 1 oficial DJ-01" hidden>';
     const bg2 = pageBgCache[1] ? `<img class="dj01-pdf-bg" src="${pageBgCache[1]}" alt="" aria-label="Hoja 2 oficial DJ-01">` : '<img class="dj01-pdf-bg" data-dj01-bg="1" alt="" aria-label="Hoja 2 oficial DJ-01" hidden>';
+    const copiarFechaChecked = snapshot?.page2?.copiarFecha === true || (typeof djP2 === 'object' && djP2?.copiarFecha === true);
+    const receiptDateToggleHtml = persisted.receiptMode === 'excluded'
+      ? ''
+      : `<div class="dj01-receipt-date-toggle" data-dj01-receipt-date-wrap><label class="dj01-receipt-date-label"><input type="checkbox" data-dj01-receipt-date-toggle${copiarFechaChecked ? ' checked' : ''}><span class="dj01-receipt-date-text"><strong>Tildar casillero para poner misma fecha.</strong><br><span>(Consultar siempre a la/el secretaria/o como prefiere)</span></span></label><span class="dj01-info-wrap" data-dj01-receipt-info><button type="button" class="dj01-info-btn" data-dj01-receipt-info-btn aria-label="Más información sobre la fecha del comprobante" aria-describedby="dj01ReceiptInfoPop"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12.5 2C6.98 2 2.5 6.26 2.5 11.5c0 2.02.67 3.89 1.81 5.42L2.8 21.1a.6.6 0 0 0 .74.76l4.46-1.35A10.3 10.3 0 0 0 12.5 21C18.02 21 22.5 16.74 22.5 11.5S18.02 2 12.5 2Z" fill="#1a6dff"/><circle cx="12.7" cy="7.4" r="1.35" fill="#fff"/><path d="M10.4 10.5h2.55c.35 0 .6.25.55.6l-.65 4.8c-.05.45.15.65.5.65.25 0 .55-.08.85-.22l.22 1.08c-.48.27-1.08.44-1.7.44-1.1 0-1.66-.64-1.52-1.7l.6-4.4h-.85c-.35 0-.6-.25-.6-.6 0-.36.25-.65.6-.65Z" fill="#fff"/></svg></button><div id="dj01ReceiptInfoPop" class="dj01-info-popover" data-dj01-receipt-info-pop role="tooltip">Podés tildar acá y ponemos la fecha de tu declaración jurada o podés editar vos misma/o la fecha que desees. Sin embargo, siempre consultá a tu secretaria/o qué prefiere porque a veces completan ellos ese dato. De última, si ya imprimiste, podés también vos misma/o escribir la fecha necesaria en birome azul.</div></span></div>`;
     return `<div class="dj-sheet-label">Hoja 1 · Formulario oficial DJ-01 (${layout.totalRows} filas · autoajustables)</div>
       <div class="dj-sheet dj-sheet-one" id="djSheet1">
-        <div class="dj01-pdf-paper" data-dj01-paper="1">${bg1}${renderPage1Svg(layout)}<div class="dj01-casillas-layer" data-dj01-layer="1">${p1Boxes}</div><button type="button" class="dj01-add-row-btn" data-dj01-add-row title="Agregar una fila más dentro de la misma planilla">+ Agregar una fila</button></div>
+        <div class="dj01-pdf-paper" data-dj01-paper="1">${bg1}${renderPage1Svg(layout)}<div class="dj01-casillas-layer" data-dj01-layer="1">${p1Boxes}</div><div class="dj01-row-actions" data-dj01-row-actions><button type="button" class="dj01-add-row-btn" data-dj01-add-row title="Agregar una fila más dentro de la misma planilla">+ Agregar una fila</button>${removeBtnHtml}</div></div>
       </div>
       <div class="dj-sheet-label">Hoja 2 · Formulario oficial DJ-01</div>
       <div class="dj-sheet dj-sheet-two" id="djSheet2">
-        <div class="dj01-pdf-paper" data-dj01-paper="2">${bg2}<label class="dj01-jub-toggle"><input type="checkbox" data-dj01-jub-toggle${persisted.jubiladoEnabled ? ' checked' : ''}><span>Marcar para editar (sólo jubilados)</span></label><div class="dj01-casillas-layer" data-dj01-layer="2">${p2Boxes}</div></div>
+        <div class="dj01-pdf-paper" data-dj01-paper="2">${bg2}<label class="dj01-jub-toggle"><input type="checkbox" data-dj01-jub-toggle${persisted.jubiladoEnabled ? ' checked' : ''}><span>Marcar para editar (sólo jubilados)</span></label>${receiptDateToggleHtml}<div class="dj01-casillas-layer" data-dj01-layer="2">${p2Boxes}</div></div>
       </div>`;
   }
 
@@ -612,6 +781,25 @@
     if (boxId.startsWith('dj01-p1-')) {
       refreshPage1Dynamic(root || boxEl.closest('#djPreview, #djHistoryDetail'));
     }
+    if (boxId === 'dj01-p2-nombreizq') {
+      const def = P2_DEFS.find(d => d.id === 'dj01-p2-nombreizq');
+      if (def && boxEl) {
+        const nextBox = computeNombreIzqBox(def, nextValue);
+        boxEl.style.left = `${ptToPctX(nextBox.x)}%`;
+        boxEl.style.top = `${ptToPctY(nextBox.top)}%`;
+        boxEl.style.width = `${ptToPctX(nextBox.w)}%`;
+        boxEl.style.height = `${ptToPctY(nextBox.h)}%`;
+        const inp = boxEl.querySelector('.dj01-box-input');
+        const pr = boxEl.querySelector('.dj01-box-print');
+        if (inp) inp.style.fontSize = `${nextBox.baseSize}px`;
+        if (pr) pr.style.fontSize = `${nextBox.baseSize}px`;
+      }
+    }
+    if (boxId === 'dj01-p2-fecha') {
+      const picker = (boxEl || document).querySelector('[data-dj01-fecha-picker]');
+      const iso = parseDateEsToIso(nextValue);
+      if (picker && iso) picker.value = iso;
+    }
     if (boxId === 'dj01-p2-lugar' && typeof djP2 === 'object') {
       djP2.lugar = nextValue;
       const sideLugar = document.querySelector('#djP2Editor [data-djp2="lugar"]');
@@ -624,7 +812,146 @@
         }));
       } catch {}
     }
+    if (boxId === 'dj01-p2-presentada') {
+      const clean = String(nextValue || '').trim();
+      (boxEl || document).querySelectorAll('[data-dj01-presentada-option]').forEach(optBtn => {
+        optBtn.setAttribute('aria-selected', optBtn.dataset.instName === clean ? 'true' : 'false');
+      });
+      if (clean && resolvePresentedLugar(clean)) syncLugarFromPresented(clean, '', root);
+    }
     savePersisted();
+  }
+
+  let docPresentadaBound = false;
+  function setPresentadaMenuOpen(boxEl, open) {
+    if (!boxEl) return;
+    const menu = boxEl.querySelector('[data-dj01-presentada-menu]');
+    const toggle = boxEl.querySelector('[data-dj01-presentada-toggle]');
+    const inp = boxEl.querySelector('[data-dj01-input="dj01-p2-presentada"]');
+    if (!menu || !toggle) return;
+    menu.hidden = !open;
+    if (open) boxEl.setAttribute('data-dj01-presentada-open', '1');
+    else boxEl.removeAttribute('data-dj01-presentada-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    inp?.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function closeAllPresentadaMenus() {
+    document.querySelectorAll('.adc-dj01-casilla[data-dj01-presentada-open="1"]').forEach(boxEl => {
+      setPresentadaMenuOpen(boxEl, false);
+    });
+  }
+
+  function applyPresentedAtValue(nextVal, instId, boxEl, root) {
+    const clean = String(nextVal || '');
+    const targetBox = boxEl || document.querySelector('#djSheet2 [data-dj01-box="dj01-p2-presentada"]');
+    const input = targetBox?.querySelector('[data-dj01-input="dj01-p2-presentada"]');
+    if (input) input.value = clean;
+    syncInputEdit('dj01-p2-presentada', clean, targetBox, root);
+    const sideSelect = document.getElementById('djPresentedAt');
+    if (instId && sideSelect && [...sideSelect.options].some(o => o.value === String(instId))) {
+      sideSelect.value = String(instId);
+      if (typeof djPresentedAt !== 'undefined') djPresentedAt = String(instId);
+      if (typeof djPersist === 'function') djPersist('Se guardó la institución donde se presenta la DJ-01.');
+    }
+    syncLugarFromPresented(clean, instId, root);
+    refreshOpenPdfPreview();
+    return input;
+  }
+
+  function applyFechaIso(iso, boxEl, root) {
+    const formatted = formatDateEsFromIso(iso);
+    if (!formatted) return null;
+    const targetBox = boxEl || document.querySelector('#djSheet2 [data-dj01-box="dj01-p2-fecha"]');
+    const input = targetBox?.querySelector('[data-dj01-input="dj01-p2-fecha"]');
+    const picker = targetBox?.querySelector('[data-dj01-fecha-picker]');
+    if (input) input.value = formatted;
+    if (picker) picker.value = iso;
+    syncInputEdit('dj01-p2-fecha', formatted, targetBox, root);
+    if (typeof djP2 === 'object') {
+      djP2.fecha = iso;
+      const sideFecha = document.querySelector('#djP2Editor [data-djp2="fecha"]');
+      if (sideFecha && sideFecha.value !== iso) sideFecha.value = iso;
+      try {
+        (globalThis.adcUserStorage || localStorage).setItem('adc_dj_page2_details', JSON.stringify({
+          fecha: djP2.fecha || '',
+          lugar: djP2.lugar || '',
+          copiarFecha: djP2.copiarFecha === true
+        }));
+      } catch {}
+      if (djP2.copiarFecha === true && typeof djP2Date === 'function') {
+        const parts = djP2Date({ fecha: iso });
+        if (parts) {
+          for (const [id, val] of [['dj01-p2-diaizq', parts.dia], ['dj01-p2-mesizq', parts.mes], ['dj01-p2-anioizq', parts.anio]]) {
+            delete persisted.values[id];
+            const el = (root || document).querySelector(`#djSheet2 [data-dj01-box="${id}"]`) || document.querySelector(`#djSheet2 [data-dj01-box="${id}"]`);
+            if (el) {
+              const iEl = el.querySelector('.dj01-box-input');
+              const pEl = el.querySelector('.dj01-box-print');
+              if (iEl) iEl.value = val;
+              if (pEl) pEl.textContent = val;
+            }
+          }
+          savePersisted();
+        }
+      }
+    }
+    refreshOpenPdfPreview();
+    return input;
+  }
+
+  const P1_COL_KEYS = Object.freeze(P1_COLS.map(c => c.key));
+  const ARROW_DIRS = Object.freeze({
+    ArrowUp: 'up',
+    ArrowDown: 'down',
+    ArrowLeft: 'left',
+    ArrowRight: 'right'
+  });
+
+  function boxPctRect(boxEl) {
+    const left = parseFloat(boxEl?.style?.left) || 0;
+    const top = parseFloat(boxEl?.style?.top) || 0;
+    const width = parseFloat(boxEl?.style?.width) || 0;
+    const height = parseFloat(boxEl?.style?.height) || 0;
+    return { cx: left + width / 2, cy: top + height / 2 };
+  }
+
+  function findNeighborInput(root, boxEl, boxId, dir) {
+    const p1Match = /^dj01-p1-r(\d+)-(.+)$/.exec(boxId || '');
+    if (p1Match) {
+      const row = Number(p1Match[1]);
+      const colIdx = P1_COL_KEYS.indexOf(p1Match[2]);
+      if (colIdx >= 0) {
+        const nextRow = dir === 'up' ? row - 1 : dir === 'down' ? row + 1 : row;
+        const nextColIdx = dir === 'left' ? colIdx - 1 : dir === 'right' ? colIdx + 1 : colIdx;
+        if (nextRow < 1 || nextColIdx < 0 || nextColIdx >= P1_COL_KEYS.length) return null;
+        const targetId = `dj01-p1-r${nextRow}-${P1_COL_KEYS[nextColIdx]}`;
+        const exactTarget = root.querySelector(`[data-dj01-input="${CSS.escape(targetId)}"]:not([disabled])`);
+        if (exactTarget) return exactTarget;
+      }
+    }
+    const layer = boxEl?.closest('[data-dj01-layer]') || root;
+    const origin = boxPctRect(boxEl);
+    let bestInput = null;
+    let bestScore = Infinity;
+    for (const candidate of layer.querySelectorAll('.adc-dj01-casilla')) {
+      if (candidate === boxEl) continue;
+      const candInput = candidate.querySelector('[data-dj01-input]');
+      if (!candInput || candInput.disabled) continue;
+      const rect = boxPctRect(candidate);
+      const dx = rect.cx - origin.cx;
+      const dy = rect.cy - origin.cy;
+      let score = Infinity;
+      if (dir === 'up' && dy < -0.2) score = Math.abs(dy) + Math.abs(dx) * 2.2;
+      else if (dir === 'down' && dy > 0.2) score = Math.abs(dy) + Math.abs(dx) * 2.2;
+      else if (dir === 'left' && dx < -0.2) score = Math.abs(dx) + Math.abs(dy) * 2.5;
+      else if (dir === 'right' && dx > 0.2) score = Math.abs(dx) + Math.abs(dy) * 2.5;
+      if (score < bestScore) {
+        bestScore = score;
+        bestInput = candInput;
+      }
+    }
+    return bestInput;
   }
 
   function hydrate(root, snapshot) {
@@ -645,6 +972,58 @@
       });
     }
 
+    const receiptDateToggle = root.querySelector('[data-dj01-receipt-date-toggle]');
+    if (receiptDateToggle && receiptDateToggle.dataset.dj01Bound !== '1') {
+      receiptDateToggle.dataset.dj01Bound = '1';
+      receiptDateToggle.addEventListener('change', () => {
+        const checked = Boolean(receiptDateToggle.checked);
+        if (typeof djP2 === 'object') {
+          djP2.copiarFecha = checked;
+          const sideCopy = document.querySelector('#djP2Editor [data-djp2="copiarFecha"]');
+          if (sideCopy) sideCopy.checked = checked;
+          try {
+            (globalThis.adcUserStorage || localStorage).setItem('adc_dj_page2_details', JSON.stringify({
+              fecha: djP2.fecha || '',
+              lugar: djP2.lugar || '',
+              copiarFecha: checked
+            }));
+          } catch {}
+        }
+        delete persisted.values['dj01-p2-diaizq'];
+        delete persisted.values['dj01-p2-mesizq'];
+        delete persisted.values['dj01-p2-anioizq'];
+        savePersisted();
+        if (typeof djRender === 'function') djRender();
+        refreshOpenPdfPreview();
+      });
+    }
+
+    const receiptInfoWrap = root.querySelector('[data-dj01-receipt-info]');
+    const receiptInfoBtn = root.querySelector('[data-dj01-receipt-info-btn]');
+    if (receiptInfoWrap && receiptInfoBtn && receiptInfoBtn.dataset.dj01Bound !== '1') {
+      receiptInfoBtn.dataset.dj01Bound = '1';
+      receiptInfoBtn.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        receiptInfoWrap.classList.toggle('is-open');
+      });
+      if (!docPresentadaBound) {
+        docPresentadaBound = true;
+        document.addEventListener('click', event => {
+          if (!event.target.closest?.('[data-dj01-box="dj01-p2-presentada"]')) closeAllPresentadaMenus();
+          document.querySelectorAll('[data-dj01-receipt-info].is-open').forEach(el => {
+            if (!el.contains(event.target)) el.classList.remove('is-open');
+          });
+        });
+        document.addEventListener('keydown', event => {
+          if (event.key === 'Escape') {
+            closeAllPresentadaMenus();
+            document.querySelectorAll('[data-dj01-receipt-info].is-open').forEach(el => el.classList.remove('is-open'));
+          }
+        });
+      }
+    }
+
     const addRowBtn = root.querySelector('[data-dj01-add-row]');
     if (addRowBtn && addRowBtn.dataset.dj01Bound !== '1') {
       addRowBtn.dataset.dj01Bound = '1';
@@ -653,8 +1032,40 @@
         persisted.extraRows = (currentTotal - 9) + 1;
         savePersisted();
         if (typeof djRender === 'function') djRender();
+        refreshOpenPdfPreview();
         const target = document.querySelector(`#djSheet1 [data-dj01-input="dj01-p1-r${currentTotal + 1}-institucion"]`);
         target?.focus({ preventScroll: true });
+      });
+    }
+
+    const removeRowBtn = root.querySelector('[data-dj01-remove-row]');
+    if (removeRowBtn && removeRowBtn.dataset.dj01Bound !== '1') {
+      removeRowBtn.dataset.dj01Bound = '1';
+      removeRowBtn.addEventListener('click', () => {
+        const snap = lastSnapshot || { page2: {}, rows: [] };
+        const layout = computePage1Layout(snap);
+        const minRows = Math.max(9, (snap.rows || []).length);
+        if (layout.totalRows <= minRows || layout.totalRows <= 9) return;
+        const lastRowNum = layout.totalRows;
+        const rowPrefix = `dj01-p1-r${lastRowNum}-`;
+        const hasCellData = (layout.cellValues[lastRowNum - 1] || []).some(v => String(v || '').trim() !== '');
+        const hasPersistedData = Object.entries(persisted.values).some(([k, v]) => k.startsWith(rowPrefix) && String(v || '').trim() !== '');
+        if ((hasCellData || hasPersistedData) && typeof window.confirm === 'function') {
+          const ok = window.confirm(`La fila N.º ${lastRowNum} contiene datos cargados. ¿Deseás eliminarla?`);
+          if (!ok) return;
+        }
+        for (const key of Object.keys(persisted.values)) {
+          if (key.startsWith(rowPrefix)) delete persisted.values[key];
+        }
+        for (const key of Object.keys(adminSplits)) {
+          if (key.startsWith(rowPrefix)) delete adminSplits[key];
+        }
+        persisted.extraRows = Math.max(0, (layout.totalRows - 9) - 1);
+        savePersisted();
+        if (typeof djRender === 'function') djRender();
+        refreshOpenPdfPreview();
+        const prevTarget = document.querySelector(`#djSheet1 [data-dj01-input="dj01-p1-r${lastRowNum - 1}-institucion"]`);
+        prevTarget?.focus({ preventScroll: true });
       });
     }
 
@@ -670,18 +1081,84 @@
         syncInputEdit(boxId, input.value, boxEl, root);
       });
 
-      if (boxId.startsWith('dj01-p1-')) {
-        input.addEventListener('keydown', event => {
-          if (event.key === 'Enter' && event.shiftKey) {
+      if (boxId === 'dj01-p2-fecha') {
+        const fechaBtn = boxEl.querySelector('[data-dj01-fecha-btn]');
+        const fechaPicker = boxEl.querySelector('[data-dj01-fecha-picker]');
+        if (fechaBtn && fechaPicker) {
+          fechaBtn.addEventListener('click', event => {
             event.preventDefault();
-            const m = /^dj01-p1-r(\d+)-(.+)$/.exec(boxId);
-            if (!m) return;
-            const nextId = `dj01-p1-r${Number(m[1]) + 1}-${m[2]}`;
-            const nextInput = root.querySelector(`[data-dj01-input="${CSS.escape(nextId)}"]`);
-            nextInput?.focus({ preventScroll: true });
+            event.stopPropagation();
+            if (typeof fechaPicker.showPicker === 'function') {
+              try {
+                fechaPicker.showPicker();
+                return;
+              } catch {}
+            }
+            fechaPicker.focus({ preventScroll: true });
+            fechaPicker.click();
+          });
+          fechaPicker.addEventListener('change', () => {
+            if (!fechaPicker.value) return;
+            applyFechaIso(fechaPicker.value, boxEl, root);
+            input.focus({ preventScroll: true });
+          });
+        }
+        input.addEventListener('blur', () => {
+          const iso = parseDateEsToIso(input.value);
+          const expected = formatDateEsFromIso(iso);
+          if (expected && input.value.trim() !== expected) {
+            applyFechaIso(iso, boxEl, root);
           }
         });
       }
+
+      const presentedToggle = boxId === 'dj01-p2-presentada' ? boxEl.querySelector('[data-dj01-presentada-toggle]') : null;
+      const presentedMenu = boxId === 'dj01-p2-presentada' ? boxEl.querySelector('[data-dj01-presentada-menu]') : null;
+      if (presentedToggle && presentedMenu) {
+        if (!docPresentadaBound) {
+          docPresentadaBound = true;
+          document.addEventListener('click', event => {
+            if (!event.target.closest?.('[data-dj01-box="dj01-p2-presentada"]')) closeAllPresentadaMenus();
+          });
+          document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeAllPresentadaMenus();
+          });
+        }
+        presentedToggle.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const willOpen = presentedMenu.hidden;
+          closeAllPresentadaMenus();
+          setPresentadaMenuOpen(boxEl, willOpen);
+        });
+        presentedMenu.querySelectorAll('[data-dj01-presentada-option]').forEach(optBtn => {
+          optBtn.addEventListener('click', event => {
+            event.preventDefault();
+            event.stopPropagation();
+            const nextName = optBtn.dataset.instName || '';
+            const instId = optBtn.dataset.dj01PresentadaOption || '';
+            if (nextName) applyPresentedAtValue(nextName, instId, boxEl, root);
+            setPresentadaMenuOpen(boxEl, false);
+            input.focus({ preventScroll: true });
+          });
+        });
+      }
+
+      input.addEventListener('keydown', event => {
+        if (event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) {
+          const arrowDir = ARROW_DIRS[event.key];
+          if (arrowDir) {
+            event.preventDefault();
+            event.stopPropagation();
+            findNeighborInput(root, boxEl, boxId, arrowDir)?.focus({ preventScroll: true });
+            return;
+          }
+          if (event.key === 'Enter' && boxId.startsWith('dj01-p1-')) {
+            event.preventDefault();
+            findNeighborInput(root, boxEl, boxId, 'down')?.focus({ preventScroll: true });
+          }
+        }
+      });
 
       if (def?.mnc && window.adcMnc?.bind) {
         const isMarked = persisted.mnc.includes(boxId);
@@ -741,8 +1218,8 @@
         </article>
         <article class="dj01-guided-card" data-dj01-guide="actividades">
           <div>
-            <h4>2. Actividades privadas (con MNC-01)</h4>
-            <p>Los 2 renglones de Actividades privadas cuentan con edición manual y botón <strong>X</strong> de MNC-01 (línea negra centrada de 0,5 mm / 70%).</p>
+            <h4>2. Actividades privadas (sin MNC-01)</h4>
+            <p>Los 2 renglones de Actividades privadas permanecen como cajas editables libres en Hoja 2, sin botón <strong>X</strong> de MNC-01.</p>
           </div>
           <div class="dj01-guided-actions">
             <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-act-0"]'>Ir al bloque</button>
@@ -818,7 +1295,7 @@
     const padTop = box.padTop || 1.0;
     const maxW = Math.max(4, box.w - padX * 2);
     const maxH = Math.max(6, box.h - padTop - 1.5);
-    let size = Math.min(box.baseSize || 9, maxH * 0.78);
+    let size = Math.max(minSize, Math.min(box.baseSize || 9, maxH * 0.78));
     if (box.multiline) {
       let lines = wrapTextLines(font, clean, size, maxW);
       while (size > minSize && (lines.length * (size * 1.15) > maxH || lines.some(l => font.widthOfTextAtSize(l, size) > maxW))) {
@@ -827,11 +1304,17 @@
       }
       const lineH = size * 1.15;
       const totalH = lines.length * lineH;
-      const startTop = box.top + padTop + Math.max(0, (box.h - padTop - totalH) / 2);
+      const startTop = box.id === 'dj01-p2-nombreizq'
+        ? Math.max(box.top, box.top + box.h - totalH - 1.5)
+        : box.top + padTop + Math.max(0, (box.h - padTop - totalH) / 2);
       lines.forEach((line, idx) => {
         if (!line) return;
         const w = font.widthOfTextAtSize(line, size);
-        const x = box.align === 'center' ? box.x + Math.max(padX, (box.w - w) / 2) : box.x + padX;
+        const x = box.align === 'center'
+          ? box.x + Math.max(padX, (box.w - w) / 2)
+          : box.align === 'right'
+            ? box.x + Math.max(padX, box.w - padX - w)
+            : box.x + padX;
         const y = PAGE_H - (startTop + (idx + 0.82) * lineH);
         page.drawText(line, { x, y, size, font, color: PDFLib.rgb(0.05, 0.05, 0.05) });
       });
@@ -841,7 +1324,11 @@
       size = Math.max(minSize, size - 0.25);
     }
     const w = font.widthOfTextAtSize(clean, size);
-    const x = box.align === 'center' ? box.x + Math.max(padX, (box.w - w) / 2) : box.x + padX;
+    const x = box.align === 'center'
+      ? box.x + Math.max(padX, (box.w - w) / 2)
+      : box.align === 'right'
+        ? box.x + Math.max(padX, box.w - padX - w)
+        : box.x + padX;
     const y = PAGE_H - (box.top + padTop / 2 + box.h / 2 + size * 0.34);
     page.drawText(clean, { x, y, size, font, color: PDFLib.rgb(0.05, 0.05, 0.05) });
   }
@@ -919,7 +1406,7 @@
         continue;
       }
       const pdfVal = box.showDash ? DASH_TEXT : box.value;
-      if (pdfVal) drawPdfCellText(targetPage, font, pdfVal, box);
+      if (pdfVal) drawPdfCellText(targetPage, font, pdfVal, box, box.minSize || 5.5);
     }
 
     if (layout.firstEmptyRow < layout.totalRows) {
@@ -932,6 +1419,27 @@
     }
 
     return pdf.save({ useObjectStreams: false });
+  }
+
+  async function renderPdfPreviewInto(previewBox) {
+    if (!previewBox) return;
+    const bytes = await buildPdf();
+    if (pdfPreviewUrl) URL.revokeObjectURL(pdfPreviewUrl);
+    pdfPreviewUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    previewBox.innerHTML = `<div class="dj01-pdf-preview-head"><strong>Vista preliminar · DJ-01 PDF completado (2 páginas)</strong><button type="button" class="alt" data-dj01-pdf-close>Cerrar vista</button></div><iframe class="dj01-pdf-preview-frame" title="Vista preliminar PDF de DJ-01" src="${pdfPreviewUrl}"></iframe>`;
+    previewBox.hidden = false;
+    previewBox.querySelector('[data-dj01-pdf-close]').onclick = () => {
+      previewBox.hidden = true;
+      previewBox.replaceChildren();
+    };
+  }
+
+  async function refreshOpenPdfPreview() {
+    const previewBox = document.getElementById('djPdfPreview');
+    if (!previewBox || previewBox.hidden) return;
+    try {
+      await renderPdfPreviewInto(previewBox);
+    } catch {}
   }
 
   function mountPdfActions(previewCol) {
@@ -948,15 +1456,7 @@
 
     wrap.querySelector('[data-dj01-pdf="preview"]').addEventListener('click', async () => {
       try {
-        const bytes = await buildPdf();
-        if (pdfPreviewUrl) URL.revokeObjectURL(pdfPreviewUrl);
-        pdfPreviewUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-        previewBox.innerHTML = `<div class="dj01-pdf-preview-head"><strong>Vista preliminar · DJ-01 PDF completado (2 páginas)</strong><button type="button" class="alt" data-dj01-pdf-close>Cerrar vista</button></div><iframe class="dj01-pdf-preview-frame" title="Vista preliminar PDF de DJ-01" src="${pdfPreviewUrl}"></iframe>`;
-        previewBox.hidden = false;
-        previewBox.querySelector('[data-dj01-pdf-close]').onclick = () => {
-          previewBox.hidden = true;
-          previewBox.replaceChildren();
-        };
+        await renderPdfPreviewInto(previewBox);
         previewBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } catch (err) {
         if (typeof djToast === 'function') djToast(`No se pudo generar el PDF: ${err.message}`);
@@ -1068,12 +1568,16 @@
     const p2Editor = document.getElementById('djP2Editor');
     p2Editor?.addEventListener('input', event => {
       const key = event.target?.dataset?.djp2;
-      if (key === 'lugar') delete persisted.values['dj01-p2-lugar'];
+      if (key === 'lugar') {
+        delete persisted.values['dj01-p2-lugar'];
+        savePersisted();
+      }
       if (key === 'fecha') {
         delete persisted.values['dj01-p2-fecha'];
         delete persisted.values['dj01-p2-diaizq'];
         delete persisted.values['dj01-p2-mesizq'];
         delete persisted.values['dj01-p2-anioizq'];
+        savePersisted();
       }
     }, true);
     p2Editor?.addEventListener('change', event => {
@@ -1083,9 +1587,115 @@
         delete persisted.values['dj01-p2-diaizq'];
         delete persisted.values['dj01-p2-mesizq'];
         delete persisted.values['dj01-p2-anioizq'];
+        savePersisted();
+      }
+    }, true);
+    document.addEventListener('change', event => {
+      if (event.target?.id === 'djPresentedAt') {
+        delete persisted.values['dj01-p2-presentada'];
+        const selOpt = event.target.selectedOptions?.[0];
+        syncLugarFromPresented(selOpt?.textContent || '', event.target.value, null);
+        savePersisted();
       }
     }, true);
   });
+
+  function currentPresentedAtText() {
+    const domInput = document.querySelector('#djSheet2 [data-dj01-input="dj01-p2-presentada"]');
+    if (domInput) return String(domInput.value || '').trim();
+    const box = computeBoxes(lastSnapshot || { page2: {}, rows: [] }).boxes.find(b => b.id === 'dj01-p2-presentada');
+    return String(box?.value || '').trim();
+  }
+
+  function confirmInstitutionBeforePrint() {
+    return new Promise(resolve => {
+      document.querySelector('[data-dj01-presentada-confirm]')?.remove();
+      const schools = profileInstitutions();
+      let current = currentPresentedAtText();
+      const matched = schools.find(s => s.name === current);
+
+      const backdrop = document.createElement('div');
+      backdrop.className = 'dj01-confirm-backdrop';
+      backdrop.setAttribute('data-dj01-presentada-confirm', '1');
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.setAttribute('aria-labelledby', 'dj01ConfirmTitle');
+
+      const card = document.createElement('section');
+      card.className = 'dj01-confirm-card';
+
+      const optionsHtml = schools.length
+        ? schools.map(s => `<option value="${escHtml(s.id)}" data-inst-name="${escHtml(s.name)}"${matched && matched.id === s.id ? ' selected' : ''}>${escHtml(s.name)}</option>`).join('')
+        : '<option value="" disabled>No hay escuelas cargadas en Mi perfil docente</option>';
+
+      card.innerHTML = `
+        <h3 id="dj01ConfirmTitle">Verificar institución antes de imprimir</h3>
+        <p class="dj01-confirm-copy">Comprobá si el campo <strong>«Presentada ante:»</strong> indica correctamente la institución donde vas a presentar esta DJ-01:</p>
+        <div class="dj01-confirm-value" data-dj01-confirm-value></div>
+        <label class="dj01-confirm-field">Opcional: cambiar por una escuela de Mi perfil docente
+          <select data-dj01-confirm-select>
+            <option value="">Mantener texto actual / elegir otra…</option>
+            ${optionsHtml}
+          </select>
+        </label>
+        <div class="dj01-confirm-actions">
+          <button type="button" data-dj01-confirm-action="accept">Sí, es correcta — Imprimir</button>
+          <button type="button" class="alt" data-dj01-confirm-action="edit">Corregir en la planilla</button>
+          <button type="button" class="alt" data-dj01-confirm-action="cancel">Cancelar</button>
+        </div>
+      `;
+
+      const valueBox = card.querySelector('[data-dj01-confirm-value]');
+      const syncValueBox = () => {
+        if (current) {
+          valueBox.classList.remove('is-empty');
+          valueBox.textContent = current;
+        } else {
+          valueBox.classList.add('is-empty');
+          valueBox.textContent = 'Sin institución especificada';
+        }
+      };
+      syncValueBox();
+
+      const selectEl = card.querySelector('[data-dj01-confirm-select]');
+      selectEl.addEventListener('change', () => {
+        const opt = selectEl.selectedOptions?.[0];
+        const nextName = opt?.dataset?.instName || '';
+        if (!nextName) return;
+        current = nextName;
+        applyPresentedAtValue(nextName, selectEl.value);
+        syncValueBox();
+      });
+
+      let settled = false;
+      const onKey = event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          finish(false);
+        }
+      };
+      const finish = (ok, focusBox = false) => {
+        if (settled) return;
+        settled = true;
+        document.removeEventListener('keydown', onKey, true);
+        backdrop.remove();
+        if (focusBox) flashTarget('#djSheet2 [data-dj01-box="dj01-p2-presentada"]');
+        resolve(ok);
+      };
+
+      card.querySelector('[data-dj01-confirm-action="accept"]').addEventListener('click', () => finish(true));
+      card.querySelector('[data-dj01-confirm-action="edit"]').addEventListener('click', () => finish(false, true));
+      card.querySelector('[data-dj01-confirm-action="cancel"]').addEventListener('click', () => finish(false));
+      backdrop.addEventListener('click', event => {
+        if (event.target === backdrop) finish(false);
+      });
+      document.addEventListener('keydown', onKey, true);
+
+      backdrop.append(card);
+      document.body.append(backdrop);
+      card.querySelector('[data-dj01-confirm-action="accept"]').focus({ preventScroll: true });
+    });
+  }
 
   window.adcDJ01Casilleros = Object.freeze({
     mode: 'A',
@@ -1096,6 +1706,7 @@
     renderSheetsHtml,
     hydrate,
     buildPdf,
+    confirmInstitutionBeforePrint,
     getBoxes: () => computeBoxes(lastSnapshot || { page2: {}, rows: [] }).boxes,
     getBox: id => computeBoxes(lastSnapshot || { page2: {}, rows: [] }).boxes.find(b => b.id === id) || null,
     getPage1Layout: () => computePage1Layout(lastSnapshot || { page2: {}, rows: [] }),

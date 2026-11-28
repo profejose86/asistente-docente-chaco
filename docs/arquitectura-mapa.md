@@ -259,13 +259,13 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/buscador.js` | 112 | 7 | `adcMBIT` |
 | `assets/js/tramites/busqueda-inteligente.js` | 56 | 3 | `adcMBITSearch` |
 | `assets/js/tramites/catalogo-datos.js` | 14 | 0 | `adcFormSearchMetadata` |
-| `assets/js/tramites/dj01-casilleros.js` | 1123 | 27 | `adcDJ01Casilleros` |
+| `assets/js/tramites/dj01-casilleros.js` | 1734 | 46 | `confirm`, `adcDJ01Casilleros` |
 | `assets/js/tramites/dj01-conflictos.js` | 146 | 9 |  |
 | `assets/js/tramites/dj01-distribucion.js` | 64 | 3 |  |
 | `assets/js/tramites/dj01-guia.js` | 122 | 6 |  |
 | `assets/js/tramites/dj01-traslados.js` | 71 | 6 |  |
 | `assets/js/tramites/dj01-zoom.js` | 31 | 3 |  |
-| `assets/js/tramites/dj01.js` | 419 | 55 |  |
+| `assets/js/tramites/dj01.js` | 420 | 55 |  |
 | `assets/js/tramites/dj02-base.js` | 188 | 24 |  |
 | `assets/js/tramites/dj02-formulario.js` | 52 | 3 | `dj02Preview` |
 | `assets/js/tramites/dj02-plantilla.js` | 48 | 7 |  |
@@ -299,7 +299,7 @@ Hojas de estilo en orden de carga:
 | `tests/cursos.test.cjs` | 32 | 0 |  |
 | `tests/descuento-seguro-pdf.test.cjs` | 85 | 0 | `testLines`, `testTexts`, `open`, `testPrint` |
 | `tests/dev-server.test.cjs` | 40 | 0 | `demo` |
-| `tests/dj01-casilleros.test.cjs` | 216 | 1 |  |
+| `tests/dj01-casilleros.test.cjs` | 445 | 1 | `testPrintCalls`, `print` |
 | `tests/dj01-vpi-maestro.test.cjs` | 262 | 1 |  |
 | `tests/dj02-vpi-prueba.test.cjs` | 149 | 1 | `tab` |
 | `tests/dl01-interfaz.test.cjs` | 188 | 0 | `open`, `dlPrintCalls`, `testOriginalReview` |
@@ -314,7 +314,7 @@ Hojas de estilo en orden de carga:
 | `tests/fecha-manual.test.cjs` | 76 | 0 |  |
 | `tests/form3-pdf.test.cjs` | 54 | 0 | `form3Lines` |
 | `tests/form6-pdf.test.cjs` | 54 | 0 | `form6Lines` |
-| `tests/formularios-oficiales.test.cjs` | 673 | 1 | `testPdfLines`, `testPdfBoxes`, `testPrintCalls`, `print`, `fixtureSaves`, `fixtureReview`, `startReview`, `fixtureResult`, `testDpLines`, `testDpOriginalOpen`, `testDpPrintCount`, `open` |
+| `tests/formularios-oficiales.test.cjs` | 675 | 1 | `testPdfLines`, `testPdfBoxes`, `testPrintCalls`, `print`, `fixtureSaves`, `fixtureReview`, `startReview`, `fixtureResult`, `testDpLines`, `testDpOriginalOpen`, `testDpPrintCount`, `open` |
 | `tests/geografia.test.cjs` | 60 | 0 |  |
 | `tests/incapacidad-pdf.test.cjs` | 373 | 0 | `incapacityDraws`, `savedIncapacityOpen`, `open`, `incapacityPrintRequested`, `adcPreparedPdfForms`, `originalIncapacityStore`, `adcUserStorage`, `incapacitySavingShown` |
 | `tests/ingreso.test.cjs` | 63 | 0 |  |

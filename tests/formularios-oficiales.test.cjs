@@ -428,6 +428,8 @@ test('Chrome verifica formularios, borradores, MNC, filas, validación y PDF',{
       assert.equal(await page.evaluate(()=>testPrintCalls),0);
       await page.evaluate(()=>{djPrint();});
       await page.getByRole('button',{name:'Continuar igual',exact:true}).click();
+      await page.waitForSelector('[data-dj01-presentada-confirm]');
+      await page.locator('[data-dj01-confirm-action="accept"]').click();
       await page.waitForFunction(()=>testPrintCalls===1);
       await page.evaluate(()=>{
         localStorage.setItem('adc_dj02_v1',JSON.stringify({fields:{Dni:$('dni').value},rows:[{articulo:'111',motivo:'Enfermedad',unidad:inst[0].name,desde:'2026-01-01',hasta:'2026-01-02'}]}));

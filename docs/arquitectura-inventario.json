@@ -927,8 +927,8 @@
     },
     {
       "file": "assets/css/tramites/dj01-casilleros.css",
-      "bytes": 7669,
-      "lines": 360,
+      "bytes": 17405,
+      "lines": 798,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2346,8 +2346,8 @@
     },
     {
       "file": "assets/js/tramites/dj01-casilleros.js",
-      "bytes": 55230,
-      "lines": 1123,
+      "bytes": 86232,
+      "lines": 1734,
       "generated": false,
       "functions": [
         "loadStore",
@@ -2356,29 +2356,49 @@
         "formatRowCol",
         "estimateLineCount",
         "computePage1Layout",
+        "formatLocalityName",
+        "formatLugarChaco",
+        "resolvePresentedLugar",
+        "syncLugarFromPresented",
+        "todayIsoDate",
+        "formatDateEsFromIso",
+        "parseDateEsToIso",
+        "computeNombreIzqBox",
         "page2BaseValue",
         "boxGeometryPt",
         "computeCellFontSize",
         "computeBoxes",
         "renderPage1Svg",
+        "profileInstitutions",
         "renderBoxHtml",
         "renderSheetsHtml",
         "refreshPage1Dynamic",
         "ensurePdfBytes",
         "ensurePdfBackgrounds",
         "syncInputEdit",
+        "setPresentadaMenuOpen",
+        "closeAllPresentadaMenus",
+        "applyPresentedAtValue",
+        "applyFechaIso",
+        "boxPctRect",
+        "findNeighborInput",
         "hydrate",
         "flashTarget",
         "mountGuidedCards",
         "wrapTextLines",
         "drawPdfCellText",
         "buildPdf",
+        "renderPdfPreviewInto",
+        "refreshOpenPdfPreview",
         "mountPdfActions",
         "splitBox",
         "updateBox",
-        "resetLayout"
+        "resetLayout",
+        "currentPresentedAtText",
+        "confirmInstitutionBeforePrint"
       ],
       "globals": [
+        "confirm",
         "adcDJ01Casilleros"
       ],
       "storageKeys": [
@@ -2464,8 +2484,8 @@
     },
     {
       "file": "assets/js/tramites/dj01.js",
-      "bytes": 451026,
-      "lines": 419,
+      "bytes": 451160,
+      "lines": 420,
       "generated": false,
       "functions": [
         "djUid",
@@ -3144,7 +3164,7 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 42723,
+      "bytes": 43480,
       "lines": 274,
       "generated": false,
       "functions": [],
@@ -3678,14 +3698,19 @@
     },
     {
       "file": "tests/dj01-casilleros.test.cjs",
-      "bytes": 12928,
-      "lines": 216,
+      "bytes": 29388,
+      "lines": 445,
       "generated": false,
       "functions": [
         "seedDJ01TwoRows"
       ],
-      "globals": [],
-      "storageKeys": []
+      "globals": [
+        "testPrintCalls",
+        "print"
+      ],
+      "storageKeys": [
+        "adc_dj01_casilleros_v1"
+      ]
     },
     {
       "file": "tests/dj01-vpi-maestro.test.cjs",
@@ -3892,8 +3917,8 @@
     },
     {
       "file": "tests/formularios-oficiales.test.cjs",
-      "bytes": 52921,
-      "lines": 673,
+      "bytes": 53064,
+      "lines": 675,
       "generated": false,
       "functions": [
         "fillRequired"

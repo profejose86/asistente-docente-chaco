@@ -414,5 +414,6 @@ function djReviewPending(){
 async function djPrint(){
  if(!djGuidedReview)djGuidedReview=adcGuidedValidation.create({root:$('dj'),collect:djReviewPending});
  if(!await djGuidedReview.review())return;
+ if(window.adcDJ01Casilleros?.confirmInstitutionBeforePrint&&!await window.adcDJ01Casilleros.confirmInstitutionBeforePrint())return;
  document.body.classList.add('dj-print-mode');window.print();setTimeout(()=>document.body.classList.remove('dj-print-mode'),1000)
 }
