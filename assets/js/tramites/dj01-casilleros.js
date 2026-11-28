@@ -4,6 +4,8 @@
   const PAGE_H = 612;
   const PDF_URL = 'assets/formularios/DJ-01.pdf';
   const STORAGE_KEY = 'adc_dj01_casilleros_v1';
+  const DASH_TEXT = '-------';
+  const DASH_COLS = new Set(['licencia', 'revista', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes']);
   const pdfModuleURL = new URL('../../vendor/pdfjs/pdf.min.mjs', document.currentScript.src);
   const workerURL = new URL('pdf.worker.min.mjs', pdfModuleURL).href;
 
@@ -56,7 +58,7 @@
     { key: 'cargo', label: 'Cargo en que se obtuvo la Jubilación', x: 232.10, w: 241.70 }
   ]);
 
-  // Nota: MNC-01 habilitado únicamente en Actividades privadas (N.º 129-130); Jubilación y Tabla sin MNC-01.
+  // MNC-01 habilitado únicamente en Actividades privadas (N.º 129-130); Jubilación y Tabla sin MNC-01.
   const P2_DEFS = Object.freeze([
     { id: 'dj01-p2-apellido', key: 'apellido', label: 'Apellido', page: 2, x: 579.31, top: 168.42, w: 272.15, h: 14, align: 'left', role: 'A', source: 'perfilApellidos' },
     { id: 'dj01-p2-nombre', key: 'nombre', label: 'Nombre', page: 2, x: 573.22, top: 191.22, w: 279.36, h: 14, align: 'left', role: 'A', source: 'perfilNombres' },
@@ -98,13 +100,6 @@
 
   const MNC_ALLOWED_IDS = new Set(P2_DEFS.filter(d => d.mnc).map(d => d.id));
 
-  const RED_CALLOUTS = Object.freeze([
-    { id: 1, title: '1 · Jubilación y Tabla (sin MNC-01)', x: 50, top: 47, w: 426, h: 149 },
-    { id: 2, title: '2 · Actividades privadas (con MNC-01)', x: 50, top: 212, w: 426, h: 55 },
-    { id: 3, title: '3 · Comprobante izq. (día / mes / año)', x: 52, top: 344, w: 390, h: 58 },
-    { id: 4, title: '4 · Lugar y Fecha (2 cajas)', x: 625, top: 406, w: 254, h: 30 }
-  ]);
-
   const ptToPctX = x => Number(((x / PAGE_W) * 100).toFixed(4));
   const ptToPctY = y => Number(((y / PAGE_H) * 100).toFixed(4));
   const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -112,16 +107,16 @@
   function loadStore() {
     try {
       const raw = (globalThis.adcUserStorage || localStorage).getItem(STORAGE_KEY);
-      if (!raw) return { values: {}, mnc: [], receiptMode: 'editable', showCallouts: true };
+      if (!raw) return { values: {}, mnc: [], receiptMode: 'editable', extraRows: 0 };
       const parsed = JSON.parse(raw);
       return {
         values: parsed?.values && typeof parsed.values === 'object' ? parsed.values : {},
         mnc: Array.isArray(parsed?.mnc) ? parsed.mnc.filter(id => MNC_ALLOWED_IDS.has(id)) : [],
         receiptMode: parsed?.receiptMode === 'excluded' ? 'excluded' : 'editable',
-        showCallouts: parsed?.showCallouts !== false
+        extraRows: Number.isInteger(parsed?.extraRows) && parsed.extraRows >= 0 ? parsed.extraRows : 0
       };
     } catch {
-      return { values: {}, mnc: [], receiptMode: 'editable', showCallouts: true };
+      return { values: {}, mnc: [], receiptMode: 'editable', extraRows: 0 };
     }
   }
 
@@ -153,7 +148,7 @@
         values: persisted.values,
         mnc: persisted.mnc,
         receiptMode: persisted.receiptMode,
-        showCallouts: persisted.showCallouts
+        extraRows: persisted.extraRows
       }));
     } catch {}
   }
@@ -216,7 +211,7 @@
 
   function computePage1Layout(snapshot) {
     const rows = snapshot?.rows || [];
-    const totalRows = Math.max(9, rows.length);
+    const totalRows = Math.max(9 + (persisted.extraRows || 0), rows.length);
     const cellValues = Array.from({ length: totalRows }, (_, r) => {
       const rowData = rows[r] || null;
       return P1_COLS.map(col => {
@@ -225,7 +220,7 @@
       });
     });
 
-    // 1. Evaluar autoajuste horizontal de columnas al contenido
+    // 1. Autoajuste horizontal de columnas al contenido
     let needsColAdjust = false;
     const desiredWidths = P1_COLS.map((col, c) => {
       let maxLineW = 0;
@@ -269,7 +264,7 @@
       colEdges.push(P1_BODY.right);
     }
 
-    // 2. Evaluar autoajuste vertical de filas manteniendo la leyenda y firma inferior fijas
+    // 2. Autoajuste vertical de filas manteniendo la leyenda y firma inferior fijas
     let needsRowHeightAdjust = totalRows > 9;
     const neededHeights = [];
     for (let r = 0; r < totalRows; r++) {
@@ -311,7 +306,7 @@
       });
     }
 
-    // 3. Calcular primera fila vacía considerando carga de Perfil y edición manual
+    // 3. Primera fila vacía considerando carga de Perfil y edición manual
     let lastOccupied = -1;
     for (let r = 0; r < totalRows; r++) {
       if (cellValues[r].some(v => String(v || '').trim() !== '')) {
@@ -386,6 +381,7 @@
 
     for (let r = 0; r < layout.totalRows; r++) {
       const rMeta = layout.rowMetas[r];
+      const rowOccupied = r < layout.firstEmptyRow;
       for (let c = 0; c < layout.colMetas.length; c++) {
         const col = layout.colMetas[c];
         const id = `dj01-p1-r${r + 1}-${col.key}`;
@@ -396,7 +392,8 @@
           continue;
         }
         const val = layout.cellValues[r][c];
-        const size = computeCellFontSize(val, col.w, rMeta.h, col.baseSize);
+        const showDash = Boolean(rowOccupied && DASH_COLS.has(col.key) && !String(val || '').trim());
+        const size = computeCellFontSize(showDash ? DASH_TEXT : val, col.w, rMeta.h, col.baseSize);
         list.push(boxGeometryPt({
           id,
           key: `p1.${r}.${col.key}`,
@@ -411,7 +408,8 @@
           baseSize: size,
           padTop: 2.5,
           role: 'A',
-          value: val
+          value: val,
+          showDash
         }));
       }
     }
@@ -489,12 +487,6 @@
     return `<svg class="dj01-pdf-svg" viewBox="0 0 ${PAGE_W} ${PAGE_H}" preserveAspectRatio="none" aria-hidden="true">${parts.join('')}</svg>`;
   }
 
-  function renderRedCalloutsHtml() {
-    return `<div class="dj01-red-callouts" aria-hidden="true">${RED_CALLOUTS.map(c =>
-      `<div class="dj01-red-callout" data-dj01-callout="${c.id}" style="left:${ptToPctX(c.x)}%;top:${ptToPctY(c.top)}%;width:${ptToPctX(c.w)}%;height:${ptToPctY(c.h)}%;"><span class="dj01-red-badge">${escHtml(c.title)}</span></div>`
-    ).join('')}</div>`;
-  }
-
   function renderBoxHtml(box) {
     const left = ptToPctX(box.x);
     const top = ptToPctY(box.top);
@@ -502,10 +494,12 @@
     const height = ptToPctY(box.h);
     const size = box.baseSize || 8.5;
     const align = box.align || 'left';
+    const dashAttrs = box.showDash ? ` data-dj01-dash="1" placeholder="${DASH_TEXT}"` : '';
     const inputHtml = box.multiline
-      ? `<textarea class="dj01-box-input" data-dj01-input="${escHtml(box.id)}" aria-label="${escHtml(box.label)}" style="font-size:${size}px;text-align:${align};"${box.marked ? ' data-dj01-mnc-marked="true" readonly' : ''}>${escHtml(box.value)}</textarea>`
-      : `<input class="dj01-box-input" type="text" data-dj01-input="${escHtml(box.id)}" aria-label="${escHtml(box.label)}" value="${escHtml(box.value)}" style="font-size:${size}px;text-align:${align};"${box.marked ? ' data-dj01-mnc-marked="true" readonly' : ''}>`;
-    return `<div class="adc-design-created adc-dj01-casilla" data-dj01-box="${escHtml(box.id)}" data-dj01-page="${box.page}" data-dj01-role="${box.role || 'A'}"${box.group ? ` data-dj01-group="${escHtml(box.group)}"` : ''}${box.receipt ? ' data-dj01-receipt="1"' : ''} style="left:${left}%;top:${top}%;width:${width}%;height:${height}%;">${inputHtml}<span class="dj01-box-print" style="font-size:${size}px;justify-content:${align === 'center' ? 'center' : 'flex-start'};text-align:${align};">${escHtml(box.marked ? '' : box.value)}</span></div>`;
+      ? `<textarea class="dj01-box-input" data-dj01-input="${escHtml(box.id)}" aria-label="${escHtml(box.label)}" style="font-size:${size}px;text-align:${align};"${dashAttrs}${box.marked ? ' data-dj01-mnc-marked="true" readonly' : ''}>${escHtml(box.value)}</textarea>`
+      : `<input class="dj01-box-input" type="text" data-dj01-input="${escHtml(box.id)}" aria-label="${escHtml(box.label)}" value="${escHtml(box.value)}" style="font-size:${size}px;text-align:${align};"${dashAttrs}${box.marked ? ' data-dj01-mnc-marked="true" readonly' : ''}>`;
+    const printVal = box.marked ? '' : (box.showDash ? DASH_TEXT : box.value);
+    return `<div class="adc-design-created adc-dj01-casilla" data-dj01-box="${escHtml(box.id)}" data-dj01-page="${box.page}" data-dj01-role="${box.role || 'A'}"${box.group ? ` data-dj01-group="${escHtml(box.group)}"` : ''}${box.receipt ? ' data-dj01-receipt="1"' : ''} style="left:${left}%;top:${top}%;width:${width}%;height:${height}%;">${inputHtml}<span class="dj01-box-print" style="font-size:${size}px;justify-content:${align === 'center' ? 'center' : 'flex-start'};text-align:${align};">${escHtml(printVal)}</span></div>`;
   }
 
   function renderSheetsHtml(snapshot) {
@@ -515,13 +509,13 @@
     const p2Boxes = boxes.filter(b => b.page === 2).map(renderBoxHtml).join('');
     const bg1 = pageBgCache[0] ? `<img class="dj01-pdf-bg" src="${pageBgCache[0]}" alt="" aria-label="Hoja 1 oficial DJ-01">` : '<img class="dj01-pdf-bg" data-dj01-bg="0" alt="" aria-label="Hoja 1 oficial DJ-01" hidden>';
     const bg2 = pageBgCache[1] ? `<img class="dj01-pdf-bg" src="${pageBgCache[1]}" alt="" aria-label="Hoja 2 oficial DJ-01">` : '<img class="dj01-pdf-bg" data-dj01-bg="1" alt="" aria-label="Hoja 2 oficial DJ-01" hidden>';
-    return `<div class="dj-sheet-label">Hoja 1 · Formulario oficial DJ-01 (${layout.totalRows > 9 ? `${layout.totalRows} filas compactadas` : '9 filas completas · autoajustables'})</div>
+    return `<div class="dj-sheet-label">Hoja 1 · Formulario oficial DJ-01 (${layout.totalRows} filas · autoajustables)</div>
       <div class="dj-sheet dj-sheet-one" id="djSheet1">
-        <div class="dj01-pdf-paper" data-dj01-paper="1">${bg1}${renderPage1Svg(layout)}<div class="dj01-casillas-layer" data-dj01-layer="1">${p1Boxes}</div></div>
+        <div class="dj01-pdf-paper" data-dj01-paper="1">${bg1}${renderPage1Svg(layout)}<div class="dj01-casillas-layer" data-dj01-layer="1">${p1Boxes}</div><button type="button" class="dj01-add-row-btn" data-dj01-add-row title="Agregar una fila más dentro de la misma planilla">+ Agregar una fila</button></div>
       </div>
       <div class="dj-sheet-label">Hoja 2 · Formulario oficial DJ-01</div>
       <div class="dj-sheet dj-sheet-two" id="djSheet2">
-        <div class="dj01-pdf-paper" data-dj01-paper="2">${bg2}<div class="dj01-casillas-layer" data-dj01-layer="2">${p2Boxes}</div>${renderRedCalloutsHtml()}</div>
+        <div class="dj01-pdf-paper" data-dj01-paper="2">${bg2}<div class="dj01-casillas-layer" data-dj01-layer="2">${p2Boxes}</div></div>
       </div>`;
   }
 
@@ -545,8 +539,20 @@
       el.style.height = `${ptToPctY(box.h)}%`;
       const input = el.querySelector('.dj01-box-input');
       const printSpan = el.querySelector('.dj01-box-print');
-      if (input) input.style.fontSize = `${box.baseSize}px`;
-      if (printSpan) printSpan.style.fontSize = `${box.baseSize}px`;
+      if (input) {
+        input.style.fontSize = `${box.baseSize}px`;
+        if (box.showDash) {
+          input.setAttribute('data-dj01-dash', '1');
+          input.setAttribute('placeholder', DASH_TEXT);
+        } else {
+          input.removeAttribute('data-dj01-dash');
+          input.removeAttribute('placeholder');
+        }
+      }
+      if (printSpan) {
+        printSpan.style.fontSize = `${box.baseSize}px`;
+        printSpan.textContent = box.showDash ? DASH_TEXT : box.value;
+      }
     }
   }
 
@@ -621,7 +627,19 @@
     if (!root) return;
     if (snapshot) lastSnapshot = snapshot;
     ensurePdfBackgrounds(root);
-    root.classList.toggle('dj01-hide-callouts', !persisted.showCallouts);
+
+    const addRowBtn = root.querySelector('[data-dj01-add-row]');
+    if (addRowBtn && addRowBtn.dataset.dj01Bound !== '1') {
+      addRowBtn.dataset.dj01Bound = '1';
+      addRowBtn.addEventListener('click', () => {
+        const currentTotal = computePage1Layout(lastSnapshot || { page2: {}, rows: [] }).totalRows;
+        persisted.extraRows = (currentTotal - 9) + 1;
+        savePersisted();
+        if (typeof djRender === 'function') djRender();
+        const target = document.querySelector(`#djSheet1 [data-dj01-input="dj01-p1-r${currentTotal + 1}-institucion"]`);
+        target?.focus({ preventScroll: true });
+      });
+    }
 
     root.querySelectorAll('.adc-dj01-casilla').forEach(boxEl => {
       if (boxEl.dataset.dj01Bound === '1') return;
@@ -634,6 +652,19 @@
       input.addEventListener('input', () => {
         syncInputEdit(boxId, input.value, boxEl, root);
       });
+
+      if (boxId.startsWith('dj01-p1-')) {
+        input.addEventListener('keydown', event => {
+          if (event.key === 'Enter' && event.shiftKey) {
+            event.preventDefault();
+            const m = /^dj01-p1-r(\d+)-(.+)$/.exec(boxId);
+            if (!m) return;
+            const nextId = `dj01-p1-r${Number(m[1]) + 1}-${m[2]}`;
+            const nextInput = root.querySelector(`[data-dj01-input="${CSS.escape(nextId)}"]`);
+            nextInput?.focus({ preventScroll: true });
+          }
+        });
+      }
 
       if (def?.mnc && window.adcMnc?.bind) {
         const isMarked = persisted.mnc.includes(boxId);
@@ -680,57 +711,47 @@
     panel.className = 'dj01-guided-cards';
     panel.setAttribute('aria-label', 'Tarjetas guiadas de los cambios CAS-01 en prueba A');
     panel.innerHTML = `
-      <div class="dj01-guided-head">
-        <h3>Tarjetas guiadas · Cambios en «prueba-a» (marcados en rojo en la planilla)</h3>
-        <label class="dj01-guided-toggle-red"><input type="checkbox" data-guide-callouts ${persisted.showCallouts ? 'checked' : ''}> Mostrar recuadros rojos en la planilla</label>
-      </div>
+      <h3>Tarjetas guiadas · Funciones de DJ-01</h3>
       <div class="dj01-guided-grid">
         <article class="dj01-guided-card" data-dj01-guide="jubilacion">
           <div>
-            <h4>Recuadro rojo 1 · Jubilación y Tabla Ley/Importe/Cargo (sin MNC-01)</h4>
-            <p>Casilleros editables del cuadro de Beneficio de Jubilación y sus 5 filas (Ley, Importe y Cargo) en la esquina superior izquierda de Hoja 2. Se quitaron los botones MNC-01 de este bloque.</p>
+            <h4>1. Jubilación y Tabla Ley/Importe/Cargo (sin MNC-01)</h4>
+            <p>Casilleros editables del cuadro de Beneficio de Jubilación y sus 5 filas (Ley, Importe y Cargo) en Hoja 2 izquierda, sin marcas MNC-01.</p>
           </div>
           <div class="dj01-guided-actions">
-            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-jub-beneficio"]'>Ir al recuadro rojo 1</button>
+            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-jub-beneficio"]'>Ir al bloque</button>
           </div>
         </article>
         <article class="dj01-guided-card" data-dj01-guide="actividades">
           <div>
-            <h4>Recuadro rojo 2 · Actividades privadas (con MNC-01)</h4>
-            <p>Los 2 renglones de Actividades privadas cuentan con edición manual y botón <strong>X</strong> de MNC-01 (traza línea negra centrada de 0,5 mm / 70% al tildar).</p>
+            <h4>2. Actividades privadas (con MNC-01)</h4>
+            <p>Los 2 renglones de Actividades privadas cuentan con edición manual y botón <strong>X</strong> de MNC-01 (línea negra centrada de 0,5 mm / 70%).</p>
           </div>
           <div class="dj01-guided-actions">
-            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-act-0"]'>Ir al recuadro rojo 2</button>
+            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-act-0"]'>Ir al bloque</button>
           </div>
         </article>
         <article class="dj01-guided-card" data-dj01-guide="comprobante">
           <div>
-            <h4>Recuadro rojo 3 · Comprobante izq. (día / mes / año, N.º 132–134)</h4>
+            <h4>3. Comprobante izq. (día / mes / año, N.º 132–134)</h4>
             <p>Sector de recepción de la institución (B). Por defecto queda <strong>editable sin autocompletado</strong> (solo toma fecha si tildás «Copiar fecha»). Podés probar excluirlo:</p>
           </div>
           <div class="dj01-guided-actions">
             <button type="button" class="alt" data-guide-receipt-toggle></button>
-            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-diaizq"]'>Ir al recuadro rojo 3</button>
+            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-diaizq"]'>Ir al comprobante</button>
           </div>
         </article>
         <article class="dj01-guided-card" data-dj01-guide="hoja1-lugarfecha">
           <div>
-            <h4>Recuadro rojo 4 · Lugar y Fecha (2 cajas) + Hoja 1 autoajustable</h4>
-            <p><strong>Hoja 1:</strong> columnas/filas autoajustables, texto centrado con espacio superior, diagonal desde el 1.er cuadro vacío hasta fin de Col. 11 (salta al editar y desaparece sin filas libres), y compactación &gt;9 filas con leyenda/firma fijas. <strong>Hoja 2:</strong> Lugar y Fecha en 2 cajas.</p>
+            <h4>4. Hoja 1 completa y Lugar/Fecha (2 cajas)</h4>
+            <p><strong>Hoja 1:</strong> columnas/filas autoajustables, texto centrado con espacio superior, rayas <code>-------</code> en celdas vacías (Licencia–Viernes), <code>Shift+Enter</code> baja de fila, botón <em>Agregar una fila</em> y diagonal Col. 1→Col. 11. <strong>Hoja 2:</strong> Lugar y Fecha en 2 cajas.</p>
           </div>
           <div class="dj01-guided-actions">
             <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p1-r1-institucion"]'>Ir a Hoja 1</button>
-            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-lugar"]'>Ir al recuadro rojo 4</button>
+            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-lugar"]'>Ir a Lugar y Fecha</button>
           </div>
         </article>
       </div>`;
-
-    const calloutsCheck = panel.querySelector('[data-guide-callouts]');
-    calloutsCheck.addEventListener('change', () => {
-      persisted.showCallouts = calloutsCheck.checked;
-      savePersisted();
-      document.getElementById('djPreview')?.classList.toggle('dj01-hide-callouts', !persisted.showCallouts);
-    });
 
     const toggleBtn = panel.querySelector('[data-guide-receipt-toggle]');
     const syncToggle = () => {
@@ -879,7 +900,8 @@
         window.adcMnc.drawPdf(targetPage, { x: box.x, y: box.top, width: box.w, height: box.h });
         continue;
       }
-      if (box.value) drawPdfCellText(targetPage, font, box.value, box);
+      const pdfVal = box.showDash ? DASH_TEXT : box.value;
+      if (pdfVal) drawPdfCellText(targetPage, font, pdfVal, box);
     }
 
     if (layout.firstEmptyRow < layout.totalRows) {
@@ -1052,7 +1074,7 @@
     PAGE_W,
     PAGE_H,
     PDF_URL,
-    RED_CALLOUTS,
+    DASH_TEXT,
     renderSheetsHtml,
     hydrate,
     buildPdf,
@@ -1072,6 +1094,7 @@
       mode: 'A',
       pageSize: { width: PAGE_W, height: PAGE_H },
       receiptMode: persisted.receiptMode,
+      extraRows: persisted.extraRows,
       boxes: computeBoxes(lastSnapshot || { page2: {}, rows: [] }).boxes.map(({ value, ...rest }) => rest),
       mnc: [...persisted.mnc]
     })

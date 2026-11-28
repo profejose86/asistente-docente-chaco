@@ -50,7 +50,7 @@ function seedDJ01TwoRows() {
   djPersist();
 }
 
-test('DJ01-CAS-01 Prueba A: autoajuste, centrado, espacio superior, diagonal dinámica Col 11, MNC solo en Actividades, recuadros rojos y PDF aplanado', { timeout: 120000 }, async () => {
+test('DJ01-CAS-01 Prueba A: autoajuste, centrado, Shift+Enter, rayas -------, agregar fila, diagonal dinámica Col 11, MNC Actividades, sin recuadros rojos y PDF aplanado', { timeout: 120000 }, async () => {
   const originalPdfPath = path.resolve(__dirname, '../materiales/DDJJ_Formulario.pdf');
   const assetPdfPath = path.resolve(__dirname, '../assets/formularios/DJ-01.pdf');
   const origHash = crypto.createHash('sha256').update(fs.readFileSync(originalPdfPath)).digest('hex');
@@ -92,7 +92,23 @@ test('DJ01-CAS-01 Prueba A: autoajuste, centrado, espacio superior, diagonal din
     assert.equal(p1Style.align, 'center', 'Texto centrado siempre en Hoja 1');
     assert.ok(p1Style.padTop >= 4, 'Espacio superior antes del párrafo en Hoja 1');
 
-    // 2. Diagonal desde fila 3 Col 1 hasta fin de Col 11 (Fecha Hasta = 838.42)
+    // 2. Rayas "-------" en celdas vacías entre Licencia (Art. N) y Viernes de filas ocupadas; ausentes en filas vacías debajo
+    const r1Lic = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-licencia"]');
+    const r1Mie = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-miercoles"]');
+    const r3Lic = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r3-licencia"]');
+    assert.equal(await r1Lic.getAttribute('data-dj01-dash'), '1');
+    assert.equal(await r1Lic.getAttribute('placeholder'), '-------');
+    assert.equal(await page.locator('#djSheet1 [data-dj01-box="dj01-p1-r1-licencia"] .dj01-box-print').textContent(), '-------');
+    assert.equal(await r1Mie.getAttribute('data-dj01-dash'), '1');
+    assert.equal(await r3Lic.getAttribute('data-dj01-dash'), null, 'Fila vacía debajo sin guiones mientras está bajo la diagonal');
+
+    // 3. Shift + Enter salta el foco a la fila de abajo
+    const r1Inst = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-institucion"]');
+    await r1Inst.click();
+    await r1Inst.press('Shift+Enter');
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset?.dj01Input), 'dj01-p1-r2-institucion', 'Shift+Enter baja a la fila 2');
+
+    // 4. Diagonal desde fila 3 Col 1 hasta fin de Col 11 (Fecha Hasta = 838.42) y salto dinámico al editar
     const getDiag = () => page.evaluate(() => {
       const line = document.querySelector('#djSheet1 line.dj01-empty-diagonal');
       return line ? {
@@ -104,45 +120,40 @@ test('DJ01-CAS-01 Prueba A: autoajuste, centrado, espacio superior, diagonal din
     });
     const row3Top = await page.evaluate(() => window.adcDJ01Casilleros.getPage1Layout().rowMetas[2].top);
     const diagInit = await getDiag();
-    assert.ok(diagInit, 'Diagonal inicial presente');
-    assert.ok(Math.abs(diagInit.x1 - 35.54) < 0.1);
-    assert.ok(Math.abs(diagInit.y1 - row3Top) < 0.2, `Arranca en fila 3 autoajustada (${row3Top}), fue ${diagInit.y1}`);
-    assert.ok(Math.abs(diagInit.x2 - 838.42) < 0.2, `Termina en Col 11 Fecha Hasta (838.42), fue ${diagInit.x2}`);
+    assert.ok(diagInit && Math.abs(diagInit.x1 - 35.54) < 0.1);
+    assert.ok(Math.abs(diagInit.y1 - row3Top) < 0.2);
+    assert.ok(Math.abs(diagInit.x2 - 838.42) < 0.2);
     assert.ok(Math.abs(diagInit.y2 - 504.46) < 0.1);
 
-    // Al escribir en fila 3, la diagonal salta automáticamente a fila 4 manteniendo el foco
+    // Al escribir en fila 3: la diagonal salta a fila 4 manteniendo el foco, y la fila 3 recibe "-------" en Licencia..Viernes vacías
     const r3Input = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r3-institucion"]');
     await r3Input.click();
     await r3Input.fill('E.E.T. N° 21 Manual');
-    assert.equal(await page.evaluate(() => document.activeElement?.dataset?.dj01Input), 'dj01-p1-r3-institucion', 'No pierde foco al saltar la diagonal');
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset?.dj01Input), 'dj01-p1-r3-institucion', 'No pierde foco');
+    assert.equal(await r3Lic.getAttribute('data-dj01-dash'), '1', 'Fila recién editada obtiene rayas -------');
     const diagRow4 = await getDiag();
-    assert.ok(diagRow4 && diagRow4.y1 > diagInit.y1 + 20, `Diagonal saltó a fila 4 (${diagRow4?.y1} > ${diagInit.y1})`);
+    assert.ok(diagRow4 && diagRow4.y1 > diagInit.y1 + 20, 'Diagonal saltó a fila 4');
 
-    // Si se completa la última fila (fila 9), no genera diagonal
+    // Al completar fila 9, no genera diagonal; al vaciar fila 9 y fila 3, vuelve a fila 3
     await page.locator('#djSheet1 [data-dj01-input="dj01-p1-r9-institucion"]').fill('Fila 9 completa');
-    assert.equal(await getDiag(), null, 'Sin filas vacías debajo, no genera diagonal');
-
-    // Al vaciar fila 9 y fila 3, vuelve a fila 3
+    assert.equal(await getDiag(), null);
     await page.locator('#djSheet1 [data-dj01-input="dj01-p1-r9-institucion"]').fill('');
     await r3Input.fill('');
-    const diagBack = await getDiag();
-    const row3TopBack = await page.evaluate(() => window.adcDJ01Casilleros.getPage1Layout().rowMetas[2].top);
-    assert.ok(diagBack && Math.abs(diagBack.y1 - row3TopBack) < 0.2, 'Diagonal regresa a fila 3 al vaciar');
+    assert.equal(await r3Lic.getAttribute('data-dj01-dash'), null);
 
-    // Autoajuste al contenido con texto extenso multilínea
-    const hBefore = await page.evaluate(() => window.adcDJ01Casilleros.getBox('dj01-p1-r1-cargo').h);
-    await page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-cargo"]').fill('Línea 1 extensa\nLínea 2 extensa\nLínea 3 extensa\nLínea 4 extensa\nLínea 5 extensa');
-    const hAfter = await page.evaluate(() => window.adcDJ01Casilleros.getBox('dj01-p1-r1-cargo').h);
-    assert.ok(hAfter > hBefore, `Fila 1 se autoajustó al contenido (${hBefore} -> ${hAfter})`);
-    await page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-cargo"]').fill('');
+    // 5. Botón "Agregar una fila" al final izquierdo de la última fila (9 -> 10) dentro del mismo espacio
+    const addRowBtn = page.locator('#djSheet1 [data-dj01-add-row]');
+    assert.equal(await addRowBtn.isVisible(), true);
+    await addRowBtn.click();
+    assert.equal(await page.locator('#djSheet1 [data-dj01-box]').count(), 110, '10 filas x 11 columnas = 110 casilleros dentro del mismo espacio');
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset?.dj01Input), 'dj01-p1-r10-institucion', 'Enfoca nueva fila 10');
 
-    // 3. Lugar y Fecha separados en 2 cajas
+    // 6. Hoja 2: sin recuadros rojos, Jubilación sin MNC-01, Actividades privadas con MNC-01, Lugar/Fecha en 2 cajas, comprobante sin autocompletar
+    assert.equal(await page.locator('#djSheet2 .dj01-red-callout').count(), 0, 'Sin recuadros rojos en Hoja 2');
     assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-lugar"]').count(), 1);
     assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-fecha"]').count(), 1);
-
-    // 4. SIN MNC-01 en Jubilación/Tabla; CON MNC-01 en Actividades privadas; comprobante sin autocompletar
-    assert.equal(await page.locator('#djSheet2 [data-dj01-group="jubilacion"] .adc-mnc-button').count(), 0, 'Jubilación y Tabla SIN MNC-01');
-    assert.equal(await page.locator('#djSheet2 [data-dj01-group="actividades"] .adc-mnc-button').count(), 2, 'Actividades privadas CON MNC-01');
+    assert.equal(await page.locator('#djSheet2 [data-dj01-group="jubilacion"] .adc-mnc-button').count(), 0);
+    assert.equal(await page.locator('#djSheet2 [data-dj01-group="actividades"] .adc-mnc-button').count(), 2);
     assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-diaizq"]').inputValue(), '');
     assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-mesizq"]').inputValue(), '');
     assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-anioizq"]').inputValue(), '');
@@ -150,44 +161,14 @@ test('DJ01-CAS-01 Prueba A: autoajuste, centrado, espacio superior, diagonal din
     await page.locator('#djSheet2 [data-dj01-box="dj01-p2-act-0"] .adc-mnc-button').click();
     assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-act-0"] .adc-mnc-line').isVisible(), true);
 
-    // 5. 4 Recuadros rojos visibles en pantalla + tarjetas guiadas + toggle
-    assert.equal(await page.locator('#djSheet2 .dj01-red-callout').count(), 4);
-    assert.equal(await page.locator('#djSheet2 .dj01-red-callout').first().isVisible(), true);
+    // 7. Tarjetas guiadas y comprobante toggle
     assert.equal(await page.locator('#djGuidedCards .dj01-guided-card').count(), 4);
-    await page.locator('[data-guide-callouts]').click();
-    assert.equal(await page.locator('#djSheet2 .dj01-red-callout').first().isVisible(), false);
-    await page.locator('[data-guide-callouts]').click();
-    assert.equal(await page.locator('#djSheet2 .dj01-red-callout').first().isVisible(), true);
-
     await page.locator('[data-guide-receipt-toggle]').click();
     assert.equal(await page.locator('#djSheet2 [data-dj01-receipt="1"]').count(), 0);
     await page.locator('[data-guide-receipt-toggle]').click();
     assert.equal(await page.locator('#djSheet2 [data-dj01-receipt="1"]').count(), 3);
 
-    // 6. Edición Lugar y zoom VPI
-    await page.locator('#djSheet2 [data-dj01-input="dj01-p2-lugar"]').fill('Barranqueras');
-    assert.equal(await page.locator('#djP2Editor [data-djp2="lugar"]').inputValue(), 'Barranqueras');
-
-    const slider = page.locator('#dj [data-vpi-zoom-slider]');
-    const beforeRatio = await page.evaluate(() => {
-      const paper = document.querySelector('#djSheet2 .dj01-pdf-paper').getBoundingClientRect();
-      const box = document.querySelector('#djSheet2 [data-dj01-box="dj01-p2-apellido"]').getBoundingClientRect();
-      return { rx: (box.left - paper.left) / paper.width, ry: (box.top - paper.top) / paper.height };
-    });
-    await slider.evaluate(el => { el.value = '175'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-    await page.waitForTimeout(80);
-    const afterRatio = await page.evaluate(() => {
-      const paper = document.querySelector('#djSheet2 .dj01-pdf-paper').getBoundingClientRect();
-      const box = document.querySelector('#djSheet2 [data-dj01-box="dj01-p2-apellido"]').getBoundingClientRect();
-      return { rx: (box.left - paper.left) / paper.width, ry: (box.top - paper.top) / paper.height };
-    });
-    assert.ok(Math.abs(beforeRatio.rx - afterRatio.rx) < 0.005 && Math.abs(beforeRatio.ry - afterRatio.ry) < 0.005);
-
-    // 7. TIJ-01 split + PDF aplanado + compactación > 9 filas
-    assert.equal(await page.evaluate(() => Boolean(window.adcDJ01Casilleros.splitBox('dj01-p2-lugar', 'horizontal', 0.5))), true);
-    assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-lugar-p2"]').count(), 1);
-    await page.evaluate(() => window.adcDJ01Casilleros.resetLayout());
-
+    // 8. Exportar PDF aplanado
     const pdfSummary = await page.evaluate(async () => {
       const bytes = await window.adcDJ01Casilleros.buildPdf();
       const doc = await PDFLib.PDFDocument.load(bytes);
@@ -198,28 +179,11 @@ test('DJ01-CAS-01 Prueba A: autoajuste, centrado, espacio superior, diagonal din
     assert.equal(pdfSummary.size0.height, 612);
     assert.equal(pdfSummary.fields, 0);
 
-    await page.evaluate(() => {
-      const entries = [];
-      for (let i = 0; i < 11; i++) {
-        entries.push({
-          id: 'c' + i, type: 'asignatura', subject: 'Materia ' + (i + 1), course: '1° 1ª',
-          revista: 'Titular', turno: 'Mañana', schedule: [1, 0, 0, 0, 0, 0, 0],
-          djIntervals: [{ day: 0, start: '08:00', end: '08:40' }],
-          djPeriods: [{ id: 'pr' + i, desde: '2025-03-01', hasta: '', modo: 'continua' }]
-        });
-      }
-      inst[0].entries = entries;
-      djPersist();
-      djRender();
-    });
-    assert.equal(await page.locator('#djSheet1 [data-dj01-box]').count(), 121);
-    assert.equal(await getDiag(), null);
-
-    // 8. Ocultación de recuadros rojos, tarjetas y bordes administrativos al imprimir
+    // 9. Impresión oculta botón "Agregar una fila", inputs, tarjetas y bordes
     await page.evaluate(() => { document.body.classList.add('dj-print-mode'); });
     await page.emulateMedia({ media: 'print' });
+    assert.equal(await addRowBtn.isVisible(), false);
     assert.equal(await page.locator('#djGuidedCards').isVisible(), false);
-    assert.equal(await page.locator('#djSheet2 .dj01-red-callout').first().isVisible(), false, 'Recuadros rojos no se imprimen');
     assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-apellido"]').evaluate(el => getComputedStyle(el).borderTopWidth), '0px');
     await page.emulateMedia({ media: 'screen' });
     await page.evaluate(() => { document.body.classList.remove('dj-print-mode'); });

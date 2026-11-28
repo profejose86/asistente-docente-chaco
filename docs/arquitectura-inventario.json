@@ -927,8 +927,8 @@
     },
     {
       "file": "assets/css/tramites/dj01-casilleros.css",
-      "bytes": 7090,
-      "lines": 352,
+      "bytes": 6521,
+      "lines": 321,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2346,8 +2346,8 @@
     },
     {
       "file": "assets/js/tramites/dj01-casilleros.js",
-      "bytes": 52222,
-      "lines": 1080,
+      "bytes": 52817,
+      "lines": 1103,
       "generated": false,
       "functions": [
         "loadStore",
@@ -2361,7 +2361,6 @@
         "computeCellFontSize",
         "computeBoxes",
         "renderPage1Svg",
-        "renderRedCalloutsHtml",
         "renderBoxHtml",
         "renderSheetsHtml",
         "refreshPage1Dynamic",
@@ -3679,8 +3678,8 @@
     },
     {
       "file": "tests/dj01-casilleros.test.cjs",
-      "bytes": 13024,
-      "lines": 233,
+      "bytes": 11022,
+      "lines": 197,
       "generated": false,
       "functions": [
         "seedDJ01TwoRows"
