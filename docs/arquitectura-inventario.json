@@ -927,8 +927,8 @@
     },
     {
       "file": "assets/css/tramites/dj01-casilleros.css",
-      "bytes": 5548,
-      "lines": 272,
+      "bytes": 7090,
+      "lines": 352,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1938,7 +1938,7 @@
     },
     {
       "file": "assets/js/motor01/vpi-motor.js",
-      "bytes": 41469,
+      "bytes": 42467,
       "lines": 999,
       "generated": false,
       "functions": [
@@ -2346,20 +2346,25 @@
     },
     {
       "file": "assets/js/tramites/dj01-casilleros.js",
-      "bytes": 39458,
-      "lines": 828,
+      "bytes": 52222,
+      "lines": 1080,
       "generated": false,
       "functions": [
         "loadStore",
+        "textWidthPt",
         "savePersisted",
         "formatRowCol",
+        "estimateLineCount",
+        "computePage1Layout",
         "page2BaseValue",
-        "buildPage1Rows",
         "boxGeometryPt",
+        "computeCellFontSize",
         "computeBoxes",
         "renderPage1Svg",
+        "renderRedCalloutsHtml",
         "renderBoxHtml",
         "renderSheetsHtml",
+        "refreshPage1Dynamic",
         "ensurePdfBytes",
         "ensurePdfBackgrounds",
         "syncInputEdit",
@@ -3674,8 +3679,8 @@
     },
     {
       "file": "tests/dj01-casilleros.test.cjs",
-      "bytes": 11249,
-      "lines": 210,
+      "bytes": 13024,
+      "lines": 233,
       "generated": false,
       "functions": [
         "seedDJ01TwoRows"

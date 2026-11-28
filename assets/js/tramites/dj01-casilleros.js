@@ -1,4 +1,4 @@
-/* CAS-01 · DJ-01 sobre PDF oficial intacto (Rama prueba-a / Opción A) */
+/* CAS-01 · DJ-01 sobre PDF oficial intacto (Rama prueba-a) */
 (() => {
   const PAGE_W = 1008;
   const PAGE_H = 612;
@@ -21,24 +21,26 @@
   ]);
   const P1_BODY = Object.freeze({
     x: 35.54,
+    headerTop: 104.78,
+    subHeaderTop: 116.06,
     top: 128.44,
     right: 987.36,
     bottom: 504.46,
-    fridayRight: 735.58,
+    gap: 0.5,
     colEdges: [35.54, 191.80, 353.95, 389.35, 438.91, 495.45, 552.09, 615.81, 679.44, 736.08, 789.36, 838.92, 987.36]
   });
   const P1_COLS = Object.freeze([
-    { key: 'institucion', label: 'Unidad Educativa u Oficina', x: 35.54, w: 155.76, align: 'left', multiline: true, baseSize: 8 },
-    { key: 'cargo', label: 'Cargo u Horas Cátedra', x: 191.80, w: 161.65, align: 'left', multiline: true, baseSize: 8 },
-    { key: 'licencia', label: 'Licencia (Art. N)', x: 353.95, w: 34.90, align: 'center', multiline: false, baseSize: 8 },
-    { key: 'revista', label: 'Situación de Revista', x: 389.35, w: 49.06, align: 'center', multiline: false, baseSize: 8 },
-    { key: 'lunes', label: 'Horario Lunes', x: 438.91, w: 56.04, align: 'center', multiline: true, baseSize: 7.5 },
-    { key: 'martes', label: 'Horario Martes', x: 495.45, w: 56.14, align: 'center', multiline: true, baseSize: 7.5 },
-    { key: 'miercoles', label: 'Horario Miércoles', x: 552.09, w: 63.22, align: 'center', multiline: true, baseSize: 7.5 },
-    { key: 'jueves', label: 'Horario Jueves', x: 615.81, w: 63.13, align: 'center', multiline: true, baseSize: 7.5 },
-    { key: 'viernes', label: 'Horario Viernes', x: 679.44, w: 56.14, align: 'center', multiline: true, baseSize: 7.5 },
-    { key: 'desde', label: 'Fecha Desde', x: 736.08, w: 52.78, align: 'center', multiline: false, baseSize: 7.5 },
-    { key: 'hasta', label: 'Fecha Hasta', x: 789.36, w: 49.06, align: 'center', multiline: true, baseSize: 7.5 }
+    { key: 'institucion', label: 'Unidad Educativa u Oficina', x: 35.54, w: 155.76, minW: 90, maxW: 240, align: 'center', multiline: true, baseSize: 8 },
+    { key: 'cargo', label: 'Cargo u Horas Cátedra', x: 191.80, w: 161.65, minW: 95, maxW: 245, align: 'center', multiline: true, baseSize: 8 },
+    { key: 'licencia', label: 'Licencia (Art. N)', x: 353.95, w: 34.90, minW: 32, maxW: 72, align: 'center', multiline: false, baseSize: 8 },
+    { key: 'revista', label: 'Situación de Revista', x: 389.35, w: 49.06, minW: 42, maxW: 85, align: 'center', multiline: false, baseSize: 8 },
+    { key: 'lunes', label: 'Lunes', x: 438.91, w: 56.04, minW: 44, maxW: 92, align: 'center', multiline: true, baseSize: 7.5 },
+    { key: 'martes', label: 'Martes', x: 495.45, w: 56.14, minW: 44, maxW: 92, align: 'center', multiline: true, baseSize: 7.5 },
+    { key: 'miercoles', label: 'Miércoles', x: 552.09, w: 63.22, minW: 46, maxW: 95, align: 'center', multiline: true, baseSize: 7.5 },
+    { key: 'jueves', label: 'Jueves', x: 615.81, w: 63.13, minW: 46, maxW: 95, align: 'center', multiline: true, baseSize: 7.5 },
+    { key: 'viernes', label: 'Viernes', x: 679.44, w: 56.14, minW: 44, maxW: 92, align: 'center', multiline: true, baseSize: 7.5 },
+    { key: 'desde', label: 'Fecha Desde', x: 736.08, w: 52.78, minW: 46, maxW: 75, align: 'center', multiline: false, baseSize: 7.5 },
+    { key: 'hasta', label: 'Fecha Hasta', x: 789.36, w: 49.06, minW: 44, maxW: 75, align: 'center', multiline: true, baseSize: 7.5 }
   ]);
 
   const JUB_ROWS = Object.freeze([
@@ -54,6 +56,7 @@
     { key: 'cargo', label: 'Cargo en que se obtuvo la Jubilación', x: 232.10, w: 241.70 }
   ]);
 
+  // Nota: MNC-01 habilitado únicamente en Actividades privadas (N.º 129-130); Jubilación y Tabla sin MNC-01.
   const P2_DEFS = Object.freeze([
     { id: 'dj01-p2-apellido', key: 'apellido', label: 'Apellido', page: 2, x: 579.31, top: 168.42, w: 272.15, h: 14, align: 'left', role: 'A', source: 'perfilApellidos' },
     { id: 'dj01-p2-nombre', key: 'nombre', label: 'Nombre', page: 2, x: 573.22, top: 191.22, w: 279.36, h: 14, align: 'left', role: 'A', source: 'perfilNombres' },
@@ -69,7 +72,7 @@
     { id: 'dj01-p2-presentada', key: 'presentada', label: 'Presentada ante', page: 2, x: 639.79, top: 363.83, w: 215.46, h: 14, align: 'left', role: 'A', source: 'djPresentedAt' },
     { id: 'dj01-p2-lugar', key: 'lugar', label: 'Lugar de declaración', page: 2, x: 629.71, top: 409.91, w: 100.00, h: 14, align: 'center', role: 'A', source: 'djP2.lugar' },
     { id: 'dj01-p2-fecha', key: 'fecha', label: 'Fecha de declaración', page: 2, x: 738.00, top: 409.91, w: 137.27, h: 14, align: 'center', role: 'A', source: 'djP2.fecha' },
-    { id: 'dj01-p2-jub-beneficio', key: 'jubilacionBeneficio', label: 'Beneficio de Jubilación, Pensión o Retiro', page: 2, x: 54.80, top: 65.50, w: 417.00, h: 48.00, align: 'left', multiline: true, mnc: true, role: 'A', group: 'jubilacion' },
+    { id: 'dj01-p2-jub-beneficio', key: 'jubilacionBeneficio', label: 'Beneficio de Jubilación, Pensión o Retiro', page: 2, x: 54.80, top: 65.50, w: 417.00, h: 48.00, align: 'left', multiline: true, mnc: false, role: 'A', group: 'jubilacion' },
     ...JUB_ROWS.flatMap((row, r) => JUB_COLS.map(col => ({
       id: `dj01-p2-jub-${r}-${col.key}`,
       key: `jubilacion.${r}.${col.key}`,
@@ -80,7 +83,7 @@
       w: col.w,
       h: row.h,
       align: 'left',
-      mnc: true,
+      mnc: false,
       role: 'A',
       group: 'jubilacion',
       baseSize: row.h < 12 ? 7.5 : 9
@@ -93,6 +96,15 @@
     { id: 'dj01-p2-anioizq', key: 'anioizq', label: 'Comprobante · Año', page: 2, x: 188.29, top: 383.63, w: 71.03, h: 14, align: 'center', role: 'B', receipt: true }
   ]);
 
+  const MNC_ALLOWED_IDS = new Set(P2_DEFS.filter(d => d.mnc).map(d => d.id));
+
+  const RED_CALLOUTS = Object.freeze([
+    { id: 1, title: '1 · Jubilación y Tabla (sin MNC-01)', x: 50, top: 47, w: 426, h: 149 },
+    { id: 2, title: '2 · Actividades privadas (con MNC-01)', x: 50, top: 212, w: 426, h: 55 },
+    { id: 3, title: '3 · Comprobante izq. (día / mes / año)', x: 52, top: 344, w: 390, h: 58 },
+    { id: 4, title: '4 · Lugar y Fecha (2 cajas)', x: 625, top: 406, w: 254, h: 30 }
+  ]);
+
   const ptToPctX = x => Number(((x / PAGE_W) * 100).toFixed(4));
   const ptToPctY = y => Number(((y / PAGE_H) * 100).toFixed(4));
   const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -100,20 +112,20 @@
   function loadStore() {
     try {
       const raw = (globalThis.adcUserStorage || localStorage).getItem(STORAGE_KEY);
-      if (!raw) return { values: {}, mnc: [], receiptMode: 'editable' };
+      if (!raw) return { values: {}, mnc: [], receiptMode: 'editable', showCallouts: true };
       const parsed = JSON.parse(raw);
       return {
         values: parsed?.values && typeof parsed.values === 'object' ? parsed.values : {},
-        mnc: Array.isArray(parsed?.mnc) ? parsed.mnc : [],
-        receiptMode: parsed?.receiptMode === 'excluded' ? 'excluded' : 'editable'
+        mnc: Array.isArray(parsed?.mnc) ? parsed.mnc.filter(id => MNC_ALLOWED_IDS.has(id)) : [],
+        receiptMode: parsed?.receiptMode === 'excluded' ? 'excluded' : 'editable',
+        showCallouts: parsed?.showCallouts !== false
       };
     } catch {
-      return { values: {}, mnc: [], receiptMode: 'editable' };
+      return { values: {}, mnc: [], receiptMode: 'editable', showCallouts: true };
     }
   }
 
   let persisted = loadStore();
-  // Ajustes administrativos de geometría/splits permanecen en memoria sin auto-guardado (CAS-01 regla 10)
   let adminOverrides = {};
   let adminSplits = {};
   let lastSnapshot = null;
@@ -121,13 +133,27 @@
   let pdfBgPromise = null;
   const pageBgCache = [null, null];
   let pdfPreviewUrl = null;
+  let measureCtx = null;
+
+  function textWidthPt(text, size = 8) {
+    if (!measureCtx && typeof document !== 'undefined') {
+      const c = document.createElement('canvas');
+      measureCtx = c.getContext('2d');
+    }
+    if (measureCtx) {
+      measureCtx.font = `600 ${size}px Arial, Helvetica, sans-serif`;
+      return measureCtx.measureText(String(text || '')).width;
+    }
+    return String(text || '').length * size * 0.56;
+  }
 
   function savePersisted() {
     try {
       (globalThis.adcUserStorage || localStorage).setItem(STORAGE_KEY, JSON.stringify({
         values: persisted.values,
         mnc: persisted.mnc,
-        receiptMode: persisted.receiptMode
+        receiptMode: persisted.receiptMode,
+        showCallouts: persisted.showCallouts
       }));
     } catch {}
   }
@@ -161,9 +187,155 @@
     return '';
   }
 
+  function estimateLineCount(text, maxWidth, fontSize) {
+    const clean = String(text || '').trim();
+    if (!clean) return 1;
+    let lines = 0;
+    const usableW = Math.max(12, maxWidth - 6);
+    for (const para of clean.split(/\r?\n/)) {
+      const words = para.split(/\s+/).filter(Boolean);
+      if (!words.length) {
+        lines++;
+        continue;
+      }
+      let cur = '';
+      let paraLines = 1;
+      for (const word of words) {
+        const next = cur ? `${cur} ${word}` : word;
+        if (cur && textWidthPt(next, fontSize) > usableW) {
+          paraLines++;
+          cur = word;
+        } else {
+          cur = next;
+        }
+      }
+      lines += paraLines;
+    }
+    return Math.max(1, lines);
+  }
+
+  function computePage1Layout(snapshot) {
+    const rows = snapshot?.rows || [];
+    const totalRows = Math.max(9, rows.length);
+    const cellValues = Array.from({ length: totalRows }, (_, r) => {
+      const rowData = rows[r] || null;
+      return P1_COLS.map(col => {
+        const id = `dj01-p1-r${r + 1}-${col.key}`;
+        return Object.hasOwn(persisted.values, id) ? persisted.values[id] : formatRowCol(rowData, col.key);
+      });
+    });
+
+    // 1. Evaluar autoajuste horizontal de columnas al contenido
+    let needsColAdjust = false;
+    const desiredWidths = P1_COLS.map((col, c) => {
+      let maxLineW = 0;
+      for (let r = 0; r < totalRows; r++) {
+        const val = cellValues[r][c];
+        if (!val) continue;
+        for (const seg of String(val).split(/\r?\n/)) {
+          const w = textWidthPt(seg.trim(), col.baseSize) + 8;
+          if (w > maxLineW) maxLineW = w;
+        }
+      }
+      if (maxLineW > col.w * 1.18) needsColAdjust = true;
+      return Math.max(col.minW, Math.min(col.maxW, Math.max(col.w, maxLineW)));
+    });
+
+    let colMetas;
+    let colEdges;
+    let col11Right;
+    if (!needsColAdjust) {
+      colEdges = [...P1_BODY.colEdges];
+      colMetas = P1_COLS.map(col => ({ ...col }));
+      col11Right = P1_BODY.colEdges[11] - P1_BODY.gap;
+    } else {
+      const col12Width = 132;
+      const totalAvail = P1_BODY.right - P1_BODY.x - col12Width - P1_BODY.gap * 12;
+      const minSum = P1_COLS.reduce((sum, col) => sum + col.minW, 0);
+      const extraDesired = desiredWidths.map((dw, c) => Math.max(0, dw - P1_COLS[c].minW));
+      const extraSum = extraDesired.reduce((a, b) => a + b, 0) || 1;
+      const extraAvail = Math.max(0, totalAvail - minSum);
+      const widths = P1_COLS.map((col, c) => col.minW + (extraDesired[c] / extraSum) * extraAvail);
+      colEdges = [P1_BODY.x];
+      colMetas = [];
+      let curX = P1_BODY.x;
+      for (let c = 0; c < P1_COLS.length; c++) {
+        const w = widths[c];
+        colMetas.push({ ...P1_COLS[c], x: curX, w });
+        curX += w + P1_BODY.gap;
+        colEdges.push(curX);
+      }
+      col11Right = curX - P1_BODY.gap;
+      colEdges.push(P1_BODY.right);
+    }
+
+    // 2. Evaluar autoajuste vertical de filas manteniendo la leyenda y firma inferior fijas
+    let needsRowHeightAdjust = totalRows > 9;
+    const neededHeights = [];
+    for (let r = 0; r < totalRows; r++) {
+      let maxLines = 1;
+      let hasText = false;
+      for (let c = 0; c < P1_COLS.length; c++) {
+        const val = cellValues[r][c];
+        if (!String(val || '').trim()) continue;
+        hasText = true;
+        const lines = estimateLineCount(val, colMetas[c].w, colMetas[c].baseSize);
+        if (lines > maxLines) maxLines = lines;
+      }
+      const padTop = 4;
+      const padBot = 2;
+      const neededH = padTop + padBot + maxLines * 9.8;
+      if (r < 9 && neededH > P1_ROWS[r].h) needsRowHeightAdjust = true;
+      neededHeights.push({ hasText, neededH });
+    }
+
+    let rowMetas;
+    const totalBodyH = P1_BODY.bottom - P1_BODY.top;
+    if (!needsRowHeightAdjust && !needsColAdjust) {
+      rowMetas = P1_ROWS.map((r, idx) => ({ rowIndex: idx, top: r.top, h: r.h }));
+    } else {
+      const weights = neededHeights.map((info, r) => {
+        if (totalRows <= 9) {
+          const base = P1_ROWS[r]?.h || 34;
+          return info.hasText ? Math.max(base, info.neededH) : Math.max(16, base * 0.72);
+        }
+        return info.hasText ? Math.max(20, info.neededH) : Math.max(14, totalBodyH / totalRows * 0.65);
+      });
+      const weightSum = weights.reduce((a, b) => a + b, 0) || 1;
+      let curTop = P1_BODY.top;
+      rowMetas = weights.map((w, idx) => {
+        const h = (w / weightSum) * totalBodyH;
+        const meta = { rowIndex: idx, top: curTop, h: Math.max(8, h - (idx < totalRows - 1 ? 0.5 : 0)) };
+        curTop += h;
+        return meta;
+      });
+    }
+
+    // 3. Calcular primera fila vacía considerando carga de Perfil y edición manual
+    let lastOccupied = -1;
+    for (let r = 0; r < totalRows; r++) {
+      if (cellValues[r].some(v => String(v || '').trim() !== '')) {
+        lastOccupied = r;
+      }
+    }
+    const firstEmptyRow = lastOccupied + 1;
+
+    return {
+      totalRows,
+      cellValues,
+      colMetas,
+      colEdges,
+      col11Right,
+      rowMetas,
+      firstEmptyRow,
+      needsHeaderRedraw: needsColAdjust,
+      needsBodyRedraw: totalRows > 9 || needsColAdjust || needsRowHeightAdjust
+    };
+  }
+
   function page2BaseValue(def, snapshot) {
-    const p = snapshot.page2 || (typeof djP2 !== 'undefined' ? djP2 : {}) || {};
-    const fullname = String(snapshot.nombre || '').trim();
+    const p = snapshot?.page2 || (typeof djP2 !== 'undefined' ? djP2 : {}) || {};
+    const fullname = String(snapshot?.nombre || '').trim();
     const parts = fullname.split(',');
     const surname = parts.length > 1 ? parts[0].trim() : (fullname.split(/\s+/)[0] || '');
     const first = parts.length > 1 ? parts.slice(1).join(',').trim() : fullname.slice(surname.length).trim();
@@ -172,7 +344,7 @@
     switch (def.key) {
       case 'apellido': return surname;
       case 'nombre': return first;
-      case 'dni': return fmt(snapshot.dni, 'dni');
+      case 'dni': return fmt(snapshot?.dni, 'dni');
       case 'clase': return fmt(p.clase, 'perfilClase');
       case 'sexo': return String(p.sexo || '');
       case 'domicilio': return String(p.domicilio || '');
@@ -181,7 +353,7 @@
       case 'otorgado': return String(p.otorgado || '');
       case 'registro': return fmt(p.registro, 'perfilRegistro');
       case 'antiguedad': return String(p.antiguedad || '');
-      case 'presentada': return String(snapshot.presentedAt || '');
+      case 'presentada': return String(snapshot?.presentedAt || '');
       case 'lugar': return String(p.lugar || '').trim();
       case 'fecha': return date ? `${date.dia} de ${date.mes} de ${date.anio}` : '';
       case 'nombreizq': return fullname;
@@ -192,56 +364,55 @@
     }
   }
 
-  function buildPage1Rows(rowsCount) {
-    if (rowsCount <= 9) return P1_ROWS.map((r, idx) => ({ rowIndex: idx, top: r.top, h: r.h }));
-    const totalH = P1_BODY.bottom - P1_BODY.top;
-    const rowH = totalH / rowsCount;
-    return Array.from({ length: rowsCount }, (_, idx) => ({
-      rowIndex: idx,
-      top: P1_BODY.top + idx * rowH,
-      h: rowH
-    }));
-  }
-
   function boxGeometryPt(box) {
     const ov = adminOverrides[box.id];
     return ov ? { ...box, ...ov } : box;
   }
 
+  function computeCellFontSize(val, w, h, base) {
+    const clean = String(val || '').trim();
+    let size = Math.min(base || 8, Math.max(5.5, h * 0.42));
+    if (!clean) return size;
+    const lines = estimateLineCount(clean, w, size);
+    while (size > 5.5 && (4 + 2 + lines * (size * 1.18) > h || String(clean).split(/\r?\n/).some(s => textWidthPt(s, size) > w - 6 && s.indexOf(' ') < 0))) {
+      size = Math.max(5.5, size - 0.5);
+    }
+    return Number(size.toFixed(2));
+  }
+
   function computeBoxes(snapshot) {
-    const rows = snapshot?.rows || [];
-    const compacted = rows.length > 9;
-    const p1Rows = buildPage1Rows(rows.length);
+    const layout = computePage1Layout(snapshot);
     const list = [];
 
-    for (const rMeta of p1Rows) {
-      const rowData = rows[rMeta.rowIndex] || null;
-      for (const col of P1_COLS) {
-        const id = `dj01-p1-r${rMeta.rowIndex + 1}-${col.key}`;
+    for (let r = 0; r < layout.totalRows; r++) {
+      const rMeta = layout.rowMetas[r];
+      for (let c = 0; c < layout.colMetas.length; c++) {
+        const col = layout.colMetas[c];
+        const id = `dj01-p1-r${r + 1}-${col.key}`;
         if (adminSplits[id]?.length) {
           for (const part of adminSplits[id]) {
             list.push({ ...part, value: Object.hasOwn(persisted.values, part.id) ? persisted.values[part.id] : '' });
           }
           continue;
         }
-        const computedVal = formatRowCol(rowData, col.key);
-        const val = Object.hasOwn(persisted.values, id) ? persisted.values[id] : computedVal;
-        const base = boxGeometryPt({
+        const val = layout.cellValues[r][c];
+        const size = computeCellFontSize(val, col.w, rMeta.h, col.baseSize);
+        list.push(boxGeometryPt({
           id,
-          key: `p1.${rMeta.rowIndex}.${col.key}`,
-          label: `${col.label} (Fila ${rMeta.rowIndex + 1})`,
+          key: `p1.${r}.${col.key}`,
+          label: `${col.label} (Fila ${r + 1})`,
           page: 1,
           x: col.x,
           top: rMeta.top,
           w: col.w,
           h: rMeta.h,
-          align: col.align,
+          align: 'center',
           multiline: col.multiline,
-          baseSize: compacted ? Math.max(5.5, Math.min(7.5, rMeta.h * 0.42)) : col.baseSize,
+          baseSize: size,
+          padTop: 2.5,
           role: 'A',
           value: val
-        });
-        list.push(base);
+        }));
       }
     }
 
@@ -264,35 +435,64 @@
       }));
     }
 
-    return list;
+    return { boxes: list, layout };
   }
 
-  function renderPage1Svg(rows) {
-    const k = rows.length;
-    if (k > 9) {
-      // Compactar únicamente el cuerpo de la tabla (top 128.44..504.46); encabezado, leyenda y firma permanecen intactos.
-      const rowH = (P1_BODY.bottom - P1_BODY.top) / k;
-      const hLines = [];
-      for (let i = 1; i < k; i++) {
-        const y = (P1_BODY.top + i * rowH).toFixed(2);
-        hLines.push(`<line x1="${P1_BODY.x}" y1="${y}" x2="${P1_BODY.right}" y2="${y}" stroke="#111" stroke-width="0.6"/>`);
+  function renderPage1Svg(layout) {
+    const parts = [];
+    if (layout.needsHeaderRedraw) {
+      parts.push(`<rect x="35.16" y="104.30" width="952.68" height="400.64" fill="#ffffff"/>`);
+      parts.push(`<rect x="${P1_BODY.x}" y="${P1_BODY.headerTop}" width="${P1_BODY.right - P1_BODY.x}" height="${P1_BODY.top - P1_BODY.headerTop}" fill="#e5e7eb" stroke="#111" stroke-width="0.7"/>`);
+      for (let i = 1; i < layout.colEdges.length - 1; i++) {
+        const x = layout.colEdges[i].toFixed(2);
+        const top = (i >= 5 && i <= 8) ? P1_BODY.subHeaderTop : P1_BODY.headerTop;
+        parts.push(`<line x1="${x}" y1="${top}" x2="${x}" y2="${P1_BODY.top}" stroke="#111" stroke-width="0.6"/>`);
       }
-      const vLines = P1_BODY.colEdges.slice(1, -1).map(x =>
-        `<line x1="${x}" y1="${P1_BODY.top}" x2="${x}" y2="${P1_BODY.bottom}" stroke="#111" stroke-width="0.6"/>`
-      );
-      return `<svg class="dj01-pdf-svg" viewBox="0 0 ${PAGE_W} ${PAGE_H}" preserveAspectRatio="none" aria-hidden="true">
-        <rect x="35.16" y="128.42" width="952.68" height="376.52" fill="#ffffff"/>
-        <rect x="${P1_BODY.x}" y="${P1_BODY.top}" width="${P1_BODY.right - P1_BODY.x}" height="${P1_BODY.bottom - P1_BODY.top}" fill="none" stroke="#111" stroke-width="0.8"/>
-        ${vLines.join('')}${hLines.join('')}
-      </svg>`;
+      parts.push(`<line x1="${layout.colEdges[4].toFixed(2)}" y1="${P1_BODY.subHeaderTop}" x2="${layout.colEdges[9].toFixed(2)}" y2="${P1_BODY.subHeaderTop}" stroke="#111" stroke-width="0.6"/>`);
+      const headerLabel = (txt, x1, x2, y) => `<text x="${((x1 + x2) / 2).toFixed(2)}" y="${y}" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.8" font-weight="bold" fill="#111">${escHtml(txt)}</text>`;
+      parts.push(headerLabel('Unidad Educativa u Oficina', layout.colEdges[0], layout.colEdges[1], 119.5));
+      parts.push(headerLabel('Cargo u Horas Cátedra', layout.colEdges[1], layout.colEdges[2], 119.5));
+      parts.push(headerLabel('Licencia', layout.colEdges[2], layout.colEdges[3], 113.5));
+      parts.push(headerLabel('(Art. N)', layout.colEdges[2], layout.colEdges[3], 122));
+      parts.push(headerLabel('Situación', layout.colEdges[3], layout.colEdges[4], 113.5));
+      parts.push(headerLabel('de Revista', layout.colEdges[3], layout.colEdges[4], 122));
+      parts.push(headerLabel('Horario de Prestación de Servicios', layout.colEdges[4], layout.colEdges[9], 112.5));
+      ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'].forEach((d, idx) => {
+        parts.push(headerLabel(d, layout.colEdges[4 + idx], layout.colEdges[5 + idx], 124));
+      });
+      parts.push(headerLabel('Desde', layout.colEdges[9], layout.colEdges[10], 119.5));
+      parts.push(headerLabel('Hasta', layout.colEdges[10], layout.colEdges[11], 119.5));
+      parts.push(headerLabel('Firma del Director / Sellos', layout.colEdges[11], layout.colEdges[12], 119.5));
+    } else if (layout.needsBodyRedraw) {
+      parts.push(`<rect x="35.16" y="128.42" width="952.68" height="376.52" fill="#ffffff"/>`);
     }
-    if (k < 9) {
-      const y1 = P1_ROWS[k].top;
-      return `<svg class="dj01-pdf-svg" viewBox="0 0 ${PAGE_W} ${PAGE_H}" preserveAspectRatio="none" aria-hidden="true">
-        <line class="dj01-empty-diagonal" x1="${P1_BODY.x}" y1="${y1}" x2="${P1_BODY.fridayRight}" y2="${P1_BODY.bottom}" stroke="#111" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
-      </svg>`;
+
+    if (layout.needsBodyRedraw) {
+      parts.push(`<rect x="${P1_BODY.x}" y="${P1_BODY.top}" width="${P1_BODY.right - P1_BODY.x}" height="${P1_BODY.bottom - P1_BODY.top}" fill="none" stroke="#111" stroke-width="0.8"/>`);
+      for (let i = 1; i < layout.colEdges.length - 1; i++) {
+        const x = layout.colEdges[i].toFixed(2);
+        parts.push(`<line x1="${x}" y1="${P1_BODY.top}" x2="${x}" y2="${P1_BODY.bottom}" stroke="#111" stroke-width="0.6"/>`);
+      }
+      for (let r = 1; r < layout.totalRows; r++) {
+        const y = layout.rowMetas[r].top.toFixed(2);
+        parts.push(`<line x1="${P1_BODY.x}" y1="${y}" x2="${P1_BODY.right}" y2="${y}" stroke="#111" stroke-width="0.6"/>`);
+      }
     }
-    return `<svg class="dj01-pdf-svg" viewBox="0 0 ${PAGE_W} ${PAGE_H}" preserveAspectRatio="none" aria-hidden="true"></svg>`;
+
+    // Diagonal desde primer cuadro vacío (Col. 1, arriba-izquierda) hasta fin de Col. 11 (Fecha Hasta, abajo-derecha)
+    if (layout.firstEmptyRow < layout.totalRows) {
+      const y1 = layout.rowMetas[layout.firstEmptyRow].top;
+      const x2 = layout.col11Right;
+      parts.push(`<line class="dj01-empty-diagonal" x1="${P1_BODY.x}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${P1_BODY.bottom}" stroke="#111" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`);
+    }
+
+    return `<svg class="dj01-pdf-svg" viewBox="0 0 ${PAGE_W} ${PAGE_H}" preserveAspectRatio="none" aria-hidden="true">${parts.join('')}</svg>`;
+  }
+
+  function renderRedCalloutsHtml() {
+    return `<div class="dj01-red-callouts" aria-hidden="true">${RED_CALLOUTS.map(c =>
+      `<div class="dj01-red-callout" data-dj01-callout="${c.id}" style="left:${ptToPctX(c.x)}%;top:${ptToPctY(c.top)}%;width:${ptToPctX(c.w)}%;height:${ptToPctY(c.h)}%;"><span class="dj01-red-badge">${escHtml(c.title)}</span></div>`
+    ).join('')}</div>`;
   }
 
   function renderBoxHtml(box) {
@@ -302,7 +502,6 @@
     const height = ptToPctY(box.h);
     const size = box.baseSize || 8.5;
     const align = box.align || 'left';
-    const tag = box.multiline ? 'textarea' : 'input';
     const inputHtml = box.multiline
       ? `<textarea class="dj01-box-input" data-dj01-input="${escHtml(box.id)}" aria-label="${escHtml(box.label)}" style="font-size:${size}px;text-align:${align};"${box.marked ? ' data-dj01-mnc-marked="true" readonly' : ''}>${escHtml(box.value)}</textarea>`
       : `<input class="dj01-box-input" type="text" data-dj01-input="${escHtml(box.id)}" aria-label="${escHtml(box.label)}" value="${escHtml(box.value)}" style="font-size:${size}px;text-align:${align};"${box.marked ? ' data-dj01-mnc-marked="true" readonly' : ''}>`;
@@ -311,20 +510,44 @@
 
   function renderSheetsHtml(snapshot) {
     lastSnapshot = snapshot;
-    const rows = snapshot?.rows || [];
-    const boxes = computeBoxes(snapshot || { page2: {}, rows: [] });
+    const { boxes, layout } = computeBoxes(snapshot || { page2: {}, rows: [] });
     const p1Boxes = boxes.filter(b => b.page === 1).map(renderBoxHtml).join('');
     const p2Boxes = boxes.filter(b => b.page === 2).map(renderBoxHtml).join('');
     const bg1 = pageBgCache[0] ? `<img class="dj01-pdf-bg" src="${pageBgCache[0]}" alt="" aria-label="Hoja 1 oficial DJ-01">` : '<img class="dj01-pdf-bg" data-dj01-bg="0" alt="" aria-label="Hoja 1 oficial DJ-01" hidden>';
     const bg2 = pageBgCache[1] ? `<img class="dj01-pdf-bg" src="${pageBgCache[1]}" alt="" aria-label="Hoja 2 oficial DJ-01">` : '<img class="dj01-pdf-bg" data-dj01-bg="1" alt="" aria-label="Hoja 2 oficial DJ-01" hidden>';
-    return `<div class="dj-sheet-label">Hoja 1 · Formulario oficial DJ-01 (${rows.length > 9 ? `${rows.length} filas compactadas` : '9 filas completas'})</div>
+    return `<div class="dj-sheet-label">Hoja 1 · Formulario oficial DJ-01 (${layout.totalRows > 9 ? `${layout.totalRows} filas compactadas` : '9 filas completas · autoajustables'})</div>
       <div class="dj-sheet dj-sheet-one" id="djSheet1">
-        <div class="dj01-pdf-paper" data-dj01-paper="1">${bg1}${renderPage1Svg(rows)}<div class="dj01-casillas-layer" data-dj01-layer="1">${p1Boxes}</div></div>
+        <div class="dj01-pdf-paper" data-dj01-paper="1">${bg1}${renderPage1Svg(layout)}<div class="dj01-casillas-layer" data-dj01-layer="1">${p1Boxes}</div></div>
       </div>
       <div class="dj-sheet-label">Hoja 2 · Formulario oficial DJ-01</div>
       <div class="dj-sheet dj-sheet-two" id="djSheet2">
-        <div class="dj01-pdf-paper" data-dj01-paper="2">${bg2}<div class="dj01-casillas-layer" data-dj01-layer="2">${p2Boxes}</div></div>
+        <div class="dj01-pdf-paper" data-dj01-paper="2">${bg2}<div class="dj01-casillas-layer" data-dj01-layer="2">${p2Boxes}</div>${renderRedCalloutsHtml()}</div>
       </div>`;
+  }
+
+  function refreshPage1Dynamic(root) {
+    const paper1 = root?.querySelector('#djSheet1 [data-dj01-paper="1"]');
+    if (!paper1) return;
+    const { boxes, layout } = computeBoxes(lastSnapshot || { page2: {}, rows: [] });
+    const oldSvg = paper1.querySelector('svg.dj01-pdf-svg');
+    if (oldSvg) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = renderPage1Svg(layout);
+      if (tmp.firstElementChild) oldSvg.replaceWith(tmp.firstElementChild);
+    }
+    for (const box of boxes) {
+      if (box.page !== 1) continue;
+      const el = paper1.querySelector(`[data-dj01-box="${CSS.escape(box.id)}"]`);
+      if (!el) continue;
+      el.style.left = `${ptToPctX(box.x)}%`;
+      el.style.top = `${ptToPctY(box.top)}%`;
+      el.style.width = `${ptToPctX(box.w)}%`;
+      el.style.height = `${ptToPctY(box.h)}%`;
+      const input = el.querySelector('.dj01-box-input');
+      const printSpan = el.querySelector('.dj01-box-print');
+      if (input) input.style.fontSize = `${box.baseSize}px`;
+      if (printSpan) printSpan.style.fontSize = `${box.baseSize}px`;
+    }
   }
 
   async function ensurePdfBytes() {
@@ -370,11 +593,14 @@
     }
   }
 
-  function syncInputEdit(boxId, nextValue, boxEl) {
+  function syncInputEdit(boxId, nextValue, boxEl, root) {
     persisted.values[boxId] = nextValue;
     if (boxEl) {
       const printSpan = boxEl.querySelector('.dj01-box-print');
       if (printSpan) printSpan.textContent = nextValue;
+    }
+    if (boxId.startsWith('dj01-p1-')) {
+      refreshPage1Dynamic(root || boxEl.closest('#djPreview, #djHistoryDetail'));
     }
     if (boxId === 'dj01-p2-lugar' && typeof djP2 === 'object') {
       djP2.lugar = nextValue;
@@ -395,6 +621,7 @@
     if (!root) return;
     if (snapshot) lastSnapshot = snapshot;
     ensurePdfBackgrounds(root);
+    root.classList.toggle('dj01-hide-callouts', !persisted.showCallouts);
 
     root.querySelectorAll('.adc-dj01-casilla').forEach(boxEl => {
       if (boxEl.dataset.dj01Bound === '1') return;
@@ -405,7 +632,7 @@
       if (!input) return;
 
       input.addEventListener('input', () => {
-        syncInputEdit(boxId, input.value, boxEl);
+        syncInputEdit(boxId, input.value, boxEl, root);
       });
 
       if (def?.mnc && window.adcMnc?.bind) {
@@ -425,7 +652,6 @@
               set.delete(boxId);
             }
             persisted.mnc = [...set];
-            input.toggleAttribute('data-dj01-mnc-marked', state);
             if (state) input.setAttribute('data-dj01-mnc-marked', 'true');
             else input.removeAttribute('data-dj01-mnc-marked');
             savePersisted();
@@ -454,52 +680,62 @@
     panel.className = 'dj01-guided-cards';
     panel.setAttribute('aria-label', 'Tarjetas guiadas de los cambios CAS-01 en prueba A');
     panel.innerHTML = `
-      <h3>Tarjetas guiadas · Qué se implementó en Rama «prueba-a»</h3>
+      <div class="dj01-guided-head">
+        <h3>Tarjetas guiadas · Cambios en «prueba-a» (marcados en rojo en la planilla)</h3>
+        <label class="dj01-guided-toggle-red"><input type="checkbox" data-guide-callouts ${persisted.showCallouts ? 'checked' : ''}> Mostrar recuadros rojos en la planilla</label>
+      </div>
       <div class="dj01-guided-grid">
         <article class="dj01-guided-card" data-dj01-guide="jubilacion">
           <div>
-            <h4>1. Jubilación y Tabla Ley / Importe / Cargo (N.º 113–128) + MNC-01</h4>
-            <p>Se crearon los casilleros editables del cuadro de Beneficio de Jubilación y sus 5 filas (Ley, Importe y Cargo) en Hoja 2 izquierda, con botón <strong>X</strong> de MNC-01 (línea negra centrada de 0,5 mm / 70%) para tachar si no corresponde.</p>
+            <h4>Recuadro rojo 1 · Jubilación y Tabla Ley/Importe/Cargo (sin MNC-01)</h4>
+            <p>Casilleros editables del cuadro de Beneficio de Jubilación y sus 5 filas (Ley, Importe y Cargo) en la esquina superior izquierda de Hoja 2. Se quitaron los botones MNC-01 de este bloque.</p>
           </div>
           <div class="dj01-guided-actions">
-            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-jub-beneficio"]'>Ir al bloque en Hoja 2</button>
+            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-jub-beneficio"]'>Ir al recuadro rojo 1</button>
           </div>
         </article>
         <article class="dj01-guided-card" data-dj01-guide="actividades">
           <div>
-            <h4>2. Actividades privadas (N.º 129–130) + MNC-01</h4>
-            <p>Se habilitaron los 2 renglones de Actividades privadas en Hoja 2 con edición manual y control <strong>X</strong> de MNC-01 (línea negra de 0,5 mm / 70% al imprimir o exportar PDF).</p>
+            <h4>Recuadro rojo 2 · Actividades privadas (con MNC-01)</h4>
+            <p>Los 2 renglones de Actividades privadas cuentan con edición manual y botón <strong>X</strong> de MNC-01 (traza línea negra centrada de 0,5 mm / 70% al tildar).</p>
           </div>
           <div class="dj01-guided-actions">
-            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-act-0"]'>Ir al bloque en Hoja 2</button>
+            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-act-0"]'>Ir al recuadro rojo 2</button>
           </div>
         </article>
         <article class="dj01-guided-card" data-dj01-guide="comprobante">
           <div>
-            <h4>3. Comprobante izquierdo: día / mes / año (N.º 132–134)</h4>
-            <p>Son campos de recepción de la institución (B). Por defecto quedan <strong>editables sin autocompletado</strong> (respetando la casilla optativa «Copiar fecha»). Podés probar alternar su exclusión:</p>
+            <h4>Recuadro rojo 3 · Comprobante izq. (día / mes / año, N.º 132–134)</h4>
+            <p>Sector de recepción de la institución (B). Por defecto queda <strong>editable sin autocompletado</strong> (solo toma fecha si tildás «Copiar fecha»). Podés probar excluirlo:</p>
           </div>
           <div class="dj01-guided-actions">
             <button type="button" class="alt" data-guide-receipt-toggle></button>
-            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-diaizq"]'>Ir al comprobante</button>
+            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-diaizq"]'>Ir al recuadro rojo 3</button>
           </div>
         </article>
         <article class="dj01-guided-card" data-dj01-guide="hoja1-lugarfecha">
           <div>
-            <h4>4. Lugar y Fecha (2 cajas), Diagonal Col. 1→9 y Compactación &gt;9 filas</h4>
-            <p>En Hoja 1: 9 filas completas sobre el PDF intacto, diagonal desde Col. 1 vacía hasta Col. 9 (Viernes), y si superás 9 cargos se compactan las filas manteniendo fijas la leyenda y firma inferior. En Hoja 2: <em>Lugar</em> y <em>Fecha</em> están separados en 2 casilleros.</p>
+            <h4>Recuadro rojo 4 · Lugar y Fecha (2 cajas) + Hoja 1 autoajustable</h4>
+            <p><strong>Hoja 1:</strong> columnas/filas autoajustables, texto centrado con espacio superior, diagonal desde el 1.er cuadro vacío hasta fin de Col. 11 (salta al editar y desaparece sin filas libres), y compactación &gt;9 filas con leyenda/firma fijas. <strong>Hoja 2:</strong> Lugar y Fecha en 2 cajas.</p>
           </div>
           <div class="dj01-guided-actions">
             <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p1-r1-institucion"]'>Ir a Hoja 1</button>
-            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-lugar"]'>Ver Lugar y Fecha</button>
+            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-lugar"]'>Ir al recuadro rojo 4</button>
           </div>
         </article>
       </div>`;
 
+    const calloutsCheck = panel.querySelector('[data-guide-callouts]');
+    calloutsCheck.addEventListener('change', () => {
+      persisted.showCallouts = calloutsCheck.checked;
+      savePersisted();
+      document.getElementById('djPreview')?.classList.toggle('dj01-hide-callouts', !persisted.showCallouts);
+    });
+
     const toggleBtn = panel.querySelector('[data-guide-receipt-toggle]');
     const syncToggle = () => {
       toggleBtn.textContent = persisted.receiptMode === 'excluded'
-        ? 'Modo actual: Excluido (solo institución B) — Activar edición'
+        ? 'Modo actual: Excluido (institución B) — Activar edición'
         : 'Modo actual: Editable sin autocompletar — Probar exclusión (B)';
     };
     syncToggle();
@@ -537,12 +773,13 @@
     return out;
   }
 
-  function drawPdfCellText(page, font, text, box, minSize = 6.0) {
+  function drawPdfCellText(page, font, text, box, minSize = 5.5) {
     const clean = typeof pdfText === 'function' ? pdfText(text) : String(text || '').trim();
     if (!clean) return;
     const padX = 2.5;
+    const padTop = box.padTop || 1.0;
     const maxW = Math.max(4, box.w - padX * 2);
-    const maxH = Math.max(6, box.h - 2);
+    const maxH = Math.max(6, box.h - padTop - 1.5);
     let size = Math.min(box.baseSize || 9, maxH * 0.78);
     if (box.multiline) {
       let lines = wrapTextLines(font, clean, size, maxW);
@@ -552,7 +789,7 @@
       }
       const lineH = size * 1.15;
       const totalH = lines.length * lineH;
-      const startTop = box.top + Math.max(1, (box.h - totalH) / 2);
+      const startTop = box.top + padTop + Math.max(0, (box.h - padTop - totalH) / 2);
       lines.forEach((line, idx) => {
         if (!line) return;
         const w = font.widthOfTextAtSize(line, size);
@@ -567,7 +804,7 @@
     }
     const w = font.widthOfTextAtSize(clean, size);
     const x = box.align === 'center' ? box.x + Math.max(padX, (box.w - w) / 2) : box.x + padX;
-    const y = PAGE_H - (box.top + box.h / 2 + size * 0.34);
+    const y = PAGE_H - (box.top + padTop / 2 + box.h / 2 + size * 0.34);
     page.drawText(clean, { x, y, size, font, color: PDFLib.rgb(0.05, 0.05, 0.05) });
   }
 
@@ -586,19 +823,39 @@
       page2: typeof djPage2Current === 'function' ? djPage2Current() : {},
       rows: typeof djSnapshotRows === 'function' ? djSnapshotRows() : []
     };
-    const rows = snapshot.rows || [];
-    const boxes = computeBoxes(snapshot);
+    const { boxes, layout } = computeBoxes(snapshot);
+    const black = PDFLib.rgb(0.05, 0.05, 0.05);
 
-    if (rows.length > 9) {
-      // Cubrir únicamente la zona interior de filas para compactar sin mover encabezado ni leyenda/firma inferior
-      p1.drawRectangle({
-        x: 35.16,
-        y: PAGE_H - 128.42 - 376.52,
-        width: 952.68,
-        height: 376.52,
-        color: PDFLib.rgb(1, 1, 1)
-      });
-      const black = PDFLib.rgb(0.05, 0.05, 0.05);
+    if (layout.needsHeaderRedraw) {
+      p1.drawRectangle({ x: 35.16, y: PAGE_H - 104.30 - 400.64, width: 952.68, height: 400.64, color: PDFLib.rgb(1, 1, 1) });
+      p1.drawRectangle({ x: P1_BODY.x, y: PAGE_H - P1_BODY.top, width: P1_BODY.right - P1_BODY.x, height: P1_BODY.top - P1_BODY.headerTop, color: PDFLib.rgb(0.9, 0.91, 0.92), borderColor: black, borderWidth: 0.7 });
+      for (let i = 1; i < layout.colEdges.length - 1; i++) {
+        const x = layout.colEdges[i];
+        const top = (i >= 5 && i <= 8) ? P1_BODY.subHeaderTop : P1_BODY.headerTop;
+        p1.drawLine({ start: { x, y: PAGE_H - top }, end: { x, y: PAGE_H - P1_BODY.top }, color: black, thickness: 0.6 });
+      }
+      p1.drawLine({ start: { x: layout.colEdges[4], y: PAGE_H - P1_BODY.subHeaderTop }, end: { x: layout.colEdges[9], y: PAGE_H - P1_BODY.subHeaderTop }, color: black, thickness: 0.6 });
+      const drawHdr = (txt, x1, x2, topY) => {
+        const s = 6.5;
+        const w = font.widthOfTextAtSize(txt, s);
+        p1.drawText(txt, { x: (x1 + x2 - w) / 2, y: PAGE_H - topY, size: s, font, color: black });
+      };
+      drawHdr('Unidad Educativa u Oficina', layout.colEdges[0], layout.colEdges[1], 119.5);
+      drawHdr('Cargo u Horas Catedra', layout.colEdges[1], layout.colEdges[2], 119.5);
+      drawHdr('Licencia', layout.colEdges[2], layout.colEdges[3], 113.5);
+      drawHdr('(Art. N)', layout.colEdges[2], layout.colEdges[3], 122);
+      drawHdr('Situacion', layout.colEdges[3], layout.colEdges[4], 113.5);
+      drawHdr('de Revista', layout.colEdges[3], layout.colEdges[4], 122);
+      drawHdr('Horario de Prestacion de Servicios', layout.colEdges[4], layout.colEdges[9], 112.5);
+      ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes'].forEach((d, idx) => drawHdr(d, layout.colEdges[4 + idx], layout.colEdges[5 + idx], 124));
+      drawHdr('Desde', layout.colEdges[9], layout.colEdges[10], 119.5);
+      drawHdr('Hasta', layout.colEdges[10], layout.colEdges[11], 119.5);
+      drawHdr('Firma / Sellos', layout.colEdges[11], layout.colEdges[12], 119.5);
+    } else if (layout.needsBodyRedraw) {
+      p1.drawRectangle({ x: 35.16, y: PAGE_H - 128.42 - 376.52, width: 952.68, height: 376.52, color: PDFLib.rgb(1, 1, 1) });
+    }
+
+    if (layout.needsBodyRedraw) {
       p1.drawRectangle({
         x: P1_BODY.x,
         y: PAGE_H - P1_BODY.bottom,
@@ -607,18 +864,12 @@
         borderColor: black,
         borderWidth: 0.75
       });
-      const rowH = (P1_BODY.bottom - P1_BODY.top) / rows.length;
-      for (let i = 1; i < rows.length; i++) {
-        const y = PAGE_H - (P1_BODY.top + i * rowH);
+      for (let r = 1; r < layout.totalRows; r++) {
+        const y = PAGE_H - layout.rowMetas[r].top;
         p1.drawLine({ start: { x: P1_BODY.x, y }, end: { x: P1_BODY.right, y }, color: black, thickness: 0.5 });
       }
-      for (const x of P1_BODY.colEdges.slice(1, -1)) {
-        p1.drawLine({
-          start: { x, y: PAGE_H - P1_BODY.top },
-          end: { x, y: PAGE_H - P1_BODY.bottom },
-          color: black,
-          thickness: 0.5
-        });
+      for (const x of layout.colEdges.slice(1, -1)) {
+        p1.drawLine({ start: { x, y: PAGE_H - P1_BODY.top }, end: { x, y: PAGE_H - P1_BODY.bottom }, color: black, thickness: 0.5 });
       }
     }
 
@@ -631,11 +882,10 @@
       if (box.value) drawPdfCellText(targetPage, font, box.value, box);
     }
 
-    if (rows.length < 9) {
-      const k = rows.length;
+    if (layout.firstEmptyRow < layout.totalRows) {
       p1.drawLine({
-        start: { x: P1_BODY.x, y: PAGE_H - P1_ROWS[k].top },
-        end: { x: P1_BODY.fridayRight, y: PAGE_H - P1_BODY.bottom },
+        start: { x: P1_BODY.x, y: PAGE_H - layout.rowMetas[layout.firstEmptyRow].top },
+        end: { x: layout.col11Right, y: PAGE_H - P1_BODY.bottom },
         color: PDFLib.rgb(0, 0, 0),
         thickness: 1.4
       });
@@ -696,7 +946,7 @@
   }
 
   function splitBox(boxId, axis, ratio = 0.5) {
-    const boxes = computeBoxes(lastSnapshot || { page2: {}, rows: [] });
+    const { boxes } = computeBoxes(lastSnapshot || { page2: {}, rows: [] });
     const target = boxes.find(b => b.id === boxId);
     if (!target) return null;
     const normBox = {
@@ -802,11 +1052,13 @@
     PAGE_W,
     PAGE_H,
     PDF_URL,
+    RED_CALLOUTS,
     renderSheetsHtml,
     hydrate,
     buildPdf,
-    getBoxes: () => computeBoxes(lastSnapshot || { page2: {}, rows: [] }),
-    getBox: id => computeBoxes(lastSnapshot || { page2: {}, rows: [] }).find(b => b.id === id) || null,
+    getBoxes: () => computeBoxes(lastSnapshot || { page2: {}, rows: [] }).boxes,
+    getBox: id => computeBoxes(lastSnapshot || { page2: {}, rows: [] }).boxes.find(b => b.id === id) || null,
+    getPage1Layout: () => computePage1Layout(lastSnapshot || { page2: {}, rows: [] }),
     updateBox,
     splitBox,
     resetLayout,
@@ -820,7 +1072,7 @@
       mode: 'A',
       pageSize: { width: PAGE_W, height: PAGE_H },
       receiptMode: persisted.receiptMode,
-      boxes: computeBoxes(lastSnapshot || { page2: {}, rows: [] }).map(({ value, ...rest }) => rest),
+      boxes: computeBoxes(lastSnapshot || { page2: {}, rows: [] }).boxes.map(({ value, ...rest }) => rest),
       mnc: [...persisted.mnc]
     })
   });

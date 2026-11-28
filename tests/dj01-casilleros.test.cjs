@@ -50,7 +50,7 @@ function seedDJ01TwoRows() {
   djPersist();
 }
 
-test('DJ01-CAS-01 Prueba A: PDF oficial intacto, 9 filas completas, diagonal Col 1->9, compactación >9, MNC-01, Lugar/Fecha en 2 cajas, tarjetas guiadas y PDF aplanado', { timeout: 120000 }, async () => {
+test('DJ01-CAS-01 Prueba A: autoajuste, centrado, espacio superior, diagonal dinámica Col 11, MNC solo en Actividades, recuadros rojos y PDF aplanado', { timeout: 120000 }, async () => {
   const originalPdfPath = path.resolve(__dirname, '../materiales/DDJJ_Formulario.pdf');
   const assetPdfPath = path.resolve(__dirname, '../assets/formularios/DJ-01.pdf');
   const origHash = crypto.createHash('sha256').update(fs.readFileSync(originalPdfPath)).digest('hex');
@@ -82,13 +82,18 @@ test('DJ01-CAS-01 Prueba A: PDF oficial intacto, 9 filas completas, diagonal Col
     await page.waitForSelector('#dj:not(.hide) #djSheet1 .dj01-pdf-paper');
     await page.waitForSelector('#djSheet2 .dj01-pdf-paper');
 
-    // 1. Grilla por defecto de 9 filas x 11 columnas editables = 99 casilleros (Col. 12 excluida)
-    const p1Count = await page.locator('#djSheet1 [data-dj01-box]').count();
-    assert.equal(p1Count, 99, 'Página 1 genera exactamente 99 casilleros (9 filas x 11 columnas)');
-    assert.equal(await page.locator('#djSheet1 [data-dj01-box*="firma"]').count(), 0, 'Columna de Firma del Director excluida');
+    // 1. Grilla 9 filas x 11 columnas = 99 casilleros, texto centrado y espacio antes del párrafo
+    assert.equal(await page.locator('#djSheet1 [data-dj01-box]').count(), 99);
+    assert.equal(await page.locator('#djSheet1 [data-dj01-box*="firma"]').count(), 0);
+    const p1Style = await page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-institucion"]').evaluate(el => {
+      const cs = getComputedStyle(el);
+      return { align: cs.textAlign, padTop: parseFloat(cs.paddingTop) };
+    });
+    assert.equal(p1Style.align, 'center', 'Texto centrado siempre en Hoja 1');
+    assert.ok(p1Style.padTop >= 4, 'Espacio superior antes del párrafo en Hoja 1');
 
-    // 2. Verificar diagonal desde fila 3 (primer cuadro vacío, arriba-izquierda) hasta fin de Col. 9 Viernes (abajo-derecha)
-    const diag = await page.evaluate(() => {
+    // 2. Diagonal desde fila 3 Col 1 hasta fin de Col 11 (Fecha Hasta = 838.42)
+    const getDiag = () => page.evaluate(() => {
       const line = document.querySelector('#djSheet1 line.dj01-empty-diagonal');
       return line ? {
         x1: Number(line.getAttribute('x1')),
@@ -97,38 +102,69 @@ test('DJ01-CAS-01 Prueba A: PDF oficial intacto, 9 filas completas, diagonal Col
         y2: Number(line.getAttribute('y2'))
       } : null;
     });
-    assert.ok(diag, 'Existe línea diagonal en cuadros vacíos de Página 1');
-    assert.ok(Math.abs(diag.x1 - 35.54) < 0.1);
-    assert.ok(Math.abs(diag.y1 - 198.64) < 0.1, `Diagonal arranca en fila 3 (top=198.64), fue ${diag.y1}`);
-    assert.ok(Math.abs(diag.x2 - 735.58) < 0.1, `Diagonal termina en Col 9 Viernes (735.58), fue ${diag.x2}`);
-    assert.ok(Math.abs(diag.y2 - 504.46) < 0.1);
+    const row3Top = await page.evaluate(() => window.adcDJ01Casilleros.getPage1Layout().rowMetas[2].top);
+    const diagInit = await getDiag();
+    assert.ok(diagInit, 'Diagonal inicial presente');
+    assert.ok(Math.abs(diagInit.x1 - 35.54) < 0.1);
+    assert.ok(Math.abs(diagInit.y1 - row3Top) < 0.2, `Arranca en fila 3 autoajustada (${row3Top}), fue ${diagInit.y1}`);
+    assert.ok(Math.abs(diagInit.x2 - 838.42) < 0.2, `Termina en Col 11 Fecha Hasta (838.42), fue ${diagInit.x2}`);
+    assert.ok(Math.abs(diagInit.y2 - 504.46) < 0.1);
 
-    // 3. Lugar y Fecha separados en 2 cajas en Página 2
+    // Al escribir en fila 3, la diagonal salta automáticamente a fila 4 manteniendo el foco
+    const r3Input = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r3-institucion"]');
+    await r3Input.click();
+    await r3Input.fill('E.E.T. N° 21 Manual');
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset?.dj01Input), 'dj01-p1-r3-institucion', 'No pierde foco al saltar la diagonal');
+    const diagRow4 = await getDiag();
+    assert.ok(diagRow4 && diagRow4.y1 > diagInit.y1 + 20, `Diagonal saltó a fila 4 (${diagRow4?.y1} > ${diagInit.y1})`);
+
+    // Si se completa la última fila (fila 9), no genera diagonal
+    await page.locator('#djSheet1 [data-dj01-input="dj01-p1-r9-institucion"]').fill('Fila 9 completa');
+    assert.equal(await getDiag(), null, 'Sin filas vacías debajo, no genera diagonal');
+
+    // Al vaciar fila 9 y fila 3, vuelve a fila 3
+    await page.locator('#djSheet1 [data-dj01-input="dj01-p1-r9-institucion"]').fill('');
+    await r3Input.fill('');
+    const diagBack = await getDiag();
+    const row3TopBack = await page.evaluate(() => window.adcDJ01Casilleros.getPage1Layout().rowMetas[2].top);
+    assert.ok(diagBack && Math.abs(diagBack.y1 - row3TopBack) < 0.2, 'Diagonal regresa a fila 3 al vaciar');
+
+    // Autoajuste al contenido con texto extenso multilínea
+    const hBefore = await page.evaluate(() => window.adcDJ01Casilleros.getBox('dj01-p1-r1-cargo').h);
+    await page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-cargo"]').fill('Línea 1 extensa\nLínea 2 extensa\nLínea 3 extensa\nLínea 4 extensa\nLínea 5 extensa');
+    const hAfter = await page.evaluate(() => window.adcDJ01Casilleros.getBox('dj01-p1-r1-cargo').h);
+    assert.ok(hAfter > hBefore, `Fila 1 se autoajustó al contenido (${hBefore} -> ${hAfter})`);
+    await page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-cargo"]').fill('');
+
+    // 3. Lugar y Fecha separados en 2 cajas
     assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-lugar"]').count(), 1);
     assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-fecha"]').count(), 1);
 
-    // 4. N.º 113–130 presentes con MNC-01 y N.º 132–134 comprobante sin autocompletar por defecto
-    assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-jub-beneficio"]').count(), 1);
-    assert.equal(await page.locator('#djSheet2 [data-dj01-box^="dj01-p2-jub-"][data-dj01-group="jubilacion"]').count(), 16);
-    assert.equal(await page.locator('#djSheet2 [data-dj01-group="actividades"]').count(), 2);
-    assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-diaizq"]').inputValue(), '', 'Comprobante día sin autocompletado por defecto');
-    assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-mesizq"]').inputValue(), '', 'Comprobante mes sin autocompletado por defecto');
-    assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-anioizq"]').inputValue(), '', 'Comprobante año sin autocompletado por defecto');
+    // 4. SIN MNC-01 en Jubilación/Tabla; CON MNC-01 en Actividades privadas; comprobante sin autocompletar
+    assert.equal(await page.locator('#djSheet2 [data-dj01-group="jubilacion"] .adc-mnc-button').count(), 0, 'Jubilación y Tabla SIN MNC-01');
+    assert.equal(await page.locator('#djSheet2 [data-dj01-group="actividades"] .adc-mnc-button').count(), 2, 'Actividades privadas CON MNC-01');
+    assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-diaizq"]').inputValue(), '');
+    assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-mesizq"]').inputValue(), '');
+    assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-anioizq"]').inputValue(), '');
 
-    // Marcar MNC en Beneficio Jubilación y Actividades Privadas
-    await page.locator('#djSheet2 [data-dj01-box="dj01-p2-jub-beneficio"] .adc-mnc-button').click();
-    assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-jub-beneficio"] .adc-mnc-line').isVisible(), true);
     await page.locator('#djSheet2 [data-dj01-box="dj01-p2-act-0"] .adc-mnc-button').click();
     assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-act-0"] .adc-mnc-line').isVisible(), true);
 
-    // 5. Tarjetas guiadas visibles y botón toggle de comprobante en Prueba A
+    // 5. 4 Recuadros rojos visibles en pantalla + tarjetas guiadas + toggle
+    assert.equal(await page.locator('#djSheet2 .dj01-red-callout').count(), 4);
+    assert.equal(await page.locator('#djSheet2 .dj01-red-callout').first().isVisible(), true);
     assert.equal(await page.locator('#djGuidedCards .dj01-guided-card').count(), 4);
-    await page.locator('[data-guide-receipt-toggle]').click();
-    assert.equal(await page.locator('#djSheet2 [data-dj01-receipt="1"]').count(), 0, 'Toggle excluye comprobante institución (B)');
-    await page.locator('[data-guide-receipt-toggle]').click();
-    assert.equal(await page.locator('#djSheet2 [data-dj01-receipt="1"]').count(), 3, 'Toggle vuelve a habilitar comprobante editable');
+    await page.locator('[data-guide-callouts]').click();
+    assert.equal(await page.locator('#djSheet2 .dj01-red-callout').first().isVisible(), false);
+    await page.locator('[data-guide-callouts]').click();
+    assert.equal(await page.locator('#djSheet2 .dj01-red-callout').first().isVisible(), true);
 
-    // 6. Edición de texto y compatibilidad VPI zoom
+    await page.locator('[data-guide-receipt-toggle]').click();
+    assert.equal(await page.locator('#djSheet2 [data-dj01-receipt="1"]').count(), 0);
+    await page.locator('[data-guide-receipt-toggle]').click();
+    assert.equal(await page.locator('#djSheet2 [data-dj01-receipt="1"]').count(), 3);
+
+    // 6. Edición Lugar y zoom VPI
     await page.locator('#djSheet2 [data-dj01-input="dj01-p2-lugar"]').fill('Barranqueras');
     assert.equal(await page.locator('#djP2Editor [data-djp2="lugar"]').inputValue(), 'Barranqueras');
 
@@ -145,42 +181,29 @@ test('DJ01-CAS-01 Prueba A: PDF oficial intacto, 9 filas completas, diagonal Col
       const box = document.querySelector('#djSheet2 [data-dj01-box="dj01-p2-apellido"]').getBoundingClientRect();
       return { rx: (box.left - paper.left) / paper.width, ry: (box.top - paper.top) / paper.height };
     });
-    assert.ok(Math.abs(beforeRatio.rx - afterRatio.rx) < 0.005 && Math.abs(beforeRatio.ry - afterRatio.ry) < 0.005, 'Alineación invariante con zoom 175%');
+    assert.ok(Math.abs(beforeRatio.rx - afterRatio.rx) < 0.005 && Math.abs(beforeRatio.ry - afterRatio.ry) < 0.005);
 
-    // 7. Split con TIJ-01
-    const splitRes = await page.evaluate(() => Boolean(window.adcDJ01Casilleros.splitBox('dj01-p2-lugar', 'horizontal', 0.5)));
-    assert.equal(splitRes, true);
+    // 7. TIJ-01 split + PDF aplanado + compactación > 9 filas
+    assert.equal(await page.evaluate(() => Boolean(window.adcDJ01Casilleros.splitBox('dj01-p2-lugar', 'horizontal', 0.5))), true);
     assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-lugar-p2"]').count(), 1);
     await page.evaluate(() => window.adcDJ01Casilleros.resetLayout());
 
-    // 8. Exportar PDF aplanado
     const pdfSummary = await page.evaluate(async () => {
       const bytes = await window.adcDJ01Casilleros.buildPdf();
       const doc = await PDFLib.PDFDocument.load(bytes);
-      return {
-        pages: doc.getPageCount(),
-        size0: doc.getPage(0).getSize(),
-        size1: doc.getPage(1).getSize(),
-        fields: doc.getForm().getFields().length
-      };
+      return { pages: doc.getPageCount(), size0: doc.getPage(0).getSize(), size1: doc.getPage(1).getSize(), fields: doc.getForm().getFields().length };
     });
     assert.equal(pdfSummary.pages, 2);
     assert.equal(pdfSummary.size0.width, 1008);
     assert.equal(pdfSummary.size0.height, 612);
-    assert.equal(pdfSummary.fields, 0, 'PDF exportado completamente aplanado');
+    assert.equal(pdfSummary.fields, 0);
 
-    // 9. Compactación con > 9 filas
     await page.evaluate(() => {
       const entries = [];
       for (let i = 0; i < 11; i++) {
         entries.push({
-          id: 'c' + i,
-          type: 'asignatura',
-          subject: 'Materia ' + (i + 1),
-          course: '1° 1ª',
-          revista: 'Titular',
-          turno: 'Mañana',
-          schedule: [1, 0, 0, 0, 0, 0, 0],
+          id: 'c' + i, type: 'asignatura', subject: 'Materia ' + (i + 1), course: '1° 1ª',
+          revista: 'Titular', turno: 'Mañana', schedule: [1, 0, 0, 0, 0, 0, 0],
           djIntervals: [{ day: 0, start: '08:00', end: '08:40' }],
           djPeriods: [{ id: 'pr' + i, desde: '2025-03-01', hasta: '', modo: 'continua' }]
         });
@@ -189,15 +212,15 @@ test('DJ01-CAS-01 Prueba A: PDF oficial intacto, 9 filas completas, diagonal Col
       djPersist();
       djRender();
     });
-    assert.equal(await page.locator('#djSheet1 [data-dj01-box]').count(), 121, '11 filas x 11 columnas = 121 casilleros compactados');
-    assert.equal(await page.locator('#djSheet1 line.dj01-empty-diagonal').count(), 0, 'Sin diagonal cuando hay >= 9 filas');
+    assert.equal(await page.locator('#djSheet1 [data-dj01-box]').count(), 121);
+    assert.equal(await getDiag(), null);
 
-    // 10. Ocultación de controles administrativos y bordes en impresión
+    // 8. Ocultación de recuadros rojos, tarjetas y bordes administrativos al imprimir
     await page.evaluate(() => { document.body.classList.add('dj-print-mode'); });
     await page.emulateMedia({ media: 'print' });
     assert.equal(await page.locator('#djGuidedCards').isVisible(), false);
-    const borderWidthInPrint = await page.locator('#djSheet2 [data-dj01-box="dj01-p2-apellido"]').evaluate(el => getComputedStyle(el).borderTopWidth);
-    assert.equal(borderWidthInPrint, '0px', 'Sin bordes administrativos al imprimir');
+    assert.equal(await page.locator('#djSheet2 .dj01-red-callout').first().isVisible(), false, 'Recuadros rojos no se imprimen');
+    assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-apellido"]').evaluate(el => getComputedStyle(el).borderTopWidth), '0px');
     await page.emulateMedia({ media: 'screen' });
     await page.evaluate(() => { document.body.classList.remove('dj-print-mode'); });
 

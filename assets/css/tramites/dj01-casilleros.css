@@ -1,4 +1,4 @@
-/* CAS-01 · DJ-01 Casilleros editables sobre PDF oficial (Opción A) */
+/* CAS-01 · DJ-01 Casilleros editables sobre PDF oficial (Rama prueba-a) */
 .dj01-pdf-paper {
   position: relative;
   width: 100%;
@@ -47,6 +47,7 @@
   pointer-events: auto;
   display: flex;
   align-items: center;
+  justify-content: center;
   border: 1px dashed rgba(36, 83, 163, 0.34);
   background: rgba(255, 255, 255, 0.78);
   border-radius: 2px;
@@ -79,8 +80,8 @@
   color: #111 !important;
   font-family: Arial, Helvetica, sans-serif;
   font-weight: 600;
-  line-height: 1.15;
-  padding: 1px 2px !important;
+  line-height: 1.18;
+  padding: 2px 3px !important;
   margin: 0 !important;
   box-sizing: border-box !important;
   outline: none !important;
@@ -89,12 +90,18 @@
   border-radius: 0 !important;
 }
 
+/* Hoja 1: texto centrado siempre y espacio superior antes del párrafo */
+#djSheet1 .dj01-box-input {
+  text-align: center !important;
+  padding: 4px 3px 2px 3px !important;
+}
+
 .dj01-box-input[data-dj01-mnc-marked="true"] {
   color: transparent !important;
   caret-color: transparent;
 }
 
-/* Mantiene el texto disponible en DOM/textContent y en @media print sin duplicar visualmente en pantalla */
+/* Texto en DOM para textContent e impresión sin duplicar en pantalla */
 .dj01-box-print {
   position: absolute;
   width: 1px;
@@ -106,10 +113,17 @@
   color: #111;
   font-family: Arial, Helvetica, sans-serif;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.18;
 }
 
-/* Adaptación compacta de controles MNC-01 dentro de casilleros del PDF */
+#djSheet1 .dj01-box-print {
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  padding: 4px 3px 2px 3px;
+}
+
+/* Controles MNC-01 en Actividades privadas */
 .adc-dj01-casilla .adc-mnc-control {
   display: flex;
   align-items: center;
@@ -121,7 +135,7 @@
 
 .adc-dj01-casilla .adc-mnc-control > input,
 .adc-dj01-casilla .adc-mnc-control > textarea {
-  padding-left: 16px !important;
+  padding-left: 18px !important;
 }
 
 .adc-dj01-casilla .adc-mnc-button {
@@ -134,10 +148,46 @@
   line-height: 1;
 }
 
-.adc-dj01-casilla .adc-mnc-button[hidden] + .dj01-box-input,
 .adc-dj01-casilla .adc-mnc-control:has(.adc-mnc-button[hidden]) > input,
 .adc-dj01-casilla .adc-mnc-control:has(.adc-mnc-button[hidden]) > textarea {
-  padding-left: 2px !important;
+  padding-left: 3px !important;
+}
+
+/* Recuadros rojos visuales en la planilla (solo pantalla, nunca en impresión/PDF) */
+.dj01-red-callouts {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.dj01-hide-callouts .dj01-red-callouts {
+  display: none !important;
+}
+
+.dj01-red-callout {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2.5px solid #dc2626;
+  background: rgba(220, 38, 38, 0.055);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.dj01-red-badge {
+  position: absolute;
+  top: -15px;
+  left: 0;
+  background: #dc2626;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
 .dj01-guided-cards {
@@ -155,21 +205,43 @@ html[data-theme="dark"] .dj01-guided-cards {
   color: #e6eefb;
 }
 
+.dj01-guided-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
 .dj01-guided-cards h3 {
-  margin: 0 0 6px;
+  margin: 0;
   font-size: 15px;
+}
+
+.dj01-guided-toggle-red {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b91c1c;
+  cursor: pointer;
+}
+
+html[data-theme="dark"] .dj01-guided-toggle-red {
+  color: #fca5a5;
 }
 
 .dj01-guided-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 10px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .dj01-guided-card {
   border: 1px solid #d5e1f1;
-  border-left: 4px solid #2453a3;
+  border-left: 4px solid #dc2626;
   border-radius: 8px;
   padding: 10px;
   background: #fff;
@@ -183,6 +255,7 @@ html[data-theme="dark"] .dj01-guided-cards {
 html[data-theme="dark"] .dj01-guided-card {
   background: #1e2d42;
   border-color: #395275;
+  border-left-color: #ef4444;
   color: #e6eefb;
 }
 
@@ -251,6 +324,7 @@ html[data-theme="dark"] .dj01-guided-card {
   }
 
   body.dj-print-mode .dj01-box-input,
+  body.dj-print-mode .dj01-red-callouts,
   .dj01-guided-cards,
   .dj01-pdf-preview-wrap,
   .dj01-pdf-actions {
@@ -264,8 +338,14 @@ html[data-theme="dark"] .dj01-guided-card {
     clip-path: none !important;
     display: flex !important;
     align-items: center;
-    padding: 1px 2px;
+    padding: 2px 3px;
     box-sizing: border-box;
     overflow: hidden;
+  }
+
+  body.dj-print-mode #djSheet1 .dj01-box-print {
+    padding: 4px 3px 2px 3px;
+    justify-content: center;
+    text-align: center;
   }
 }
