@@ -254,6 +254,16 @@ El borrador utiliza `adc-bd02-borrador-v1`. Los datos del anterior `adc-official
 El PDF final carga la plantilla adjunta, agrega los datos, actualiza las apariencias y aplana los campos, siguiendo el flujo de SC-01. Después dibuja las líneas MNC de 0,5 mm y 70% centrado. Se retiran las referencias de los widgets generados y se conservan las anotaciones que tuviera el original. El archivo final mantiene las dos páginas y sus dimensiones. Las firmas y sellos se realizan sobre el impreso.
 
 La muestra `output/pdf/BD-02-ejemplo.pdf` contiene datos ficticios para revisar la alineación y una marca MNC. Sus imágenes están en la misma carpeta. La conformidad visual del usuario precede al trabajo sobre otro formulario.
+
+### DJ-01 sobre el PDF oficial (CAS-01 + VPI Maestro)
+
+`assets/formularios/DJ-01.pdf` es una copia íntegra de `materiales/DDJJ_Formulario.pdf` (2 páginas de 1008 × 612 puntos; SHA-256 `EB552CED19DCC14EF21D77F3C3A812B9D0CB1FA5CF2D7F6711E9A903C0417F82`).
+
+- **Módulos y orden de carga:** `assets/js/tramites/dj01-casilleros.js` y `assets/css/tramites/dj01-casilleros.css` se cargan al final de `index.html`, después de `assets/js/editor/editor.js`, para no desplazar los índices `base-*` de ADC Studio ni alterar los contratos históricos de `dj01.js`. En Mis Trámites 2, la apertura de DJ-01 monta sus dos hojas dentro de VPI Maestro (`assets/js/motor01/vpi-motor.js` y `assets/js/tramites/mis-tramites2-documentos.js`).
+- **Hoja 1:** casilleros autoajustables y centrados (con espacio superior antes del párrafo) distribuidos en filas dinámicas sobre la tabla oficial (9 filas base, botón `+ Agregar una fila`, navegación vertical con `Shift+Enter` y compactación preservando leyenda legal y firma del docente), rayas `-------` en celdas vacías de `Licencia (Art. N)` a `Viernes` en filas ocupadas y diagonal dinámica desde la primera fila vacía (Col. 1) hasta el final de Col. 11 (`Hasta`).
+- **Hoja 2 y exportación:** **Lugar y Fecha** divididos en dos casilleros (`dj01-p2-lugar` y `dj01-p2-fecha`), **Actividades privadas** con MNC-01 habilitado, comprobante inferior (`diaizq`, `mesizq`, `anioizq`) editable sin autocompletar con alternancia opcional desde tarjetas guiadas, y bloque **Beneficio de Jubilación / Tabla Ley-Importe-Cargo** (4 filas reales, sin fila fantasma bajo encabezados y sin MNC-01) bloqueado por defecto hasta tildar el casillero «Marcar para editar (sólo jubilados)». Exportación mediante `buildPdf()` con relleno aplanado sobre `DJ-01.pdf`.
+- **Almacenamiento y pruebas:** conserva su estado local en `adc_dj01_casilleros_v1` mediante `adcUserStorage` (aislado por cuenta como `sólo local`, sin sincronización remota automática). Verificado con `tests/dj01-casilleros.test.cjs` y `tests/dj01-vpi-maestro.test.cjs`.
+
 # Ajustes visuales versionables
 
 ADC Studio permite edición visual local y online por sesión; sólo el guardado directo es exclusivo de localhost. **Commit to local** conecta `assets/js/editor/puente-local.js` con `tools/local-editor-bridge.cjs` y guarda directamente en el registro versionable. Inicio: `npm run dev:editor`. Ver [editor local, respaldo y límites](editor-local.md) y [ADC Studio](adc-studio.md).

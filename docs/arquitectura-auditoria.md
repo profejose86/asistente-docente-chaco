@@ -127,3 +127,10 @@ No se encontraron recursos propios idénticos por SHA-256, cargas repetidas, ref
 La consulta `npm audit --json` informó cero vulnerabilidades conocidas tanto en dependencias de producción como de desarrollo. Este resultado corresponde a los avisos del registro npm y no sustituye una auditoría independiente de todo el código ni de los servicios remotos. Las comprobaciones de autenticación, permisos, CAS y aislamiento se realizan con fixtures y entornos de prueba locales.
 
 Verificación final de esta revisión: 116 pruebas aprobadas, cero fallos y cero omisiones. La suite incluyó compilación del cliente y preparación del artefacto web. Las dos pruebas de arquitectura también pasaron por separado después de ampliar la regresión para más de 80 coincidencias. `architecture:check` y `git diff --check` finalizaron correctamente.
+
+## Integración DJ-01 CAS-01 + VPI Maestro (28/11/2026)
+
+Se integró en `main` el módulo `assets/js/tramites/dj01-casilleros.js` junto con `assets/css/tramites/dj01-casilleros.css` y la plantilla intacta `assets/formularios/DJ-01.pdf` (`1008 × 612` pt), preservando el orden de carga al cierre de `index.html` después de `editor.js` (sin desplazamiento de índices `base-*`) y el funcionamiento de TIJ-01 y del editor visual.
+
+- **Persistencia:** la clave `adc_dj01_casilleros_v1` pasa por `adcUserStorage` (`servicios/almacenamiento-usuario.js`), donde queda aislada por cuenta dentro de la categoría `sólo local` (excluida de sincronización remota en Supabase mientras no medie una clasificación e importación explícitas).
+- **Auditoría y verificación:** `node tools/auditar-arquitectura.cjs` / `--check` sin referencias faltantes ni cargas duplicadas; suite `test:ci` y pruebas funcionales de DJ-01, VPI Maestro, Mis Trámites 2, MOTOR-01, navegación e inicio aprobadas localmente (`npm audit --json` consultado antes del push). No altera migraciones remotas ni políticas RLS de Supabase.

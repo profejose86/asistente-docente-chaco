@@ -927,8 +927,8 @@
     },
     {
       "file": "assets/css/tramites/dj01-casilleros.css",
-      "bytes": 7310,
-      "lines": 359,
+      "bytes": 7669,
+      "lines": 360,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2346,7 +2346,7 @@
     },
     {
       "file": "assets/js/tramites/dj01-casilleros.js",
-      "bytes": 54124,
+      "bytes": 55230,
       "lines": 1123,
       "generated": false,
       "functions": [
@@ -3054,8 +3054,8 @@
     },
     {
       "file": "docs/arquitectura-auditoria.md",
-      "bytes": 17417,
-      "lines": 130,
+      "bytes": 18530,
+      "lines": 137,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -3144,8 +3144,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 40643,
-      "lines": 264,
+      "bytes": 42723,
+      "lines": 274,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -3678,7 +3678,7 @@
     },
     {
       "file": "tests/dj01-casilleros.test.cjs",
-      "bytes": 12713,
+      "bytes": 12928,
       "lines": 216,
       "generated": false,
       "functions": [
@@ -3689,7 +3689,7 @@
     },
     {
       "file": "tests/dj01-vpi-maestro.test.cjs",
-      "bytes": 13927,
+      "bytes": 14188,
       "lines": 262,
       "generated": false,
       "functions": [

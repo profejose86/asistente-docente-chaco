@@ -1,4 +1,4 @@
-/* CAS-01 · DJ-01 sobre PDF oficial intacto (Rama prueba-a) */
+/* CAS-01 · DJ-01 sobre PDF oficial intacto */
 (() => {
   const PAGE_W = 1008;
   const PAGE_H = 612;
