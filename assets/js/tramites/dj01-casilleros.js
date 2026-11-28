@@ -46,7 +46,6 @@
   ]);
 
   const JUB_ROWS = Object.freeze([
-    { top: 134.56, h: 9.70 },
     { top: 144.76, h: 9.70 },
     { top: 154.96, h: 9.70 },
     { top: 165.16, h: 9.70 },
@@ -107,16 +106,17 @@
   function loadStore() {
     try {
       const raw = (globalThis.adcUserStorage || localStorage).getItem(STORAGE_KEY);
-      if (!raw) return { values: {}, mnc: [], receiptMode: 'editable', extraRows: 0 };
+      if (!raw) return { values: {}, mnc: [], receiptMode: 'editable', extraRows: 0, jubiladoEnabled: false };
       const parsed = JSON.parse(raw);
       return {
         values: parsed?.values && typeof parsed.values === 'object' ? parsed.values : {},
         mnc: Array.isArray(parsed?.mnc) ? parsed.mnc.filter(id => MNC_ALLOWED_IDS.has(id)) : [],
         receiptMode: parsed?.receiptMode === 'excluded' ? 'excluded' : 'editable',
-        extraRows: Number.isInteger(parsed?.extraRows) && parsed.extraRows >= 0 ? parsed.extraRows : 0
+        extraRows: Number.isInteger(parsed?.extraRows) && parsed.extraRows >= 0 ? parsed.extraRows : 0,
+        jubiladoEnabled: parsed?.jubiladoEnabled === true
       };
     } catch {
-      return { values: {}, mnc: [], receiptMode: 'editable', extraRows: 0 };
+      return { values: {}, mnc: [], receiptMode: 'editable', extraRows: 0, jubiladoEnabled: false };
     }
   }
 
@@ -148,7 +148,8 @@
         values: persisted.values,
         mnc: persisted.mnc,
         receiptMode: persisted.receiptMode,
-        extraRows: persisted.extraRows
+        extraRows: persisted.extraRows,
+        jubiladoEnabled: persisted.jubiladoEnabled
       }));
     } catch {}
   }
@@ -416,9 +417,10 @@
 
     for (const def of P2_DEFS) {
       if (def.receipt && persisted.receiptMode === 'excluded') continue;
+      const jubDisabled = Boolean(def.group === 'jubilacion' && !persisted.jubiladoEnabled);
       if (adminSplits[def.id]?.length) {
         for (const part of adminSplits[def.id]) {
-          list.push({ ...part, value: Object.hasOwn(persisted.values, part.id) ? persisted.values[part.id] : '' });
+          list.push({ ...part, disabled: jubDisabled, value: Object.hasOwn(persisted.values, part.id) ? persisted.values[part.id] : '' });
         }
         continue;
       }
@@ -429,6 +431,7 @@
         ...def,
         value: marked ? '' : val,
         marked,
+        disabled: jubDisabled,
         baseSize: def.baseSize || 9.5
       }));
     }
@@ -495,11 +498,12 @@
     const size = box.baseSize || 8.5;
     const align = box.align || 'left';
     const dashAttrs = box.showDash ? ` data-dj01-dash="1" placeholder="${DASH_TEXT}"` : '';
+    const stateAttrs = `${box.marked ? ' data-dj01-mnc-marked="true" readonly' : ''}${box.disabled ? ' disabled' : ''}`;
     const inputHtml = box.multiline
-      ? `<textarea class="dj01-box-input" data-dj01-input="${escHtml(box.id)}" aria-label="${escHtml(box.label)}" style="font-size:${size}px;text-align:${align};"${dashAttrs}${box.marked ? ' data-dj01-mnc-marked="true" readonly' : ''}>${escHtml(box.value)}</textarea>`
-      : `<input class="dj01-box-input" type="text" data-dj01-input="${escHtml(box.id)}" aria-label="${escHtml(box.label)}" value="${escHtml(box.value)}" style="font-size:${size}px;text-align:${align};"${dashAttrs}${box.marked ? ' data-dj01-mnc-marked="true" readonly' : ''}>`;
-    const printVal = box.marked ? '' : (box.showDash ? DASH_TEXT : box.value);
-    return `<div class="adc-design-created adc-dj01-casilla" data-dj01-box="${escHtml(box.id)}" data-dj01-page="${box.page}" data-dj01-role="${box.role || 'A'}"${box.group ? ` data-dj01-group="${escHtml(box.group)}"` : ''}${box.receipt ? ' data-dj01-receipt="1"' : ''} style="left:${left}%;top:${top}%;width:${width}%;height:${height}%;">${inputHtml}<span class="dj01-box-print" style="font-size:${size}px;justify-content:${align === 'center' ? 'center' : 'flex-start'};text-align:${align};">${escHtml(printVal)}</span></div>`;
+      ? `<textarea class="dj01-box-input" data-dj01-input="${escHtml(box.id)}" aria-label="${escHtml(box.label)}" style="font-size:${size}px;text-align:${align};"${dashAttrs}${stateAttrs}>${escHtml(box.value)}</textarea>`
+      : `<input class="dj01-box-input" type="text" data-dj01-input="${escHtml(box.id)}" aria-label="${escHtml(box.label)}" value="${escHtml(box.value)}" style="font-size:${size}px;text-align:${align};"${dashAttrs}${stateAttrs}>`;
+    const printVal = (box.marked || box.disabled) ? '' : (box.showDash ? DASH_TEXT : box.value);
+    return `<div class="adc-design-created adc-dj01-casilla" data-dj01-box="${escHtml(box.id)}" data-dj01-page="${box.page}" data-dj01-role="${box.role || 'A'}"${box.group ? ` data-dj01-group="${escHtml(box.group)}"` : ''}${box.receipt ? ' data-dj01-receipt="1"' : ''}${box.disabled ? ' data-dj01-disabled="1"' : ''} style="left:${left}%;top:${top}%;width:${width}%;height:${height}%;">${inputHtml}<span class="dj01-box-print" style="font-size:${size}px;justify-content:${align === 'center' ? 'center' : 'flex-start'};text-align:${align};">${escHtml(printVal)}</span></div>`;
   }
 
   function renderSheetsHtml(snapshot) {
@@ -515,7 +519,7 @@
       </div>
       <div class="dj-sheet-label">Hoja 2 · Formulario oficial DJ-01</div>
       <div class="dj-sheet dj-sheet-two" id="djSheet2">
-        <div class="dj01-pdf-paper" data-dj01-paper="2">${bg2}<div class="dj01-casillas-layer" data-dj01-layer="2">${p2Boxes}</div></div>
+        <div class="dj01-pdf-paper" data-dj01-paper="2">${bg2}<label class="dj01-jub-toggle"><input type="checkbox" data-dj01-jub-toggle${persisted.jubiladoEnabled ? ' checked' : ''}><span>Marcar para editar (sólo jubilados)</span></label><div class="dj01-casillas-layer" data-dj01-layer="2">${p2Boxes}</div></div>
       </div>`;
   }
 
@@ -628,6 +632,19 @@
     if (snapshot) lastSnapshot = snapshot;
     ensurePdfBackgrounds(root);
 
+    const jubToggle = root.querySelector('[data-dj01-jub-toggle]');
+    if (jubToggle && jubToggle.dataset.dj01Bound !== '1') {
+      jubToggle.dataset.dj01Bound = '1';
+      jubToggle.addEventListener('change', () => {
+        persisted.jubiladoEnabled = Boolean(jubToggle.checked);
+        savePersisted();
+        if (typeof djRender === 'function') djRender();
+        if (persisted.jubiladoEnabled) {
+          document.querySelector('#djSheet2 [data-dj01-input="dj01-p2-jub-beneficio"]')?.focus({ preventScroll: true });
+        }
+      });
+    }
+
     const addRowBtn = root.querySelector('[data-dj01-add-row]');
     if (addRowBtn && addRowBtn.dataset.dj01Bound !== '1') {
       addRowBtn.dataset.dj01Bound = '1';
@@ -716,10 +733,10 @@
         <article class="dj01-guided-card" data-dj01-guide="jubilacion">
           <div>
             <h4>1. Jubilación y Tabla Ley/Importe/Cargo (sin MNC-01)</h4>
-            <p>Casilleros editables del cuadro de Beneficio de Jubilación y sus 5 filas (Ley, Importe y Cargo) en Hoja 2 izquierda, sin marcas MNC-01.</p>
+            <p>Bloque inactivo por defecto: tildá «Marcar para editar (sólo jubilados)» sobre Hoja 2 izquierda para habilitar el cuadro de Beneficio de Jubilación y las 4 filas reales (Ley, Importe y Cargo), sin marcas MNC-01.</p>
           </div>
           <div class="dj01-guided-actions">
-            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-jub-beneficio"]'>Ir al bloque</button>
+            <button type="button" class="alt" data-guide-jump='[data-dj01-jub-toggle]'>Ir al casillero</button>
           </div>
         </article>
         <article class="dj01-guided-card" data-dj01-guide="actividades">
@@ -895,6 +912,7 @@
     }
 
     for (const box of boxes) {
+      if (box.disabled) continue;
       const targetPage = box.page === 1 ? p1 : p2;
       if (box.marked && window.adcMnc?.drawPdf) {
         window.adcMnc.drawPdf(targetPage, { x: box.x, y: box.top, width: box.w, height: box.h });
@@ -1090,11 +1108,13 @@
       if (typeof djRender === 'function') djRender();
     },
     getReceiptMode: () => persisted.receiptMode,
+    isJubiladoEnabled: () => persisted.jubiladoEnabled,
     exportConfig: () => ({
       mode: 'A',
       pageSize: { width: PAGE_W, height: PAGE_H },
       receiptMode: persisted.receiptMode,
       extraRows: persisted.extraRows,
+      jubiladoEnabled: persisted.jubiladoEnabled,
       boxes: computeBoxes(lastSnapshot || { page2: {}, rows: [] }).boxes.map(({ value, ...rest }) => rest),
       mnc: [...persisted.mnc]
     })

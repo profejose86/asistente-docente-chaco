@@ -259,7 +259,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/buscador.js` | 112 | 7 | `adcMBIT` |
 | `assets/js/tramites/busqueda-inteligente.js` | 56 | 3 | `adcMBITSearch` |
 | `assets/js/tramites/catalogo-datos.js` | 14 | 0 | `adcFormSearchMetadata` |
-| `assets/js/tramites/dj01-casilleros.js` | 1103 | 27 | `adcDJ01Casilleros` |
+| `assets/js/tramites/dj01-casilleros.js` | 1123 | 27 | `adcDJ01Casilleros` |
 | `assets/js/tramites/dj01-conflictos.js` | 146 | 9 |  |
 | `assets/js/tramites/dj01-distribucion.js` | 64 | 3 |  |
 | `assets/js/tramites/dj01-guia.js` | 122 | 6 |  |
@@ -299,7 +299,7 @@ Hojas de estilo en orden de carga:
 | `tests/cursos.test.cjs` | 32 | 0 |  |
 | `tests/descuento-seguro-pdf.test.cjs` | 85 | 0 | `testLines`, `testTexts`, `open`, `testPrint` |
 | `tests/dev-server.test.cjs` | 40 | 0 | `demo` |
-| `tests/dj01-casilleros.test.cjs` | 197 | 1 |  |
+| `tests/dj01-casilleros.test.cjs` | 216 | 1 |  |
 | `tests/dj01-vpi-maestro.test.cjs` | 262 | 1 |  |
 | `tests/dj02-vpi-prueba.test.cjs` | 149 | 1 | `tab` |
 | `tests/dl01-interfaz.test.cjs` | 188 | 0 | `open`, `dlPrintCalls`, `testOriginalReview` |

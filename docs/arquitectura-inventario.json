@@ -927,8 +927,8 @@
     },
     {
       "file": "assets/css/tramites/dj01-casilleros.css",
-      "bytes": 6521,
-      "lines": 321,
+      "bytes": 7310,
+      "lines": 359,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2346,8 +2346,8 @@
     },
     {
       "file": "assets/js/tramites/dj01-casilleros.js",
-      "bytes": 52817,
-      "lines": 1103,
+      "bytes": 54124,
+      "lines": 1123,
       "generated": false,
       "functions": [
         "loadStore",
@@ -3678,8 +3678,8 @@
     },
     {
       "file": "tests/dj01-casilleros.test.cjs",
-      "bytes": 11022,
-      "lines": 197,
+      "bytes": 12713,
+      "lines": 216,
       "generated": false,
       "functions": [
         "seedDJ01TwoRows"

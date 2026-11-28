@@ -151,6 +151,43 @@
   background: #dce8fb;
 }
 
+.dj01-jub-toggle {
+  position: absolute;
+  left: 5.24%;
+  top: 3.4%;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #b91c1c;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.dj01-jub-toggle input[type="checkbox"] {
+  margin: 0;
+  width: 13px;
+  height: 13px;
+  accent-color: #b91c1c;
+  cursor: pointer;
+}
+
+.adc-dj01-casilla[data-dj01-disabled="1"] {
+  border-style: dotted;
+  border-color: rgba(148, 163, 184, 0.35);
+  background: rgba(248, 250, 252, 0.45);
+  pointer-events: none;
+}
+
+.adc-dj01-casilla[data-dj01-disabled="1"] .dj01-box-input {
+  color: rgba(100, 116, 139, 0.45) !important;
+}
+
 /* Controles MNC-01 en Actividades privadas */
 .adc-dj01-casilla .adc-mnc-control {
   display: flex;
@@ -294,6 +331,7 @@ html[data-theme="dark"] .dj01-guided-card {
 
   body.dj-print-mode .dj01-box-input,
   body.dj-print-mode .dj01-add-row-btn,
+  body.dj-print-mode .dj01-jub-toggle,
   .dj01-guided-cards,
   .dj01-pdf-preview-wrap,
   .dj01-pdf-actions {

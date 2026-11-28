@@ -148,11 +148,29 @@ test('DJ01-CAS-01 Prueba A: autoajuste, centrado, Shift+Enter, rayas -------, ag
     assert.equal(await page.locator('#djSheet1 [data-dj01-box]').count(), 110, '10 filas x 11 columnas = 110 casilleros dentro del mismo espacio');
     assert.equal(await page.evaluate(() => document.activeElement?.dataset?.dj01Input), 'dj01-p1-r10-institucion', 'Enfoca nueva fila 10');
 
-    // 6. Hoja 2: sin recuadros rojos, Jubilación sin MNC-01, Actividades privadas con MNC-01, Lugar/Fecha en 2 cajas, comprobante sin autocompletar
+    // 6. Hoja 2: sin recuadros rojos, Jubilación deshabilitado por defecto (13 casilleros, 4 filas tabla), habilitable solo con casillero, sin MNC-01, Actividades privadas con MNC-01, Lugar/Fecha en 2 cajas, comprobante sin autocompletar
     assert.equal(await page.locator('#djSheet2 .dj01-red-callout').count(), 0, 'Sin recuadros rojos en Hoja 2');
     assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-lugar"]').count(), 1);
     assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-fecha"]').count(), 1);
+    assert.equal(await page.locator('#djSheet2 [data-dj01-group="jubilacion"]').count(), 13, '1 Beneficio + 4 filas x 3 columnas (sin fila fantasma bajo encabezados)');
     assert.equal(await page.locator('#djSheet2 [data-dj01-group="jubilacion"] .adc-mnc-button').count(), 0);
+    const jubToggle = page.locator('#djSheet2 [data-dj01-jub-toggle]');
+    const jubBenefInput = page.locator('#djSheet2 [data-dj01-input="dj01-p2-jub-beneficio"]');
+    const jubRow0LeyInput = page.locator('#djSheet2 [data-dj01-input="dj01-p2-jub-0-ley"]');
+    assert.equal(await jubToggle.isChecked(), false, 'Casillero de jubilación desmarcado por defecto');
+    assert.equal(await jubBenefInput.isDisabled(), true, 'Beneficio de jubilación inactivo sin marcar');
+    assert.equal(await jubRow0LeyInput.isDisabled(), true, 'Tabla Ley/Importe/Cargo inactiva sin marcar');
+    await jubToggle.check();
+    assert.equal(await jubBenefInput.isEnabled(), true, 'Beneficio habilitado al marcar el casillero');
+    assert.equal(await jubRow0LeyInput.isEnabled(), true, 'Tabla Ley/Importe/Cargo habilitada al marcar el casillero');
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset?.dj01Input), 'dj01-p2-jub-beneficio');
+    await jubBenefInput.fill('Jubilación Ordinaria');
+    await jubRow0LeyInput.fill('4044');
+    await jubToggle.uncheck();
+    assert.equal(await jubBenefInput.isDisabled(), true, 'Vuelve a deshabilitarse al desmarcar');
+    await jubToggle.check();
+    assert.equal(await jubBenefInput.inputValue(), 'Jubilación Ordinaria', 'Conserva borrador al volver a habilitar');
+
     assert.equal(await page.locator('#djSheet2 [data-dj01-group="actividades"] .adc-mnc-button').count(), 2);
     assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-diaizq"]').inputValue(), '');
     assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-mesizq"]').inputValue(), '');
@@ -179,10 +197,11 @@ test('DJ01-CAS-01 Prueba A: autoajuste, centrado, Shift+Enter, rayas -------, ag
     assert.equal(pdfSummary.size0.height, 612);
     assert.equal(pdfSummary.fields, 0);
 
-    // 9. Impresión oculta botón "Agregar una fila", inputs, tarjetas y bordes
+    // 9. Impresión oculta botón "Agregar una fila", casillero de jubilación, inputs, tarjetas y bordes
     await page.evaluate(() => { document.body.classList.add('dj-print-mode'); });
     await page.emulateMedia({ media: 'print' });
     assert.equal(await addRowBtn.isVisible(), false);
+    assert.equal(await page.locator('#djSheet2 .dj01-jub-toggle').isVisible(), false);
     assert.equal(await page.locator('#djGuidedCards').isVisible(), false);
     assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-apellido"]').evaluate(el => getComputedStyle(el).borderTopWidth), '0px');
     await page.emulateMedia({ media: 'screen' });
