@@ -181,7 +181,7 @@ test('DJ01-VPI-MAESTRO: DJ-01 abierto desde catálogo usa VPI Maestro con tirado
 
     // Actualización en vivo dentro de DJ-01 con VPI activo
     await page.locator('#djPresentedAt').selectOption({ index: 1 });
-    await page.locator('#djP2Editor [data-djp2="lugar"]').fill('Fontana');
+    await shell.locator('#djSheet2 [data-dj01-input="dj01-p2-lugar"]').fill('Fontana');
     await page.waitForTimeout(80);
     assert.match(await shell.locator('#djSheet2').textContent(), /Fontana/);
 
@@ -222,9 +222,9 @@ test('DJ01-VPI-MAESTRO: DJ-01 abierto desde catálogo usa VPI Maestro con tirado
       tab('dj');
       const opt = document.querySelector('#djPresentedAt option:nth-child(2)')?.value || '';
       if (opt) djSetPresentedAt(opt);
-      document.querySelector('#djP2Editor [data-djp2="lugar"]').value = 'Fontana';
-      djP2Change('lugar', 'Fontana');
     });
+    await baselinePage.locator('#djSheet2 [data-dj01-input="dj01-p2-lugar"]').fill('Fontana');
+    await baselinePage.evaluate(() => { document.activeElement?.blur?.(); });
     await baselinePage.evaluate(() => { document.body.classList.add('dj-print-mode'); });
     await baselinePage.emulateMedia({ media: 'print' });
     const classicPrintPdf = await baselinePage.pdf({ preferCSSPageSize: true });

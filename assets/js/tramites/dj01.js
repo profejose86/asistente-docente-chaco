@@ -335,19 +335,13 @@ function djPerfilPage2(){adcActualizarAntiguedad(false);
  return p;
 }
 function djPage2Current(){return {...djP2,...djPerfilPage2()};}
-function adcRenderSharedEditor(){const e=$('djP2Editor');if(!e)return;
- const old=e.querySelector('#adcSharedFields');if(old)old.remove();
- const holder=document.createElement('div');holder.id='adcSharedFields';holder.innerHTML=adcDeclarationBannerHTML()+adcSharedEditorHTML();e.prepend(holder);
- holder.querySelectorAll('[data-adc-shared]').forEach(n=>n.addEventListener('change',()=>adcSetSharedField(n.dataset.adcShared,n.value)));
+function adcRenderSharedEditor(){
+ const e=$('djP2Editor');if(!e)return;
+ e.innerHTML='';e.hidden=true;
 }
 function djRenderP2Editor(){
- const p=djP2,e=$('djP2Editor');if(!e)return;
- e.innerHTML=`<b>Lugar y fecha de la declaración (opcionales e independientes)</b><p class="small">Los datos personales y profesionales de la hoja 2 se completan automáticamente desde «Mi perfil docente». Para corregirlos, editá tu perfil.</p><div class="fields">
- <label>Lugar de la declaración<input data-djp2="lugar" value="${esc(p.lugar||'')}"></label>
- <label>Fecha de la declaración<input type="date" data-djp2="fecha" value="${esc(p.fecha||'')}"></label>
- <label class="dj-datecheck"><input type="checkbox" data-djp2="copiarFecha" ${p.copiarFecha===true?'checked':''}> Copiar fecha al comprobante izquierdo (solo si tildás)</label>
- </div>`;
- e.querySelectorAll('[data-djp2]').forEach(n=>{const evt=n.type==='checkbox'||n.type==='date'?'change':'input';n.addEventListener(evt,()=>djP2Change(n.dataset.djp2,n.type==='checkbox'?n.checked:n.value))});
+ const e=$('djP2Editor');if(!e)return;
+ e.innerHTML='';e.hidden=true;
 }
 function djPage2(snapshot){
  const p=snapshot.page2||djP2||{};
@@ -401,7 +395,11 @@ function djSaveDeclaration(){const rows=djSnapshotRows();if(!rows.length)return 
 function djRenderHistory(){const list=$('djHistoryList');list.innerHTML=djHistory.map((d,i)=>`<div class="dj-item"><b>${esc(new Date(d.created).toLocaleString('es-AR'))}</b><div class="small">${d.snapshot.rows.length} cargo(s) · ${esc(d.snapshot.nombre)} · ${d.status==='ready'?'Lista para presentar':'Borrador'}</div><button class="alt" data-dj-view="${i}">Ver copia</button></div>`).join('')||'<p class="small">Todavía no hay declaraciones guardadas.</p>';list.querySelectorAll('[data-dj-view]').forEach(n=>n.onclick=()=>{const d=djHistory[Number(n.dataset.djView)];$('djHistoryDetail').classList.remove('hide');$('djHistoryDetail').innerHTML='<p class="small">Copia histórica guardada el '+esc(new Date(d.created).toLocaleString('es-AR'))+'</p><div class="dj-page">'+djPreviewHTML(d.snapshot)+'</div>';window.adcDJ01Casilleros?.hydrate($('djHistoryDetail'),d.snapshot)})}
 let djGuidedReview;
 function djReviewPending(){
- const pending=[...document.querySelectorAll('#dj .adc-shared-editor input')].filter(input=>!input.value.trim()).map(input=>({key:input.dataset.adcShared||input.id,label:input.closest('label')?.textContent.trim()||'Dato del docente',controls:[input]}));
+ const inFormIds=['dj01-p2-apellido','dj01-p2-nombre','dj01-p2-dni','dj01-p2-clase','dj01-p2-sexo','dj01-p2-domicilio','dj01-p2-localidad','dj01-p2-titulo','dj01-p2-otorgado','dj01-p2-registro','dj01-p2-antiguedad'];
+ const inFormControls=inFormIds.map(id=>document.querySelector(`#djSheet2 [data-dj01-input="${id}"]`)).filter(Boolean);
+ const pending=inFormControls.length
+  ?inFormControls.filter(input=>!String(input.value||'').trim()).map(input=>({key:input.dataset.dj01Input,label:input.getAttribute('aria-label')||'Dato del docente',controls:[input]}))
+  :[...document.querySelectorAll('#dj .adc-shared-editor input')].filter(input=>!input.value.trim()).map(input=>({key:input.dataset.adcShared||input.id,label:input.closest('label')?.textContent.trim()||'Dato del docente',controls:[input]}));
  for(const item of djEntries().filter(djSelected)){
   const period=item.e.djPeriods?.at(-1)||{};
   for(const [part,label] of [['desde','Fecha de alta'],['hasta','Fecha de finalización']]){

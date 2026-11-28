@@ -111,7 +111,7 @@
       return {
         values: parsed?.values && typeof parsed.values === 'object' ? parsed.values : {},
         mnc: Array.isArray(parsed?.mnc) ? parsed.mnc.filter(id => MNC_ALLOWED_IDS.has(id)) : [],
-        receiptMode: parsed?.receiptMode === 'excluded' ? 'excluded' : 'editable',
+        receiptMode: 'editable',
         extraRows: Number.isInteger(parsed?.extraRows) && parsed.extraRows >= 0 ? parsed.extraRows : 0,
         jubiladoEnabled: parsed?.jubiladoEnabled === true
       };
@@ -549,7 +549,6 @@
     }
 
     for (const def of P2_DEFS) {
-      if (def.receipt && persisted.receiptMode === 'excluded') continue;
       const jubDisabled = Boolean(def.group === 'jubilacion' && !persisted.jubiladoEnabled);
       if (adminSplits[def.id]?.length) {
         for (const part of adminSplits[def.id]) {
@@ -679,9 +678,7 @@
     const bg1 = pageBgCache[0] ? `<img class="dj01-pdf-bg" src="${pageBgCache[0]}" alt="" aria-label="Hoja 1 oficial DJ-01">` : '<img class="dj01-pdf-bg" data-dj01-bg="0" alt="" aria-label="Hoja 1 oficial DJ-01" hidden>';
     const bg2 = pageBgCache[1] ? `<img class="dj01-pdf-bg" src="${pageBgCache[1]}" alt="" aria-label="Hoja 2 oficial DJ-01">` : '<img class="dj01-pdf-bg" data-dj01-bg="1" alt="" aria-label="Hoja 2 oficial DJ-01" hidden>';
     const copiarFechaChecked = snapshot?.page2?.copiarFecha === true || (typeof djP2 === 'object' && djP2?.copiarFecha === true);
-    const receiptDateToggleHtml = persisted.receiptMode === 'excluded'
-      ? ''
-      : `<div class="dj01-receipt-date-toggle" data-dj01-receipt-date-wrap><label class="dj01-receipt-date-label"><input type="checkbox" data-dj01-receipt-date-toggle${copiarFechaChecked ? ' checked' : ''}><span class="dj01-receipt-date-text"><strong>Tildar casillero para poner misma fecha.</strong><br><span>(Consultar siempre a la/el secretaria/o como prefiere)</span></span></label><span class="dj01-info-wrap" data-dj01-receipt-info><button type="button" class="dj01-info-btn" data-dj01-receipt-info-btn aria-label="Más información sobre la fecha del comprobante" aria-describedby="dj01ReceiptInfoPop"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12.5 2C6.98 2 2.5 6.26 2.5 11.5c0 2.02.67 3.89 1.81 5.42L2.8 21.1a.6.6 0 0 0 .74.76l4.46-1.35A10.3 10.3 0 0 0 12.5 21C18.02 21 22.5 16.74 22.5 11.5S18.02 2 12.5 2Z" fill="#1a6dff"/><circle cx="12.7" cy="7.4" r="1.35" fill="#fff"/><path d="M10.4 10.5h2.55c.35 0 .6.25.55.6l-.65 4.8c-.05.45.15.65.5.65.25 0 .55-.08.85-.22l.22 1.08c-.48.27-1.08.44-1.7.44-1.1 0-1.66-.64-1.52-1.7l.6-4.4h-.85c-.35 0-.6-.25-.6-.6 0-.36.25-.65.6-.65Z" fill="#fff"/></svg></button><div id="dj01ReceiptInfoPop" class="dj01-info-popover" data-dj01-receipt-info-pop role="tooltip">Podés tildar acá y ponemos la fecha de tu declaración jurada o podés editar vos misma/o la fecha que desees. Sin embargo, siempre consultá a tu secretaria/o qué prefiere porque a veces completan ellos ese dato. De última, si ya imprimiste, podés también vos misma/o escribir la fecha necesaria en birome azul.</div></span></div>`;
+    const receiptDateToggleHtml = `<div class="dj01-receipt-date-toggle" data-dj01-receipt-date-wrap><label class="dj01-receipt-date-label"><input type="checkbox" data-dj01-receipt-date-toggle${copiarFechaChecked ? ' checked' : ''}><span class="dj01-receipt-date-text"><strong>Tildar casillero para poner misma fecha.</strong><br><span>(Consultar siempre a la/el secretaria/o como prefiere)</span></span></label><span class="dj01-info-wrap" data-dj01-receipt-info><button type="button" class="dj01-info-btn" data-dj01-receipt-info-btn aria-label="Más información sobre la fecha del comprobante" aria-describedby="dj01ReceiptInfoPop"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12.5 2C6.98 2 2.5 6.26 2.5 11.5c0 2.02.67 3.89 1.81 5.42L2.8 21.1a.6.6 0 0 0 .74.76l4.46-1.35A10.3 10.3 0 0 0 12.5 21C18.02 21 22.5 16.74 22.5 11.5S18.02 2 12.5 2Z" fill="#1a6dff"/><circle cx="12.7" cy="7.4" r="1.35" fill="#fff"/><path d="M10.4 10.5h2.55c.35 0 .6.25.55.6l-.65 4.8c-.05.45.15.65.5.65.25 0 .55-.08.85-.22l.22 1.08c-.48.27-1.08.44-1.7.44-1.1 0-1.66-.64-1.52-1.7l.6-4.4h-.85c-.35 0-.6-.25-.6-.6 0-.36.25-.65.6-.65Z" fill="#fff"/></svg></button><div id="dj01ReceiptInfoPop" class="dj01-info-popover" data-dj01-receipt-info-pop role="tooltip">Podés tildar acá y ponemos la fecha de tu declaración jurada o podés editar vos misma/o la fecha que desees. Sin embargo, siempre consultá a tu secretaria/o qué prefiere porque a veces completan ellos ese dato. De última, si ya imprimiste, podés también vos misma/o escribir la fecha necesaria en birome azul.</div></span></div>`;
     return `<div class="dj-sheet-label">Hoja 1 · Formulario oficial DJ-01 (${layout.totalRows} filas · autoajustables)</div>
       <div class="dj-sheet dj-sheet-one" id="djSheet1">
         <div class="dj01-pdf-paper" data-dj01-paper="1">${bg1}${renderPage1Svg(layout)}<div class="dj01-casillas-layer" data-dj01-layer="1">${p1Boxes}</div><div class="dj01-row-actions" data-dj01-row-actions><button type="button" class="dj01-add-row-btn" data-dj01-add-row title="Agregar una fila más dentro de la misma planilla">+ Agregar una fila</button>${removeBtnHtml}</div></div>
@@ -1198,78 +1195,6 @@
     setTimeout(() => target.classList.remove('dj01-casilla-flash'), 2000);
   }
 
-  function mountGuidedCards(previewCol) {
-    if (!previewCol || previewCol.querySelector('#djGuidedCards')) return;
-    const panel = document.createElement('section');
-    panel.id = 'djGuidedCards';
-    panel.className = 'dj01-guided-cards';
-    panel.setAttribute('aria-label', 'Tarjetas guiadas de los cambios CAS-01 en prueba A');
-    panel.innerHTML = `
-      <h3>Tarjetas guiadas · Funciones de DJ-01</h3>
-      <div class="dj01-guided-grid">
-        <article class="dj01-guided-card" data-dj01-guide="jubilacion">
-          <div>
-            <h4>1. Jubilación y Tabla Ley/Importe/Cargo (sin MNC-01)</h4>
-            <p>Bloque inactivo por defecto: tildá «Marcar para editar (sólo jubilados)» sobre Hoja 2 izquierda para habilitar el cuadro de Beneficio de Jubilación y las 4 filas reales (Ley, Importe y Cargo), sin marcas MNC-01.</p>
-          </div>
-          <div class="dj01-guided-actions">
-            <button type="button" class="alt" data-guide-jump='[data-dj01-jub-toggle]'>Ir al casillero</button>
-          </div>
-        </article>
-        <article class="dj01-guided-card" data-dj01-guide="actividades">
-          <div>
-            <h4>2. Actividades privadas (sin MNC-01)</h4>
-            <p>Los 2 renglones de Actividades privadas permanecen como cajas editables libres en Hoja 2, sin botón <strong>X</strong> de MNC-01.</p>
-          </div>
-          <div class="dj01-guided-actions">
-            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-act-0"]'>Ir al bloque</button>
-          </div>
-        </article>
-        <article class="dj01-guided-card" data-dj01-guide="comprobante">
-          <div>
-            <h4>3. Comprobante izq. (día / mes / año, N.º 132–134)</h4>
-            <p>Sector de recepción de la institución (B). Por defecto queda <strong>editable sin autocompletado</strong> (solo toma fecha si tildás «Copiar fecha»). Podés probar excluirlo:</p>
-          </div>
-          <div class="dj01-guided-actions">
-            <button type="button" class="alt" data-guide-receipt-toggle></button>
-            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-diaizq"]'>Ir al comprobante</button>
-          </div>
-        </article>
-        <article class="dj01-guided-card" data-dj01-guide="hoja1-lugarfecha">
-          <div>
-            <h4>4. Hoja 1 completa y Lugar/Fecha (2 cajas)</h4>
-            <p><strong>Hoja 1:</strong> columnas/filas autoajustables, texto centrado con espacio superior, rayas <code>-------</code> en celdas vacías (Licencia–Viernes), <code>Shift+Enter</code> baja de fila, botón <em>Agregar una fila</em> y diagonal Col. 1→Col. 11. <strong>Hoja 2:</strong> Lugar y Fecha en 2 cajas.</p>
-          </div>
-          <div class="dj01-guided-actions">
-            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p1-r1-institucion"]'>Ir a Hoja 1</button>
-            <button type="button" class="alt" data-guide-jump='[data-dj01-box="dj01-p2-lugar"]'>Ir a Lugar y Fecha</button>
-          </div>
-        </article>
-      </div>`;
-
-    const toggleBtn = panel.querySelector('[data-guide-receipt-toggle]');
-    const syncToggle = () => {
-      toggleBtn.textContent = persisted.receiptMode === 'excluded'
-        ? 'Modo actual: Excluido (institución B) — Activar edición'
-        : 'Modo actual: Editable sin autocompletar — Probar exclusión (B)';
-    };
-    syncToggle();
-    toggleBtn.addEventListener('click', () => {
-      persisted.receiptMode = persisted.receiptMode === 'excluded' ? 'editable' : 'excluded';
-      savePersisted();
-      syncToggle();
-      if (typeof djRender === 'function') djRender();
-    });
-
-    panel.querySelectorAll('[data-guide-jump]').forEach(btn => {
-      btn.addEventListener('click', () => flashTarget(btn.dataset.guideJump));
-    });
-
-    const p2Editor = previewCol.querySelector('#djP2Editor');
-    if (p2Editor) p2Editor.after(panel);
-    else previewCol.append(panel);
-  }
-
   function wrapTextLines(font, text, size, maxWidth) {
     const out = [];
     for (const para of String(text || '').split(/\r?\n/)) {
@@ -1563,7 +1488,6 @@
     const previewCol = document.querySelector('#dj .dj-preview');
     if (previewCol) {
       mountPdfActions(previewCol);
-      mountGuidedCards(previewCol);
     }
     const p2Editor = document.getElementById('djP2Editor');
     p2Editor?.addEventListener('input', event => {
@@ -1713,12 +1637,12 @@
     updateBox,
     splitBox,
     resetLayout,
-    setReceiptMode(mode) {
-      persisted.receiptMode = mode === 'excluded' ? 'excluded' : 'editable';
+    setReceiptMode() {
+      persisted.receiptMode = 'editable';
       savePersisted();
       if (typeof djRender === 'function') djRender();
     },
-    getReceiptMode: () => persisted.receiptMode,
+    getReceiptMode: () => 'editable',
     isJubiladoEnabled: () => persisted.jubiladoEnabled,
     exportConfig: () => ({
       mode: 'A',

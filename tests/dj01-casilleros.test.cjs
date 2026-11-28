@@ -403,11 +403,18 @@ test('DJ01-CAS-01 Prueba A: autoajuste, centrado, Shift+Enter, rayas -------, ag
     await receiptDateToggle.uncheck();
     assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-diaizq"]').inputValue(), '');
 
-    // 7. Tarjetas guiadas y comprobante toggle
-    assert.equal(await page.locator('#djGuidedCards .dj01-guided-card').count(), 4);
-    await page.locator('[data-guide-receipt-toggle]').click();
-    assert.equal(await page.locator('#djSheet2 [data-dj01-receipt="1"]').count(), 0);
-    await page.locator('[data-guide-receipt-toggle]').click();
+    // 7. Sin tarjetas guiadas ni paneles externos de Borrador / Datos personales pendientes / Lugar y fecha; comprobante siempre presente incluso si había receiptMode="excluded"
+    assert.equal(await page.locator('#djGuidedCards').count(), 0, 'Sin tarjetas guiadas debajo del formulario');
+    assert.equal(await page.locator('#djP2Editor [data-djp2]').count(), 0, 'Sin editor externo redundante de Lugar y fecha');
+    assert.equal(await page.locator('#adcSharedFields').count(), 0, 'Sin panel externo de Borrador / Datos personales pendientes');
+    assert.equal(await page.locator('#djP2Editor').isVisible(), false, 'Contenedor #djP2Editor oculto');
+    const domInput = page.locator('#djSheet2 [data-dj01-input="dj01-p2-domicilio"]');
+    const domPrev = await domInput.inputValue();
+    await domInput.fill('');
+    const reviewCheck = await page.evaluate(() => djReviewPending().map(item => ({ key: item.key, insideSheet2: Boolean(item.controls?.[0]?.closest?.('#djSheet2')) })));
+    const domPending = reviewCheck.find(item => item.key === 'dj01-p2-domicilio');
+    assert.ok(domPending && domPending.insideSheet2, 'djReviewPending apunta directamente al casillero dentro del formulario Hoja 2');
+    await domInput.fill(domPrev);
     assert.equal(await page.locator('#djSheet2 [data-dj01-receipt="1"]').count(), 3);
 
     // 8. Exportar PDF aplanado
@@ -431,7 +438,6 @@ test('DJ01-CAS-01 Prueba A: autoajuste, centrado, Shift+Enter, rayas -------, ag
     assert.equal(await fechaBtn.isVisible(), false);
     assert.equal(await receiptDateToggle.isVisible(), false);
     assert.equal(await page.locator('#djSheet2 .dj01-jub-toggle').isVisible(), false);
-    assert.equal(await page.locator('#djGuidedCards').isVisible(), false);
     assert.equal(await page.locator('#djSheet2 [data-dj01-box="dj01-p2-apellido"]').evaluate(el => getComputedStyle(el).borderTopWidth), '0px');
     await page.emulateMedia({ media: 'screen' });
     await page.evaluate(() => { document.body.classList.remove('dj-print-mode'); });
