@@ -19,10 +19,32 @@
   function attach(definition){
     if(adapters.has(definition.id))return adapters.get(definition.id);
     const size=document.querySelector(definition.size);if(!size)return null;
+    const host=size.closest('#dj,#dj02,#adcOL,#adcSC01,#license,#adcMT2DL01Workspace');
+    const oldZoom=size.style.zoom,oldWidth=size.style.width;
+    if(definition.id==='dj01'&&window.adcMotor01Vpi){
+      const vpiHost=document.createElement('div');
+      vpiHost.className='adc-dj01-vpi-host';vpiHost.dataset.mt2Viewer='dj01';vpiHost.hidden=true;
+      size.before(vpiHost);
+      const vpi=window.adcMotor01Vpi.create({host:vpiHost,initialFullWidth:true});
+      host.classList.add('adc-mt2-viewer-host');
+      const protect=event=>{if(vpiHost.classList.contains('adc-mt2-viewer-active')&&String(getSelection()).trim())event.stopImmediatePropagation();};
+      for(const event of ['wheel','dblclick','touchstart'])vpi.viewport.addEventListener(event,protect,{capture:true,passive:true});
+      const adapter={
+        enable(){
+          vpiHost.hidden=false;vpiHost.classList.add('adc-mt2-viewer-active');
+          vpi.mountElement(size,{id:'dj01',code:'DJ-01',title:'Declaración jurada de cargos',firstPageSelector:'#djSheet1',naturalWidth:1120});
+          requestAnimationFrame(()=>vpi.refreshElementMetrics());
+        },
+        disable(){
+          vpi.unmountElement();vpiHost.classList.remove('adc-mt2-viewer-active');vpiHost.hidden=true;
+          size.style.zoom=oldZoom;size.style.width=oldWidth;adc43Fit();
+        }
+      };
+      adapters.set(definition.id,adapter);return adapter;
+    }
     let viewport=definition.viewport&&document.querySelector(definition.viewport);
     if(!viewport){viewport=document.createElement('div');size.before(viewport);viewport.append(size);}
-    const host=size.closest('#dj,#dj02,#adcOL,#adcSC01,#license,#adcMT2DL01Workspace');
-    const oldZoom=size.style.zoom,oldWidth=size.style.width,isDJ02=definition.id==='dj02';
+    const isDJ02=definition.id==='dj02';
     const dj02Param=new URL(location.href).searchParams.get('adc-dj02-vpi');
     const dj02Trial=isDJ02&&(window.adcConfig?.authMode==='supabase'?dj02Param!=='0':dj02Param==='1');
     const minScale=dj02Trial ? .25 : isDJ02 ? .05 : .25;let scale=1,naturalWidth=1,fitMode='width';

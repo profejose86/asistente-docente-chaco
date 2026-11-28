@@ -35,18 +35,18 @@ test('MT2: catálogo y apertura con visor compartido sin la pantalla Mis trámit
       if(status==='pending')continue;
       assert.equal(await page.evaluate(id=>adcMT2Documents.open(id,{reason:id==='dl01'?'Enfermedad o lesión común':null}),id),true,id+' abre');
       assert.equal(await page.locator('body').getAttribute('data-adc-mt2-document'),id);
-      assert.equal(await page.locator('.adc-pdf-viewer-active:visible').count(),1,id+' tiene un visor activo visible');
-      assert.equal(await page.locator('.adc-pdf-viewer-active:visible .adc-pdf-floating-fullscreen').isVisible(),true,id+' tiene maximizar');
+      assert.equal(await page.locator('.adc-pdf-viewer-active:visible, [data-vpi-shell][data-vpi-active="true"]:visible').count(),1,id+' tiene un visor activo visible');
+      assert.equal(await page.locator('.adc-pdf-viewer-active:visible .adc-pdf-floating-fullscreen, [data-vpi-shell][data-vpi-active="true"]:visible .vpi-floating-fullscreen').isVisible(),true,id+' tiene maximizar');
       if(['dj01','dj02','sc01','ol01','dl01','cf01'].includes(id)){
-        const viewer=page.locator('.adc-pdf-viewer-active:visible');
-        await viewer.locator('[data-viewer-action=in]').dispatchEvent('click');
+        const viewer=page.locator('.adc-pdf-viewer-active:visible, [data-vpi-shell][data-vpi-active="true"]:visible');
+        await viewer.locator('[data-viewer-action=in], [data-vpi-action=in]').dispatchEvent('click');
         assert.match(await viewer.locator('output').innerText(),/\d+ %/);
-        await viewer.locator('.adc-pdf-floating-fullscreen').click();
-        assert.equal(await viewer.locator('.adc-pdf-floating-fullscreen').getAttribute('aria-pressed'),'true');
-        await viewer.locator('.adc-pdf-floating-fullscreen').click();
-        await page.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('.adc-pdf-expanded'));
-        await page.waitForFunction(button=>button.getAttribute('aria-pressed')==='false',await viewer.locator('.adc-pdf-floating-fullscreen').elementHandle());
-        assert.equal(await viewer.locator('.adc-pdf-floating-fullscreen').getAttribute('aria-pressed'),'false');
+        await viewer.locator('.adc-pdf-floating-fullscreen, .vpi-floating-fullscreen').click();
+        assert.equal(await viewer.locator('.adc-pdf-floating-fullscreen, .vpi-floating-fullscreen').getAttribute('aria-pressed'),'true');
+        await viewer.locator('.adc-pdf-floating-fullscreen, .vpi-floating-fullscreen').click();
+        await page.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('.adc-pdf-expanded, .vpi-expanded'));
+        await page.waitForFunction(button=>button.getAttribute('aria-pressed')==='false',await viewer.locator('.adc-pdf-floating-fullscreen, .vpi-floating-fullscreen').elementHandle());
+        assert.equal(await viewer.locator('.adc-pdf-floating-fullscreen, .vpi-floating-fullscreen').getAttribute('aria-pressed'),'false');
       }
       await page.locator('.adc-mt2-document-back').click();assert.equal(await page.locator('#adcTramites2').isVisible(),true);
     }

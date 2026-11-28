@@ -21,7 +21,7 @@
     return pdfjsPromise;
   }
 
-  function create({ host, onStateChange = () => {} }) {
+  function create({ host, onStateChange = () => {}, initialFullWidth = false }) {
     if (!host) throw new Error('VPI-01 requiere un contenedor host.');
     const controller = new AbortController();
     const { signal } = controller;
@@ -158,6 +158,12 @@
     let lastTouchTime = -Infinity;
     let previousBodyOverflow = '';
     let fullscreenPending = false;
+    let mountedElement = null;
+    let mountedAnchor = null;
+    let mountedFirstPageSelector = null;
+    let mountedNaturalWidth = 0;
+    let elementObserver = null;
+    let elementRefreshRaf = 0;
 
     const interactiveSelector = 'input,textarea,select,button,a,label,[contenteditable],[data-vpi-interactive],[data-vpi-resize]';
     const isInteractive = target => Boolean(target?.closest?.(interactiveSelector));
@@ -178,7 +184,7 @@
         return;
       }
       if (nextWidth === null) {
-        const initial = Math.min(maxWidth, 820);
+        const initial = initialFullWidth ? maxWidth : Math.min(maxWidth, 820);
         shell.style.width = initial + 'px';
       } else {
         const clamped = Math.round(Math.max(minWidth, Math.min(maxWidth, nextWidth)));
@@ -268,6 +274,7 @@
 
     function syncUi() {
       if (destroyed) return;
+      shell.dataset.vpiActive = activeEntry ? 'true' : 'false';
       syncFullscreenButtons();
       const percent = Math.round(scale * 100);
       zoomSlider.value = String(percent);
@@ -380,7 +387,106 @@
       }, 140);
     }
 
+    function measureMountedElement() {
+      if (!mountedElement) return;
+      const prevTransform = stage.style.transform;
+      stage.style.transform = '';
+      stage.style.width = '';
+      stage.style.height = '';
+      const width = Math.max(mountedNaturalWidth || 0, mountedElement.scrollWidth, mountedElement.offsetWidth, 1);
+      const height = Math.max(mountedElement.scrollHeight, mountedElement.offsetHeight, 1);
+      const firstPageHeight = mountedFirstPageSelector
+        ? Math.max(mountedElement.querySelector(mountedFirstPageSelector)?.offsetHeight || 0, 1)
+        : height;
+      baseWidth = width;
+      baseHeight = height;
+      stage.style.width = `${baseWidth}px`;
+      stage.style.height = `${baseHeight}px`;
+      stage.style.transform = prevTransform;
+      pageMeta = [{
+        pageNumber: 1,
+        widthPt: baseWidth / PT_TO_PX,
+        heightPt: firstPageHeight / PT_TO_PX,
+        baseWidth,
+        baseHeight: firstPageHeight,
+        wrapper: mountedElement
+      }];
+    }
+
+    function refreshElementMetrics() {
+      if (!mountedElement || destroyed) return;
+      measureMountedElement();
+      if (zoomMode === 'manual') applyScale(scale, { skipCrisp: true });
+      else fit(zoomMode, { skipCrisp: true });
+    }
+
+    function unmountElement() {
+      cancelAnimationFrame(elementRefreshRaf);
+      elementRefreshRaf = 0;
+      if (elementObserver) {
+        elementObserver.disconnect();
+        elementObserver = null;
+      }
+      if (mountedElement) {
+        const element = mountedElement;
+        const anchor = mountedAnchor;
+        mountedElement = null;
+        mountedAnchor = null;
+        mountedFirstPageSelector = null;
+        mountedNaturalWidth = 0;
+        if (anchor?.isConnected) anchor.replaceWith(element);
+      }
+      if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
+      if (shell.classList.contains('vpi-expanded')) leaveExpanded();
+      if (activeEntry?.kind === 'element') {
+        activeEntry = null;
+        pageMeta = [];
+        baseWidth = 0;
+        baseHeight = 0;
+        sizer.hidden = true;
+        sizer.style.width = '';
+        sizer.style.height = '';
+        stage.style.width = '';
+        stage.style.height = '';
+        stage.style.transform = '';
+        emptyNotice.hidden = false;
+        syncUi();
+      }
+    }
+
+    function mountElement(element, { id = 'dom', code = '', title = '', firstPageSelector = null, naturalWidth = 0 } = {}) {
+      if (!element || destroyed) return false;
+      unmountElement();
+      if (pdfDoc || loadingTask) unloadPdf();
+      requestToken++;
+      const anchor = document.createComment('vpi-mounted-anchor');
+      element.before(anchor);
+      stage.replaceChildren(element);
+      mountedElement = element;
+      mountedAnchor = anchor;
+      mountedFirstPageSelector = firstPageSelector;
+      mountedNaturalWidth = Number(naturalWidth) || 0;
+      activeEntry = { id, code, title, kind: 'element' };
+      sizer.hidden = false;
+      emptyNotice.hidden = true;
+      elementObserver = new MutationObserver(() => {
+        cancelAnimationFrame(elementRefreshRaf);
+        elementRefreshRaf = requestAnimationFrame(() => refreshElementMetrics());
+      });
+      elementObserver.observe(element, { childList: true, subtree: true });
+      applyContainerWidth(sessionWidth);
+      applyContainerHeight(sessionHeight);
+      measureMountedElement();
+      fit('width', { skipCrisp: true });
+      viewport.scrollLeft = 0;
+      viewport.scrollTop = 0;
+      syncUi();
+      revealControls();
+      return true;
+    }
+
     async function unloadPdf() {
+      if (mountedElement) unmountElement();
       requestToken++;
       clearTimeout(crispTimer);
       for (const task of [...renderTasks]) {
@@ -854,6 +960,7 @@
 
     async function destroy() {
       if (destroyed) return;
+      unmountElement();
       await unloadPdf();
       destroyed = true;
       clearTimeout(hideTimer);
@@ -869,6 +976,9 @@
       viewport,
       loadPdf,
       unloadPdf,
+      mountElement,
+      unmountElement,
+      refreshElementMetrics,
       fit,
       setZoom: value => scaleAt(value),
       setContainerWidth: width => handleContainerResized(width),
