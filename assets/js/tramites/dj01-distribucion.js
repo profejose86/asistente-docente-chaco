@@ -9,12 +9,28 @@
  const sideKey='adc_dj_side_width_19g',zoomKey='adc_dj_zoom_mode_19g';
  const isNarrow=()=>window.matchMedia('(max-width:700px)').matches;
  const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
- let width=Number((globalThis.adcUserStorage||localStorage).getItem(sideKey))||355;
+ const DEFAULT_WIDTH=465;
+ function layoutWidth(){
+  return layout.getBoundingClientRect().width||layout.clientWidth||0;
+ }
+ function defaultWidth(){
+  const lw=layoutWidth();
+  const maxAvail=lw>=300?Math.max(245,lw-235):540;
+  const measured=Math.max(DEFAULT_WIDTH,Math.ceil(side.scrollWidth||0)+8);
+  return clamp(measured,245,Math.min(540,maxAvail));
+ }
+ let width=Number((globalThis.adcUserStorage||localStorage).getItem(sideKey))||DEFAULT_WIDTH;
  let zoomPref=(globalThis.adcUserStorage||localStorage).getItem(zoomKey)||'auto';
  function setWidth(n,save){
-   const available=Math.max(245,layout.getBoundingClientRect().width-235);
-   width=clamp(n,245,available);
-   layout.style.setProperty('--adc-dj-side-width',width+'px');
+   const lw=layoutWidth();
+   if(lw>=300){
+    const available=Math.max(245,lw-235);
+    width=clamp(n,245,available);
+    layout.style.setProperty('--adc-dj-side-width',width+'px');
+   }else{
+    width=Math.max(245,n);
+    layout.style.setProperty('--adc-dj-side-width',width+'px');
+   }
    if(save)try{(globalThis.adcUserStorage||localStorage).setItem(sideKey,String(Math.round(width)))}catch(e){}
    applyZoom();
  }
@@ -56,8 +72,17 @@
  grip.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setWidth(width+(e.key==='ArrowRight'?30:-30),true)}else if(e.key==='Home'){e.preventDefault();setWidth(245,true)}});
  slider.addEventListener('input',()=>{zoomPref=String(slider.value);try{(globalThis.adcUserStorage||localStorage).setItem(zoomKey,zoomPref)}catch(e){}applyZoom()});
  fitBtn.addEventListener('click',()=>{zoomPref='auto';try{(globalThis.adcUserStorage||localStorage).setItem(zoomKey,zoomPref)}catch(e){}applyZoom()});
- resetBtn.addEventListener('click',()=>{setWidth(355,true);zoomPref='auto';try{(globalThis.adcUserStorage||localStorage).setItem(zoomKey,zoomPref)}catch(e){}applyZoom()});
- window.addEventListener('resize',()=>{if(!isNarrow())setWidth(width,false);else applyZoom()});
- if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>applyZoom()).observe(preview);
+ resetBtn.addEventListener('click',()=>{setWidth(defaultWidth(),true);zoomPref='auto';try{(globalThis.adcUserStorage||localStorage).setItem(zoomKey,zoomPref)}catch(e){}applyZoom()});
+ const syncResponsiveWidth=()=>{
+  if(isNarrow()){applyZoom();return;}
+  if(layoutWidth()<300)return;
+  const saved=Number((globalThis.adcUserStorage||localStorage).getItem(sideKey));
+  setWidth(saved||defaultWidth(),false);
+ };
+ window.addEventListener('resize',syncResponsiveWidth);
+ if(typeof ResizeObserver!=='undefined'){
+  new ResizeObserver(()=>applyZoom()).observe(preview);
+  new ResizeObserver(syncResponsiveWidth).observe(layout);
+ }
  setWidth(width,false);applyZoom();
 })();

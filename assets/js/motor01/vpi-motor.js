@@ -21,7 +21,7 @@
     return pdfjsPromise;
   }
 
-  function create({ host, onStateChange = () => {}, initialFullWidth = false }) {
+  function create({ host, onStateChange = () => {}, initialFullWidth = false, initialWidth = null, initialHeight = null }) {
     if (!host) throw new Error('VPI-01 requiere un contenedor host.');
     const controller = new AbortController();
     const { signal } = controller;
@@ -184,7 +184,8 @@
         return;
       }
       if (nextWidth === null) {
-        const initial = initialFullWidth ? maxWidth : Math.min(maxWidth, 820);
+        const preferred = Number(initialWidth) > 0 ? Number(initialWidth) : (initialFullWidth ? maxWidth : 820);
+        const initial = Math.round(Math.max(minWidth, Math.min(maxWidth, preferred)));
         shell.style.width = initial + 'px';
       } else {
         const clamped = Math.round(Math.max(minWidth, Math.min(maxWidth, nextWidth)));
@@ -202,9 +203,12 @@
 
     function heightLimits() {
       const minHeight = window.innerWidth <= 650 ? 320 : 360;
-      const defaultHeight = Math.round(
-        Math.max(minHeight, window.innerWidth <= 650 ? window.innerHeight * 0.76 : Math.min(window.innerHeight * 0.68, 780))
-      );
+      const customHeight = Number(initialHeight) > 0 ? Math.round(Number(initialHeight)) : null;
+      const defaultHeight = customHeight
+        ? Math.round(Math.max(minHeight, window.innerWidth <= 650 ? Math.min(customHeight, window.innerHeight * 0.76) : customHeight))
+        : Math.round(
+            Math.max(minHeight, window.innerWidth <= 650 ? window.innerHeight * 0.76 : Math.min(window.innerHeight * 0.68, 780))
+          );
       const maxHeight = Math.max(defaultHeight + 400, Math.min(2200, Math.round(window.innerHeight * 2)));
       return { minHeight, defaultHeight, maxHeight };
     }
@@ -217,7 +221,7 @@
       }
       if (nextHeight === null) {
         sessionHeight = null;
-        shell.style.height = '';
+        shell.style.height = Number(initialHeight) > 0 ? defaultHeight + 'px' : '';
       } else {
         const clamped = Math.round(Math.max(minHeight, Math.min(maxHeight, nextHeight)));
         sessionHeight = clamped;
@@ -529,15 +533,20 @@
     }
 
     async function loadPdf(entry) {
-      if (!entry?.pdf || destroyed) return false;
+      if ((!entry?.pdf && !entry?.bytes) || destroyed) return false;
       await unloadPdf();
       const token = ++requestToken;
       emptyNotice.hidden = false;
       emptyNotice.textContent = `Cargando ${entry.code || entry.title}…`;
       try {
-        const response = await fetch(entry.pdf);
-        if (!response.ok) throw new Error(`HTTP ${response.status} al cargar ${entry.pdf}`);
-        const bytes = new Uint8Array(await response.arrayBuffer());
+        let bytes;
+        if (entry.bytes) {
+          bytes = new Uint8Array(entry.bytes instanceof ArrayBuffer ? entry.bytes.slice(0) : entry.bytes);
+        } else {
+          const response = await fetch(entry.pdf);
+          if (!response.ok) throw new Error(`HTTP ${response.status} al cargar ${entry.pdf}`);
+          bytes = new Uint8Array(await response.arrayBuffer());
+        }
         if (token !== requestToken || destroyed) return false;
         if (new TextDecoder().decode(bytes.slice(0, 5)) !== '%PDF-') {
           throw new Error('El recurso seleccionado no es un PDF válido.');

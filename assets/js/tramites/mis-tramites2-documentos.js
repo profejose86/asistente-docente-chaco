@@ -25,7 +25,7 @@
       const vpiHost=document.createElement('div');
       vpiHost.className='adc-dj01-vpi-host';vpiHost.dataset.mt2Viewer='dj01';vpiHost.hidden=true;
       size.before(vpiHost);
-      const vpi=window.adcMotor01Vpi.create({host:vpiHost,initialFullWidth:true});
+      const vpi=window.adcMotor01Vpi.create({host:vpiHost,initialFullWidth:true,initialWidth:Math.round(33*96/2.54),initialHeight:Math.round(20*96/2.54)});
       host.classList.add('adc-mt2-viewer-host');
       const protect=event=>{if(vpiHost.classList.contains('adc-mt2-viewer-active')&&String(getSelection()).trim())event.stopImmediatePropagation();};
       for(const event of ['wheel','dblclick','touchstart'])vpi.viewport.addEventListener(event,protect,{capture:true,passive:true});

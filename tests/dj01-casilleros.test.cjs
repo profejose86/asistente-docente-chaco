@@ -598,3 +598,140 @@ test('DJ01-CAS-01 conflictos y errores de intervalos: distintos colores en formu
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+test('DJ01-CAS-01 Nueva declaración viva, ACC1, Mi Historial en VPI, Mis Borradores, medidas y modo sin conexión con colores', { timeout: 120000 }, async () => {
+  const server = require('../tools/motor01-preview.cjs').createMotor01Server();
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+
+  try {
+    const context = await browser.newContext({ viewport: { width: 1920, height: 1100 } });
+    const page = await context.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+    await context.route(/^https:\/\//, route => route.abort());
+    await context.route('**/assets/datos/ajustes-pagina.json', route =>
+      route.fulfill({ json: require('../assets/js/editor/ajustes-proyecto-datos.js').empty() })
+    );
+
+    const url = `http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1&adc-motor01=incapacidad`;
+    await page.goto(url);
+    await page.evaluate(seedDJ01TwoRows);
+
+    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcMT2Catalog [data-mt2-form="dj01"]').click();
+    await page.waitForSelector('#dj:not(.hide) #djSheet1 .dj01-pdf-paper');
+
+    // 1. Subpestaña "Mis Borradores" junto a "Mi historial" e info de "Mi perfil docente" visible y viva en "Nueva declaración"
+    const subtabsOrder = await page.locator('#dj .dj-tabs button').allInnerTexts();
+    assert.ok(subtabsOrder.some(t => /Nueva declaración/.test(t)));
+    assert.ok(subtabsOrder.some(t => /Mi historial/.test(t)));
+    assert.ok(subtabsOrder.some(t => /Mis Borradores/.test(t)));
+    assert.equal(await page.locator('#djProfileLiveSummary').isVisible(), true);
+    assert.match(await page.locator('#djProfileLiveSummary').textContent(), /PÉREZ/);
+
+    // Actualizar perfil impacta en vivo en "Nueva declaración"
+    await page.evaluate(() => {
+      const dom = document.getElementById('perfilDomicilio');
+      dom.value = 'Belgrano 999';
+      dom.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    assert.match(await page.locator('#djProfileLiveSummary').textContent(), /Belgrano 999/);
+    assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-domicilio"]').inputValue(), 'Belgrano 999');
+
+    // 2. Barra lateral muestra todas las herramientas en apertura inicial (sin recorte horizontal) y conserva ajuste del divisor
+    const sideGroup = page.locator('#djCargoList [data-dj-group]').first().locator('.dj-accordion-toggle');
+    await sideGroup.click();
+    await page.locator('#djCargoList [data-dj-course-toggle]').first().click();
+    const sideMetrics = await page.locator('#dj .dj-side').evaluate(el => ({
+      width: el.getBoundingClientRect().width,
+      clientWidth: el.clientWidth,
+      scrollWidth: el.scrollWidth
+    }));
+    assert.ok(sideMetrics.width >= 455, `Ancho inicial de barra lateral amplio (${sideMetrics.width})`);
+    assert.ok(sideMetrics.scrollWidth <= sideMetrics.clientWidth + 2, `Todas las herramientas visibles sin recorte horizontal (${sideMetrics.scrollWidth} <= ${sideMetrics.clientWidth})`);
+
+    // 3. Visor de DJ-01 con medidas ~20cm alto x ~33cm ancho (y redimensionable manualmente)
+    const vpiBox = await page.locator('#dj .adc-dj01-vpi-host [data-vpi-shell]').boundingBox();
+    assert.ok(Math.abs(vpiBox.height - (20 * 96 / 2.54)) <= 12, `Alto 20cm (~756px): ${vpiBox.height}`);
+    assert.ok(Math.abs(vpiBox.width - (33 * 96 / 2.54)) <= 18, `Ancho 33cm (~1247px): ${vpiBox.width}`);
+
+    // 4. ACC1 presente arriba y abajo del visor + limpieza con confirmación
+    assert.equal(await page.locator('#dj .dj01-acc1-group[data-acc1-position="top"]').isVisible(), true);
+    assert.equal(await page.locator('#dj .dj01-acc1-group[data-acc1-position="bottom"]').isVisible(), true);
+    assert.equal(await page.locator('#dj .dj01-acc1-group[data-acc1-position="top"] button').count(), 5);
+
+    // 5. Descargar e Imprimir guardan automáticamente copia en "Mi historial" con escuela y fecha, y abren en Visor Maestro
+    await page.locator('#djPresentedAt').selectOption({ index: 1 });
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#dj [data-dj01-acc1="top"] [data-dj01-acc1-action="download"]').click();
+    await downloadPromise;
+    await page.evaluate(() => { window.testPrintCalls = 0; window.print = () => { window.testPrintCalls++; }; });
+    await page.locator('#dj [data-dj01-acc1="top"] [data-dj01-acc1-action="print"]').click();
+    await page.waitForSelector('.adc-review[data-adc-review-stage="summary"]:not([hidden]), [data-dj01-presentada-confirm]');
+    const contBtn = page.getByRole('button', { name: 'Continuar igual', exact: true });
+    if (await contBtn.isVisible()) await contBtn.click();
+    await page.waitForSelector('[data-dj01-presentada-confirm]');
+    await page.locator('[data-dj01-confirm-action="accept"]').click();
+    await page.waitForFunction(() => window.testPrintCalls === 1);
+    await page.evaluate(() => { document.body.classList.remove('dj-print-mode'); });
+
+    await page.locator('#djTabHistory').click();
+    assert.equal(await page.locator('#djHistoryList .dj-item').count(), 2, 'Descargar e Imprimir registran copias automáticas en Mi historial');
+    assert.match(await page.locator('#djHistoryList').textContent(), /E\.E\.S\. N° 150 Carlos Alberto Zamudio/);
+    await page.locator('#djHistoryList [data-dj-view="0"]').click();
+    await page.waitForSelector('#djHistoryDetail [data-vpi-shell][data-vpi-active="true"]');
+    await page.waitForSelector('#djHistoryDetail canvas[data-vpi-rendered="true"]');
+
+    // 6. Sin conexión: aviso naranja abajo a la derecha, autoguardado en "Mis Borradores" y comparación en colores al volver online
+    await page.locator('#djTabNew').click();
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
+      window.dispatchEvent(new Event('offline'));
+    });
+    const offlineNotice = page.locator('#djOfflineNotice');
+    assert.equal(await offlineNotice.isVisible(), true);
+    const offlineMeta = await offlineNotice.evaluate(el => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return { bg: cs.backgroundColor, rightGap: window.innerWidth - r.right, bottomGap: window.innerHeight - r.bottom };
+    });
+    assert.equal(offlineMeta.bg, 'rgb(194, 65, 12)');
+    assert.ok(offlineMeta.rightGap >= 0 && offlineMeta.rightGap <= 40 && offlineMeta.bottomGap >= 0 && offlineMeta.bottomGap <= 40);
+
+    // Edición sin conexión dentro del formulario
+    const act0 = page.locator('#djSheet2 [data-dj01-input="dj01-p2-act-0"]');
+    await act0.fill('Borrador sin internet');
+
+    // Regresa conexión y usuario hace un cambio posterior -> diferencia visible en colores en Mis Borradores
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
+      window.dispatchEvent(new Event('online'));
+    });
+    assert.equal(await offlineNotice.isVisible(), false);
+    await act0.fill('Dato modificado online');
+
+    await page.locator('#djTabDrafts').click();
+    const diffRow = page.locator('#djDraftsList [data-dj-diff-row="dj01-p2-act-0"]');
+    assert.equal(await diffRow.isVisible(), true);
+    const diffColors = await diffRow.evaluate(row => ({
+      draftBg: getComputedStyle(row.querySelector('.dj-diff-val-draft')).backgroundColor,
+      draftText: row.querySelector('.dj-diff-val-draft').textContent,
+      curBg: getComputedStyle(row.querySelector('.dj-diff-val-current')).backgroundColor,
+      curText: row.querySelector('.dj-diff-val-current').textContent
+    }));
+    assert.equal(diffColors.draftText, 'Borrador sin internet');
+    assert.equal(diffColors.curText, 'Dato modificado online');
+    assert.notEqual(diffColors.draftBg, diffColors.curBg);
+
+    await diffRow.locator('[data-dj-draft-use-field]').click();
+    await page.locator('#djTabNew').click();
+    assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-act-0"]').inputValue(), 'Borrador sin internet');
+
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});

@@ -210,14 +210,16 @@
     return Math.max(1, lines);
   }
 
-  function computePage1Layout(snapshot) {
+  function computePage1Layout(snapshot, stateOverride = null) {
+    const state = stateOverride || persisted;
+    const valuesMap = state.values || {};
     const rows = snapshot?.rows || [];
-    const totalRows = Math.max(9 + (persisted.extraRows || 0), rows.length);
+    const totalRows = Math.max(9 + (state.extraRows || 0), rows.length);
     const cellValues = Array.from({ length: totalRows }, (_, r) => {
       const rowData = rows[r] || null;
       return P1_COLS.map(col => {
         const id = `dj01-p1-r${r + 1}-${col.key}`;
-        return Object.hasOwn(persisted.values, id) ? persisted.values[id] : formatRowCol(rowData, col.key);
+        return Object.hasOwn(valuesMap, id) ? valuesMap[id] : formatRowCol(rowData, col.key);
       });
     });
 
@@ -456,13 +458,14 @@
     return { ...def, x: 54.80, top: 292.50, w: 185.00, h: 26.50, baseSize: 9, minSize: 9, multiline: true };
   }
 
-  function page2BaseValue(def, snapshot) {
+  function page2BaseValue(def, snapshot, stateOverride = null) {
+    const state = stateOverride || persisted;
     const p = snapshot?.page2 || (typeof djP2 !== 'undefined' ? djP2 : {}) || {};
     const fullname = String(snapshot?.nombre || '').trim();
     const parts = fullname.split(',');
     const surname = parts.length > 1 ? parts[0].trim() : (fullname.split(/\s+/)[0] || '');
     const first = parts.length > 1 ? parts.slice(1).join(',').trim() : fullname.slice(surname.length).trim();
-    const typedFechaIso = parseDateEsToIso(persisted.values['dj01-p2-fecha']);
+    const typedFechaIso = parseDateEsToIso(state.values?.['dj01-p2-fecha']);
     const activeIso = typedFechaIso || (/^\d{4}-\d{2}-\d{2}$/.test(String(p.fecha || '')) ? p.fecha : todayIsoDate());
     const date = typeof djP2Date === 'function' ? djP2Date({ ...p, fecha: activeIso }) : null;
     const fmt = (val, kind) => (typeof adcPersonalFormat === 'function' ? adcPersonalFormat(val, kind) : String(val || ''));
@@ -509,8 +512,11 @@
     return Number(size.toFixed(2));
   }
 
-  function computeBoxes(snapshot) {
-    const layout = computePage1Layout(snapshot);
+  function computeBoxes(snapshot, stateOverride = null) {
+    const state = stateOverride || persisted;
+    const valuesMap = state.values || {};
+    const mncList = Array.isArray(state.mnc) ? state.mnc : [];
+    const layout = computePage1Layout(snapshot, state);
     const list = [];
 
     for (let r = 0; r < layout.totalRows; r++) {
@@ -521,7 +527,7 @@
         const id = `dj01-p1-r${r + 1}-${col.key}`;
         if (adminSplits[id]?.length) {
           for (const part of adminSplits[id]) {
-            list.push({ ...part, value: Object.hasOwn(persisted.values, part.id) ? persisted.values[part.id] : '' });
+            list.push({ ...part, value: Object.hasOwn(valuesMap, part.id) ? valuesMap[part.id] : '' });
           }
           continue;
         }
@@ -549,16 +555,16 @@
     }
 
     for (const def of P2_DEFS) {
-      const jubDisabled = Boolean(def.group === 'jubilacion' && !persisted.jubiladoEnabled);
+      const jubDisabled = Boolean(def.group === 'jubilacion' && !state.jubiladoEnabled);
       if (adminSplits[def.id]?.length) {
         for (const part of adminSplits[def.id]) {
-          list.push({ ...part, disabled: jubDisabled, value: Object.hasOwn(persisted.values, part.id) ? persisted.values[part.id] : '' });
+          list.push({ ...part, disabled: jubDisabled, value: Object.hasOwn(valuesMap, part.id) ? valuesMap[part.id] : '' });
         }
         continue;
       }
-      const computedVal = page2BaseValue(def, snapshot);
-      const val = Object.hasOwn(persisted.values, def.id) ? persisted.values[def.id] : computedVal;
-      const marked = Boolean(def.mnc && persisted.mnc.includes(def.id));
+      const computedVal = page2BaseValue(def, snapshot, state);
+      const val = Object.hasOwn(valuesMap, def.id) ? valuesMap[def.id] : computedVal;
+      const marked = Boolean(def.mnc && mncList.includes(def.id));
       const sizedDef = def.id === 'dj01-p2-nombreizq' ? computeNombreIzqBox(def, marked ? '' : val) : def;
       list.push(boxGeometryPt({
         ...sizedDef,
@@ -817,6 +823,7 @@
       if (clean && resolvePresentedLugar(clean)) syncLugarFromPresented(clean, '', root);
     }
     savePersisted();
+    window.adcDJ01Drafts?.notifyEdit?.(boxId);
   }
 
   let docPresentadaBound = false;
@@ -1258,7 +1265,7 @@
     page.drawText(clean, { x, y, size, font, color: PDFLib.rgb(0.05, 0.05, 0.05) });
   }
 
-  async function buildPdf() {
+  async function buildPdf(snapshotOverride = null) {
     if (!window.PDFLib) throw new Error('PDFLib no está disponible.');
     const rawBytes = await ensurePdfBytes();
     const pdf = await PDFLib.PDFDocument.load(rawBytes.slice(0));
@@ -1266,14 +1273,17 @@
     const pages = pdf.getPages();
     const p1 = pages[0];
     const p2 = pages[1];
-    const snapshot = lastSnapshot || {
+    const snapshot = snapshotOverride || lastSnapshot || {
       nombre: $('nombre')?.value || '',
       dni: $('dni')?.value || '',
       presentedAt: inst.find(i => String(i.id) === String(djPresentedAt))?.name || '',
       page2: typeof djPage2Current === 'function' ? djPage2Current() : {},
       rows: typeof djSnapshotRows === 'function' ? djSnapshotRows() : []
     };
-    const { boxes, layout } = computeBoxes(snapshot);
+    const stateOverride = snapshotOverride
+      ? (snapshotOverride.casilleros || { values: {}, mnc: [], extraRows: 0, jubiladoEnabled: false })
+      : null;
+    const { boxes, layout } = computeBoxes(snapshot, stateOverride);
     const black = PDFLib.rgb(0.05, 0.05, 0.05);
 
     if (layout.needsHeaderRedraw) {
@@ -1367,47 +1377,153 @@
     } catch {}
   }
 
+  const ACC1_ICONS = Object.freeze({
+    preview: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
+    print: '<path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6Z"/><path d="M17 11h1"/>',
+    save: '<path d="M4 3h13l4 4v14H3V3h1Zm3 0v7h10V3M7 21v-7h10v7M14 4v4"/>',
+    clear: '<path d="m16 3 3 3-8 8-3-3 8-8ZM8 11l5 5-5 6-6-6 6-5ZM4 16l4 4m-1-7 4 4"/>'
+  });
+
+  function buildAcc1BarHtml(position) {
+    return `<div class="acc1-group dj01-acc1-group" data-acc1-position="${position}" data-dj01-acc1="${position}">
+      <div class="acc1-primary-row" role="group" aria-label="Acciones principales del formulario DJ-01">
+        <button type="button" data-dj01-acc1-action="preview" data-dj01-pdf="preview"><svg class="acc1-icon" viewBox="0 0 24 24" aria-hidden="true">${ACC1_ICONS.preview}</svg>Ver Vista Preliminar</button>
+        <button type="button" data-dj01-acc1-action="download" data-dj01-pdf="download"><svg class="acc1-icon" viewBox="0 0 24 24" aria-hidden="true">${ACC1_ICONS.download}</svg>Descargar PDF Completado</button>
+        <button type="button" data-dj01-acc1-action="print"><svg class="acc1-icon" viewBox="0 0 24 24" aria-hidden="true">${ACC1_ICONS.print}</svg>Imprimir</button>
+      </div>
+      <div class="acc1-secondary-row" role="group" aria-label="Guardar o limpiar borrador de DJ-01">
+        <button type="button" class="alt" data-dj01-acc1-action="save"><svg class="acc1-icon" viewBox="0 0 24 24" aria-hidden="true">${ACC1_ICONS.save}</svg>Guardar cambios</button>
+        <button type="button" class="alt" data-dj01-acc1-action="clear"><svg class="acc1-icon" viewBox="0 0 24 24" aria-hidden="true">${ACC1_ICONS.clear}</svg>Limpiar formulario</button>
+        <span class="acc1-status" data-dj01-acc1-status data-save-state="idle" role="status" aria-live="polite">DJ-01 listo</span>
+      </div>
+    </div>`;
+  }
+
+  function setAcc1Status(nextState, message) {
+    document.querySelectorAll('#dj [data-dj01-acc1-status]').forEach(el => {
+      el.dataset.saveState = nextState || 'idle';
+      el.textContent = message || '';
+    });
+  }
+
   function mountPdfActions(previewCol) {
-    if (!previewCol || previewCol.querySelector('.dj01-pdf-actions')) return;
-    const toolbar = previewCol.querySelector('.dj-toolbar');
-    const wrap = document.createElement('div');
-    wrap.className = 'toolbar dj01-pdf-actions';
-    wrap.innerHTML = `<button type="button" data-dj01-pdf="preview">Ver Vista Preliminar PDF</button><button type="button" class="alt" data-dj01-pdf="download">Descargar PDF Completado</button>`;
+    if (!previewCol || previewCol.querySelector('.dj01-acc1-mount')) return;
+    const pageNav = previewCol.querySelector('.dj-page-nav');
+    const previewEl = previewCol.querySelector('#djPreview');
+    const p2Editor = previewCol.querySelector('#djP2Editor');
+    const viewControls = previewCol.querySelector('.adc-dj-view-controls');
+    previewCol.dataset.dj01Acc1Mounted = '1';
+
+    const topMount = document.createElement('div');
+    topMount.className = 'dj01-acc1-mount dj01-acc1-top';
+    topMount.innerHTML = buildAcc1BarHtml('top');
+
+    const bottomMount = document.createElement('div');
+    bottomMount.className = 'dj01-acc1-mount dj01-acc1-bottom';
+    bottomMount.innerHTML = buildAcc1BarHtml('bottom');
 
     const previewBox = document.createElement('div');
     previewBox.id = 'djPdfPreview';
     previewBox.className = 'dj01-pdf-preview-wrap';
     previewBox.hidden = true;
 
-    wrap.querySelector('[data-dj01-pdf="preview"]').addEventListener('click', async () => {
-      try {
-        await renderPdfPreviewInto(previewBox);
-        previewBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      } catch (err) {
-        if (typeof djToast === 'function') djToast(`No se pudo generar el PDF: ${err.message}`);
+    const confirmDialog = document.createElement('dialog');
+    confirmDialog.id = 'dj01Acc1ClearDialog';
+    confirmDialog.className = 'dj01-acc1-confirm';
+    confirmDialog.setAttribute('aria-labelledby', 'dj01Acc1ClearQuestion');
+    confirmDialog.innerHTML = `
+      <p id="dj01Acc1ClearQuestion">¿Querés limpiar los cambios manuales escritos sobre esta DJ-01? Los datos base de Mi perfil docente se conservarán intactos.</p>
+      <div class="acc1-confirm-actions">
+        <button type="button" class="alt" data-dj01-acc1-confirm="cancel" autofocus>Cancelar</button>
+        <button type="button" data-dj01-acc1-confirm="yes">Sí, limpiar formulario</button>
+      </div>`;
+
+    if (pageNav) pageNav.before(topMount);
+    else if (previewEl) previewEl.before(topMount);
+    else previewCol.prepend(topMount);
+
+    if (p2Editor) p2Editor.after(bottomMount, previewBox, confirmDialog);
+    else if (viewControls) viewControls.before(bottomMount, previewBox, confirmDialog);
+    else previewCol.append(bottomMount, previewBox, confirmDialog);
+
+    let clearReturnFocus = null;
+    const handleAction = async (action, trigger) => {
+      if (action === 'preview') {
+        try {
+          await renderPdfPreviewInto(previewBox);
+          previewBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (err) {
+          setAcc1Status('error', `No se pudo generar la vista: ${err.message}`);
+          if (typeof djToast === 'function') djToast(`No se pudo generar el PDF: ${err.message}`);
+        }
+        return;
       }
+      if (action === 'download') {
+        try {
+          const bytes = await buildPdf();
+          const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'DJ-01-completado.pdf';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          if (typeof djRecordHistoryEntry === 'function') djRecordHistoryEntry('download');
+          setAcc1Status('local', 'PDF descargado y copia guardada en Mi historial.');
+          if (typeof djToast === 'function') djToast('PDF DJ-01 descargado y guardado en Mi historial.');
+        } catch (err) {
+          setAcc1Status('error', `Error al descargar: ${err.message}`);
+          if (typeof djToast === 'function') djToast(`No se pudo descargar el PDF: ${err.message}`);
+        }
+        return;
+      }
+      if (action === 'print') {
+        if (typeof djPrint === 'function') await djPrint();
+        return;
+      }
+      if (action === 'save') {
+        setAcc1Status('saving', 'Guardando borrador…');
+        if (window.adcDJ01Drafts?.saveDraft) {
+          window.adcDJ01Drafts.saveDraft(navigator.onLine === false ? 'offline' : 'manual');
+        }
+        if (typeof djPersist === 'function') djPersist('Borrador de DJ-01 guardado en Mis Borradores.');
+        setAcc1Status('local', navigator.onLine === false ? 'Guardado sin conexión en Mis Borradores' : 'Cambios guardados en Mis Borradores');
+        return;
+      }
+      if (action === 'clear') {
+        clearReturnFocus = trigger || null;
+        if (!confirmDialog.open && typeof confirmDialog.showModal === 'function') {
+          confirmDialog.showModal();
+        } else {
+          clearManualOverrides();
+        }
+      }
+    };
+
+    [topMount, bottomMount].forEach(mount => {
+      mount.addEventListener('click', event => {
+        const btn = event.target.closest('[data-dj01-acc1-action]');
+        if (!btn || btn.disabled) return;
+        handleAction(btn.dataset.dj01Acc1Action, btn);
+      });
     });
 
-    wrap.querySelector('[data-dj01-pdf="download"]').addEventListener('click', async () => {
-      try {
-        const bytes = await buildPdf();
-        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'DJ-01-completado.pdf';
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-        if (typeof djToast === 'function') djToast('PDF DJ-01 completado descargado.');
-      } catch (err) {
-        if (typeof djToast === 'function') djToast(`No se pudo descargar el PDF: ${err.message}`);
+    confirmDialog.addEventListener('click', event => {
+      const choice = event.target.closest('[data-dj01-acc1-confirm]')?.dataset.dj01Acc1Confirm;
+      if (!choice) return;
+      if (choice === 'cancel') {
+        confirmDialog.close();
+        return;
+      }
+      if (choice === 'yes') {
+        confirmDialog.close();
+        clearManualOverrides();
+        setAcc1Status('idle', 'Ediciones manuales limpiadas; datos del perfil restaurados.');
+        if (typeof djToast === 'function') djToast('Formulario restaurado desde Mi perfil docente.');
       }
     });
-
-    if (toolbar) {
-      toolbar.after(wrap, previewBox);
-    } else {
-      previewCol.prepend(wrap, previewBox);
-    }
+    confirmDialog.addEventListener('close', () => clearReturnFocus?.focus?.({ preventScroll: true }));
+    setAcc1Status(navigator.onLine === false ? 'offline' : 'idle', navigator.onLine === false ? 'Sin conexión · guardado en Mis Borradores' : 'DJ-01 listo · sincronizado con Mi perfil docente');
   }
 
   function splitBox(boxId, axis, ratio = 0.5) {
@@ -1522,6 +1638,30 @@
         savePersisted();
       }
     }, true);
+    const profileSection = document.getElementById('profile');
+    if (profileSection) {
+      const handleProfileMutation = event => {
+        const targetId = event.target?.id;
+        if (!targetId) return;
+        const map = {
+          nombre: ['nombre', 'perfilApellidos', 'perfilNombres'],
+          perfilApellidos: ['perfilApellidos', 'nombre'],
+          perfilNombres: ['perfilNombres', 'nombre'],
+          perfilNacimiento: ['perfilClase'],
+          perfilInicioActividad: ['perfilAntiguedad'],
+          perfilAntiguedadVista: ['perfilAntiguedad']
+        };
+        const keys = map[targetId] || [targetId];
+        clearProfileFieldOverrides(keys);
+        const djSection = document.getElementById('dj');
+        if (djSection && !djSection.classList.contains('hide') && typeof djRender === 'function') {
+          djRender();
+        }
+        window.adcDJ01Drafts?.notifyEdit?.(targetId);
+      };
+      profileSection.addEventListener('input', handleProfileMutation);
+      profileSection.addEventListener('change', handleProfileMutation);
+    }
   });
 
   function currentPresentedAtText() {
@@ -1635,6 +1775,116 @@
     return changed;
   }
 
+  function exportSnapshotState() {
+    return {
+      values: { ...persisted.values },
+      mnc: [...persisted.mnc],
+      extraRows: persisted.extraRows,
+      jubiladoEnabled: persisted.jubiladoEnabled
+    };
+  }
+
+  function extractFieldMap(snapshotOverride = null) {
+    const snap = snapshotOverride || lastSnapshot || {
+      nombre: $('nombre')?.value || '',
+      dni: $('dni')?.value || '',
+      presentedAt: inst.find(i => String(i.id) === String(djPresentedAt))?.name || '',
+      page2: typeof djPage2Current === 'function' ? djPage2Current() : {},
+      rows: typeof djSnapshotRows === 'function' ? djSnapshotRows() : []
+    };
+    const stateOverride = snapshotOverride
+      ? (snapshotOverride.casilleros || { values: {}, mnc: [], extraRows: 0, jubiladoEnabled: false })
+      : null;
+    const { boxes } = computeBoxes(snap, stateOverride);
+    const out = {};
+    for (const box of boxes) {
+      const val = box.marked ? '(MNC)' : String(box.value ?? '');
+      if (val !== '' || box.page === 2) {
+        out[box.id] = { label: box.label, value: val };
+      }
+    }
+    return out;
+  }
+
+  function clearProfileFieldOverrides(sourceKeys = null) {
+    const allowed = sourceKeys ? new Set(sourceKeys) : null;
+    let changed = false;
+    for (const def of P2_DEFS) {
+      if (!def.source) continue;
+      if (allowed && !allowed.has(def.source)) continue;
+      if (Object.hasOwn(persisted.values, def.id)) {
+        delete persisted.values[def.id];
+        changed = true;
+      }
+    }
+    if (changed) savePersisted();
+    return changed;
+  }
+
+  function clearManualOverrides() {
+    persisted.values = {};
+    persisted.mnc = [];
+    persisted.extraRows = 0;
+    persisted.jubiladoEnabled = false;
+    savePersisted();
+    if (typeof djRender === 'function') djRender();
+    refreshOpenPdfPreview();
+  }
+
+  function applyDraftField(boxId, value) {
+    if (!boxId) return false;
+    if (boxId === 'dj01-p2-lugar' && typeof djP2 === 'object') {
+      djP2.lugar = String(value || '');
+      delete persisted.values[boxId];
+    } else if (boxId === 'dj01-p2-fecha') {
+      const iso = parseDateEsToIso(value);
+      if (iso && typeof djP2 === 'object') djP2.fecha = iso;
+      persisted.values[boxId] = String(value || '');
+    } else if (boxId === 'dj01-p2-presentada') {
+      const clean = String(value || '').trim();
+      const match = profileInstitutions().find(s => s.name === clean);
+      if (match && typeof djPresentedAt !== 'undefined') djPresentedAt = match.id;
+      persisted.values[boxId] = String(value || '');
+    } else {
+      persisted.values[boxId] = String(value ?? '');
+    }
+    savePersisted();
+    if (typeof djRender === 'function') djRender();
+    refreshOpenPdfPreview();
+    return true;
+  }
+
+  function applyDraftState(draftSnapshot) {
+    if (!draftSnapshot) return false;
+    const state = draftSnapshot.casilleros || {};
+    persisted.values = { ...(state.values || {}) };
+    persisted.mnc = Array.isArray(state.mnc) ? state.mnc.filter(id => MNC_ALLOWED_IDS.has(id)) : [];
+    persisted.extraRows = Number.isInteger(state.extraRows) && state.extraRows >= 0 ? state.extraRows : 0;
+    persisted.jubiladoEnabled = state.jubiladoEnabled === true;
+    savePersisted();
+    if (typeof djP2 === 'object' && draftSnapshot.page2) {
+      Object.assign(djP2, {
+        fecha: draftSnapshot.page2.fecha || djP2.fecha || '',
+        lugar: draftSnapshot.page2.lugar ?? djP2.lugar ?? '',
+        copiarFecha: draftSnapshot.page2.copiarFecha === true
+      });
+      try {
+        (globalThis.adcUserStorage || localStorage).setItem('adc_dj_page2_details', JSON.stringify({
+          fecha: djP2.fecha || '',
+          lugar: djP2.lugar || '',
+          copiarFecha: djP2.copiarFecha === true
+        }));
+      } catch {}
+    }
+    if (draftSnapshot.presentedAt) {
+      const match = profileInstitutions().find(s => s.name === String(draftSnapshot.presentedAt).trim());
+      if (match && typeof djPresentedAt !== 'undefined') djPresentedAt = match.id;
+    }
+    if (typeof djRender === 'function') djRender();
+    refreshOpenPdfPreview();
+    return true;
+  }
+
   window.adcDJ01Casilleros = Object.freeze({
     mode: 'A',
     PAGE_W,
@@ -1645,6 +1895,13 @@
     hydrate,
     buildPdf,
     clearPage1IntervalOverrides,
+    exportSnapshotState,
+    extractFieldMap,
+    clearProfileFieldOverrides,
+    clearManualOverrides,
+    applyDraftField,
+    applyDraftState,
+    setAcc1Status,
     confirmInstitutionBeforePrint,
     getBoxes: () => computeBoxes(lastSnapshot || { page2: {}, rows: [] }).boxes,
     getBox: id => computeBoxes(lastSnapshot || { page2: {}, rows: [] }).boxes.find(b => b.id === id) || null,

@@ -2,7 +2,7 @@
 (() => {
  const native=localStorage,real=window.adcConfig?.authMode==='supabase';
  const uuid=value=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
- const exact=new Set(['adc_v08','adc_dj02_v1','adc_dj_institution_order','adc_dj_presented_at','adc_dj_page2_details','adc_v091618_ack','adc_documentos_tramite_v1','adc.calendar.v1','adc_calendar_2026_personal_v1']);
+ const exact=new Set(['adc_v08','adc_dj02_v1','adc_dj_institution_order','adc_dj_presented_at','adc_dj_page2_details','adc_dj01_drafts_v1','adc_v091618_ack','adc_documentos_tramite_v1','adc.calendar.v1','adc_calendar_2026_personal_v1']);
  function category(key){
   if(exact.has(key)||/^adc-(?:official-form-.+-draft-v1|sc01-borrador-v1|bd02-borrador-v\d+|ol01-(?:draft|mnc)-.+)$/.test(key))return key==='adc_v08'?'perfil e instituciones':/calendar/.test(key)?'calendario personal':'formularios e historiales (pueden contener datos sensibles)';
   if(/^adc[-_]/.test(key)&&!/^adc-(?:supabase|auth|user|sync|account)/.test(key)&&!['adc_theme','adc-login-theme'].includes(key))return 'sólo local: preferencias, editor o caché';
