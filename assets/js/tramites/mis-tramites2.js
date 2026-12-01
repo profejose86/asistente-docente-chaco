@@ -189,7 +189,7 @@
       if(!dialog.open)dialog.showModal();renderAssistant();
     }
     function startIllness(record,trigger){
-      hideSuggestions();returnFocus=trigger;title.textContent=record.title;progress.textContent='Paso 1 de 2';
+      hideSuggestions();returnFocus=trigger;title.textContent=record.title;progress.textContent='Paso 1 de 3';
       const schools=inst.filter(item=>String(item.name||'').trim());
       const label=el('label','¿En qué institución vas a presentar?'),school=el('select');school.id='adcMT2IllnessSchool';school.required=true;label.htmlFor=school.id;
       school.append(new Option('Seleccioná una institución',''),...schools.map(item=>new Option(item.name,String(item.id))));
@@ -198,44 +198,62 @@
       else{
         const next=button('Continuar','mt2-open');next.disabled=true;school.onchange=()=>next.disabled=!school.value;
         next.onclick=()=>{
-          progress.textContent='Paso 2 de 2';
+          progress.textContent='Paso 2 de 3';
           const form=el('form'),dates=el('div',undefined,'mt2-license-dates');
           const from=el('input'),until=el('input');from.type=until.type='date';from.required=until.required=true;from.id='adcMT2IllnessFrom';until.id='adcMT2IllnessUntil';
           for(const [field,text] of [[from,'Desde'],[until,'Hasta']]){const wrapper=el('label',text);wrapper.htmlFor=field.id;wrapper.append(field);dates.append(wrapper);}
           const feedback=el('p');feedback.setAttribute('role','status');
-          const submit=button('Abrir DL-01 en el visor','mt2-open');submit.type='submit';form.append(el('p',schools.find(item=>String(item.id)===school.value).name,'mt2-muted'),dates,feedback,submit);body.replaceChildren(form);footer.replaceChildren();
-          const back=button('Cambiar institución','mt2-secondary');back.onclick=()=>startIllness(record,trigger);footer.append(back);
+          const submit=button('Abrir Formulario','mt2-open');submit.type='submit';form.append(el('p',schools.find(item=>String(item.id)===school.value).name,'mt2-muted'),dates,feedback,submit);body.replaceChildren(form);footer.replaceChildren();
+          const presentation=el('section',undefined,'mt2-presentation'),presentationDate=el('p'),presentationHint=el('p',undefined,'mt2-muted');presentation.id='adcMT2IllnessPresentation';presentation.setAttribute('aria-live','polite');presentation.append(el('strong','Fecha generada autom\u00e1tica para que presentes esta documentaci\u00f3n en esta instituci\u00f3n seg\u00fan tu pr\u00f3xima obligaci\u00f3n'),presentationDate,presentationHint);const manualLabel=el('label','O quer\u00e9s ingresar manualmente cuando vas a presentar.'),manualDate=el('input'),manualRow=el('div',undefined,'mt2-presentation-manual'),manualCalendar=button('Elegir fecha','mt2-secondary');manualDate.type='date';manualDate.lang='es-AR';manualDate.id='adcMT2IllnessPresentationManual';manualDate.setAttribute('form','adcMT2IllnessForm');manualLabel.htmlFor=manualDate.id;manualDate.setAttribute('aria-label','O quer\u00e9s ingresar manualmente cuando vas a presentar. (dd/mm/aaaa)');manualCalendar.setAttribute('aria-label','Abrir calendario de fecha de presentaci\u00f3n');manualCalendar.onclick=()=>{manualDate.focus();if(typeof manualDate.showPicker==='function')manualDate.showPicker()};manualRow.append(manualDate,manualCalendar);manualLabel.append(manualRow);presentation.append(manualLabel);footer.append(presentation);form.id='adcMT2IllnessForm';submit.setAttribute('form',form.id);footer.append(submit);
           from.onchange=()=>{until.min=from.value;until.setCustomValidity('')};until.oninput=()=>until.setCustomValidity('');
-          addIllnessCalendar({form,from,until,institution:schools.find(item=>String(item.id)===school.value),submit});
+          addIllnessCalendar({form,from,until,institution:schools.find(item=>String(item.id)===school.value),submit,presentationDate,presentationHint});
+          const period=el('div'),summary=el('div',undefined,'mt2-illness-summary'),follow=button('Seguir','mt2-illness-confirm'),accept=button('Aceptar','mt2-illness-confirm'),editPeriod=button('Volver atr\u00e1s','mt2-secondary');
+          for(const node of Array.from(form.children))if(node!==feedback)period.append(node);
+          form.prepend(period);summary.hidden=true;form.append(summary);presentation.hidden=true;submit.hidden=true;submit.disabled=true;footer.prepend(follow);const presentationOptions=el('div',undefined,'mt2-presentation-options');presentationOptions.append(accept,manualLabel);presentation.append(presentationOptions);editPeriod.hidden=true;const presentationActions=el('div',undefined,'mt2-presentation-actions');presentationActions.append(editPeriod,submit);presentation.append(presentationActions);
+          let presentationStep=false,accepted=false;
+          function validatePeriod(){
+            until.setCustomValidity(until.value&&until.value<from.value?'Hasta debe ser igual o posterior a Desde.':'');
+            return form.reportValidity();
+          }
+          follow.onclick=()=>{
+            if(!validatePeriod())return;
+            presentationStep=true;accepted=false;period.hidden=true;summary.hidden=false;presentation.hidden=false;submit.hidden=false;follow.hidden=true;editPeriod.hidden=false;
+            const count=form.querySelector('#adcMT2IllnessDays').value;
+            summary.replaceChildren(el('p',schools.find(item=>String(item.id)===school.value).name,'mt2-muted'),el('strong',count?count+' d\u00eda(s) indicados':'Per\u00edodo indicado'),el('p','Desde '+from.value.split('-').reverse().join('/')+' al '+until.value.split('-').reverse().join('/')));
+            progress.textContent='Paso 3 de 3';accept.disabled=!presentationDate.dataset.date;submit.disabled=!manualDate.value;accept.setAttribute('aria-pressed','false');accept.focus();
+          };
+          accept.onclick=()=>{if(!presentationDate.dataset.date)return;manualDate.value='';accepted=true;submit.disabled=false;accept.setAttribute('aria-pressed','true');submit.focus()};
+          manualDate.oninput=()=>{accepted=false;accept.setAttribute('aria-pressed','false');submit.disabled=!manualDate.value||!manualDate.checkValidity()};
+          editPeriod.onclick=()=>{presentationStep=false;period.hidden=false;summary.hidden=true;presentation.hidden=true;submit.hidden=true;follow.hidden=false;editPeriod.hidden=true;progress.textContent='Paso 2 de 3';form.querySelector('#adcMT2IllnessDays').focus()};
           form.onsubmit=async event=>{
-            event.preventDefault();if(!form.reportValidity())return;
+            event.preventDefault();if(!presentationStep){follow.click();return;}if(!form.reportValidity()||(!manualDate.value&&!accepted))return;
             if(until.value<from.value){until.setCustomValidity('Hasta debe ser igual o posterior a Desde.');until.reportValidity();return;}
-            submit.disabled=true;back.disabled=true;feedback.textContent='Preparando DL-01 con los datos de tu perfil docente…';
+            submit.disabled=true;feedback.textContent='Preparando DL-01 con los datos de tu perfil docente…';
             try{
-              await adcMT2Documents.openIllness({institutionId:school.value,from:from.value,until:until.value,onStart:()=>dialog.close()});
+              await adcMT2Documents.openIllness({institutionId:school.value,from:from.value,until:until.value,presentation:manualDate.value||presentationDate.dataset.date||'',onStart:()=>dialog.close()});
               chosenForm=formById('dl01');renderCatalog();
             }catch(error){feedback.textContent=error.message;root.querySelector('[data-adc-start-status]').textContent=error.message;}
-            finally{submit.disabled=false;back.disabled=false;}
+            finally{submit.disabled=false;}
           };
-          from.focus();
+          (form.querySelector('#adcMT2IllnessDays')||from).focus();
         };footer.append(next);
       }
       if(!dialog.open)dialog.showModal();school.focus();
     }
-    function addIllnessCalendar({form,from,until,institution,submit}){
+    function addIllnessCalendar({form,from,until,institution,submit,presentationDate,presentationHint}){
       const calendar=window.adcRequestCalendarView;if(!calendar)return;
       const daysLabel=el('label','Días indicados (opcional)'),days=el('input');days.type='number';days.min='1';days.max='366';days.step='1';days.id='adcMT2IllnessDays';daysLabel.htmlFor=days.id;daysLabel.append(days);
       const estimate=el('p',undefined,'mt2-muted');estimate.setAttribute('role','status');
       const useEstimate=button('Usar fecha estimada','mt2-secondary');useEstimate.hidden=true;
-      const toggle=button('Abrir Calendario de Agenda Escolar','mt2-secondary'),panel=el('dialog',undefined,'mt2-agenda-picker');panel.id='adcMT2IllnessCalendar';panel.setAttribute('aria-label','Calendario de Agenda Escolar');toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');
+      const toggle=button('Ver en Mi Agenda Escolar','mt2-secondary'),panel=el('dialog',undefined,'mt2-agenda-picker');panel.id='adcMT2IllnessCalendar';panel.setAttribute('aria-label','Calendario de Agenda Escolar');toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');
       const heading=el('div',undefined,'mt2-agenda-heading'),headingText=el('strong','Calendario escolar'),year=el('input');year.type='number';year.min='1900';year.max='2100';year.value=String(typeof adcSchoolYear==='undefined'?2026:adcSchoolYear);year.setAttribute('aria-label','Año del calendario');heading.append(headingText,year);
       const targets=el('div',undefined,'mt2-agenda-targets'),pickFrom=button('Marcar Desde','mt2-secondary'),pickUntil=button('Marcar Hasta','mt2-secondary');targets.append(pickFrom,pickUntil);
       const hint=el('p',undefined,'mt2-muted'),months=el('div',undefined,'mt2-agenda-months'),coverage=el('p',undefined,'mt2-muted'),legend=el('p',undefined,'mt2-agenda-legend'),closeCalendar=button('Cerrar calendario','mt2-secondary');
       hint.setAttribute('role','status');legend.innerHTML='<span class="adc-holiday">Feriado</span> · <span class="adc-closure">Asueto / cierre</span> · <span class="adc-school-event">Evento escolar</span>';
       const actions=el('div',undefined,'mt2-license-actions');
       toggle.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/></svg>');
-      form.querySelector('.mt2-license-dates').before(daysLabel,estimate,useEstimate);
-      submit.before(actions);actions.append(toggle,submit);
+      form.querySelector('.mt2-license-dates').before(daysLabel,estimate);until.closest('label').after(useEstimate);
+      form.append(actions);actions.append(toggle);
       panel.append(heading,targets,hint,months,coverage,legend,closeCalendar);form.append(panel);
       let month=null,target='from',manualUntil=false,lastEstimate='',suggested='';
       function positionCalendar(){
@@ -253,13 +271,20 @@
         pickFrom.setAttribute('aria-pressed',String(target==='from'));pickUntil.setAttribute('aria-pressed',String(target==='until'));pickUntil.disabled=!from.value;
         positionCalendar();
       }
+      function updatePresentation(){
+        const duty=from.value&&until.value>=from.value?calendar.nextPresentation(until.value,institution):null;
+        presentationDate.dataset.date=duty?.date||'';
+        const formatted=duty?new Intl.DateTimeFormat('es-AR',{weekday:'long',day:'2-digit',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(duty.date+'T12:00:00Z')).replace(/ de (\d{4})$/,' del $1'):'';
+        presentationDate.textContent=formatted?formatted[0].toUpperCase()+formatted.slice(1):'Pendiente de calcular';
+        presentationHint.textContent=duty?'Fecha estimada: Excluyendo s\u00e1bados y domingos, asuetos, d\u00edas no laborables, feriados registrados en el calendario escolar.':'Complet\u00e1 Desde y Hasta y registr\u00e1 los horarios de tus obligaciones en Mi perfil docente.';
+      }
       function estimateUntil(){
         suggested=calendar.estimateCorridos(from.value,days.value?Number(days.value):0)||'';
         if(suggested&&(!manualUntil||until.value===lastEstimate)){until.value=suggested;lastEstimate=suggested;manualUntil=false;}
         else if(!suggested&&!manualUntil&&until.value===lastEstimate){until.value='';lastEstimate='';}
         until.min=from.value;until.setCustomValidity('');
         estimate.textContent=suggested?`Hasta estimado: ${suggested.split('-').reverse().join('/')} · ${days.value} día(s) corridos, contando Desde. Podés ajustarlo manualmente.`:'Ingresá los días indicados para estimar Hasta, o elegí ambas fechas manualmente.';
-        useEstimate.hidden=!suggested||until.value===suggested;render();
+        useEstimate.hidden=!suggested||until.value===suggested;updatePresentation();render();
       }
       from.addEventListener('change',()=>{estimateUntil();render()});until.addEventListener('input',()=>{manualUntil=true;estimateUntil()});days.addEventListener('input',estimateUntil);
       from.addEventListener('focus',()=>{target='from';render()});until.addEventListener('focus',()=>{target='until';render()});

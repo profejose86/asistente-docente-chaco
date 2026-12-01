@@ -11,7 +11,7 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     await page.evaluate(()=>{
       adcSetSharedField('perfilApellidos','PRUEBA');adcSetSharedField('perfilNombres','ANA');adcSetSharedField('dni','30123456');$('sexo').value='F';
       inst=[];
-      for(const name of ['IES Primera','IES Elegida'])addInst({name,office:'1438',level:'Superior',entries:[{type:'asignatura',subject:'Matemática',year:'1',division:'1',revista:'Titular',turno:'Mañana',schedule:[2,2,2,2,2,0,0]}]});
+      for(const name of ['IES Primera','IES Elegida'])addInst({name,office:'1438',level:'Superior',entries:[{type:'asignatura',subject:'Matemática',year:'1',division:'1',revista:'Titular',turno:'Mañana',schedule:[2,2,2,2,2,0,0],djIntervals:[0,1,2,3,4].map(day=>({day,start:'08:00',end:'10:00'}))}]});
     });
     await page.locator('#adcTabTramites2').click();
     await page.evaluate(()=>{
@@ -25,9 +25,33 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     assert.equal(await dialog.getByRole('button',{name:'Continuar',exact:true}).isDisabled(),true);
     await page.locator('#adcMT2IllnessSchool').selectOption({label:'IES Elegida'});
     await dialog.getByRole('button',{name:'Continuar',exact:true}).click();
+    assert.equal(await dialog.getByRole('button',{name:'Cambiar instituci?n',exact:true}).count(),0);
+    assert.match(await dialog.innerText(),/Paso 2 de 3/);
+    assert.equal(await page.locator('#adcMT2IllnessPresentation').isVisible(),false);
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'adcMT2IllnessDays');
+    await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'adcMT2IllnessFrom');
+    await page.locator('#adcMT2IllnessFrom').fill('2026-12-01');await page.locator('#adcMT2IllnessUntil').fill('2026-12-04');
+    await dialog.getByRole('button',{name:'Seguir',exact:true}).click();
+    assert.match(await dialog.innerText(),/Paso 3 de 3/);
+    assert.equal(await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).isDisabled(),true);
+    await dialog.getByRole('button',{name:'Aceptar',exact:true}).click();
+    assert.equal(await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).isDisabled(),false);
+    await page.locator('#adcMT2IllnessPresentationManual').fill('2026-12-07');
+    assert.match(await page.locator('#adcMT2IllnessPresentation').innerText(),/Lunes, 07 de diciembre del 2026/);
+    await page.screenshot({path:path.join(output,'popup-presentacion.png')});
+    assert.equal(await page.locator('#adcMT2IllnessPresentationManual').inputValue(),'2026-12-07','Conserva la fecha manual al cambiar el periodo');
+    await dialog.getByRole('button',{name:/Volver atr/}).click();
+    await page.locator('#adcMT2IllnessFrom').fill('');await page.locator('#adcMT2IllnessUntil').fill('');
+    const presentationCases=await page.evaluate(()=>{
+      const institution={name:'IES San Fernando Rey',entries:[{djIntervals:[0,1,2,3,4,5,6].map(day=>({day,start:'08:00',end:'10:00'}))}]};
+      const now=new Date('2026-11-01T10:00:00Z');
+      return ['2026-11-20','2026-12-04','2026-12-07'].map(end=>adcRequestCalendarView.nextPresentation(end,institution,now)?.date);
+    });
+    assert.deepEqual(presentationCases,['2026-11-24','2026-12-07','2026-12-09'],'Saltea fin de semana, feriado trasladado y feriado fijo');
+    await page.locator('#adcMT2IllnessFrom').focus();
     const storedBeforeCalendar=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
     const parentBefore=await dialog.boundingBox();
-    await dialog.getByRole('button',{name:'Abrir Calendario de Agenda Escolar',exact:true}).click();
+    await dialog.getByRole('button',{name:'Ver en Mi Agenda Escolar',exact:true}).click();
     const calendar=page.locator('#adcMT2IllnessCalendar');assert.equal(await calendar.locator('.adc-month-menu button').count(),12);
     assert.equal(await calendar.getAttribute('open'),'');assert.equal(await dialog.getAttribute('open'),'');
     const parentAfter=await dialog.boundingBox();assert.deepEqual(parentAfter,parentBefore,'El calendario no cambia el encuadre del popup original');
@@ -38,7 +62,7 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     await calendar.locator('[data-date="2026-11-23"]').click();assert.equal(await page.locator('#adcMT2IllnessFrom').inputValue(),'2026-11-23');
     await calendar.getByRole('button',{name:'Cerrar calendario',exact:true}).click();
     await page.locator('#adcMT2IllnessDays').fill('3');assert.equal(await page.locator('#adcMT2IllnessUntil').inputValue(),'2026-11-25');
-    await dialog.getByRole('button',{name:'Abrir Calendario de Agenda Escolar',exact:true}).click();await calendar.locator('[data-month-action="10"]').click();
+    await dialog.getByRole('button',{name:'Ver en Mi Agenda Escolar',exact:true}).click();await calendar.locator('[data-month-action="10"]').click();
     await calendar.locator('[data-date="2026-11-24"]').click();assert.equal(await page.locator('#adcMT2IllnessUntil').inputValue(),'2026-11-24');
     await calendar.locator('[data-month-action=next]').click();assert.match(await calendar.locator('.adc-month-nav strong').innerText(),/diciembre/i);
     await calendar.locator('[data-date="2026-12-01"]').click();assert.equal(await page.locator('#adcMT2IllnessUntil').inputValue(),'2026-12-01');
@@ -51,20 +75,21 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     assert.equal(await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage)))),storedBeforeCalendar);
     assert.equal(await calendar.isVisible(),false);
     await page.locator('#adcMT2IllnessFrom').fill('');await page.locator('#adcMT2IllnessUntil').fill('');
-    await dialog.getByRole('button',{name:'Abrir DL-01 en el visor',exact:true}).click();assert.equal(await dialog.isVisible(),true);
+    await dialog.getByRole('button',{name:'Seguir',exact:true}).click();assert.equal(await dialog.isVisible(),true);
     await page.locator('#adcMT2IllnessFrom').fill('2026-11-23');await page.locator('#adcMT2IllnessUntil').fill('2026-11-22');
-    await dialog.getByRole('button',{name:'Abrir DL-01 en el visor',exact:true}).click();assert.equal(await dialog.isVisible(),true);
+    await dialog.getByRole('button',{name:'Seguir',exact:true}).click();assert.equal(await dialog.isVisible(),true);
     await page.locator('#adcMT2IllnessUntil').fill('2026-11-24');
     await page.setViewportSize({width:390,height:1000});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     const box=await dialog.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=390);
     await page.setViewportSize({width:1440,height:1000});
+    await dialog.getByRole('button',{name:'Seguir',exact:true}).click();
     await page.evaluate(()=>document.getElementById('dni').value='');
-    await dialog.getByRole('button',{name:'Abrir DL-01 en el visor',exact:true}).click();
+    await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).click();
     assert.equal(await dialog.isVisible(),true);assert.match(await dialog.innerText(),/DNI válido/);
     assert.equal(await page.evaluate(()=>mt2Navigation.includes('license')),false);
     await page.evaluate(()=>document.getElementById('dni').value='30123456');
-    await dialog.getByRole('button',{name:'Abrir DL-01 en el visor',exact:true}).click();
+    await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).click();
     await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
     await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true',{},{timeout:20000});
     assert.equal(await dialog.isVisible(),false);assert.match(await page.locator('[data-mt2-dl01-context]').innerText(),/IES Elegida/);
@@ -92,7 +117,7 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
       const data=await(await fetch(document.querySelector('#adcMT2DL01Workspace a[download]').href)).arrayBuffer(),pdf=await pdfjs.getDocument({data,isEvalSupported:false}).promise;
       const words=[];for(let i=1;i<=pdf.numPages;i++)words.push(...(await(await pdf.getPage(i)).getTextContent()).items.map(item=>item.str));await pdf.destroy();return words.join(' ');
     });
-    assert.match(text,/PRUEBA/);assert.match(text,/ANA/);assert.match(text,/30\.123\.456/);assert.match(text,/IES Elegida/);assert.match(text,/23\s+11\s+2026\s+24\s+11\s+2026/);
+    assert.match(text,/07\s+12\s+2026/,'La fecha manual llega al PDF');assert.match(text,/PRUEBA/);assert.match(text,/ANA/);assert.match(text,/30\.123\.456/);assert.match(text,/IES Elegida/);assert.match(text,/23\s+11\s+2026\s+24\s+11\s+2026/);
     await page.screenshot({path:path.join(output,'dl01-vpi.png'),fullPage:true});
     await page.locator('.adc-mt2-document-back').click();assert.equal(await page.locator('#adcTramites2').isVisible(),true);
     assert.equal(await page.locator('#adcMT2DL01Workspace').isVisible(),false);
@@ -101,7 +126,8 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     await page.locator('[data-mt2-frequent]').getByRole('button',{name:'Enfermedad o lesión común',exact:true}).click();
     await page.locator('#adcMT2IllnessSchool').selectOption({label:'IES Elegida'});await dialog.getByRole('button',{name:'Continuar',exact:true}).click();
     await page.locator('#adcMT2IllnessFrom').fill('2026-11-26');await page.locator('#adcMT2IllnessUntil').fill('2026-11-27');
-    await dialog.getByRole('button',{name:'Abrir DL-01 en el visor',exact:true}).click();await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
+    await dialog.getByRole('button',{name:'Seguir',exact:true}).click();await dialog.getByRole('button',{name:'Aceptar',exact:true}).click();
+    await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).click();await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
     assert.equal(await page.locator('#adcMT2DL01Workspace').count(),1,'Reutiliza el espacio, sin duplicados');
     assert.match(await page.locator('[data-mt2-dl01-context]').innerText(),/26\/11\/2026.*27\/11\/2026/);
     assert.equal(await page.locator('.adc-pdf-viewer-active:visible').count(),1);

@@ -199,7 +199,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/acceso/marca.js` | 12 | 0 |  |
 | `assets/js/acceso/visibilidad-clave.js` | 25 | 1 |  |
 | `assets/js/calendario/calendario.js` | 988 | 22 |  |
-| `assets/js/calendario/solicitudes.js` | 369 | 19 | `adcOLCalendarClosed`, `adcOLCalendarCoverage`, `adcRequestDaySummary`, `adcRequestCalendarView`, `adcDateSnapshot`, `adcStoreIssuedDates` |
+| `assets/js/calendario/solicitudes.js` | 373 | 19 | `adcOLCalendarClosed`, `adcOLCalendarCoverage`, `adcRequestDaySummary`, `adcRequestCalendarView`, `adcDateSnapshot`, `adcStoreIssuedDates` |
 | `assets/js/core/cursos.js` | 45 | 4 | `adcAcademic` |
 | `assets/js/core/estado.js` | 4 | 0 |  |
 | `assets/js/core/inicializacion.js` | 18 | 0 |  |
@@ -239,7 +239,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/motor01/registro-experimental.js` | 54 | 1 | `adcMotor01Registry` |
 | `assets/js/motor01/tijera-motor.js` | 659 | 24 | `adcMotor01Tijera` |
 | `assets/js/motor01/vpi-maestro-ui.js` | 283 | 9 | `adcMotor01Maestro` |
-| `assets/js/motor01/vpi-motor.js` | 999 | 30 | `adcMotor01Vpi` |
+| `assets/js/motor01/vpi-motor.js` | 1025 | 30 | `adcMotor01Vpi` |
 | `assets/js/perfil/autoguardado.js` | 33 | 2 | `adcProfileDraft` |
 | `assets/js/perfil/contactos-instituciones.js` | 100 | 5 | `adcSchoolContacts`, `adcSchoolContactsRender` |
 | `assets/js/perfil/datos-personales.js` | 137 | 17 | `adcPreviewRefreshProfile`, `adcAplicarGeografiaPerfil` |
@@ -259,13 +259,13 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/buscador.js` | 112 | 7 | `adcMBIT` |
 | `assets/js/tramites/busqueda-inteligente.js` | 56 | 3 | `adcMBITSearch` |
 | `assets/js/tramites/catalogo-datos.js` | 14 | 0 | `adcFormSearchMetadata` |
-| `assets/js/tramites/dj01-casilleros.js` | 1734 | 46 | `confirm`, `adcDJ01Casilleros` |
-| `assets/js/tramites/dj01-conflictos.js` | 146 | 9 |  |
-| `assets/js/tramites/dj01-distribucion.js` | 64 | 3 |  |
-| `assets/js/tramites/dj01-guia.js` | 122 | 6 |  |
+| `assets/js/tramites/dj01-casilleros.js` | 1930 | 54 | `confirm`, `adcDJ01Casilleros` |
+| `assets/js/tramites/dj01-conflictos.js` | 205 | 9 | `adcDJ01Conflicts` |
+| `assets/js/tramites/dj01-distribucion.js` | 89 | 5 |  |
+| `assets/js/tramites/dj01-guia.js` | 186 | 6 |  |
 | `assets/js/tramites/dj01-traslados.js` | 71 | 6 |  |
 | `assets/js/tramites/dj01-zoom.js` | 31 | 3 |  |
-| `assets/js/tramites/dj01.js` | 420 | 55 |  |
+| `assets/js/tramites/dj01.js` | 804 | 74 | `adcDJ01Drafts` |
 | `assets/js/tramites/dj02-base.js` | 188 | 24 |  |
 | `assets/js/tramites/dj02-formulario.js` | 52 | 3 | `dj02Preview` |
 | `assets/js/tramites/dj02-plantilla.js` | 48 | 7 |  |
@@ -278,7 +278,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/interinos-revision.js` | 60 | 5 | `adcInterinosReview` |
 | `assets/js/tramites/mis-tramites2-documentos.js` | 199 | 9 | `tab`, `adcMT2Documents` |
 | `assets/js/tramites/mis-tramites2-vista-previa.js` | 783 | 22 | `adcMT2Preview` |
-| `assets/js/tramites/mis-tramites2.js` | 297 | 22 |  |
+| `assets/js/tramites/mis-tramites2.js` | 322 | 24 |  |
 | `assets/js/tramites/mnc-adaptadores.js` | 49 | 1 |  |
 | `assets/js/tramites/ol01.js` | 588 | 41 |  |
 | `assets/js/tramites/sc01.js` | 745 | 26 | `adcSC01Open` |
@@ -299,8 +299,8 @@ Hojas de estilo en orden de carga:
 | `tests/cursos.test.cjs` | 32 | 0 |  |
 | `tests/descuento-seguro-pdf.test.cjs` | 85 | 0 | `testLines`, `testTexts`, `open`, `testPrint` |
 | `tests/dev-server.test.cjs` | 40 | 0 | `demo` |
-| `tests/dj01-casilleros.test.cjs` | 445 | 1 | `testPrintCalls`, `print` |
-| `tests/dj01-vpi-maestro.test.cjs` | 262 | 1 |  |
+| `tests/dj01-casilleros.test.cjs` | 738 | 1 | `testPrintCalls`, `print` |
+| `tests/dj01-vpi-maestro.test.cjs` | 419 | 1 |  |
 | `tests/dj02-vpi-prueba.test.cjs` | 149 | 1 | `tab` |
 | `tests/dl01-interfaz.test.cjs` | 188 | 0 | `open`, `dlPrintCalls`, `testOriginalReview` |
 | `tests/dl02-pdf.test.cjs` | 197 | 1 | `dl02OriginalOpen`, `open`, `dl02PrintRequested`, `dl02TouchResults` |
@@ -332,7 +332,7 @@ Hojas de estilo en orden de carga:
 | `tests/motor01-piloto.test.cjs` | 116 | 0 | `originalPilotStore`, `adcUserStorage` |
 | `tests/motor01-tij01.test.cjs` | 241 | 1 |  |
 | `tests/motor01-vpi-fase1.test.cjs` | 385 | 0 | `adcConfig` |
-| `tests/mt2-enfermedad.test.cjs` | 113 | 0 | `mt2Navigation`, `tab` |
+| `tests/mt2-enfermedad.test.cjs` | 139 | 0 | `mt2Navigation`, `tab` |
 | `tests/navegacion.test.cjs` | 179 | 1 |  |
 | `tests/ol01-guia.test.cjs` | 156 | 1 | `olPrintCalls` |
 | `tests/ol01-interfaz.test.cjs` | 64 | 0 |  |

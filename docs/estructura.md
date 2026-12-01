@@ -271,3 +271,9 @@ ADC Studio permite edición visual local y online por sesión; sólo el guardado
 La tuerquita puede exportar ajustes para incorporarlos a `assets/datos/ajustes-pagina.json`. El puente compartido vive en `assets/js/editor/ajustes-proyecto*.js`; `tools/importar-ajustes.cjs` valida e incorpora el archivo sin ejecutar Git. Ver [flujo, conservación y límites](ajustes-visuales.md).
 
 Revisión actualizada de rutas, recursos y prioridades: [revisión estructural del 14/11/2026](revision-estructural-2026-11-14.md).
+
+La fecha de presentación del popup de enfermedad en Mis Trámites reutiliza `adcRequestCalendarView.nextPresentation`: busca la próxima obligación posterior a Hasta, desde el día actual de Chaco, excluyendo fines de semana y cierres registrados. Sin cobertura institucional completa se muestra como estimación; sin intervalos horarios no se inventa una fecha. No modifica el PDF oficial ni guarda nuevas claves.
+
+El popup inicia el foco en Días indicados (opcional), seguido de Desde con Tab. Presenta la fecha automática como `Lunes, 07 de diciembre del 2026` y permite una fecha manual mediante control de fecha con calendario. La fecha manual tiene prioridad al generar DL-01; si queda vacía se usa la sugerencia automática.
+
+Enfermedad común se divide en tres pasos: institución, período con Seguir y presentación con resumen. Aceptar confirma la sugerencia; una fecha manual la reemplaza. Volver al período conserva las entradas y requiere revisar nuevamente la presentación.

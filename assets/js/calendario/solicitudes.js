@@ -72,7 +72,7 @@ const chacoClock=new Intl.DateTimeFormat('en-CA',{
 const dutyLabel=new Intl.DateTimeFormat('es-AR',{
  weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'
 });
-function nextDuty(end,entries,i,now=new Date()){
+function nextDuty(end,entries,i,now=new Date(),businessOnly=false){
  const parts=Object.fromEntries(chacoClock.formatToParts(now).map(({type,value})=>[type,value]));
  const today=parts.year+'-'+parts.month+'-'+parts.day, time=parts.hour+':'+parts.minute;
  const intervals=entries.flatMap(e=>e.djIntervals||[]).filter(v=>v.start&&v.end&&v.end>v.start&&Number(v.day)>=0&&Number(v.day)<7)
@@ -81,7 +81,7 @@ function nextDuty(end,entries,i,now=new Date()){
  if(!intervals.length)return null;
  let skipped='';
  for(let k=0;k<366;k++){
-  const d=plus(first,k), slots=intervals.filter(v=>Number(v.day)===(weekday(d)+6)%7), holiday=closed(d,i).length>0;
+  const d=plus(first,k), slots=intervals.filter(v=>Number(v.day)===(weekday(d)+6)%7), holiday=closed(d,i).length>0||(businessOnly&&([0,6].includes(weekday(d))||adcOLCalendarClosed(d,i)));
   const slot=holiday?null:slots.find(v=>d!==today||v.end>time);
   if(slot)return {date:d,time:slot.start,today:d===today,inProgress:d===today&&slot.start<=time,skipped};
   if(d===today)skipped=holiday?'Hoy figura como día no laborable para esta institución.':
@@ -188,7 +188,11 @@ function render(){
  renderMonthView($('adcCalMonths'),Number(year.value),openMonth,{from:$('desde').value,until:$('hasta').value,selectedDay:day.value,pickEnd,years:Array.from(year.options,option=>Number(option.value))});
  $('adcCalStatus').textContent=calendarStatus(Number(year.value),school());showDay();
 }
-window.adcRequestCalendarView=Object.freeze({render:renderMonthView,status:calendarStatus,estimateCorridos(start,days){
+window.adcRequestCalendarView=Object.freeze({render:renderMonthView,status:calendarStatus,nextPresentation(end,institution,now=new Date()){
+ if(!date(end)||!institution)return null;
+ const duty=nextDuty(end,institution.entries||[],institution,now,true);
+ return duty?{...duty,covered:adcOLCalendarCoverage(duty.date,institution)}:null;
+},estimateCorridos(start,days){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!Number.isInteger(days)||days<1||days>366||!date(start))return null;
  return count(start,days,'corridos',null)?.date||null;
 }});

@@ -254,3 +254,25 @@ html[data-theme=dark] #adcTramites2 .mt2-preview-modal-media{border-color:#3a567
 #adcTramites2 .mt2-presentation{flex:1 1 100%;border:1px solid var(--mt2-orange);border-radius:12px;padding:16px;min-width:0}
 #adcTramites2 .mt2-presentation p{margin:8px 0 0}
 #adcTramites2 .mt2-dialog-footer>.mt2-open{margin-left:auto}
+
+#adcTramites2 .mt2-presentation{flex:1 1 300px}
+#adcTramites2 .mt2-dialog-footer{align-items:flex-end}
+#adcTramites2 .mt2-presentation-manual{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+#adcTramites2 .mt2-presentation-manual input{flex:1;min-width:150px;width:auto}
+#adcTramites2 .mt2-presentation>label{display:block;margin-top:16px}
+
+#adcTramites2 .mt2-dialog [hidden]{display:none!important}
+#adcTramites2 .mt2-illness-confirm{border:2px solid var(--mt2-orange);border-radius:12px;background:var(--mt2-card);color:var(--mt2-text);padding:10px 18px;font-weight:700}
+#adcTramites2 .mt2-dialog-footer>.mt2-illness-confirm{margin:auto}
+#adcTramites2 .mt2-presentation .mt2-illness-confirm{margin-top:16px}
+#adcTramites2 .mt2-illness-summary{margin:16px 0}
+
+#adcTramites2 .mt2-presentation-options{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:16px}
+#adcTramites2 .mt2-presentation-options>label{display:block;width:100%;text-align:center;min-width:0}
+#adcTramites2 .mt2-presentation-options .mt2-illness-confirm{margin-top:0}
+#adcTramites2 .mt2-presentation:not([hidden]){flex-basis:100%}
+#adcTramites2 .mt2-presentation:not([hidden])~.mt2-open{margin:0 auto}
+
+#adcTramites2 .mt2-presentation-options .mt2-presentation-manual{justify-content:center;margin-top:16px}
+#adcTramites2 .mt2-presentation-manual input{flex:0 1 260px;max-width:100%}
+#adcTramites2 .mt2-presentation-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:16px;padding:0 16px}

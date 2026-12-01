@@ -153,11 +153,11 @@
     workspace.style.scrollMarginTop=((document.querySelector('.adc-start-header')?.offsetHeight||0)+16)+'px';
     title.focus({preventScroll:true});workspace.scrollIntoView({block:'start'});return true;
   }
-  async function openIllness({institutionId,from,until,onStart=()=>{}}){
+  async function openIllness({institutionId,from,until,presentation='',onStart=()=>{}}){
     const institution=inst.find(item=>String(item.id)===String(institutionId)),reason='Enfermedad o lesión común';
     if(!institution?.name?.trim())throw Error('Elegí una institución del perfil docente.');
     const profileField=id=>document.getElementById(id)?.value||'';
-    const fields={nombre:profileField('nombre'),dni:profileField('dni'),sexo:profileField('sexo'),desde:from,hasta:until,pago:'con',presentacion:'',disposicion:'',justifica:''};
+    const fields={nombre:profileField('nombre'),dni:profileField('dni'),sexo:profileField('sexo'),desde:from,hasta:until,pago:'con',presentacion:presentation,disposicion:'',justifica:''};
     if(!fields.nombre.trim()||!adcPersonalValid(fields.dni,7,8))throw Error('Completá el nombre y un DNI válido en Mi perfil docente.');
     if(!date(from)||!date(until)||until<from)throw Error('Completá un período válido en Desde y Hasta.');
     const rows=adcDL01Affected(institution,from,until);

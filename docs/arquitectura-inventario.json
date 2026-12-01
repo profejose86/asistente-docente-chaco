@@ -927,8 +927,8 @@
     },
     {
       "file": "assets/css/tramites/dj01-casilleros.css",
-      "bytes": 17405,
-      "lines": 798,
+      "bytes": 24989,
+      "lines": 1153,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1008,8 +1008,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 31112,
-      "lines": 247,
+      "bytes": 33428,
+      "lines": 279,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1215,8 +1215,8 @@
     },
     {
       "file": "assets/js/calendario/solicitudes.js",
-      "bytes": 23167,
-      "lines": 369,
+      "bytes": 23506,
+      "lines": 373,
       "generated": false,
       "functions": [
         "plus",
@@ -1938,8 +1938,8 @@
     },
     {
       "file": "assets/js/motor01/vpi-motor.js",
-      "bytes": 42467,
-      "lines": 999,
+      "bytes": 44213,
+      "lines": 1025,
       "generated": false,
       "functions": [
         "loadPdfJs",
@@ -2142,7 +2142,7 @@
     },
     {
       "file": "assets/js/servicios/almacenamiento-usuario.js",
-      "bytes": 7422,
+      "bytes": 7443,
       "lines": 89,
       "generated": false,
       "functions": [
@@ -2346,8 +2346,8 @@
     },
     {
       "file": "assets/js/tramites/dj01-casilleros.js",
-      "bytes": 86232,
-      "lines": 1734,
+      "bytes": 94407,
+      "lines": 1930,
       "generated": false,
       "functions": [
         "loadStore",
@@ -2384,18 +2384,26 @@
         "findNeighborInput",
         "hydrate",
         "flashTarget",
-        "mountGuidedCards",
         "wrapTextLines",
         "drawPdfCellText",
         "buildPdf",
         "renderPdfPreviewInto",
         "refreshOpenPdfPreview",
+        "buildAcc1BarHtml",
+        "setAcc1Status",
         "mountPdfActions",
         "splitBox",
         "updateBox",
         "resetLayout",
         "currentPresentedAtText",
-        "confirmInstitutionBeforePrint"
+        "confirmInstitutionBeforePrint",
+        "clearPage1IntervalOverrides",
+        "exportSnapshotState",
+        "extractFieldMap",
+        "clearProfileFieldOverrides",
+        "clearManualOverrides",
+        "applyDraftField",
+        "applyDraftState"
       ],
       "globals": [
         "confirm",
@@ -2407,8 +2415,8 @@
     },
     {
       "file": "assets/js/tramites/dj01-conflictos.js",
-      "bytes": 14167,
-      "lines": 146,
+      "bytes": 18040,
+      "lines": 205,
       "generated": false,
       "functions": [
         "conflicts",
@@ -2421,15 +2429,19 @@
         "notice",
         "profileAccess"
       ],
-      "globals": [],
+      "globals": [
+        "adcDJ01Conflicts"
+      ],
       "storageKeys": []
     },
     {
       "file": "assets/js/tramites/dj01-distribucion.js",
-      "bytes": 4106,
-      "lines": 64,
+      "bytes": 4883,
+      "lines": 89,
       "generated": false,
       "functions": [
+        "layoutWidth",
+        "defaultWidth",
         "setWidth",
         "applyZoom",
         "stop"
@@ -2439,8 +2451,8 @@
     },
     {
       "file": "assets/js/tramites/dj01-guia.js",
-      "bytes": 12119,
-      "lines": 122,
+      "bytes": 16968,
+      "lines": 186,
       "generated": false,
       "functions": [
         "issues",
@@ -2484,8 +2496,8 @@
     },
     {
       "file": "assets/js/tramites/dj01.js",
-      "bytes": 451160,
-      "lines": 420,
+      "bytes": 469862,
+      "lines": 804,
       "generated": false,
       "functions": [
         "djUid",
@@ -2497,6 +2509,7 @@
         "djSortedItems",
         "djCourseDisplay",
         "djToggleCourse",
+        "djFocusCourseInterval",
         "djToggleGroup",
         "djToggleAllGroups",
         "djReorderGroup",
@@ -2539,16 +2552,37 @@
         "djRenderP2Editor",
         "djPage2",
         "djPreviewHTML",
+        "djEnsureExtraDom",
+        "djRenderLiveProfileStrip",
+        "djCurrentPresentedAt",
+        "djBuildLiveSnapshot",
+        "djRecordHistoryEntry",
         "djSaveDeclaration",
+        "djCloseVpiDetail",
+        "djOpenSnapshotInVpi",
         "djRenderHistory",
+        "djBrowserId",
+        "djBrowserLabel",
+        "djLoadDrafts",
+        "djSaveDrafts",
+        "djComputeDraftDiffs",
+        "djUpdateDraftsTabBadge",
+        "djSaveDraft",
+        "djSyncOfflineUi",
+        "djHandleOfflineEvent",
+        "djHandleOnlineEvent",
+        "djRenderDrafts",
         "djReviewPending",
         "djPrint"
       ],
-      "globals": [],
+      "globals": [
+        "adcDJ01Drafts"
+      ],
       "storageKeys": [
         "adc_v08",
         "adc_dj_institution_order",
-        "adc_dj_presented_at"
+        "adc_dj_presented_at",
+        "adc_dj01_browser_id"
       ]
     },
     {
@@ -2824,7 +2858,7 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 18383,
+      "bytes": 18482,
       "lines": 199,
       "generated": false,
       "functions": [
@@ -2880,8 +2914,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2.js",
-      "bytes": 30636,
-      "lines": 297,
+      "bytes": 35490,
+      "lines": 322,
       "generated": false,
       "functions": [
         "hideSuggestions",
@@ -2901,9 +2935,11 @@
         "renderAssistant",
         "startAssistant",
         "startIllness",
+        "validatePeriod",
         "addIllnessCalendar",
         "positionCalendar",
         "render",
+        "updatePresentation",
         "estimateUntil",
         "closeAssistant"
       ],
@@ -3164,8 +3200,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 43480,
-      "lines": 274,
+      "bytes": 44477,
+      "lines": 280,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -3698,8 +3734,8 @@
     },
     {
       "file": "tests/dj01-casilleros.test.cjs",
-      "bytes": 29388,
-      "lines": 445,
+      "bytes": 47798,
+      "lines": 738,
       "generated": false,
       "functions": [
         "seedDJ01TwoRows"
@@ -3714,8 +3750,8 @@
     },
     {
       "file": "tests/dj01-vpi-maestro.test.cjs",
-      "bytes": 14188,
-      "lines": 262,
+      "bytes": 25960,
+      "lines": 419,
       "generated": false,
       "functions": [
         "seedDJ01Profile"
@@ -4166,8 +4202,8 @@
     },
     {
       "file": "tests/mt2-enfermedad.test.cjs",
-      "bytes": 12481,
-      "lines": 113,
+      "bytes": 14930,
+      "lines": 139,
       "generated": false,
       "functions": [],
       "globals": [
@@ -6386,6 +6422,30 @@
     {
       "from": "tests/dev-server.test.cjs",
       "to": "tools/dev-server.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/dj01-casilleros.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/dj01-casilleros.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/dj01-casilleros.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/dj01-casilleros.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
       "kind": "literal-module",
       "exists": true
     },
