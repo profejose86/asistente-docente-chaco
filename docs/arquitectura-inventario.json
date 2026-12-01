@@ -676,7 +676,7 @@
     },
     {
       "file": "assets/css/calendario/base.css",
-      "bytes": 12507,
+      "bytes": 12649,
       "lines": 143,
       "generated": false,
       "functions": [],
@@ -1054,7 +1054,7 @@
     },
     {
       "file": "assets/datos/calendario-escolar-2026.js",
-      "bytes": 95347,
+      "bytes": 97313,
       "lines": 1967,
       "generated": false,
       "functions": [],
@@ -1074,7 +1074,7 @@
     },
     {
       "file": "assets/datos/calendario-revision-2026.json",
-      "bytes": 85,
+      "bytes": 91,
       "lines": 7,
       "generated": false,
       "functions": [],
@@ -1222,7 +1222,7 @@
     },
     {
       "file": "assets/js/calendario/calendario.js",
-      "bytes": 29724,
+      "bytes": 29725,
       "lines": 990,
       "generated": false,
       "functions": [
@@ -1254,7 +1254,7 @@
     },
     {
       "file": "assets/js/calendario/niveles.js",
-      "bytes": 7432,
+      "bytes": 7502,
       "lines": 71,
       "generated": false,
       "functions": [
@@ -3183,7 +3183,7 @@
     },
     {
       "file": "docs/calendario-niveles.md",
-      "bytes": 4086,
+      "bytes": 4107,
       "lines": 22,
       "generated": false,
       "functions": [],
@@ -3264,7 +3264,7 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 44752,
+      "bytes": 44758,
       "lines": 282,
       "generated": false,
       "functions": [],
@@ -3570,7 +3570,7 @@
     },
     {
       "file": "index.html",
-      "bytes": 47476,
+      "bytes": 47479,
       "lines": 167,
       "generated": false,
       "functions": [],
@@ -3588,7 +3588,7 @@
     },
     {
       "file": "package.json",
-      "bytes": 1876,
+      "bytes": 1909,
       "lines": 34,
       "generated": false,
       "functions": [],
@@ -3714,7 +3714,7 @@
     },
     {
       "file": "tests/calendario-niveles.test.cjs",
-      "bytes": 5861,
+      "bytes": 5914,
       "lines": 54,
       "generated": false,
       "functions": [],
@@ -3725,7 +3725,7 @@
     },
     {
       "file": "tests/calendario-revision.test.cjs",
-      "bytes": 2378,
+      "bytes": 2396,
       "lines": 19,
       "generated": false,
       "functions": [],
@@ -4773,8 +4773,8 @@
     },
     {
       "file": "tools/revisar-calendario.cjs",
-      "bytes": 4714,
-      "lines": 55,
+      "bytes": 5759,
+      "lines": 67,
       "generated": false,
       "functions": [
         "readData",

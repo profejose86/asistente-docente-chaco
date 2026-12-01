@@ -379,7 +379,7 @@ Hojas de estilo en orden de carga:
 | `tools/local-editor-bridge.cjs` | 45 | 1 |  |
 | `tools/motor01-preview.cjs` | 64 | 2 |  |
 | `tools/publicar.cjs` | 38 | 2 |  |
-| `tools/revisar-calendario.cjs` | 55 | 4 |  |
+| `tools/revisar-calendario.cjs` | 67 | 4 |  |
 | `tools/supabase-auth-settings.cjs` | 21 | 1 |  |
 | `tools/sync-sandbox.cjs` | 79 | 3 | `adcConfig` |
 | `tools/sync-staging-browser.cjs` | 36 | 2 |  |
