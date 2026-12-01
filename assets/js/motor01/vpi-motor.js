@@ -165,19 +165,28 @@
     let elementObserver = null;
     let elementRefreshRaf = 0;
 
-    const interactiveSelector = 'input,textarea,select,button,a,label,[contenteditable],[data-vpi-interactive],[data-vpi-resize]';
+    const interactiveSelector = 'input,textarea,select,button,a,label,[contenteditable],[data-vpi-interactive],[data-vpi-resize],.adc-document-editor-shield,.adc-mnc-control,.adc-mnc-button,.dj01-conflict-pill';
     const isInteractive = target => Boolean(target?.closest?.(interactiveSelector));
     const isTijeraActive = () => document.body.classList.contains('adcTijeraActive');
+    const isDesignActive = () => document.body.classList.contains('adcDesignActive');
+    const isAdminToolActive = () => isTijeraActive() || isDesignActive();
     const clampScale = value => Math.max(MIN_SCALE, Math.min(MAX_SCALE, Number(value) || 1));
     const expanded = () => document.fullscreenElement === shell || shell.classList.contains('vpi-expanded');
 
     function widthLimits() {
-      const hostWidth = Math.max(240, Math.floor(host.clientWidth || shell.parentElement?.clientWidth || 900));
+      const target = host.clientWidth ? host : shell.parentElement;
+      let rawWidth = target?.clientWidth || 900;
+      if (target && typeof getComputedStyle === 'function') {
+        const cs = getComputedStyle(target);
+        const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+        if (rawWidth > padX + 120) rawWidth -= padX;
+      }
+      const hostWidth = Math.max(240, Math.floor(rawWidth));
       const minWidth = Math.min(320, hostWidth);
       return { minWidth, maxWidth: hostWidth };
     }
 
-    function applyContainerWidth(nextWidth) {
+    function applyContainerWidth(nextWidth, { persist = true } = {}) {
       const { minWidth, maxWidth } = widthLimits();
       if (expanded()) {
         shell.style.width = '';
@@ -189,7 +198,7 @@
         shell.style.width = initial + 'px';
       } else {
         const clamped = Math.round(Math.max(minWidth, Math.min(maxWidth, nextWidth)));
-        sessionWidth = clamped;
+        if (persist) sessionWidth = clamped;
         shell.style.width = clamped + 'px';
       }
       const current = Math.round(shell.getBoundingClientRect().width || maxWidth);
@@ -478,7 +487,7 @@
         elementRefreshRaf = requestAnimationFrame(() => refreshElementMetrics());
       });
       elementObserver.observe(element, { childList: true, subtree: true });
-      applyContainerWidth(sessionWidth);
+      applyContainerWidth(sessionWidth, { persist: false });
       applyContainerHeight(sessionHeight);
       measureMountedElement();
       fit('width', { skipCrisp: true });
@@ -628,7 +637,7 @@
         shell.classList.remove('vpi-expanded');
         document.body.style.overflow = previousBodyOverflow;
       }
-      applyContainerWidth(sessionWidth);
+      applyContainerWidth(sessionWidth, { persist: false });
       applyContainerHeight(sessionHeight);
       if (zoomMode !== 'manual') fit(zoomMode);
       else syncUi();
@@ -719,9 +728,14 @@
 
     // Rueda sin Ctrl para zoom centrado en puntero
     viewport.addEventListener('wheel', event => {
+      if (!activeEntry || event.ctrlKey || isDesignActive()) return;
       const overlayBox = event.target?.closest?.('.dj01-box-input');
-      const allowOverlayWheel = Boolean(overlayBox && (overlayBox.tagName !== 'TEXTAREA' || overlayBox.scrollHeight <= overlayBox.clientHeight + 2));
-      if (!activeEntry || event.ctrlKey || (isInteractive(event.target) && !allowOverlayWheel)) return;
+      const allowOverlayWheel = Boolean(
+        overlayBox &&
+        document.activeElement !== overlayBox &&
+        (overlayBox.tagName !== 'TEXTAREA' || overlayBox.scrollHeight <= overlayBox.clientHeight + 2)
+      );
+      if (isInteractive(event.target) && !allowOverlayWheel) return;
       event.preventDefault();
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1);
       const factor = Math.exp(-Math.max(-100, Math.min(100, delta)) * 0.0015);
@@ -730,7 +744,7 @@
 
     // Pan libre con mouse (vertical, horizontal y diagonal)
     function startPan(event) {
-      if (!activeEntry || event.pointerType !== 'mouse' || event.button !== 0 || isInteractive(event.target) || isTijeraActive() || String(getSelection()).trim()) return false;
+      if (!activeEntry || event.pointerType !== 'mouse' || event.button !== 0 || isInteractive(event.target) || isAdminToolActive() || String(getSelection()).trim()) return false;
       dragPan = { id: event.pointerId, x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
       viewport.setPointerCapture(event.pointerId);
       shell.classList.add('vpi-grabbing');
@@ -742,7 +756,7 @@
 
     viewport.addEventListener('pointermove', event => {
       if (dragPan?.id !== event.pointerId) return;
-      if (isTijeraActive()) { endPan(); return; }
+      if (isAdminToolActive()) { endPan(); return; }
       viewport.scrollLeft = dragPan.left - (event.clientX - dragPan.x);
       viewport.scrollTop = dragPan.top - (event.clientY - dragPan.y);
       syncUi();
@@ -766,14 +780,14 @@
     const resetTaps = () => { tapStart = null; lastTap = null; };
 
     viewport.addEventListener('dblclick', event => {
-      if (!activeEntry || isInteractive(event.target) || isTijeraActive() || performance.now() - lastTouchTime < 700) return;
+      if (!activeEntry || isInteractive(event.target) || isAdminToolActive() || performance.now() - lastTouchTime < 700) return;
       event.preventDefault();
       toggleFullscreen();
     });
 
     viewport.addEventListener('touchstart', event => {
       lastTouchTime = performance.now();
-      if (!activeEntry) { resetTaps(); return; }
+      if (!activeEntry || isDesignActive()) { resetTaps(); return; }
       if (event.touches.length === 2 && ![...event.touches].some(t => isInteractive(t.target))) {
         resetTaps();
         pinch = { ...touchMetrics(event.touches), scale };
@@ -781,7 +795,7 @@
         revealControls();
         return;
       }
-      if (event.touches.length !== 1 || isInteractive(event.target) || isTijeraActive()) { resetTaps(); return; }
+      if (event.touches.length !== 1 || isInteractive(event.target) || isAdminToolActive()) { resetTaps(); return; }
       const touch = event.touches[0];
       tapStart = { id: touch.identifier, x: touch.clientX, y: touch.clientY, time: lastTouchTime };
     }, { passive: false });
@@ -933,14 +947,17 @@
       });
     }, { signal });
 
-    const observer = new ResizeObserver(() => {
+    const syncOnResize = () => {
       if (destroyed || resizeDrag || verticalResizeDrag) return;
-      applyContainerWidth(sessionWidth);
+      applyContainerWidth(sessionWidth, { persist: false });
       applyContainerHeight(sessionHeight);
       if (activeEntry && zoomMode !== 'manual') fit(zoomMode);
       else syncUi();
-    });
+    };
+    const observer = new ResizeObserver(syncOnResize);
     observer.observe(host);
+    window.addEventListener('orientationchange', () => requestAnimationFrame(syncOnResize), { signal });
+    window.addEventListener('resize', () => requestAnimationFrame(syncOnResize), { signal });
 
     applyContainerWidth(null);
     applyContainerHeight(null);
