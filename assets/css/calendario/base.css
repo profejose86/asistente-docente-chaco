@@ -130,3 +130,13 @@ body:has(#adcCalendar:not(.hide)) > .wrap{max-width:1510px}
 #adcPendingForms label:has(:disabled){opacity:.65}
 #adcPendingFormPreview img{display:block;max-width:min(100%,560px);margin:.5rem 0;border:1px solid #afc7bb}
 #adcConfiguredDL01[hidden],#pdfResult[hidden],#adcDJ02FromSelector[hidden]{display:none!important}
+
+/* Selección de niveles, insertada después del registro del editor. */
+#adcCalendar .adc-cal-levels{margin:16px 0;padding:16px;border:1px solid var(--line,#ccd5df);border-radius:12px;min-width:0}
+#adcCalendar .adc-cal-level-choices{display:flex;flex-wrap:wrap;gap:12px 24px}
+#adcCalendar .adc-cal-levels label{display:flex;align-items:center;gap:8px;cursor:pointer}
+#adcCalendar .adc-cal-levels input[type=checkbox]{width:20px;height:20px;margin:0;flex:none}
+#adcCalendar .adc-cal-levels details{margin-top:12px}
+#adcCalendar .adc-cal-level-sources{display:flex;gap:12px;flex-wrap:wrap}
+#adcCalendar .adc-cal-level-notes{font-size:14px;margin:16px 0;overflow-wrap:anywhere}
+#adcCalendar .adc-cal-sheet li>a{display:block;font-size:12px}

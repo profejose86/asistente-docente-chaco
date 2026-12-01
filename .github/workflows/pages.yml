@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # 10:00 UTC = 07:00 Argentina. GitHub puede demorar el inicio.
+    - cron: '0 10 * * *'
 
 permissions:
   contents: read
@@ -37,6 +40,8 @@ jobs:
       - run: npm ci
       - run: npm run test:ci
       - run: npm run build:pages
+      - name: Revisar calendario escolar oficial
+        run: node tools/revisar-calendario.cjs --publish-report
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

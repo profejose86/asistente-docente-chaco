@@ -138,6 +138,8 @@ Scripts en orden de carga:
 - `assets/js/motor01/tijera-motor.js`
 - `assets/js/motor01/vpi-maestro-ui.js`
 - `assets/js/tramites/dj01-casilleros.js`
+- `assets/datos/calendario-escolar-2026.js`
+- `assets/js/calendario/niveles.js`
 
 Hojas de estilo en orden de carga:
 
@@ -189,6 +191,7 @@ Hojas de estilo en orden de carga:
 
 | Archivo | Líneas | Funciones con nombre | API global publicada |
 | --- | ---: | ---: | --- |
+| `assets/datos/calendario-escolar-2026.js` | 1967 | 0 | `adcSchoolCalendar2026` |
 | `assets/datos/config-publica.js` | 3 | 0 | `adcConfig` |
 | `assets/datos/escuelas-chaco.js` | 2 | 0 | `adcEscuelasChaco` |
 | `assets/datos/formularios-pdf.js` | 554 | 0 | `adcPreparedPdfForms` |
@@ -198,7 +201,8 @@ Hojas de estilo en orden de carga:
 | `assets/js/acceso/ingreso.js` | 48 | 1 |  |
 | `assets/js/acceso/marca.js` | 12 | 0 |  |
 | `assets/js/acceso/visibilidad-clave.js` | 25 | 1 |  |
-| `assets/js/calendario/calendario.js` | 988 | 22 |  |
+| `assets/js/calendario/calendario.js` | 990 | 22 |  |
+| `assets/js/calendario/niveles.js` | 71 | 4 | `adcCalendarLevels` |
 | `assets/js/calendario/solicitudes.js` | 373 | 19 | `adcOLCalendarClosed`, `adcOLCalendarCoverage`, `adcRequestDaySummary`, `adcRequestCalendarView`, `adcDateSnapshot`, `adcStoreIssuedDates` |
 | `assets/js/core/cursos.js` | 45 | 4 | `adcAcademic` |
 | `assets/js/core/estado.js` | 4 | 0 |  |
@@ -292,6 +296,8 @@ Hojas de estilo en orden de carga:
 | `tests/arquitectura.test.cjs` | 50 | 0 |  |
 | `tests/bd02-estandares.test.cjs` | 270 | 0 | `bd02Store`, `adcUserStorage` |
 | `tests/bd07-pdf.test.cjs` | 49 | 0 | `bd07Lines` |
+| `tests/calendario-niveles.test.cjs` | 54 | 0 |  |
+| `tests/calendario-revision.test.cjs` | 19 | 0 |  |
 | `tests/cf01-pdf.test.cjs` | 52 | 0 |  |
 | `tests/contact-icon-web.test.cjs` | 107 | 0 | `adcAuth`, `logoutCalls` |
 | `tests/contact-icon.test.cjs` | 38 | 0 |  |
@@ -373,6 +379,7 @@ Hojas de estilo en orden de carga:
 | `tools/local-editor-bridge.cjs` | 45 | 1 |  |
 | `tools/motor01-preview.cjs` | 64 | 2 |  |
 | `tools/publicar.cjs` | 38 | 2 |  |
+| `tools/revisar-calendario.cjs` | 55 | 4 |  |
 | `tools/supabase-auth-settings.cjs` | 21 | 1 |  |
 | `tools/sync-sandbox.cjs` | 79 | 3 | `adcConfig` |
 | `tools/sync-staging-browser.cjs` | 36 | 2 |  |
@@ -432,6 +439,8 @@ Hojas de estilo en orden de carga:
 | `assets/css/tramites/ol01.css` | `index.html` |
 | `assets/css/tramites/sc01.css` | `index.html` |
 | `assets/datos/ajustes-pagina.json` | `assets/js/editor/ajustes-proyecto.js` |
+| `assets/datos/calendario-escolar-2026.js` | `index.html` |
+| `assets/datos/calendario-revision-2026.json` | `assets/js/calendario/niveles.js` |
 | `assets/datos/config-publica.js` | `ADC_Ingreso_Editable.html`, `index.html` |
 | `assets/datos/escuelas-chaco.js` | `index.html` |
 | `assets/datos/formularios-pdf.js` | `index.html` |
@@ -493,6 +502,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/acceso/marca.js` | `ADC_Ingreso_Editable.html` |
 | `assets/js/acceso/visibilidad-clave.js` | `ADC_Ingreso_Editable.html` |
 | `assets/js/calendario/calendario.js` | `index.html` |
+| `assets/js/calendario/niveles.js` | `index.html` |
 | `assets/js/calendario/solicitudes.js` | `index.html` |
 | `assets/js/core/cursos.js` | `index.html` |
 | `assets/js/core/estado.js` | `index.html` |
@@ -505,7 +515,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/documentos/plantillas-dl01.js` | `index.html` |
 | `assets/js/documentos/visor-pdf.js` | `index.html` |
 | `assets/js/editor/acceso-ajustes.js` | `ADC_Ingreso_Editable.html`, `index.html` |
-| `assets/js/editor/ajustes-proyecto-datos.js` | `ADC_Ingreso_Editable.html`, `index.html`, `tests/admin-github-studio.test.cjs`, `tests/ajustes-proyecto.test.cjs`, `tests/bd02-estandares.test.cjs`, `tests/bd07-pdf.test.cjs`, `tests/cf01-pdf.test.cjs`, `tests/descuento-seguro-pdf.test.cjs`, `tests/dj01-casilleros.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/dl02-pdf.test.cjs`, `tests/documento-fondo.test.cjs`, `tests/dp01-experiencia.test.cjs`, `tests/editor-elementos.test.cjs`, `tests/editor-herramientas.test.cjs`, `tests/form3-pdf.test.cjs`, `tests/form6-pdf.test.cjs`, `tests/incapacidad-pdf.test.cjs`, `tests/inicio.test.cjs`, `tests/interinos-pdf.test.cjs`, `tests/local-editor-bridge.test.cjs`, `tests/local-editor-ui.test.cjs`, `tests/md01-mnc.test.cjs`, `tests/md01-vpi.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/navegacion.test.cjs`, `tests/reubicacion-pdf.test.cjs`, `tests/sr01-pdf.test.cjs`, `tests/studio-contrato.test.cjs`, `tests/studio-inplace.test.cjs`, `tests/studio.test.cjs`, `tests/traslado-pdf.test.cjs`, `tools/ajustes-store.cjs`, `tools/importar-ajustes.cjs` |
+| `assets/js/editor/ajustes-proyecto-datos.js` | `ADC_Ingreso_Editable.html`, `index.html`, `tests/admin-github-studio.test.cjs`, `tests/ajustes-proyecto.test.cjs`, `tests/bd02-estandares.test.cjs`, `tests/bd07-pdf.test.cjs`, `tests/calendario-niveles.test.cjs`, `tests/cf01-pdf.test.cjs`, `tests/descuento-seguro-pdf.test.cjs`, `tests/dj01-casilleros.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/dl02-pdf.test.cjs`, `tests/documento-fondo.test.cjs`, `tests/dp01-experiencia.test.cjs`, `tests/editor-elementos.test.cjs`, `tests/editor-herramientas.test.cjs`, `tests/form3-pdf.test.cjs`, `tests/form6-pdf.test.cjs`, `tests/incapacidad-pdf.test.cjs`, `tests/inicio.test.cjs`, `tests/interinos-pdf.test.cjs`, `tests/local-editor-bridge.test.cjs`, `tests/local-editor-ui.test.cjs`, `tests/md01-mnc.test.cjs`, `tests/md01-vpi.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/navegacion.test.cjs`, `tests/reubicacion-pdf.test.cjs`, `tests/sr01-pdf.test.cjs`, `tests/studio-contrato.test.cjs`, `tests/studio-inplace.test.cjs`, `tests/studio.test.cjs`, `tests/traslado-pdf.test.cjs`, `tools/ajustes-store.cjs`, `tools/importar-ajustes.cjs` |
 | `assets/js/editor/ajustes-proyecto.js` | `ADC_Ingreso_Editable.html`, `index.html` |
 | `assets/js/editor/comun.js` | `ADC_Ingreso_Editable.html`, `index.html` |
 | `assets/js/editor/documento-fondo.js` | `ADC_Ingreso_Editable.html`, `index.html` |
@@ -590,8 +600,9 @@ Hojas de estilo en orden de carga:
 | `tools/dev-server.cjs` | `tests/dev-server.test.cjs`, `tests/support/md01-server.cjs`, `tools/motor01-preview.cjs` |
 | `tools/env.cjs` | `tests/supabase-config.test.cjs`, `tools/build.cjs`, `tools/configurar-supabase.cjs`, `tools/publicar.cjs`, `tools/sync-staging.cjs` |
 | `tools/local-editor-bridge.cjs` | `tests/documento-fondo.test.cjs`, `tests/local-editor-bridge.test.cjs`, `tests/local-editor-ui.test.cjs`, `tools/dev-server.cjs` |
-| `tools/motor01-preview.cjs` | `tests/dj01-casilleros.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/inicio.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/navegacion.test.cjs`, `tools/inicio-preview.cjs` |
+| `tools/motor01-preview.cjs` | `tests/calendario-niveles.test.cjs`, `tests/dj01-casilleros.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/inicio.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/navegacion.test.cjs`, `tools/inicio-preview.cjs` |
 | `tools/publicar.cjs` | `tests/publicacion.test.cjs` |
+| `tools/revisar-calendario.cjs` | `tests/calendario-revision.test.cjs` |
 | `tools/supabase-auth-settings.cjs` | `tests/publicacion.test.cjs`, `tools/configurar-supabase.cjs`, `tools/sync-staging.cjs` |
 | `tools/sync-sandbox.cjs` | `tests/sync-sandbox.test.cjs` |
 | `tools/sync-staging.cjs` | `tests/sync-staging.test.cjs`, `tools/sync-staging-browser.cjs`, `tools/sync-staging-verify.cjs` |

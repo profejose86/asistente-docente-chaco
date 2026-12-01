@@ -590,7 +590,7 @@ const adcCalCategories={"patria": "Feriados y efemérides", "examen": "Exámenes
 const adcCalWeekday=new Intl.DateTimeFormat('es-AR',{weekday:'long',timeZone:'UTC'});
 let adcCalSelected='2026-05-01', adcSchoolYear=2026;
 function adcCalISO(ms){return new Date(ms).toISOString().slice(0,10)}
-function adcCalFor(date){return adcCalEvents.filter(([start,end])=>start<=date&&date<=end)}
+function adcCalFor(date){return window.adcCalendarLevels?window.adcCalendarLevels.eventsFor(date):adcCalEvents.filter(([start,end])=>start<=date&&date<=end)}
 function adcCalendarSelect(date){
  adcCalSelected=date;
  document.querySelectorAll('#adcCalYear button[data-date], #adcCalMonth button[data-date]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.date===date)));
@@ -615,7 +615,7 @@ function adcCalendarSelect(date){
    return page;
   }
   const list=document.createElement('ul');
-  for(const [start,end,label,category] of events){
+  for(const [start,end,label,category,official] of events){
    const item=document.createElement('li');
    item.dataset.cat=category;
    const tag=document.createElement('span');
@@ -624,6 +624,7 @@ function adcCalendarSelect(date){
    const description=document.createElement('span');
    description.textContent=label;
    item.append(tag,description);
+   if(official?.source){const link=document.createElement('a');link.href=official.source+'#page='+official.page;link.textContent='Ver fuente oficial';link.target='_blank';link.rel='noopener';item.append(link);}
    if(start!==end){
     const range=document.createElement('small');
     range.textContent=fmt(start)+' al '+fmt(end);
@@ -634,6 +635,7 @@ function adcCalendarSelect(date){
   page.append(list,lines);
   return page;
  }));
+ window.adcCalendarLevels?.renderNotes(date);
 }
 function adcCalendarMove(offset){
  const date=adcCalISO(Date.parse(adcCalSelected)+offset*adcCalDay);

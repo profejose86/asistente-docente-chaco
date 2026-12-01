@@ -1,5 +1,7 @@
 # Estructura y ejecución
 
+Agenda permite elegir uno o varios calendarios oficiales de Inicial, Primario, Secundario y Superior. Conserva las notas personales y ofrece por separado el calendario institucional anterior. Ver [fuentes, rectificaciones, persistencia y límites](calendario-niveles.md).
+
 La [fachada de Inicio y Mis trámites 2 basada en el prototipo del propietario](inicio-fachada.md) se activa por defecto en el entorno autenticado con Supabase (`adc-inicio=0` restablece la cabecera clásica) y con `adc-inicio=1` en el modo demo de pruebas. Conserva el acceso habitual y añade Inicio y Mis trámites 2. El HTML original está preservado como referencia; sus guardados y datos simulados no se incorporan a ADC.
 
 Mis trámites 2 dispone de un [registro independiente de aperturas y adaptadores del visor compartido](mt2-visor-compartido.md), sin leer tarjetas de la pantalla anterior. Desde el 27/11/2026, en el entorno con Inicio activo (`body.adc-inicio-shell`), «Mis trámites 2» queda como el único catálogo visible bajo el rótulo **Mis trámites** (`#adcTramitesToggle` y `#adcTramitesMenu` quedan ocultos y `tab('tramites')` redirige a `tramites2`). Los módulos de formularios siguen siendo compartidos por ADC; la eliminación física del DOM/arranque histórico (para conservar compatibilidad con ADC Studio `base-*` y `adc-inicio=0`) y el contrato completo MOTOR-01 continúan como etapa posterior.
