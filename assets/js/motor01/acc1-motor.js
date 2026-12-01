@@ -9,9 +9,31 @@
     clear: '<path d="m16 3 3 3-8 8-3-3 8-8ZM8 11l5 5-5 6-6-6 6-5ZM4 16l4 4m-1-7 4 4"/>'
   };
 
-  function create({ topMount, bottomMount, previewMount, drafts, getContext }) {
-    if (!topMount || !bottomMount || !previewMount || !drafts || typeof getContext !== 'function') {
-      throw new Error('ACC1 requiere topMount, bottomMount, previewMount, drafts y getContext.');
+  function create({
+    topMount,
+    bottomMount,
+    previewMount,
+    drafts,
+    getContext,
+    optIn = false,
+    draftId = null,
+    onDownload = null,
+    onPrint = null,
+    onSave = null,
+    onClear = null,
+    canClear = null,
+    canExport = null,
+    clearQuestion = null,
+    noteText: customNoteText = null,
+    dialogClass = 'acc1-confirm',
+    dialogTitleId = 'adcAcc1ClearQuestion',
+    secondaryAriaLabel = 'Guardar o limpiar borrador experimental'
+  }) {
+    if (!topMount || !bottomMount || !previewMount || (!drafts && !onSave) || typeof getContext !== 'function') {
+      throw new Error('ACC1 requiere topMount, bottomMount, previewMount, drafts/onSave y getContext.');
+    }
+    if (optIn && !draftId) {
+      throw new Error('ACC1 opt-in requiere draftId para aislar el borrador.');
     }
 
     let destroyed = false;
@@ -33,7 +55,7 @@
           <button type="button" data-acc1-action="download"><svg class="acc1-icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS.download}</svg>Descargar PDF Completado</button>
           <button type="button" data-acc1-action="print"><svg class="acc1-icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS.print}</svg>Imprimir</button>
         </div>
-        <div class="acc1-secondary-row" role="group" aria-label="Guardar o limpiar borrador experimental">
+        <div class="acc1-secondary-row" role="group" aria-label="${secondaryAriaLabel}">
           <button type="button" class="alt" data-acc1-action="save"><svg class="acc1-icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS.save}</svg>Guardar cambios</button>
           <button type="button" class="alt" data-acc1-action="clear"><svg class="acc1-icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS.clear}</svg>Limpiar formulario</button>
           <span class="acc1-status" data-acc1-status data-save-state="idle" role="status" aria-live="polite"></span>
@@ -44,10 +66,10 @@
     });
 
     const confirmDialog = document.createElement('dialog');
-    confirmDialog.className = 'acc1-confirm';
-    confirmDialog.setAttribute('aria-labelledby', 'adcAcc1ClearQuestion');
+    confirmDialog.className = dialogClass;
+    confirmDialog.setAttribute('aria-labelledby', dialogTitleId);
     confirmDialog.innerHTML = `
-      <p id="adcAcc1ClearQuestion">¿Querés limpiar los datos experimentales de este formulario? Esta acción eliminará únicamente el borrador de prueba activo, sin tocar los formularios productivos.</p>
+      <p id="${dialogTitleId}">¿Querés limpiar los datos experimentales de este formulario? Esta acción eliminará únicamente el borrador de prueba activo, sin tocar los formularios productivos.</p>
       <div class="acc1-confirm-actions">
         <button type="button" class="alt" data-acc1-confirm="cancel" autofocus>Cancelar</button>
         <button type="button" data-acc1-confirm="yes">Sí, limpiar formulario</button>
@@ -80,13 +102,18 @@
     function syncBars() {
       if (destroyed) return;
       const hasDoc = Boolean(activeDoc?.id);
-      const hasDraft = hasDoc && drafts.has(activeDoc.id);
+      const hasDraft = typeof canClear === 'function' ? Boolean(hasDoc && canClear()) : Boolean(hasDoc && drafts?.has?.(activeDoc.id));
+      const downloadEnabled = hasDoc && typeof onDownload === 'function';
       const downloadReason = 'Descargar PDF Completado está deshabilitado en Fase 2: disponible en Fase 3 (MNC-01) al conectar casilleros editables.';
-      const noteText = !hasDoc
-        ? 'Seleccioná un formulario del panel izquierdo para habilitar Vista preliminar, Imprimir y borrador aislado.'
-        : hasDraft
-          ? `${downloadReason}`
-          : `${downloadReason} Limpiar formulario se habilita cuando exista un borrador experimental guardado.`;
+      const noteText = typeof customNoteText === 'function'
+        ? customNoteText({ hasDoc, hasDraft, activeDoc })
+        : (customNoteText !== null
+          ? customNoteText
+          : (!hasDoc
+            ? 'Seleccioná un formulario del panel izquierdo para habilitar Vista preliminar, Imprimir y borrador aislado.'
+            : hasDraft
+              ? `${downloadReason}`
+              : `${downloadReason} Limpiar formulario se habilita cuando exista un borrador experimental guardado.`));
 
       for (const box of bars) {
         const previewBtn = box.querySelector('[data-acc1-action="preview"]');
@@ -102,17 +129,18 @@
         saveBtn.disabled = !hasDoc;
         clearBtn.disabled = !hasDoc || !hasDraft;
         clearBtn.title = !hasDoc
-          ? 'Abrí un formulario para limpiar su borrador experimental'
+          ? 'Abrí un formulario para limpiar su borrador'
           : hasDraft
-            ? 'Eliminar únicamente el borrador experimental de este formulario'
-            : 'No hay borrador experimental guardado para limpiar';
+            ? 'Eliminar únicamente el borrador de este formulario'
+            : 'No hay borrador guardado para limpiar';
 
-        downloadBtn.disabled = true;
-        downloadBtn.title = downloadReason;
+        downloadBtn.disabled = !downloadEnabled;
+        downloadBtn.title = downloadEnabled ? 'Descargar el PDF oficial completado' : downloadReason;
 
         statusEl.dataset.saveState = saveState;
         statusEl.textContent = statusMessage;
         noteEl.textContent = noteText;
+        noteEl.hidden = !noteText;
       }
     }
 
@@ -131,15 +159,18 @@
         setSaveState('idle', 'Elegí un formulario para habilitar las acciones.');
         return;
       }
-      const existing = drafts.load(activeDoc.id);
+      const existing = drafts?.load?.(activeDoc.id);
       if (existing) {
-        setSaveState('local', `Borrador experimental cargado (${existing.savedAt ? existing.savedAt.slice(11, 19) : 'local'})`);
+        setSaveState('local', onSave
+          ? 'Guardado en este dispositivo.'
+          : `Borrador experimental cargado (${existing.savedAt ? existing.savedAt.slice(11, 19) : 'local'})`);
       } else {
         setSaveState('idle', `${activeDoc.code || activeDoc.id} listo · sin cambios guardados`);
       }
     }
 
     function runPreview() {
+      if (typeof canExport === 'function' && !canExport('preview')) return;
       const ctx = getContext();
       if (!ctx?.entry || !ctx.bytes?.length) {
         setSaveState('error', 'No hay bytes del PDF activo para previsualizar.');
@@ -167,10 +198,26 @@
       previewMount.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 
+    function runDownload() {
+      if (typeof onDownload !== 'function') return;
+      if (typeof canExport === 'function' && !canExport('download')) return;
+      const ctx = getContext();
+      if (!ctx?.entry || !ctx.bytes?.length) {
+        setSaveState('error', 'No hay documento activo para descargar.');
+        return;
+      }
+      onDownload(ctx);
+    }
+
     function runPrint() {
+      if (typeof canExport === 'function' && !canExport('print')) return;
       const ctx = getContext();
       if (!ctx?.entry || !ctx.bytes?.length) {
         setSaveState('error', 'No hay documento activo para imprimir.');
+        return;
+      }
+      if (typeof onPrint === 'function') {
+        onPrint(ctx);
         return;
       }
       revokePrint();
@@ -194,9 +241,24 @@
       bottomMount.append(printFrame);
     }
 
-    function runSave() {
+    async function runSave() {
       const ctx = getContext();
       if (!ctx?.entry?.id) return;
+      if (typeof onSave === 'function') {
+        setSaveState('saving', 'Guardando...');
+        try {
+          const result = await onSave(ctx);
+          if (destroyed) return;
+          if (result?.ok) {
+            setSaveState(result.synced ? 'synced' : 'local', result.synced ? 'Sincronizado' : 'Guardado en este dispositivo.');
+          } else {
+            setSaveState('error', result?.error ? `Error al guardar. ${result.error}` : 'Error al guardar.');
+          }
+        } catch (error) {
+          if (!destroyed) setSaveState('error', `Error al guardar. ${error?.message || ''}`.trim());
+        }
+        return;
+      }
       setSaveState('saving', 'Guardando borrador experimental…');
       const result = drafts.save(ctx.entry.id, {
         code: ctx.entry.code,
@@ -211,10 +273,13 @@
     }
 
     function runClear(trigger) {
-      if (!activeDoc?.id || !drafts.has(activeDoc.id)) return;
+      const allowed = typeof canClear === 'function' ? canClear() : drafts?.has?.(activeDoc?.id);
+      if (!activeDoc?.id || !allowed) return;
       returnFocus = trigger;
-      const question = confirmDialog.querySelector('#adcAcc1ClearQuestion');
-      question.textContent = `¿Querés limpiar los datos experimentales de ${activeDoc.code || activeDoc.id}? Esta acción eliminará únicamente su borrador de prueba aislado, sin tocar los formularios productivos.`;
+      const question = confirmDialog.querySelector(`#${dialogTitleId}`);
+      question.textContent = typeof clearQuestion === 'function'
+        ? clearQuestion(activeDoc)
+        : (clearQuestion || `¿Querés limpiar los datos experimentales de ${activeDoc.code || activeDoc.id}? Esta acción eliminará únicamente su borrador de prueba aislado, sin tocar los formularios productivos.`);
       if (!confirmDialog.open) confirmDialog.showModal();
     }
 
@@ -224,6 +289,7 @@
         if (!btn || btn.disabled) return;
         const action = btn.dataset.acc1Action;
         if (action === 'preview') runPreview();
+        if (action === 'download') runDownload();
         if (action === 'print') runPrint();
         if (action === 'save') runSave();
         if (action === 'clear') runClear(btn);
@@ -238,6 +304,16 @@
         return;
       }
       if (choice === 'yes' && activeDoc?.id) {
+        if (typeof onClear === 'function') {
+          const res = onClear(getContext());
+          confirmDialog.close();
+          if (res?.ok !== false) {
+            setSaveState('idle', res?.message || 'Formulario limpiado; Mi perfil docente y otros trámites siguen intactos.');
+          } else {
+            setSaveState('error', `Error al limpiar. ${res.error || ''}`.trim());
+          }
+          return;
+        }
         const res = drafts.clear(activeDoc.id);
         confirmDialog.close();
         if (res.ok) {

@@ -42,6 +42,29 @@
       };
       adapters.set(definition.id,adapter);return adapter;
     }
+    if(definition.id==='dl01-mt2'&&window.adcMotor01Vpi){
+      const vpiHost=document.createElement('div');
+      vpiHost.className='adc-dl01-vpi-host';vpiHost.dataset.mt2Viewer='dl01-mt2';vpiHost.hidden=true;
+      size.before(vpiHost);
+      const vpi=window.adcMotor01Vpi.create({host:vpiHost,initialFullWidth:true});
+      host.classList.add('adc-mt2-viewer-host');
+      const protect=event=>{if(vpiHost.classList.contains('adc-mt2-viewer-active')&&String(getSelection()).trim())event.stopImmediatePropagation();};
+      for(const event of ['wheel','dblclick','touchstart'])vpi.viewport.addEventListener(event,protect,{capture:true,passive:true});
+      const adapter={
+        enable(){
+          vpiHost.hidden=false;vpiHost.classList.add('adc-mt2-viewer-active');
+          const firstCanvas=size.querySelector('canvas');
+          const naturalWidth=Math.max(parseFloat(firstCanvas?.style.width)||0,firstCanvas?.offsetWidth||0,size.scrollWidth,size.offsetWidth,1);
+          vpi.mountElement(size,{id:'dl01-mt2',code:'DL-01',title:'DL-01 · Enfermedad o lesión común',firstPageSelector:'canvas',naturalWidth});
+          requestAnimationFrame(()=>vpi.refreshElementMetrics());
+        },
+        disable(){
+          vpi.unmountElement();vpiHost.classList.remove('adc-mt2-viewer-active');vpiHost.hidden=true;
+          size.style.zoom=oldZoom;size.style.width=oldWidth;
+        }
+      };
+      adapters.set(definition.id,adapter);return adapter;
+    }
     let viewport=definition.viewport&&document.querySelector(definition.viewport);
     if(!viewport){viewport=document.createElement('div');size.before(viewport);viewport.append(size);}
     const isDJ02=definition.id==='dj02';
@@ -81,6 +104,7 @@
   }
   function release(){
     document.body.removeAttribute('data-adc-mt2-dl01-ready');document.querySelectorAll('[data-mt2-dl01-aux]').forEach(node=>node.removeAttribute('data-mt2-dl01-aux'));
+    owned?.acc1?.destroy?.();
     if(owned?.adapter)owned.adapter.disable();
     if(owned?.mounted){const {actions,actionsAnchor,pages,workspace,printFrame,url}=owned.mounted;pages.replaceChildren();if(actionsAnchor)actionsAnchor.replaceWith(actions);else actions.remove();printFrame?.remove();if(url)URL.revokeObjectURL(url);workspace.hidden=true;if(back)document.querySelector('body > .wrap').prepend(back);}
     if(owned?.view==='official')adcOfficialForms.releaseViewer();owned=null;if(back)back.hidden=true;document.body.removeAttribute('data-adc-mt2-document');document.body.removeAttribute('data-adc-mt2-reason');
@@ -168,14 +192,24 @@
     if(owned)release();
     onStart();
     const root=document.getElementById('adcTramites2');let workspace=document.getElementById('adcMT2DL01Workspace');
-    if(!workspace){workspace=document.createElement('section');workspace.id='adcMT2DL01Workspace';workspace.className='adc-mt2-viewer-host';workspace.setAttribute('aria-labelledby','adcMT2DL01Title');workspace.innerHTML='<h2 id="adcMT2DL01Title" tabindex="-1">DL-01 · Enfermedad o lesión común</h2><p data-mt2-dl01-context></p><div id="adcMT2DL01Pages" class="mt2-dl01-pages"></div>';root.append(workspace);}
+    if(!workspace){workspace=document.createElement('section');workspace.id='adcMT2DL01Workspace';workspace.className='adc-mt2-viewer-host';workspace.setAttribute('aria-labelledby','adcMT2DL01Title');workspace.innerHTML='<h2 id="adcMT2DL01Title" tabindex="-1">DL-01 · Enfermedad o lesión común</h2><p data-mt2-dl01-context></p><div data-dl01-acc1-top></div><div id="adcMT2DL01Pages" class="mt2-dl01-pages"></div><div data-dl01-acc1-bottom></div><div data-dl01-acc1-preview hidden></div>';root.append(workspace);}
+    let accTop=workspace.querySelector('[data-dl01-acc1-top]');
+    let accBottom=workspace.querySelector('[data-dl01-acc1-bottom]');
+    let accPreview=workspace.querySelector('[data-dl01-acc1-preview]');
+    if(!accTop||!accBottom||!accPreview){
+      accTop=document.createElement('div');accTop.dataset.dl01Acc1Top='';
+      accBottom=document.createElement('div');accBottom.dataset.dl01Acc1Bottom='';
+      accPreview=document.createElement('div');accPreview.dataset.dl01Acc1Preview='';accPreview.hidden=true;
+      workspace.querySelector('[data-mt2-dl01-context]').after(accTop);
+      workspace.querySelector('#adcMT2DL01Pages').after(accBottom,accPreview);
+    }
     const pages=workspace.querySelector('.mt2-dl01-pages');pages.replaceChildren();workspace.hidden=false;
     workspace.querySelector('[data-mt2-dl01-context]').textContent=`${snapshot.institution.name} · Desde ${fmt(from)} · Hasta ${fmt(until)}`;
     const actions=document.createElement('div');actions.className='status';
     const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Preparando DL-01 con los datos del perfil docente…';
     const download=document.createElement('a');download.textContent='Descargar DL-01 completado';download.download='DL-01-enfermedad-comun.pdf';download.hidden=true;
     const print=document.createElement('button');print.type='button';print.textContent='Imprimir DL-01';print.disabled=true;print.dataset.mt2Dl01Print='';actions.append(download,print,status);
-    (workspace.querySelector('.adc-pdf-viewer')||pages).before(actions);
+    (workspace.querySelector('.adc-dl01-vpi-host,.adc-pdf-viewer')||pages).before(actions);
     const printFrame=document.createElement('iframe');printFrame.hidden=true;printFrame.title='Copia de impresión DL-01';printFrame.dataset.mt2Dl01PrintFrame='';workspace.append(printFrame);
     const mounted={actions,pages,workspace,printFrame,url:null},scope=window.adcUserStorage?.scope?.();
     owned={id:'dl01',view:'tramites2',adapter:null,mounted};
@@ -191,7 +225,41 @@
         const canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;canvas.style.width=source.style.width;canvas.style.height=source.style.height;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',`DL-01 completado · página ${index+1} de ${result.pagesGenerated}`);canvas.getContext('2d').drawImage(source,0,0);pages.append(canvas);
       }
       try{adcDL01StorePending(adcPersonalDigits(snapshot.fields.dni),snapshot.rows.map(({e})=>{const [,ref]=mapping(e,reason,'con'),[articulo,inciso='']=ref.split('-');return {articulo,inciso,motivo:dj02Motivo(reason),desde:from,hasta:until,unidad:snapshot.institution.name,disposicion:''}}))}catch{status.textContent+=' El PDF está listo, pero no se pudo guardar su antecedente pendiente.'}
-      owned.adapter=attach({id:'dl01-mt2',size:'#adcMT2DL01Pages'});owned.adapter.enable();document.body.dataset.adcMt2Dl01Ready='true';workspace.querySelector('h2').focus({preventScroll:true});return true;
+      owned.adapter=attach({id:'dl01-mt2',size:'#adcMT2DL01Pages'});owned.adapter.enable();document.body.dataset.adcMt2Dl01Ready='true';
+      if(window.adcMotor01Acc1&&window.adcMotor01Drafts){
+        owned.acc1?.destroy?.();
+        const draftId='dl01-mt2';
+        const activeEntry={id:draftId,code:'DL-01',title:'DL-01 · Enfermedad o lesión común'};
+        const getContext=()=>({entry:activeEntry,bytes:result.pdf,diagnostics:{...snapshot,pagesGenerated:result.pagesGenerated},onClear:null});
+        owned.acc1=window.adcMotor01Acc1.create({
+          topMount:accTop,bottomMount:accBottom,previewMount:accPreview,
+          drafts:window.adcMotor01Drafts,optIn:true,draftId,
+          getContext,
+          canClear:()=>window.adcMotor01Drafts.has(draftId),
+          clearQuestion:'¿Querés limpiar DL-01 de Enfermedad o lesión común? Se eliminará únicamente su borrador experimental aislado.',
+          noteText:'El guardado y la limpieza de esta ficha son locales y experimentales; no modifican el perfil docente ni los trámites productivos.',
+          onDownload:()=>download.click(),
+          onPrint:()=>{if(!printFrame.contentWindow){owned.acc1?.setSaveState('error','Volvé a generar el DL-01 antes de imprimir.');return;}try{printFrame.contentWindow.focus();printFrame.contentWindow.print();owned.acc1?.setSaveState('local','Impresión solicitada. Revisá el diálogo del navegador.');}catch(error){owned.acc1?.setSaveState('error','No se pudo iniciar la impresión. '+error.message);}},
+          onSave:()=>{
+            return window.adcMotor01Drafts.save(draftId,{snapshot,bytesLength:result.pdf.length,pagesGenerated:result.pagesGenerated});
+          },
+          onClear:()=>{
+            const cleared=window.adcMotor01Drafts.clear(draftId);
+            if(cleared.ok){
+              pages.replaceChildren();
+              download.hidden=true;
+              print.disabled=true;
+              if(mounted.url){URL.revokeObjectURL(mounted.url);mounted.url=null;}
+              document.body.dataset.adcMt2Dl01Ready='idle';
+            }
+            return cleared.ok?{ok:true,message:'DL-01 experimental limpiado; el perfil docente y los trámites productivos siguen intactos.'}:{ok:false,error:cleared.error};
+          }
+        });
+        owned.acc1.setDocument(activeEntry);
+        download.hidden=true;
+        print.hidden=true;
+      }
+      workspace.querySelector('h2').focus({preventScroll:true});return true;
     }catch(error){if(current())status.textContent=error.message;throw error;}
   }
   window.adcMT2Documents=Object.freeze({records,open,showDL01,openIllness});

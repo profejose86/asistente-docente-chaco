@@ -92,9 +92,16 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).click();
     await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
     await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true',{},{timeout:20000});
+    for(const position of ['top','bottom']){
+      const mount=page.locator(`#adcMT2DL01Workspace [data-dl01-acc1-${position}]`);
+      assert.equal(await mount.isVisible(),true);
+      assert.deepEqual(await mount.locator('button[data-acc1-action]').allInnerTexts(),['Ver Vista Preliminar','Descargar PDF Completado','Imprimir','Guardar cambios','Limpiar formulario']);
+    }
+    await page.locator('#adcMT2DL01Workspace [data-dl01-acc1-top] [data-acc1-action="save"]').click();
+    assert.equal(await page.evaluate(()=>adcMotor01Drafts.has('dl01-mt2')),true);
     assert.equal(await dialog.isVisible(),false);assert.match(await page.locator('[data-mt2-dl01-context]').innerText(),/IES Elegida/);
     assert.match(await page.locator('[data-mt2-dl01-context]').innerText(),/23\/11\/2026.*24\/11\/2026/);
-    assert.equal(await page.locator('[data-mt2-viewer=dl01-mt2].adc-pdf-viewer-active').isVisible(),true);
+    assert.equal(await page.locator('[data-mt2-viewer=dl01-mt2].adc-mt2-viewer-active [data-vpi-shell][data-vpi-active="true"]').isVisible(),true);
     assert.equal(await page.locator('#adcTramites2').isVisible(),true);
     assert.equal(await page.locator('#license').isVisible(),false);
     assert.equal(await page.locator('#adcMT2DL01Workspace [data-mt2-viewer=dl01-mt2]').count(),1);
@@ -102,14 +109,57 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     assert.equal(await page.evaluate(()=>mt2Navigation.includes('license')),false,'Nunca abre Trámites 1 ni la pantalla de licencia histórica');
     assert.equal(await page.locator('.mt2-dl01-pages canvas').isVisible(),true);
     assert.equal(await page.evaluate(()=>document.querySelector('.mt2-dl01-pages canvas').toDataURL()===document.querySelector('[data-mt2-dl01-print-frame]').contentDocument.querySelector('canvas').toDataURL()),true,'Misma página renderizada, sin regenerar el PDF');
-    const viewer=page.locator('#adcMT2DL01Workspace .adc-pdf-viewer'),zoom=viewer.locator('.adc-pdf-navigation input');
-    const documentUrl=await page.locator('#adcMT2DL01Workspace a[download]').getAttribute('href'),oldZoom=Number(await zoom.inputValue());
-    await page.locator('.mt2-dl01-pages canvas').dispatchEvent('wheel',{deltaY:-80,clientX:100,clientY:100});assert.ok(Number(await zoom.inputValue())>oldZoom);
-    await viewer.locator('.adc-pdf-floating-fullscreen').click();await page.waitForFunction(()=>Boolean(document.fullscreenElement||document.querySelector('.adc-pdf-expanded')));
-    await viewer.locator('.adc-pdf-floating-fullscreen').click();await page.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector('.adc-pdf-expanded'));
-    assert.equal(await page.locator('#adcMT2DL01Workspace a[download]').getAttribute('href'),documentUrl,'El zoom no regenera el PDF');
+    const shell=page.locator('#adcMT2DL01Workspace [data-vpi-shell]'),viewport=shell.locator('.vpi-viewport'),zoom=shell.locator('[data-vpi-zoom-slider]');
+    assert.equal(await zoom.getAttribute('min'),'25');assert.equal(await zoom.getAttribute('max'),'200');
+    assert.equal(await shell.locator('.vpi-vertical-scroll').count(),1,'Una única barra vertical discreta');
+    assert.equal(await shell.locator('[data-vpi-resize]').count(),4,'Tiradores laterales e inferiores VPI-01 presentes');
+    const floatBtnBox=await shell.locator('.vpi-floating-fullscreen').boundingBox();
+    assert.ok(floatBtnBox.width>=44&&floatBtnBox.height>=44,'Botón flotante con área táctil >= 44x44');
+    const documentUrl=await page.locator('#adcMT2DL01Workspace a[download]').getAttribute('href');
+    const rightHandle=shell.locator('[data-vpi-resize="right"]'),leftHandle=shell.locator('[data-vpi-resize="left"]');
+    assert.equal(await rightHandle.evaluate(el=>getComputedStyle(el).cursor),'ew-resize');
+    assert.equal(await leftHandle.evaluate(el=>getComputedStyle(el).cursor),'ew-resize');
+    const widthBefore=Math.round((await shell.boundingBox()).width),scaleBeforeWidthDrag=Number(await zoom.inputValue());
+    const rhBox=await rightHandle.boundingBox();
+    await page.mouse.move(rhBox.x+rhBox.width/2,rhBox.y+rhBox.height/2);await page.mouse.down();
+    await page.mouse.move(rhBox.x+rhBox.width/2-140,rhBox.y+rhBox.height/2,{steps:4});await page.mouse.up();
+    const widthAfterRight=Math.round((await shell.boundingBox()).width);
+    assert.ok(widthAfterRight<widthBefore-50,`Tirador derecho encoge el visor (${widthBefore} -> ${widthAfterRight})`);
+    assert.ok(Number(await zoom.inputValue())<scaleBeforeWidthDrag,'Ajustar al ancho recalcula la escala al redimensionar');
+    await zoom.evaluate(el=>{el.value='135';el.dispatchEvent(new Event('input',{bubbles:true}))});
+    const lhBox=await leftHandle.boundingBox();
+    await page.mouse.move(lhBox.x+lhBox.width/2,lhBox.y+lhBox.height/2);await page.mouse.down();
+    await page.mouse.move(lhBox.x+lhBox.width/2+50,lhBox.y+lhBox.height/2,{steps:4});await page.mouse.up();
+    assert.equal(Number(await zoom.inputValue()),135,'Zoom manual conservado al redimensionar contenedor');
+    const vpBox=await viewport.boundingBox(),oldZoom=Number(await zoom.inputValue());
+    await page.mouse.move(vpBox.x+vpBox.width/2,vpBox.y+vpBox.height/2);
+    await page.mouse.wheel(0,-120);
+    const afterWheel=Number(await zoom.inputValue());
+    assert.ok(afterWheel>oldZoom,'Rueda sin Ctrl acerca el PDF');
+    await page.keyboard.down('Control');await page.mouse.wheel(0,-120);await page.keyboard.up('Control');
+    assert.equal(Number(await zoom.inputValue()),afterWheel,'Ctrl + rueda no es interceptado por VPI');
+    await zoom.evaluate(el=>{el.value='165';el.dispatchEvent(new Event('input',{bubbles:true}))});
+    assert.equal(await viewport.evaluate(el=>getComputedStyle(el).cursor),'grab');
+    await page.mouse.move(vpBox.x+vpBox.width*0.5,vpBox.y+120);await page.mouse.down();
+    await page.mouse.move(vpBox.x+vpBox.width*0.5-80,vpBox.y+50);
+    assert.equal(await shell.evaluate(el=>el.classList.contains('vpi-grabbing')),true);
+    await page.mouse.up();
+    const pan=await viewport.evaluate(el=>({left:el.scrollLeft,top:el.scrollTop}));
+    assert.ok(pan.left>10&&pan.top>10,`Pan 2D en ambos ejes (${JSON.stringify(pan)})`);
+    await shell.evaluate(el=>{el.requestFullscreen=()=>Promise.reject(Error('Fallback'))});
+    await shell.locator('.vpi-floating-fullscreen').click();await page.waitForFunction(()=>Boolean(document.querySelector('#adcMT2DL01Workspace [data-vpi-shell].vpi-expanded')));
+    await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#adcMT2DL01Workspace [data-vpi-shell].vpi-expanded'));
+    await page.mouse.dblclick(vpBox.x+40,vpBox.y+40);await page.waitForTimeout(80);
+    assert.equal(await shell.evaluate(el=>el.classList.contains('vpi-expanded')),true,'Doble clic maximiza');
+    await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#adcMT2DL01Workspace [data-vpi-shell].vpi-expanded'));
+    assert.equal(await page.locator('#adcMT2DL01Workspace a[download]').getAttribute('href'),documentUrl,'El zoom/pan/fullscreen no regeneran el PDF');
+
+
+
+
+
     await page.locator('[data-mt2-dl01-print-frame]').evaluate(frame=>{frame.contentWindow.print=()=>{frame.contentWindow.mt2PrintRequested=true}});
-    await page.locator('#adcMT2DL01Workspace [data-mt2-dl01-print]').click();assert.equal(await page.locator('[data-mt2-dl01-print-frame]').evaluate(frame=>frame.contentWindow.mt2PrintRequested),true);
+    await page.locator('#adcMT2DL01Workspace [data-dl01-acc1-top] [data-acc1-action="print"]').click();assert.equal(await page.locator('[data-mt2-dl01-print-frame]').evaluate(frame=>frame.contentWindow.mt2PrintRequested),true);
     assert.ok(await page.locator('[data-mt2-dl01-print-frame]').evaluate(frame=>frame.contentDocument.querySelectorAll('canvas').length)>0);
     const text=await page.evaluate(async()=>{
       const directory=new URL('assets/vendor/pdfjs/',location.href).href;
@@ -130,8 +180,16 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).click();await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
     assert.equal(await page.locator('#adcMT2DL01Workspace').count(),1,'Reutiliza el espacio, sin duplicados');
     assert.match(await page.locator('[data-mt2-dl01-context]').innerText(),/26\/11\/2026.*27\/11\/2026/);
-    assert.equal(await page.locator('.adc-pdf-viewer-active:visible').count(),1);
+    assert.equal(await page.locator('#adcMT2DL01Workspace [data-mt2-viewer=dl01-mt2].adc-mt2-viewer-active [data-vpi-shell][data-vpi-active="true"]:visible').count(),1);
     await page.setViewportSize({width:390,height:1000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    await page.locator('#adcMT2DL01Workspace [data-dl01-acc1-bottom] [data-acc1-action="clear"]').click();
+    const confirm=page.locator('#adcMT2DL01Workspace [data-dl01-acc1-bottom] dialog.acc1-confirm');
+    assert.equal(await confirm.isVisible(),true);
+    await confirm.locator('[data-acc1-confirm="cancel"]').click();
+    assert.equal(await page.evaluate(()=>adcMotor01Drafts.has('dl01-mt2')),true);
+    await page.locator('#adcMT2DL01Workspace [data-dl01-acc1-top] [data-acc1-action="clear"]').click();
+    await confirm.locator('[data-acc1-confirm="yes"]').click();
+    assert.equal(await page.evaluate(()=>adcMotor01Drafts.has('dl01-mt2')),false);
     await page.locator('.adc-mt2-document-back').click();
     assert.deepEqual(errors,[]);console.log('DL-01 generado y verificado: '+output);
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
