@@ -1,47 +1,17 @@
-// Conecta la solapa experimental «VPI Maestro» dentro de Mis trámites en modo candado estricto.
+// Conecta VPI Maestro con la opción «Catálogo de Formularios» de Mis trámites.
 (() => {
   document.addEventListener('DOMContentLoaded', () => {
     const root = document.getElementById('adcTramites2');
     const registry = window.adcMotor01Registry;
     const vpiFactory = window.adcMotor01Vpi;
     if (!root || !registry || !vpiFactory) return;
-
     const realAuth = window.adcConfig?.authMode === 'supabase';
-    const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-    const hasAdminAccess = () => (realAuth ? Boolean(window.adcEditorAccess?.isAdmin?.()) : isLocalHost);
-
-    const heading = root.querySelector('.mt2-heading');
-    if (!heading) return;
-
-    const subtabs = document.createElement('div');
-    subtabs.className = 'vpi-maestro-subtabs';
-    subtabs.setAttribute('role', 'group');
-    subtabs.setAttribute('aria-label', 'Vistas de Mis trámites');
-    subtabs.hidden = true;
-
-    const catalogTab = document.createElement('button');
-    catalogTab.type = 'button';
-    catalogTab.id = 'adcMt2CatalogTab';
-    catalogTab.className = 'vpi-maestro-subtab';
-    catalogTab.setAttribute('aria-pressed', 'true');
-    catalogTab.textContent = 'Catálogo de trámites';
-
-    const maestroTab = document.createElement('button');
-    maestroTab.type = 'button';
-    maestroTab.id = 'adcVpiMaestroTab';
-    maestroTab.className = 'vpi-maestro-subtab';
-    maestroTab.setAttribute('aria-pressed', 'false');
-    maestroTab.setAttribute('aria-controls', 'adcVpiMaestro');
-    maestroTab.textContent = 'VPI Maestro';
-
-    subtabs.append(catalogTab, maestroTab);
-    heading.append(subtabs);
 
     const panel = document.createElement('section');
     panel.id = 'adcVpiMaestro';
     panel.className = 'vpi-maestro-panel';
-    panel.setAttribute('aria-labelledby', 'adcVpiMaestroTab');
-    panel.hidden = true;
+    panel.setAttribute('aria-label', 'Catálogo de Formularios y VPI Maestro');
+    panel.hidden = root.dataset.mt2View !== 'catalog';
     panel.innerHTML = `
       <div class="vpi-maestro-workspace">
         <aside class="vpi-maestro-sidebar" aria-labelledby="adcVpiSidebarTitle">
@@ -60,6 +30,12 @@
             <button type="button" class="vpi-maestro-unload" data-vpi-unload disabled>Descargar de memoria</button>
           </div>
           <div class="vpi-maestro-meta" role="status" aria-live="polite" data-vpi-meta></div>
+          <div class="vpi-maestro-tools" role="group" aria-label="Herramientas experimentales de VPI Maestro">
+            <button type="button" data-vpi-tijera-toggle aria-pressed="false" disabled>Activar Tijera TIJ-01</button>
+            <button type="button" data-vpi-tijera-undo disabled>Deshacer corte</button>
+            <button type="button" data-vpi-tijera-redo disabled>Rehacer corte</button>
+            <span data-vpi-tijera-status role="status" aria-live="polite">Seleccioná un PDF para usar Tijera TIJ-01.</span>
+          </div>
           <div class="acc1-mount" data-acc1-top></div>
           <div class="vpi-maestro-host" data-vpi-host></div>
           <div class="acc1-mount" data-acc1-bottom></div>
@@ -67,8 +43,8 @@
         </div>
       </div>`;
 
-    const layout = root.querySelector('.mt2-layout');
-    if (layout) layout.before(panel);
+    const catalogPanel = window.adcMT2Tabs?.panel?.('catalog');
+    if (catalogPanel) catalogPanel.append(panel);
     else root.append(panel);
 
     const filterInput = panel.querySelector('[data-vpi-filter]');
@@ -80,25 +56,92 @@
     const accTop = panel.querySelector('[data-acc1-top]');
     const accBottom = panel.querySelector('[data-acc1-bottom]');
     const accPreview = panel.querySelector('[data-acc1-preview]');
+    const tijeraToggle = panel.querySelector('[data-vpi-tijera-toggle]');
+    const tijeraUndo = panel.querySelector('[data-vpi-tijera-undo]');
+    const tijeraRedo = panel.querySelector('[data-vpi-tijera-redo]');
+    const tijeraStatus = panel.querySelector('[data-vpi-tijera-status]');
 
     let viewer = null;
     let acc1 = null;
-    let activeMode = 'catalog';
     let selectedId = null;
     let rawManifestAttempted = false;
+    const tijeraHistory = [];
+    const tijeraRedoHistory = [];
+    const hasAdminAccess = () => true;
 
     const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+    function updateTijeraControls() {
+      const active = Boolean(window.adcMotor01Tijera?.isActive?.());
+      const available = Boolean(window.adcMotor01Tijera?.isAvailable?.());
+      tijeraToggle.disabled = !available;
+      tijeraToggle.setAttribute('aria-pressed', String(active));
+      tijeraToggle.textContent = active ? 'Desactivar Tijera TIJ-01' : 'Activar Tijera TIJ-01';
+      tijeraUndo.disabled = tijeraHistory.length === 0;
+      tijeraRedo.disabled = tijeraRedoHistory.length === 0;
+    }
+
+    function setTijeraStatus(message) {
+      tijeraStatus.textContent = message;
+      updateTijeraControls();
+    }
+
+    function recordTijeraTransaction(transaction) {
+      if (typeof transaction?.applyFn !== 'function' || typeof transaction?.undoFn !== 'function') return false;
+      if (!transaction.applyFn()) return false;
+      tijeraHistory.push(transaction);
+      tijeraRedoHistory.length = 0;
+      updateTijeraControls();
+      return true;
+    }
+
+    function toggleTijera() {
+      const next = !window.adcMotor01Tijera?.isActive?.();
+      window.adcMotor01Tijera?.setActive?.(next, {
+        say: setTijeraStatus,
+        recordTransaction: recordTijeraTransaction,
+        deactivateTool: updateTijeraControls
+      });
+      if (!next) setTijeraStatus('Tijera TIJ-01 desactivada.');
+      else updateTijeraControls();
+    }
+
+    function undoTijera() {
+      const transaction = tijeraHistory.pop();
+      if (!transaction) return;
+      if (!transaction.undoFn()) {
+        tijeraHistory.push(transaction);
+        setTijeraStatus('No se pudo deshacer el corte; el documento activo no coincide.');
+        return;
+      }
+      tijeraRedoHistory.push(transaction);
+      setTijeraStatus('Último corte deshecho.');
+    }
+
+    function redoTijera() {
+      const transaction = tijeraRedoHistory.pop();
+      if (!transaction) return;
+      if (!transaction.applyFn()) {
+        tijeraRedoHistory.push(transaction);
+        setTijeraStatus('No se pudo rehacer el corte; el documento activo no coincide.');
+        return;
+      }
+      tijeraHistory.push(transaction);
+      setTijeraStatus('Último corte rehecho.');
+    }
 
     function renderMeta(diag = viewer?.getDiagnostics()) {
       if (!diag?.activeId) {
         meta.textContent = `Sin PDF cargado en memoria · Liberaciones realizadas: ${diag?.releasedCount || 0}`;
         unloadBtn.disabled = true;
+        updateTijeraControls();
         return;
       }
       const entry = registry.byId(diag.activeId);
       const orientation = diag.widthPt > diag.heightPt ? 'Horizontal' : 'Vertical';
       meta.textContent = `${entry?.code || diag.activeId} (${orientation} · ${Math.round(diag.widthPt)} × ${Math.round(diag.heightPt)} pt · ${diag.pageCount} pág.) · Zoom ${diag.percent} % (${diag.zoomMode}) · Visor ${diag.containerWidth} × ${diag.containerHeight} px · Canvas activos: ${diag.activeCanvases} · Liberaciones: ${diag.releasedCount}`;
       unloadBtn.disabled = false;
+      updateTijeraControls();
     }
 
     function renderPicker() {
@@ -190,13 +233,14 @@
     }
 
     async function openDocument(id) {
-      if (!hasAdminAccess()) return false;
       const entry = registry.byId(id);
       if (!entry) return false;
       setMode('maestro');
       const instance = ensureViewer();
       acc1?.setDocument(null);
       window.adcMotor01Tijera?.unbindDocument?.();
+      tijeraHistory.length = 0;
+      tijeraRedoHistory.length = 0;
       selectedId = id;
       updatePickerButtons();
       const ok = await instance.loadPdf(entry);
@@ -210,6 +254,7 @@
           onDirty: () => acc1?.setSaveState('idle', `${entry.code || entry.id} · cambios en casilleros sin guardar`)
         });
         acc1?.setDocument(entry);
+        updateTijeraControls();
       }
       renderMeta(instance.getDiagnostics());
       return ok;
@@ -220,6 +265,8 @@
       updatePickerButtons();
       acc1?.setDocument(null);
       window.adcMotor01Tijera?.unbindDocument?.();
+      tijeraHistory.length = 0;
+      tijeraRedoHistory.length = 0;
       if (viewer) {
         await viewer.unloadPdf();
         renderMeta(viewer.getDiagnostics());
@@ -229,13 +276,8 @@
     }
 
     function setMode(mode) {
-      if (mode === 'maestro' && !hasAdminAccess()) mode = 'catalog';
-      activeMode = mode;
       const showMaestro = mode === 'maestro';
-      catalogTab.setAttribute('aria-pressed', String(!showMaestro));
-      maestroTab.setAttribute('aria-pressed', String(showMaestro));
-      panel.hidden = !showMaestro;
-      if (layout) layout.hidden = showMaestro;
+      window.adcMT2Tabs?.select?.(showMaestro ? 'catalog' : 'new');
       if (showMaestro) {
         ensureViewer();
         ensureRawCatalogLoaded();
@@ -245,23 +287,22 @@
       }
     }
 
-    function syncAccess() {
-      const allowed = hasAdminAccess();
-      subtabs.hidden = !allowed;
-      if (!allowed && activeMode === 'maestro') {
-        setMode('catalog');
-      } else if (!allowed && viewer) {
+    filterInput.addEventListener('input', renderPicker);
+    unloadBtn.addEventListener('click', closeDocument);
+    tijeraToggle.addEventListener('click', toggleTijera);
+    tijeraUndo.addEventListener('click', undoTijera);
+    tijeraRedo.addEventListener('click', redoTijera);
+
+    window.adcMT2Tabs?.onChange?.(view => {
+      panel.hidden = view !== 'catalog';
+      if (view === 'catalog') {
+        ensureViewer();
+        ensureRawCatalogLoaded();
+        renderMeta();
+      } else if (viewer?.getDiagnostics().activeId) {
         closeDocument();
       }
-    }
-
-    filterInput.addEventListener('input', renderPicker);
-    catalogTab.addEventListener('click', () => setMode('catalog'));
-    maestroTab.addEventListener('click', () => setMode('maestro'));
-    unloadBtn.addEventListener('click', closeDocument);
-
-    window.addEventListener('adc:editor-admin', syncAccess);
-    window.addEventListener('adc:auth-changed', syncAccess);
+    });
     window.adcNavigation?.onNavigate?.(next => {
       if (next !== 'tramites2' && viewer?.getDiagnostics().activeId) {
         closeDocument();
@@ -277,6 +318,5 @@
     });
 
     renderPicker();
-    syncAccess();
   });
 })();

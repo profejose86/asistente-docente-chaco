@@ -7,6 +7,10 @@ test('MT2-01: búsqueda local editable, catálogo y asistente explícito sin alt
     const page=await browser.newPage({viewport:{width:1440,height:1100}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.route(/^https:\/\//,r=>r.abort());await page.route('**/assets/datos/ajustes-pagina.json',r=>r.fulfill({json:require('../assets/js/editor/ajustes-proyecto-datos.js').empty()}));
     await page.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1&adc-motor01=incapacidad`);
+    assert.deepEqual(await page.evaluate(()=>[
+      adcRequestCalendarView.firstSchoolObligation(2026,{name:'IES San Fernando Rey'}),
+      adcRequestCalendarView.firstSchoolObligation(2027,{name:'IES San Fernando Rey'})
+    ]),[{date:'2026-02-23',source:'Calendario institucional 2026'},null]);
     const snapshot=()=>page.evaluate(()=>{
       // El editor puede añadir style="" al cambiar el ancho; no altera estilos ni datos.
       const html=selector=>{const copy=document.querySelector(selector).cloneNode(true);for(const node of copy.querySelectorAll('[style]'))if(!node.getAttribute('style').trim())node.removeAttribute('style');return copy.innerHTML};
@@ -43,7 +47,10 @@ test('MT2-01: búsqueda local editable, catálogo y asistente explícito sin alt
     await query('zzzzzzsincoincidencias');assert.equal(await priority.locator('[data-mt2-form]').count(),0);
     await query('DJ-02');await input.press('ArrowUp');assert.ok(await input.getAttribute('aria-activedescendant'));await input.press('Enter');assert.equal(await dialog.isVisible(),false);
     await query('');assert.equal(await catalog.isVisible(),true);assert.equal(await suggestions.isVisible(),false);
-    const tabs=root.getByRole('tab');assert.equal(await tabs.count(),2);await tabs.nth(1).click();assert.ok(await catalog.locator('[data-mt2-form=dp01]').count());assert.equal(await catalog.locator('[data-mt2-form=incapacidad]').count(),0);
+    const viewTabs=root.locator('.mt2-view-tabs [role=tab]');assert.equal(await viewTabs.count(),3);assert.deepEqual(await viewTabs.allTextContents(),['Trámite Nuevo','Catálogo de Formularios','Mis Borradores']);
+    await viewTabs.nth(1).click();assert.equal(await root.locator('#adcVpiMaestro').isVisible(),true);assert.equal(await page.evaluate(()=>adcMotor01Maestro.isAllowed()),true);
+    await viewTabs.nth(0).click();
+    const tabs=root.locator('.mt2-category-tabs [role=tab]');assert.equal(await tabs.count(),2);await tabs.nth(1).click();assert.ok(await catalog.locator('[data-mt2-form=dp01]').count());assert.equal(await catalog.locator('[data-mt2-form=incapacidad]').count(),0);
     await tabs.nth(1).press('ArrowLeft');assert.equal(await tabs.nth(0).getAttribute('aria-selected'),'true');assert.equal(await catalog.locator('[data-mt2-form=incapacidad]').count(),1);
     const first=catalog.locator('.mt2-card').first();const plain=await first.evaluate(el=>getComputedStyle(el).backgroundColor);await first.hover();await page.waitForTimeout(220);assert.notEqual(await first.evaluate(el=>getComputedStyle(el).backgroundColor),plain);assert.equal(await first.evaluate(el=>getComputedStyle(el).borderColor),'rgb(214, 104, 36)');
     await page.mouse.move(0,0);await page.waitForTimeout(220);assert.equal(await first.evaluate(el=>getComputedStyle(el).backgroundColor),plain);await first.focus();assert.equal(await first.evaluate(el=>getComputedStyle(el).outlineStyle),'solid');
@@ -77,6 +84,19 @@ test('MT2-01: búsqueda local editable, catálogo y asistente explícito sin alt
     await page.locator('#adcTabTramites2').click();await query('DJ-02');await suggestions.getByRole('option').filter({hasText:'Formulario · DJ-02'}).click();await root.locator('[data-mt2-selected] button').click();assert.equal(await page.locator('#dj02').isVisible(),true);
     await page.locator('#adcTabTramites2').click();await query('traslado');await suggestions.getByRole('option').filter({hasText:'Motivo'}).filter({hasText:'Traslado transitorio por razones de salud'}).click();await dialog.getByRole('button',{name:'Revisar respuestas',exact:true}).click();await dialog.getByRole('button',{name:/^DJ-02/}).click();await dialog.getByRole('button',{name:'Abrir DJ-02',exact:true}).click();
     assert.equal(await page.locator('#dj02').isVisible(),true);assert.equal(await page.locator('#adcDJ02FromSelector').isVisible(),true);assert.equal(await page.locator('body').getAttribute('data-adc-mt2-reason'),'Traslado transitorio por razones de salud');
+    await page.evaluate(()=>localStorage.setItem('adc-sc01-borrador-v1',JSON.stringify({motivo:'BORRADOR DE PRUEBA MT2',_adcDraft:{savedAt:'2026-03-01T10:00:00.000Z'}})));
+    await page.locator('#adcTabTramites2').click();await root.locator('.mt2-view-tabs [data-mt2-view=drafts]').click();
+    const savedCard=root.locator('[data-mt2-draft-id=sc01]');assert.equal(await savedCard.count(),1);assert.match(await savedCard.innerText(),/SC-01/);assert.match(await savedCard.innerText(),/Fecha pendiente/);
+    await savedCard.getByRole('button',{name:'Recuperar y seguir'}).click();await page.waitForSelector('#adcSC01Sheet');
+    assert.equal(await page.locator('#adcSC01Sheet [name=motivo]').inputValue(),'BORRADOR DE PRUEBA MT2');
+    await page.locator('#adcTabTramites2').click();await root.locator('.mt2-view-tabs [data-mt2-view=drafts]').click();
+    await root.locator('[data-mt2-draft-id=sc01]').getByRole('button',{name:'Eliminar'}).click();
+    await page.locator('.mt2-dl01-discard-dialog').getByRole('button',{name:'Sí, eliminar'}).click();
+    assert.equal(await root.locator('[data-mt2-draft-id=sc01]').count(),0);assert.equal(await page.evaluate(()=>localStorage.getItem('adc-sc01-borrador-v1')),null);
+    await page.evaluate(()=>localStorage.setItem('adc-sc01-borrador-v1',JSON.stringify({institution:{id:'fixture',name:'IES San Fernando Rey',entries:[]},_adcDraft:{savedAt:'2025-01-01T10:00:00.000Z'}})));
+    const expired=await page.evaluate(()=>adcMT2Documents.listDrafts());
+    assert.equal(expired.expiredCount,1,'El calendario oficial permite calcular la primera obligación del siguiente ciclo');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('adc-sc01-borrador-v1')),null,'El borrador verificado se elimina al cumplir su plazo lectivo');
     assert.deepEqual(errors,[]);console.log('Capturas MT2: '+output);
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
 });

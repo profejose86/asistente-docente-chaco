@@ -41,7 +41,7 @@ test('MOTOR-01 TIJ-01: tijera inteligente por dos puntos, geometría invariante 
 
     // Abrir Mis trámites -> VPI Maestro -> DP-01 (vertical)
     await page.locator('#adcTabTramites2').click();
-    await page.locator('#adcVpiMaestroTab').click();
+    await page.locator('#adcMT2Tabcatalog').click();
     await page.locator('[data-vpi-doc="dp01"]').click();
     await page.waitForFunction(() => window.adcMotor01Maestro?.getDiagnostics()?.activeId === 'dp01' && window.adcMotor01Maestro.getDiagnostics().renderedCanvases === 1);
 
@@ -208,7 +208,8 @@ test('MOTOR-01 TIJ-01: tijera inteligente por dos puntos, geometría invariante 
     await page.mouse.down();
     await page.mouse.move(vpBox.x + vpBox.width / 2 - 40, vpBox.y + vpBox.height / 2);
     await page.mouse.up();
-    assert.ok(await viewport.evaluate(el => el.scrollLeft > 100), 'Pan del visor funciona tras desactivar Tijera');
+    const panState=await viewport.evaluate(el=>({scrollLeft:el.scrollLeft,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,toolActive:document.body.classList.contains('adcTijeraActive')||document.body.classList.contains('adcDesignActive')}));
+    assert.ok(panState.scrollLeft > 100, `Pan del visor funciona tras desactivar Tijera: ${JSON.stringify(panState)}`);
 
     // Cambiar de herramienta cancela corte pendiente y al cerrar panel / cambiar documento limpia todo.
     await clickTool(page, splitBtn);

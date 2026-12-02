@@ -1,9 +1,6 @@
 /* MOTOR-01 · Fase 1: entorno experimental VPI Maestro aislado bajo #adcTramites2. */
 body.adc-inicio-shell:not([data-adc-mt2-dl01-ready]):has(#adcTramites2:not(.hide) #adcVpiMaestro:not([hidden])) > .wrap{max-width:1760px}
-#adcTramites2 .vpi-maestro-subtabs{display:inline-flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding:5px;border:1px solid var(--mt2-border,#d8e0eb);border-radius:11px;background:var(--mt2-card,#fff)}
-#adcTramites2 .vpi-maestro-subtabs[hidden],#adcTramites2 .vpi-maestro-panel[hidden],#adcTramites2 .mt2-layout[hidden]{display:none!important}
-#adcTramites2 .vpi-maestro-subtab{min-height:42px;margin:0;padding:8px 14px;border:0;border-radius:8px;background:transparent;color:var(--mt2-text,#17263c);font:600 14px/1.2 inherit;cursor:pointer}
-#adcTramites2 .vpi-maestro-subtab[aria-pressed=true]{background:#144d9c;color:#fff}
+#adcTramites2 .vpi-maestro-panel[hidden]{display:none!important}
 #adcTramites2 .vpi-maestro-panel{padding:0;border:0;background:transparent;color:var(--mt2-text,#17263c)}
 #adcTramites2 .vpi-maestro-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px}
 #adcTramites2 .vpi-maestro-header h2{margin:0 0 6px;font-size:22px;color:var(--mt2-gold,#80600f)}
@@ -34,6 +31,11 @@ html[data-theme=dark] #adcTramites2 .vpi-maestro-doc-btn[aria-pressed=true]{bord
 #adcTramites2 .vpi-maestro-stage-col{min-width:0;display:flex;flex-direction:column;gap:14px;padding:24px;border:1px solid var(--mt2-border,#d8e0eb);border-radius:16px;background:var(--mt2-card,#fff);box-sizing:border-box}
 #adcTramites2 .vpi-maestro-meta{margin:0;padding:10px 12px;border-radius:10px;background:#eef3f9;color:#273b56;font-size:13px;line-height:1.4}
 html[data-theme=dark] #adcTramites2 .vpi-maestro-meta{background:#10223b;color:#d6e4f6}
+#adcTramites2 .vpi-maestro-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:12px;border:1px solid var(--mt2-border,#d8e0eb);border-radius:10px;background:var(--mt2-card,#fff)}
+#adcTramites2 .vpi-maestro-tools button{min-height:40px;margin:0;padding:8px 12px;border:1px solid var(--mt2-border,#d8e0eb);border-radius:8px;background:transparent;color:var(--mt2-text,#17263c);font:600 13px/1.3 system-ui,sans-serif}
+#adcTramites2 .vpi-maestro-tools button[aria-pressed=true]{border-color:#d66824;background:#d66824;color:#fff}
+#adcTramites2 .vpi-maestro-tools button:disabled{opacity:.55;cursor:not-allowed}
+#adcTramites2 .vpi-maestro-tools [data-vpi-tijera-status]{flex:1 1 240px;min-width:0;color:var(--mt2-muted,#566579);font-size:13px;line-height:1.5}
 
 /* VPI-01: contenedor redimensionable horizontal y verticalmente con barras y controles flotantes */
 #adcTramites2 .vpi-maestro-host{width:100%;padding:0 18px 42px;box-sizing:border-box}

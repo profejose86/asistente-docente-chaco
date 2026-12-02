@@ -627,7 +627,9 @@ function djLoadDrafts(){
 function djSaveDrafts(list){
  try{
   (globalThis.adcUserStorage||localStorage).setItem(DJ_DRAFTS_KEY,JSON.stringify(list.slice(0,25)));
+  return true;
  }catch{}
+ return false;
 }
 
 function djComputeDraftDiffs(draft){
@@ -671,7 +673,32 @@ function djSaveDraft(origin='manual'){
  djSaveDrafts(list);
  djUpdateDraftsTabBadge();
  if(djSub==='drafts')djRenderDrafts();
+ window.dispatchEvent(new Event('adc-mt2-drafts-change'));
  return list[0];
+}
+function djOpenSavedDraft(id){
+ const list=djLoadDrafts(),draft=list.find(item=>item.id===id);
+ if(!draft?.snapshot)return false;
+ window.adcDJ01Casilleros?.applyDraftState?.(draft.snapshot);
+ draft.pendingReview=false;
+ if(!djSaveDrafts(list))throw Error('No se pudo actualizar el estado del borrador DJ-01.');
+ djUpdateDraftsTabBadge();
+ djSubtab('new');
+ if(window.adcMT2Documents?.open('dj01')===false)return false;
+ return true;
+}
+function djDeleteSavedDraft(id){
+ const store=globalThis.adcUserStorage||localStorage,list=djLoadDrafts();
+ const remaining=list.filter(item=>item.id!==id);
+ if(remaining.length===list.length)return {ok:false,error:'El borrador DJ-01 ya no existe.'};
+ try{
+  store.setItem(DJ_DRAFTS_KEY,JSON.stringify(remaining.slice(0,25)));
+  const saved=JSON.parse(store.getItem(DJ_DRAFTS_KEY)||'[]');
+  if(saved.some(item=>item.id===id))throw Error('No se confirmó la eliminación del borrador.');
+  djUpdateDraftsTabBadge();
+  if(djSub==='drafts')djRenderDrafts();
+  return {ok:true};
+ }catch(error){return {ok:false,error:error.message};}
 }
 
 function djSyncOfflineUi(){
@@ -771,6 +798,8 @@ window.adcDJ01Drafts=Object.freeze({
  saveDraft:djSaveDraft,
  notifyEdit:()=>{if(navigator.onLine===false)djSaveDraft('offline');},
  list:djLoadDrafts,
+ open:djOpenSavedDraft,
+ delete:djDeleteSavedDraft,
  computeDiffs:djComputeDraftDiffs,
  syncOfflineUi:djSyncOfflineUi
 });

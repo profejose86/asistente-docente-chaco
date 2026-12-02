@@ -27,6 +27,7 @@ const context = {
   adcOLPaperVariant: () => paperUpdates++,
   tab: () => {}
 };
+context.window = context;
 vm.createContext(context);
 vm.runInContext(source.slice(start, end), context);
 context.adcOLStart(false);

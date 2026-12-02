@@ -525,7 +525,7 @@
     showContactOrigin();
   }
   function save() {
-    try { (globalThis.adcUserStorage||localStorage).setItem(storageKey,JSON.stringify(read())); }
+    try { (globalThis.adcUserStorage||localStorage).setItem(storageKey,JSON.stringify({...read(),_adcDraft:{savedAt:new Date().toISOString()}})); }
     catch { status.textContent = 'No se pudo guardar el borrador. Descargá el PDF para conservarlo.'; }
   }
   function splitAddress(values) {
@@ -741,4 +741,16 @@
     tab('sc01');
     section.querySelector('h2').focus();
   };
+  window.adcSC01Drafts = Object.freeze({
+    delete(){
+      const store=globalThis.adcUserStorage||localStorage;
+      try{
+        store.removeItem(storageKey);
+        if(store.getItem(storageKey)!==null)throw Error('No se confirmó la eliminación del borrador.');
+        write({});
+        initialized=true;
+        return {ok:true};
+      }catch(error){return {ok:false,error:error.message};}
+    }
+  });
 })();

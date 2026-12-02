@@ -585,7 +585,8 @@
   function draftData() {
     return {values, marked:[...marked], mncPrevious, touched:[...touched], origin:[...origin], acknowledged,
       selectedSchool, selectedSchoolName:institution()?.name || selectedSchoolName,
-      selectedEntries, entryDrafts, selectionInitialized, warnings, legacySnapshot, legacyReviewed};
+      selectedEntries, entryDrafts, selectionInitialized, warnings, legacySnapshot, legacyReviewed,
+      savedAt:new Date().toISOString()};
   }
   function restoreDraft(draft) {
     values = draft.values || {};
@@ -1395,4 +1396,16 @@
       status.textContent = error.message;
     });
   };
+  window.adcBD02Drafts = Object.freeze({
+    delete(){
+      const store=globalThis.adcUserStorage||localStorage;
+      try{
+        for(const key of [draftKey,oldDraftKey])store.removeItem(key);
+        if([draftKey,oldDraftKey].some(key=>store.getItem(key)!==null))throw Error('No se confirmó la eliminación del borrador.');
+        restoreDraft({selectionInitialized:true});
+        if(initialized){updateSchoolOptions();write();refresh();conflicts();}
+        return {ok:true};
+      }catch(error){return {ok:false,error:error.message};}
+    }
+  });
 })();

@@ -5,7 +5,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { chromium } = require(path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
 
-test('MOTOR-01 Fase 1: VPI-01 experimental aislado, bajo demanda, tiradores, gestos y candado admin', { timeout: 120000 }, async () => {
+test('MOTOR-01 Fase 1: VPI-01 experimental aislado, bajo demanda, tiradores, gestos y acceso público', { timeout: 120000 }, async () => {
   const server = require('../tools/motor01-preview.cjs').createMotor01Server();
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -37,9 +37,7 @@ test('MOTOR-01 Fase 1: VPI-01 experimental aislado, bajo demanda, tiradores, ges
     // Entrar a Mis trámites y verificar que todavía no se descargó ningún PDF.
     await page.locator('#adcTabTramites2').click();
     assert.equal(pdfRequests.length, 0, 'No debe descargar PDFs antes de seleccionar uno');
-    assert.equal(await page.locator('#adcVpiMaestroTab').isVisible(), true);
-
-    await page.locator('#adcVpiMaestroTab').click();
+    await page.locator('#adcMT2Tabcatalog').click();
     assert.equal(await page.locator('#adcVpiMaestro').isVisible(), true);
     await page.waitForFunction(() => document.querySelectorAll('#adcVpiMaestro [data-vpi-doc]').length >= 46);
     assert.equal(pdfRequests.length, 0);
@@ -327,8 +325,8 @@ test('MOTOR-01 Fase 1: VPI-01 experimental aislado, bajo demanda, tiradores, ges
     );
     assert.deepEqual(errors, []);
 
-    // 9. Candado admin en modo supabase (tester autenticado NO ve VPI Maestro; admin sí).
-    for (const [role, expectedVisible] of [['tester', false], ['admin', true]]) {
+    // 9. VPI Maestro completo está disponible para usuarios autenticados sin exigir rol admin.
+    for (const role of ['tester', 'admin']) {
       const supaContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       const supaPage = await supaContext.newPage();
       supaPage.setDefaultTimeout(15000);
@@ -372,7 +370,19 @@ test('MOTOR-01 Fase 1: VPI-01 experimental aislado, bajo demanda, tiradores, ges
       await supaPage.waitForSelector('#adcTabTramites2');
       await supaPage.locator('#adcTabTramites2').click();
       await supaPage.waitForTimeout(300);
-      assert.equal(await supaPage.locator('#adcVpiMaestroTab').isVisible(), expectedVisible, `Visibilidad de VPI Maestro para ${role}`);
+      const catalogTab=supaPage.locator('#adcMT2Tabcatalog');
+      assert.equal(await catalogTab.isVisible(),true,`Acceso al catálogo para ${role}`);
+      await catalogTab.click();
+      assert.equal(await supaPage.locator('#adcVpiMaestro').isVisible(),true,`Visibilidad de VPI Maestro para ${role}`);
+      await supaPage.locator('[data-vpi-doc="dp01"]').click();
+      await supaPage.waitForFunction(()=>window.adcMotor01Maestro?.getDiagnostics()?.activeId==='dp01');
+      await supaPage.waitForFunction(()=>window.adcMotor01Tijera?.isAvailable());
+      const tijera=supaPage.locator('[data-vpi-tijera-toggle]');
+      assert.equal(await tijera.isVisible(),true,`Tijera TIJ-01 disponible para ${role}`);
+      assert.equal(await tijera.isEnabled(),true);
+      await tijera.click();assert.equal(await tijera.getAttribute('aria-pressed'),'true');
+      assert.equal(await supaPage.evaluate(()=>adcMotor01Tijera.isActive()),true);
+      await tijera.click();assert.equal(await supaPage.evaluate(()=>adcMotor01Tijera.isActive()),false);
       await supaContext.close();
     }
 

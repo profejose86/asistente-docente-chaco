@@ -1,6 +1,24 @@
 // Registro y adaptadores de MT2. Los motores conservan plantillas, validación y borradores.
 (() => {
   const teacher='Formularios docentes',admin='Formularios para administrativos';
+  const dl01IllnessDraftId='dl01-mt2';
+  const dl01IllnessDraftKind='dl01-enfermedad-comun';
+  function getDL01IllnessDraft(){
+    const state=window.adcMotor01Drafts?.load?.(dl01IllnessDraftId)?.state;
+    const snapshot=state?.snapshot;
+    const valid=snapshot?.reason==='Enfermedad o lesión común'&&snapshot.institution?.name&&snapshot.fields?.desde&&snapshot.fields?.hasta&&Array.isArray(snapshot.rows);
+    return state?.kind===dl01IllnessDraftKind&&['in-progress','draft'].includes(state.status)&&valid?state:null;
+  }
+  function saveDL01IllnessDraft(snapshot,status,presentationMode){
+    const result=window.adcMotor01Drafts.save(dl01IllnessDraftId,{kind:dl01IllnessDraftKind,status,snapshot,presentationMode});
+    if(result.ok)window.dispatchEvent(new Event('adc-mt2-dl01-draft-change'));
+    return result;
+  }
+  function clearDL01IllnessDraft(){
+    const result=window.adcMotor01Drafts.clear(dl01IllnessDraftId);
+    if(result.ok)window.dispatchEvent(new Event('adc-mt2-dl01-draft-change'));
+    return result;
+  }
   const specialized=[
     {id:'dj01',code:'DJ-01',title:'Cargos y horarios',group:teacher,view:'dj',size:'#djPreview',open:()=>tab('dj')},
     {id:'dj02',code:'DJ-02',title:'Licencias anteriores',group:teacher,view:'dj02',size:'#dj02Preview',open:()=>{document.getElementById('adcDJ02FromSelector').hidden=true;return tab('dj02')}},
@@ -106,7 +124,7 @@
     document.body.removeAttribute('data-adc-mt2-dl01-ready');document.querySelectorAll('[data-mt2-dl01-aux]').forEach(node=>node.removeAttribute('data-mt2-dl01-aux'));
     owned?.acc1?.destroy?.();
     if(owned?.adapter)owned.adapter.disable();
-    if(owned?.mounted){const {actions,actionsAnchor,pages,workspace,printFrame,url}=owned.mounted;pages.replaceChildren();if(actionsAnchor)actionsAnchor.replaceWith(actions);else actions.remove();printFrame?.remove();if(url)URL.revokeObjectURL(url);workspace.hidden=true;if(back)document.querySelector('body > .wrap').prepend(back);}
+    if(owned?.mounted){const {actions,actionsAnchor,pages,workspace,printFrame,url}=owned.mounted;pages.replaceChildren();if(actionsAnchor)actionsAnchor.replaceWith(actions);else actions.remove();printFrame?.remove();if(url)URL.revokeObjectURL(url);workspace.hidden=true;if(back){back.textContent='← Volver a Mis trámites';document.querySelector('body > .wrap').prepend(back);}}
     if(owned?.view==='official')adcOfficialForms.releaseViewer();owned=null;if(back)back.hidden=true;document.body.removeAttribute('data-adc-mt2-document');document.body.removeAttribute('data-adc-mt2-reason');
   }
   function open(id,{reason=null,trigger=null}={}){
@@ -177,17 +195,34 @@
     workspace.style.scrollMarginTop=((document.querySelector('.adc-start-header')?.offsetHeight||0)+16)+'px';
     title.focus({preventScroll:true});workspace.scrollIntoView({block:'start'});return true;
   }
-  async function openIllness({institutionId,from,until,presentation='',onStart=()=>{}}){
-    const institution=inst.find(item=>String(item.id)===String(institutionId)),reason='Enfermedad o lesión común';
-    if(!institution?.name?.trim())throw Error('Elegí una institución del perfil docente.');
-    const profileField=id=>document.getElementById(id)?.value||'';
-    const fields={nombre:profileField('nombre'),dni:profileField('dni'),sexo:profileField('sexo'),desde:from,hasta:until,pago:'con',presentacion:presentation,disposicion:'',justifica:''};
-    if(!fields.nombre.trim()||!adcPersonalValid(fields.dni,7,8))throw Error('Completá el nombre y un DNI válido en Mi perfil docente.');
-    if(!date(from)||!date(until)||until<from)throw Error('Completá un período válido en Desde y Hasta.');
-    const rows=adcDL01Affected(institution,from,until);
-    if(!rows.length)throw Error('No hay cargos u horas del perfil con actividad en ese período. Revisá las fechas y los horarios de la institución.');
-    if(rows.some(({e})=>!mapping(e,reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01CodigoCargo(e,institution,reason)))throw Error('Completá turno, situación de revista y código de cargo/nivel en los cargos de esta institución del perfil docente.');
-    const snapshot=structuredClone({fields,institution,rows,reason});
+  async function openIllness({institutionId,from,until,presentation='',presentationMode='automatic',savedSnapshot=null,onStart=()=>{},onBackToStep3=()=>{}}){
+    const reason='Enfermedad o lesión común';
+    let snapshot;
+    if(savedSnapshot){
+      snapshot=structuredClone(savedSnapshot);
+      if(snapshot.reason!==reason||!snapshot.institution?.name||!snapshot.fields?.nombre||!adcPersonalValid(snapshot.fields.dni,7,8)||!date(snapshot.fields.desde)||!date(snapshot.fields.hasta)||snapshot.fields.hasta<snapshot.fields.desde||!Array.isArray(snapshot.rows)||!snapshot.rows.length){
+        throw Error('El trámite guardado no es válido y no se modificó.');
+      }
+      institutionId=snapshot.institution.id;
+      from=snapshot.fields.desde;
+      until=snapshot.fields.hasta;
+      presentation=snapshot.fields.presentacion||'';
+    }else{
+      const institution=inst.find(item=>String(item.id)===String(institutionId));
+      if(!institution?.name?.trim())throw Error('Elegí una institución del perfil docente.');
+      const profileField=id=>document.getElementById(id)?.value||'';
+      const fields={nombre:profileField('nombre'),dni:profileField('dni'),sexo:profileField('sexo'),desde:from,hasta:until,pago:'con',presentacion:presentation,disposicion:'',justifica:''};
+      if(!fields.nombre.trim()||!adcPersonalValid(fields.dni,7,8))throw Error('Completá el nombre y un DNI válido en Mi perfil docente.');
+      if(!date(from)||!date(until)||until<from)throw Error('Completá un período válido en Desde y Hasta.');
+      const rows=adcDL01Affected(institution,from,until);
+      if(!rows.length)throw Error('No hay cargos u horas del perfil con actividad en ese período. Revisá las fechas y los horarios de la institución.');
+      if(rows.some(({e})=>!mapping(e,reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01CodigoCargo(e,institution,reason)))throw Error('Completá turno, situación de revista y código de cargo/nivel en los cargos de esta institución del perfil docente.');
+      snapshot=structuredClone({fields,institution,rows,reason});
+    }
+    const priorDraft=getDL01IllnessDraft();
+    const draftStatus=savedSnapshot?priorDraft?.status||'in-progress':'in-progress';
+    const persisted=saveDL01IllnessDraft(snapshot,draftStatus,presentationMode);
+    if(!persisted.ok)throw Error(`No se pudo conservar el trámite en este dispositivo. ${persisted.error||''}`.trim());
     if(window.tab('tramites2')===false)throw Error('No se pudo confirmar el guardado del documento anterior.');
     if(owned)release();
     onStart();
@@ -205,17 +240,21 @@
     }
     const pages=workspace.querySelector('.mt2-dl01-pages');pages.replaceChildren();workspace.hidden=false;
     workspace.querySelector('[data-mt2-dl01-context]').textContent=`${snapshot.institution.name} · Desde ${fmt(from)} · Hasta ${fmt(until)}`;
+    let navigation=workspace.querySelector('.mt2-dl01-navigation');
+    if(!navigation){navigation=document.createElement('div');navigation.className='mt2-dl01-navigation';workspace.querySelector('[data-mt2-dl01-context]').after(navigation);}
+    const backStep=document.createElement('button');backStep.type='button';backStep.className='mt2-secondary';backStep.textContent='Volver atrás';navigation.replaceChildren(backStep);
     const actions=document.createElement('div');actions.className='status';
     const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Preparando DL-01 con los datos del perfil docente…';
     const download=document.createElement('a');download.textContent='Descargar DL-01 completado';download.download='DL-01-enfermedad-comun.pdf';download.hidden=true;
     const print=document.createElement('button');print.type='button';print.textContent='Imprimir DL-01';print.disabled=true;print.dataset.mt2Dl01Print='';actions.append(download,print,status);
     (workspace.querySelector('.adc-dl01-vpi-host,.adc-pdf-viewer')||pages).before(actions);
     const printFrame=document.createElement('iframe');printFrame.hidden=true;printFrame.title='Copia de impresión DL-01';printFrame.dataset.mt2Dl01PrintFrame='';workspace.append(printFrame);
-    const mounted={actions,pages,workspace,printFrame,url:null},scope=window.adcUserStorage?.scope?.();
+    const mounted={actions,pages,workspace,printFrame,url:null,onBackToStep3,snapshot,presentationMode},scope=window.adcUserStorage?.scope?.();
     owned={id:'dl01',view:'tramites2',adapter:null,mounted};
+    backStep.onclick=()=>{const {onBackToStep3,snapshot:savedSnapshot,presentationMode:savedMode}=mounted;release();onBackToStep3(savedSnapshot,savedMode);};
     const current=()=>owned?.mounted===mounted&&scope===window.adcUserStorage?.scope?.();
     document.body.dataset.adcMt2Document='dl01';document.body.dataset.adcMt2Reason=reason;document.body.dataset.adcMt2Dl01Ready='loading';
-    if(back){back.hidden=false;workspace.prepend(back)}workspace.style.scrollMarginTop=((document.querySelector('.adc-start-header')?.offsetHeight||0)+16)+'px';workspace.scrollIntoView({block:'start'});
+    if(back){back.hidden=false;back.textContent='← Volver a Trámites';workspace.prepend(back)}workspace.style.scrollMarginTop=((document.querySelector('.adc-start-header')?.offsetHeight||0)+16)+'px';workspace.scrollIntoView({block:'start'});
     try{
       const result=await adcDL01BuildPdf(snapshot);if(!current())return false;
       for(const message of result.warnings){const warning=document.createElement('p');warning.className='warning';warning.textContent=message;actions.append(warning)}
@@ -228,7 +267,7 @@
       owned.adapter=attach({id:'dl01-mt2',size:'#adcMT2DL01Pages'});owned.adapter.enable();document.body.dataset.adcMt2Dl01Ready='true';
       if(window.adcMotor01Acc1&&window.adcMotor01Drafts){
         owned.acc1?.destroy?.();
-        const draftId='dl01-mt2';
+        const draftId=dl01IllnessDraftId;
         const activeEntry={id:draftId,code:'DL-01',title:'DL-01 · Enfermedad o lesión común'};
         const getContext=()=>({entry:activeEntry,bytes:result.pdf,diagnostics:{...snapshot,pagesGenerated:result.pagesGenerated},onClear:null});
         owned.acc1=window.adcMotor01Acc1.create({
@@ -238,13 +277,24 @@
           canClear:()=>window.adcMotor01Drafts.has(draftId),
           clearQuestion:'¿Querés limpiar DL-01 de Enfermedad o lesión común? Se eliminará únicamente su borrador experimental aislado.',
           noteText:'El guardado y la limpieza de esta ficha son locales y experimentales; no modifican el perfil docente ni los trámites productivos.',
-          onDownload:()=>download.click(),
-          onPrint:()=>{if(!printFrame.contentWindow){owned.acc1?.setSaveState('error','Volvé a generar el DL-01 antes de imprimir.');return;}try{printFrame.contentWindow.focus();printFrame.contentWindow.print();owned.acc1?.setSaveState('local','Impresión solicitada. Revisá el diálogo del navegador.');}catch(error){owned.acc1?.setSaveState('error','No se pudo iniciar la impresión. '+error.message);}},
+          onDownload:()=>{
+            download.click();
+            const completed=clearDL01IllnessDraft();
+            owned.acc1?.setSaveState(completed.ok?'local':'error',completed.ok?'Descarga iniciada; trámite retirado del proceso.':`No se pudo archivar la salida. ${completed.error||''}`.trim());
+          },
+          onPrint:()=>{
+            if(!printFrame.contentWindow){owned.acc1?.setSaveState('error','Volvé a generar el DL-01 antes de imprimir.');return;}
+            try{
+              printFrame.contentWindow.focus();printFrame.contentWindow.print();
+              const completed=clearDL01IllnessDraft();
+              owned.acc1?.setSaveState(completed.ok?'local':'error',completed.ok?'Impresión solicitada; trámite retirado del proceso.':`No se pudo archivar la salida. ${completed.error||''}`.trim());
+            }catch(error){owned.acc1?.setSaveState('error','No se pudo iniciar la impresión. '+error.message);}
+          },
           onSave:()=>{
-            return window.adcMotor01Drafts.save(draftId,{snapshot,bytesLength:result.pdf.length,pagesGenerated:result.pagesGenerated});
+            return saveDL01IllnessDraft(snapshot,'draft',presentationMode);
           },
           onClear:()=>{
-            const cleared=window.adcMotor01Drafts.clear(draftId);
+            const cleared=clearDL01IllnessDraft();
             if(cleared.ok){
               pages.replaceChildren();
               download.hidden=true;
@@ -262,5 +312,128 @@
       workspace.querySelector('h2').focus({preventScroll:true});return true;
     }catch(error){if(current())status.textContent=error.message;throw error;}
   }
-  window.adcMT2Documents=Object.freeze({records,open,showDL01,openIllness});
+  function savePendingIllnessDraft(){
+    const state=getDL01IllnessDraft();
+    if(!state?.snapshot)return {ok:false,error:'No hay un trámite de Enfermedad común en proceso.'};
+    return saveDL01IllnessDraft(state.snapshot,'draft',state.presentationMode||'automatic');
+  }
+  function dismissPendingIllness(){
+    return clearDL01IllnessDraft();
+  }
+  function openPendingIllness({onBackToStep3=()=>{}}={}){
+    const state=getDL01IllnessDraft();
+    if(!state?.snapshot)throw Error('No hay un trámite guardado para abrir.');
+    return openIllness({
+      savedSnapshot:state.snapshot,
+      presentationMode:state.presentationMode||'automatic',
+      onBackToStep3
+    });
+  }
+  function getStorageKeys(store){
+    if(typeof store.keys==='function')return store.keys();
+    return Array.from({length:store.length},(_,index)=>store.key(index)).filter(Boolean);
+  }
+  function readDraft(store,key){
+    const raw=store.getItem(key);
+    if(raw===null)return null;
+    try{return {data:JSON.parse(raw),error:''}}
+    catch(error){return {data:null,error:error.message||'Formato de borrador inválido.'}}
+  }
+  function draftInstitution(data,formId){
+    const snapshot=data?.snapshot||data?.state?.snapshot||{};
+    const values=data?.values||snapshot.fields||{};
+    const form=(window.adcOfficialFormsData||[]).find(item=>item.id===formId);
+    const direct=snapshot.institution||data?.institution;
+    if(direct&&Array.isArray(direct.entries)&&direct.name)return direct;
+    const id=direct?.id??data?.selectedSchool??values.school??'';
+    const name=direct?.name??data?.selectedSchoolName??data?.presentedAt??values[form?.institutionField||'']??values.institucion??values.establecimiento??'';
+    const schools=typeof inst!=='undefined'&&Array.isArray(inst)?inst:[];
+    const normalized=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+    return schools.find(item=>(id!==''&&String(item.id)===String(id))||(name&&normalized(item.name)===normalized(name)))||null;
+  }
+  function savedAtFor(data){
+    return data?.savedAt||data?._adcDraft?.savedAt||data?.metadata?.savedAt||'';
+  }
+  function retentionFor(savedAt,institution){
+    if(!savedAt)return {expired:false,label:'Fecha pendiente: borrador heredado sin fecha de guardado.'};
+    const saved=new Date(savedAt);
+    if(!Number.isFinite(saved.getTime()))return {expired:false,label:'Fecha pendiente: la fecha de guardado no es válida.'};
+    if(!institution)return {expired:false,label:'Fecha pendiente: no se pudo identificar la institución.'};
+    const year=saved.getUTCFullYear()+1,calendar=window.adcRequestCalendarView;
+    const status=calendar?.status?.(year,institution)||'Calendario escolar pendiente de confirmar.';
+    const obligation=calendar?.firstSchoolObligation?.(year,institution);
+    if(!obligation?.date||/pendiente/i.test(status))return {expired:false,label:`Fecha pendiente: falta confirmar la primera obligación del año lectivo ${year}.`};
+    const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const date=new Date(obligation.date+'T12:00:00Z');
+    const label=`Se conservará hasta la primera obligación del año lectivo ${year} (${new Intl.DateTimeFormat('es-AR',{day:'2-digit',month:'long',year:'numeric',timeZone:'UTC'}).format(date)}).`;
+    return {expired:obligation.date<=today,label};
+  }
+  function listDrafts(){
+    const store=globalThis.adcUserStorage||localStorage,keys=getStorageKeys(store),items=[];
+    const add=(id,title,details,data,error='',kind='')=>{
+      const savedAt=savedAtFor(data),institution=draftInstitution(data,id.startsWith('official:')?id.slice(9):id);
+      const retention=retentionFor(savedAt,institution);
+      const savedLabel=savedAt&&Number.isFinite(new Date(savedAt).getTime())?`Guardado ${new Intl.DateTimeFormat('es-AR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(savedAt))}`:'Fecha de guardado pendiente';
+      items.push({id,title,details:[details,savedLabel].filter(Boolean).join(' · '),retentionLabel:error?`Fecha pendiente: no se pudo leer el borrador (${error}).`:retention.label,savedAt,expired:!error&&retention.expired,kind,error});
+    };
+    const currentBD02=keys.includes('adc-bd02-borrador-v1');
+    for(const key of keys){
+      if(key==='adc-sc01-borrador-v1'){
+        const draft=readDraft(store,key);if(draft)add('sc01','SC-01 · Certificación de servicios docentes',draft.data?.institucion||'',draft.data,draft.error,'sc01');
+      }else if(key==='adc-bd02-borrador-v1'||(key==='adc-official-form-bd02-draft-v1'&&!currentBD02)){
+        const draft=readDraft(store,key);if(draft)add('bd02','BD-02 · Declaración de cargos y horarios',draft.data?.selectedSchoolName||'',draft.data,draft.error,'bd02');
+      }else if(key.startsWith('adc-ol01-draft-')){
+        const suffix=key.slice('adc-ol01-draft-'.length),draft=readDraft(store,key);
+        if(draft)add(`ol01:${suffix}`,'OL-01 · Solicitud de licencia',[draft.data?.values?.school,draft.data?.values?.from,draft.data?.values?.until].filter(Boolean).join(' · '),draft.data,draft.error,'ol01');
+      }else if(key.startsWith('adc-official-form-')&&key.endsWith('-draft-v1')&&!key.includes('bd02')){
+        const id=key.slice('adc-official-form-'.length,-'-draft-v1'.length),draft=readDraft(store,key);
+        if(draft){
+          const form=(window.adcOfficialFormsData||[]).find(item=>item.id===id);
+          add(`official:${id}`,`${form?.code?form.code+' · ':''}${form?.title||id}`,form?.catalogTitle||'',draft.data,draft.error,'official');
+        }
+      }
+    }
+    for(const draft of window.adcDJ01Drafts?.list?.()||[]){
+      add(`dj01:${draft.id}`,'DJ-01 · Cargos y horarios',draft.presentedAt||draft.browserLabel||'',draft,'','dj01');
+    }
+    const illnessKey=window.adcMotor01Drafts?.keyFor?.(dl01IllnessDraftId);
+    if(illnessKey){
+      const draft=readDraft(store,illnessKey),state=draft?.data?.state;
+      if(draft&&(draft.error||state?.kind===dl01IllnessDraftKind&&state.status==='draft')){
+        const snapshot=state?.snapshot;
+        add('dl01-illness','DL-01 · Enfermedad o lesión común',[snapshot?.institution?.name,snapshot?.fields?.desde,snapshot?.fields?.hasta].filter(Boolean).join(' · '),draft.data,draft.error,'dl01');
+      }
+    }
+    let expiredCount=0;
+    const visible=[];
+    for(const item of items){
+      if(item.expired){
+        const result=deleteDraft(item.id);
+        if(result.ok){expiredCount++;continue;}
+        item.retentionLabel+=` No se pudo eliminar automáticamente: ${result.error||'error de almacenamiento'}.`;
+      }
+      visible.push(item);
+    }
+    visible.sort((a,b)=>(Date.parse(b.savedAt)||0)-(Date.parse(a.savedAt)||0));
+    return {items:visible,expiredCount};
+  }
+  function openDraft(id){
+    if(id==='dl01-illness')return Boolean(getDL01IllnessDraft()?.status==='draft');
+    if(id==='sc01')return open('sc01');
+    if(id==='bd02')return open('bd02');
+    if(id.startsWith('official:'))return open(id.slice('official:'.length));
+    if(id.startsWith('ol01:'))return window.adcOLDrafts?.open?.(id.slice('ol01:'.length))??false;
+    if(id.startsWith('dj01:'))return window.adcDJ01Drafts?.open?.(id.slice('dj01:'.length))??false;
+    return false;
+  }
+  function deleteDraft(id){
+    if(id==='dl01-illness')return dismissPendingIllness();
+    if(id==='sc01')return window.adcSC01Drafts?.delete?.()||{ok:false,error:'No está disponible la eliminación de SC-01.'};
+    if(id==='bd02')return window.adcBD02Drafts?.delete?.()||{ok:false,error:'No está disponible la eliminación de BD-02.'};
+    if(id.startsWith('official:'))return window.adcOfficialForms?.deleteDraft?.(id.slice('official:'.length))||{ok:false,error:'No está disponible la eliminación del formulario.'};
+    if(id.startsWith('ol01:'))return window.adcOLDrafts?.delete?.(id.slice('ol01:'.length))||{ok:false,error:'No está disponible la eliminación de OL-01.'};
+    if(id.startsWith('dj01:'))return window.adcDJ01Drafts?.delete?.(id.slice('dj01:'.length))||{ok:false,error:'No está disponible la eliminación de DJ-01.'};
+    return {ok:false,error:'Tipo de borrador desconocido.'};
+  }
+  window.adcMT2Documents=Object.freeze({records,open,showDL01,openIllness,getIllnessDraft:getDL01IllnessDraft,savePendingIllnessDraft,dismissPendingIllness,openPendingIllness,listDrafts,openDraft,deleteDraft});
 })();

@@ -743,9 +743,9 @@
     }, { passive: false });
 
     // Pan libre con mouse (vertical, horizontal y diagonal)
-    function startPan(event) {
-      if (!activeEntry || event.pointerType !== 'mouse' || event.button !== 0 || isInteractive(event.target) || isAdminToolActive() || String(getSelection()).trim()) return false;
-      dragPan = { id: event.pointerId, x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
+    function startPan(event, allowDesignPan = false) {
+      if (!activeEntry || event.pointerType !== 'mouse' || event.button !== 0 || isInteractive(event.target) || isTijeraActive() || (isDesignActive()&&!allowDesignPan) || String(getSelection()).trim()) return false;
+      dragPan = { id: event.pointerId, x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop, allowDesignPan };
       viewport.setPointerCapture(event.pointerId);
       shell.classList.add('vpi-grabbing');
       event.preventDefault();
@@ -756,7 +756,7 @@
 
     viewport.addEventListener('pointermove', event => {
       if (dragPan?.id !== event.pointerId) return;
-      if (isAdminToolActive()) { endPan(); return; }
+      if (isTijeraActive() || (isDesignActive()&&!dragPan.allowDesignPan)) { endPan(); return; }
       viewport.scrollLeft = dragPan.left - (event.clientX - dragPan.x);
       viewport.scrollTop = dragPan.top - (event.clientY - dragPan.y);
       syncUi();
@@ -1012,7 +1012,7 @@
       setContainerWidth: width => handleContainerResized(width),
       setContainerHeight: height => handleContainerHeightResized(height),
       toggleFullscreen,
-      beginPan: startPan,
+      beginPan: event => startPan(event, true),
       getPages: () => pageMeta.map(item => ({ pageNumber: item.pageNumber, width: item.baseWidth, height: item.baseHeight, element: item.wrapper })),
       getActiveBytes: () => (activeBytes ? activeBytes.slice() : null),
       getDiagnostics,

@@ -14,10 +14,146 @@
       <div class="mt2-layout"><aside class="mt2-panel mt2-frequent"><h2>Mis trámites frecuentes</h2><p class="mt2-muted">Tus accesos habituales, a mano.</p><div data-mt2-frequent></div><p class="mt2-footnote">Seleccioná un motivo para revisar el recorrido disponible.</p></aside>
       <div class="mt2-main"><div class="mt2-panel mt2-search"><h2>¿Qué trámite necesitás hacer?</h2><p class="mt2-muted">Buscá por nombre, motivo o código. Vos elegís cuándo continuar.</p><label for="adcMT2Search">Buscar trámite o formulario</label><div class="mt2-input-wrap"><span aria-hidden="true">⌕</span><input id="adcMT2Search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="adcMT2Suggestions" autocomplete="off" placeholder="Ej.: enfermedad, duelo, DL-01, DJ-02"><button type="button" data-mt2-clear aria-label="Limpiar búsqueda" hidden>×</button></div><p class="mt2-results-status" data-mt2-count role="status" aria-live="polite"></p><div id="adcMT2Suggestions" role="listbox" aria-label="Sugerencias de trámites y formularios" hidden></div><div data-mt2-selected></div></div>
       <div class="mt2-panel mt2-catalog"><div class="mt2-catalog-heading"><div><h2>Catálogo de formularios</h2><p class="mt2-muted">¿Ya sabés cuál necesitás? Abrilo directamente desde acá.</p></div><span class="mt2-total"></span></div><div class="mt2-category-tabs" role="tablist" aria-label="Categorías de formularios"></div><div id="adcMT2Catalog" class="mt2-grid" role="tabpanel"></div></div></div></div><p data-adc-start-status role="status" aria-live="polite"></p>`;
+    const processPanel=el('section',undefined,'mt2-dl01-process-area');processPanel.hidden=true;processPanel.setAttribute('aria-labelledby','adcMT2DL01ProcessTitle');
+    const draftsPanel=el('section',undefined,'mt2-dl01-drafts-area');
+    const draftStatus=el('p','');draftStatus.setAttribute('role','status');draftStatus.setAttribute('aria-live','polite');draftStatus.className='mt2-drafts-status';
+    const newPanel=el('section',undefined,'mt2-view-panel');newPanel.id='adcMT2ViewNew';newPanel.setAttribute('role','tabpanel');
+    const catalogPanel=el('section',undefined,'mt2-view-panel');catalogPanel.id='adcMT2ViewCatalog';catalogPanel.setAttribute('role','tabpanel');
+    const savedPanel=el('section',undefined,'mt2-view-panel');savedPanel.id='adcMT2ViewDrafts';savedPanel.setAttribute('role','tabpanel');
+    const viewTabs=el('div',undefined,'mt2-view-tabs');viewTabs.setAttribute('role','tablist');viewTabs.setAttribute('aria-label','Secciones de Mis trámites');
+    const viewDefinitions=[['new','Trámite Nuevo',newPanel],['catalog','Catálogo de Formularios',catalogPanel],['drafts','Mis Borradores',savedPanel]];
+    const viewButtons=new Map();
+    for(const [id,label,panel] of viewDefinitions){
+      const tab=button(label,'mt2-view-tab');tab.id=`adcMT2Tab${id}`;tab.dataset.mt2View=id;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panel.id);
+      panel.setAttribute('aria-labelledby',tab.id);panel.tabIndex=0;panel.hidden=id!=='new';
+      viewTabs.append(tab);viewButtons.set(id,tab);
+    }
+    const layout=root.querySelector('.mt2-layout'),startStatus=root.querySelector('[data-adc-start-status]');
+    root.querySelector('.mt2-heading').after(processPanel,viewTabs,newPanel,catalogPanel,savedPanel);
+    newPanel.append(layout,startStatus);
+    savedPanel.append(draftStatus,draftsPanel);
+    const viewChangeListeners=new Set();
+    function selectView(id,focus=false){
+      if(!viewButtons.has(id))return false;
+      for(const [key,tab] of viewButtons){const selected=key===id;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;viewDefinitions.find(([view])=>view===key)[2].hidden=!selected;}
+      root.dataset.mt2View=id;
+      if(id==='drafts')renderDrafts();
+      for(const listener of viewChangeListeners)listener(id);
+      if(focus)viewButtons.get(id).focus();
+      return true;
+    }
+    viewTabs.addEventListener('click',event=>{const tab=event.target.closest('[data-mt2-view]');if(tab)selectView(tab.dataset.mt2View)});
+    viewTabs.addEventListener('keydown',event=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+      const current=viewDefinitions.findIndex(([id])=>id===root.dataset.mt2View);
+      const next=event.key==='Home'?0:event.key==='End'?viewDefinitions.length-1:(current+(event.key==='ArrowRight'?1:-1)+viewDefinitions.length)%viewDefinitions.length;
+      event.preventDefault();selectView(viewDefinitions[next][0],true);
+    });
+    window.adcMT2Tabs=Object.freeze({select:selectView,panel:id=>viewDefinitions.find(([key])=>key===id)?.[2]||null,onChange:fn=>{
+      if(typeof fn!=='function')return ()=>{};
+      viewChangeListeners.add(fn);
+      return ()=>viewChangeListeners.delete(fn);
+    }});
+    selectView('new');
     const input=root.querySelector('#adcMT2Search'),suggestions=root.querySelector('#adcMT2Suggestions'),count=root.querySelector('[data-mt2-count]'),clear=root.querySelector('[data-mt2-clear]'),selected=root.querySelector('[data-mt2-selected]'),grid=root.querySelector('#adcMT2Catalog');
     const total=root.querySelector('.mt2-total');total.textContent=`${forms.length} formularios`;
     let results=[],active=-1,category=groups[0],chosenForm=null;
     const preview=window.adcMT2Preview?.create({root,openForm:record=>openForm(record),startAssistant:(record,trigger)=>startAssistant(record,trigger)})||null;
+    function confirmDiscard(onConfirm,{titleText='Desestimar este trámite',message='Se eliminarán los datos locales de este trámite. Esta acción no se puede deshacer.',confirmText='Sí, desestimar',cancelText='Conservar trámite'}={}){
+      const dialog=el('dialog',undefined,'mt2-dl01-discard-dialog');
+      const title=el('h2',titleText);title.id='adcMT2DL01DiscardTitle';
+      dialog.setAttribute('aria-labelledby',title.id);
+      dialog.append(title,el('p',message));
+      const actions=el('div',undefined,'mt2-dl01-card-actions');
+      const cancel=button(cancelText,'mt2-secondary'),discard=button(confirmText,'mt2-open');
+      actions.append(cancel,discard);dialog.append(actions);document.body.append(dialog);
+      cancel.onclick=()=>dialog.close();
+      discard.onclick=()=>{dialog.close();onConfirm()};
+      dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+      dialog.showModal();
+      cancel.focus();
+    }
+    function renderDL01State(){
+      const state=window.adcMT2Documents.getIllnessDraft();
+      processPanel.replaceChildren();
+      const isProcess=state?.status==='in-progress';
+      processPanel.hidden=!isProcess;
+      if(!isProcess){renderDrafts();return;}
+      const snapshot=state.snapshot,fields=snapshot.fields;
+      const dates=`${fields.desde.split('-').reverse().join('/')} al ${fields.hasta.split('-').reverse().join('/')}`;
+      const details=`DL-01 · Enfermedad o lesión común · ${snapshot.institution.name} · ${dates}`;
+      const record=reasons.find(item=>item.reason==='Enfermedad o lesión común');
+      const open=button('Abrir formulario','mt2-open');
+      open.onclick=async()=>{
+        try{await window.adcMT2Documents.openPendingIllness({onBackToStep3:(snapshot,presentationMode)=>startIllness(record,open,{snapshot,presentationMode})});}
+        catch(error){root.querySelector('[data-adc-start-status]').textContent=error.message;}
+      };
+      const discard=button('Desestimar','mt2-secondary');
+      discard.onclick=()=>confirmDiscard(()=>{
+        const result=window.adcMT2Documents.dismissPendingIllness();
+        if(!result.ok)root.querySelector('[data-adc-start-status]').textContent=`No se pudo eliminar el trámite. ${result.error||''}`.trim();
+      });
+      const heading=el('h2','Tenés un trámite en proceso');heading.id='adcMT2DL01ProcessTitle';
+      const card=el('article',undefined,'mt2-dl01-process-card');
+      const actions=el('div',undefined,'mt2-dl01-card-actions');
+      const save=button('Guardar en borradores','mt2-secondary');
+      save.onclick=()=>{
+        const result=window.adcMT2Documents.savePendingIllnessDraft();
+        if(!result.ok)root.querySelector('[data-adc-start-status]').textContent=`No se pudo guardar el borrador. ${result.error||''}`.trim();
+      };
+      card.append(el('p',details,'mt2-dl01-card-details'),el('p','Tu trámite está guardado en este dispositivo. Podés retomarlo más tarde.','mt2-muted'));
+      actions.append(open,save,discard);card.append(actions);processPanel.append(heading,card);
+    }
+    let renderingDrafts=false;
+    function renderDrafts(){
+      if(renderingDrafts)return;
+      renderingDrafts=true;
+      draftsPanel.replaceChildren();
+      try{
+        if(!window.adcMT2Documents.listDrafts){draftStatus.textContent='No se pudo cargar la lista de borradores.';return;}
+        const result=window.adcMT2Documents.listDrafts();
+        const items=result.items||[];
+        draftStatus.textContent=result.expiredCount?`Se eliminaron ${result.expiredCount} borrador(es) que ya habían cumplido su plazo lectivo.`:'';
+        if(!items.length){draftsPanel.append(el('p','Todavía no hay borradores guardados.','mt2-muted'));return;}
+        for(const item of items){
+          const card=el('article',undefined,'mt2-draft-card');card.dataset.mt2DraftId=item.id;
+          const heading=el('h3',item.title);const detail=el('p',item.details||'Borrador guardado en este dispositivo.','mt2-draft-details');
+          const retention=el('p',item.retentionLabel,'mt2-draft-retention');
+          const actions=el('div',undefined,'mt2-draft-actions');
+          const open=button('Recuperar y seguir','mt2-open');
+          open.onclick=async()=>{
+            try{
+              const opened=item.kind==='dl01'
+                ?await window.adcMT2Documents.openPendingIllness({onBackToStep3:(snapshot,presentationMode)=>{
+                  const record=reasons.find(reason=>reason.reason==='Enfermedad o lesión común');
+                  startIllness(record,open,{snapshot,presentationMode});
+                }})
+                :await window.adcMT2Documents.openDraft(item.id);
+              if(opened===false)throw new Error('El borrador ya no está disponible.');
+            }catch(error){draftStatus.textContent=`No se pudo recuperar el borrador. ${error.message}`;}
+          };
+          const remove=button('Eliminar','mt2-secondary');
+          remove.onclick=()=>confirmDiscard(()=>{
+            try{
+              const deleted=window.adcMT2Documents.deleteDraft(item.id);
+              if(!deleted?.ok)throw new Error(deleted?.error||'No se pudo eliminar el borrador.');
+              draftStatus.textContent='Borrador eliminado.';
+              renderDrafts();
+            }catch(error){draftStatus.textContent=error.message;}
+          },{titleText:'Eliminar borrador',message:'Se eliminará este borrador de este dispositivo. Esta acción no se puede deshacer.',confirmText:'Sí, eliminar',cancelText:'Conservar borrador'});
+          actions.append(open,remove);card.append(heading,detail,retention,actions);draftsPanel.append(card);
+        }
+      }catch(error){
+        draftStatus.textContent=`No se pudieron cargar los borradores. ${error.message}`;
+      }finally{renderingDrafts=false;}
+    }
+    window.addEventListener('adc-mt2-dl01-draft-change',renderDL01State);
+    const refreshVisibleDrafts=()=>{if(root.dataset.mt2View==='drafts'&&!root.classList.contains('hide'))renderDrafts()};
+    window.addEventListener('adc:user-storage',refreshVisibleDrafts);
+    window.addEventListener('adc-mt2-drafts-change',refreshVisibleDrafts);
+    window.adcNavigation?.onNavigate?.(next=>{
+      if(next==='tramites2'){renderDL01State();renderDrafts();}
+    });
     const firstStep=el('span','Primer paso: escribí acá','mt2-first-step-note');firstStep.id='adcMT2FirstStep';firstStep.hidden=true;
     input.closest('.mt2-input-wrap').before(firstStep);input.setAttribute('aria-describedby',firstStep.id);
     const stopAttention=()=>{input.classList.remove('mt2-search-start');firstStep.hidden=true;};
@@ -83,6 +219,7 @@
     }
     groups.forEach((name,index)=>{const tab=button(name);tab.id=`adcMT2Category${index}`;tab.dataset.group=name;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',grid.id);tab.onclick=()=>{preview?.hide();category=name;renderCatalog()};tab.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?groups.length-1:(index+(event.key==='ArrowRight'?1:-1)+groups.length)%groups.length;preview?.hide();category=groups[next];renderCatalog();tabs.children[next].focus()});tabs.append(tab)});
     renderCatalog();
+    renderDL01State();
     function renderFrequent(){
       const host=root.querySelector('[data-mt2-frequent]');
       const seen=new Set();host.replaceChildren();
@@ -188,15 +325,17 @@
       title.textContent='Asistente de trámites';returnFocus=trigger;session=sessions.get(record.id)||{record,answers:{},index:0};sessions.set(record.id,session);
       if(!dialog.open)dialog.showModal();renderAssistant();
     }
-    function startIllness(record,trigger){
+    function startIllness(record,trigger,resumeState=null){
       hideSuggestions();returnFocus=trigger;title.textContent=record.title;progress.textContent='Paso 1 de 3';
       const schools=inst.filter(item=>String(item.name||'').trim());
       const label=el('label','¿En qué institución vas a presentar?'),school=el('select');school.id='adcMT2IllnessSchool';school.required=true;label.htmlFor=school.id;
       school.append(new Option('Seleccioná una institución',''),...schools.map(item=>new Option(item.name,String(item.id))));
+      if(resumeState?.snapshot?.institution?.id)school.value=String(resumeState.snapshot.institution.id);
       body.replaceChildren(label,school);footer.replaceChildren();
+      let continueButton=null;
       if(!schools.length){body.append(el('p','Agregá una institución y sus cargos en tu perfil docente para continuar.','mt2-muted'));const profile=button('Completar perfil docente','mt2-open');profile.onclick=()=>{closeAssistant();tab('profile')};footer.append(profile);}
       else{
-        const next=button('Continuar','mt2-open');next.disabled=true;school.onchange=()=>next.disabled=!school.value;
+        const next=button('Continuar','mt2-open');continueButton=next;next.disabled=!school.value;school.onchange=()=>next.disabled=!school.value;
         next.onclick=()=>{
           progress.textContent='Paso 2 de 3';
           const form=el('form'),dates=el('div',undefined,'mt2-license-dates');
@@ -222,7 +361,7 @@
             summary.replaceChildren(el('p',schools.find(item=>String(item.id)===school.value).name,'mt2-muted'),el('strong',count?count+' d\u00eda(s) indicados':'Per\u00edodo indicado'),el('p','Desde '+from.value.split('-').reverse().join('/')+' al '+until.value.split('-').reverse().join('/')));
             progress.textContent='Paso 3 de 3';accept.disabled=!presentationDate.dataset.date;submit.disabled=!manualDate.value;accept.setAttribute('aria-pressed','false');accept.focus();
           };
-          accept.onclick=()=>{if(!presentationDate.dataset.date)return;manualDate.value='';accepted=true;submit.disabled=false;accept.setAttribute('aria-pressed','true');submit.focus()};
+          accept.onclick=()=>{if(!presentationDate.dataset.date)return;manualDate.value='';accepted=true;submit.disabled=false;accept.setAttribute('aria-pressed','true');form.requestSubmit(submit)};
           manualDate.oninput=()=>{accepted=false;accept.setAttribute('aria-pressed','false');submit.disabled=!manualDate.value||!manualDate.checkValidity()};
           editPeriod.onclick=()=>{presentationStep=false;period.hidden=false;summary.hidden=true;presentation.hidden=true;submit.hidden=true;follow.hidden=false;editPeriod.hidden=true;progress.textContent='Paso 2 de 3';form.querySelector('#adcMT2IllnessDays').focus()};
           form.onsubmit=async event=>{
@@ -230,15 +369,39 @@
             if(until.value<from.value){until.setCustomValidity('Hasta debe ser igual o posterior a Desde.');until.reportValidity();return;}
             submit.disabled=true;feedback.textContent='Preparando DL-01 con los datos de tu perfil docente…';
             try{
-              await adcMT2Documents.openIllness({institutionId:school.value,from:from.value,until:until.value,presentation:manualDate.value||presentationDate.dataset.date||'',onStart:()=>dialog.close()});
+              await adcMT2Documents.openIllness({
+                institutionId:school.value,from:from.value,until:until.value,
+                presentation:manualDate.value||presentationDate.dataset.date||'',
+                presentationMode:manualDate.value?'manual':'automatic',
+                onStart:()=>dialog.close(),
+                onBackToStep3:(savedSnapshot,savedMode)=>startIllness(record,trigger,{snapshot:savedSnapshot,presentationMode:savedMode})
+              });
               chosenForm=formById('dl01');renderCatalog();
             }catch(error){feedback.textContent=error.message;root.querySelector('[data-adc-start-status]').textContent=error.message;}
             finally{submit.disabled=false;}
           };
-          (form.querySelector('#adcMT2IllnessDays')||from).focus();
+          if(resumeState?.snapshot){
+            const fields=resumeState.snapshot.fields;
+            from.value=fields.desde;until.value=fields.hasta;
+            from.dispatchEvent(new Event('change',{bubbles:true}));
+            until.dispatchEvent(new Event('input',{bubbles:true}));
+            follow.click();
+            if((resumeState.presentationMode||'automatic')==='manual'){
+              manualDate.value=fields.presentacion||'';
+              manualDate.dispatchEvent(new Event('input',{bubbles:true}));
+            }else if(fields.presentacion){
+              presentationDate.dataset.date=fields.presentacion;
+              const formatted=new Intl.DateTimeFormat('es-AR',{weekday:'long',day:'2-digit',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(fields.presentacion+'T12:00:00Z')).replace(/ de (\d{4})$/,' del $1');
+              presentationDate.textContent=formatted[0].toUpperCase()+formatted.slice(1);
+              accept.disabled=false;
+            }
+            (resumeState.presentationMode==='manual'?manualDate:accept).focus();
+          }else (form.querySelector('#adcMT2IllnessDays')||from).focus();
         };footer.append(next);
       }
-      if(!dialog.open)dialog.showModal();school.focus();
+      if(!dialog.open)dialog.showModal();
+      if(resumeState?.snapshot)continueButton?.click();
+      else school.focus();
     }
     function addIllnessCalendar({form,from,until,institution,submit,presentationDate,presentationHint}){
       const calendar=window.adcRequestCalendarView;if(!calendar)return;

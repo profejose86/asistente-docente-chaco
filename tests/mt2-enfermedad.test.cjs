@@ -35,7 +35,11 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     assert.match(await dialog.innerText(),/Paso 3 de 3/);
     assert.equal(await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).isDisabled(),true);
     await dialog.getByRole('button',{name:'Aceptar',exact:true}).click();
-    assert.equal(await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).isDisabled(),false);
+    await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
+    assert.equal(await dialog.isVisible(),false,'Aceptar abre automáticamente el formulario con la fecha sugerida');
+    await page.locator('#adcMT2DL01Workspace .mt2-dl01-navigation').getByRole('button',{name:'Volver atrás'}).click();
+    assert.equal(await dialog.isVisible(),true);
+    assert.match(await dialog.innerText(),/Paso 3 de 3/);
     await page.locator('#adcMT2IllnessPresentationManual').fill('2026-12-07');
     assert.match(await page.locator('#adcMT2IllnessPresentation').innerText(),/Lunes, 07 de diciembre del 2026/);
     await page.screenshot({path:path.join(output,'popup-presentacion.png')});
@@ -97,8 +101,42 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
       assert.equal(await mount.isVisible(),true);
       assert.deepEqual(await mount.locator('button[data-acc1-action]').allInnerTexts(),['Ver Vista Preliminar','Descargar PDF Completado','Imprimir','Guardar cambios','Limpiar formulario']);
     }
-    await page.locator('#adcMT2DL01Workspace [data-dl01-acc1-top] [data-acc1-action="save"]').click();
-    assert.equal(await page.evaluate(()=>adcMotor01Drafts.has('dl01-mt2')),true);
+    assert.equal(await page.evaluate(()=>adcMotor01Drafts.load('dl01-mt2').state.status),'in-progress');
+    await page.locator('.adc-mt2-document-back').click();
+    const processCard=page.locator('.mt2-dl01-process-area');
+    assert.equal(await processCard.isVisible(),true);
+    assert.match(await processCard.innerText(),/Tenés un trámite en proceso.*DL-01.*IES Elegida/s);
+    await page.reload();
+    await page.locator('#adcTabTramites2').click();
+    assert.equal(await processCard.isVisible(),true,'El trámite en proceso sobrevive a recargar la página');
+    await page.evaluate(()=>{
+      adcSetSharedField('perfilApellidos','PRUEBA');adcSetSharedField('perfilNombres','ANA');adcSetSharedField('dni','30123456');$('sexo').value='F';
+      inst=[];
+      for(const name of ['IES Primera','IES Elegida'])addInst({name,office:'1438',level:'Superior',entries:[{type:'asignatura',subject:'Matemática',year:'1',division:'1',revista:'Titular',turno:'Mañana',schedule:[2,2,2,2,2,0,0],djIntervals:[0,1,2,3,4].map(day=>({day,start:'08:00',end:'10:00'}))}]});
+    });
+    await page.evaluate(()=>{
+      for(const name of ['generatePDF','adcDL01Open','choose','adcDocsStart'])window[name]=()=>{throw Error('No debe usar el recorrido anterior: '+name)};
+      document.getElementById('license').remove();document.getElementById('adcTramitesMenu').remove();
+      window.mt2Navigation=[];const previous=window.tab;window.tab=function(next){mt2Navigation.push(next);return previous.apply(this,arguments)};
+    });
+    await processCard.getByRole('button',{name:'Abrir formulario'}).click();
+    await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
+    await page.locator('#adcMT2DL01Workspace .mt2-dl01-navigation').getByRole('button',{name:'Volver atrás'}).click();
+    assert.equal(await dialog.isVisible(),true);
+    assert.match(await dialog.innerText(),/Paso 3 de 3/);
+    assert.equal(await page.locator('#adcMT2IllnessPresentationManual').inputValue(),'2026-12-07');
+    await dialog.getByRole('button',{name:'Cerrar asistente'}).click();
+    await processCard.getByRole('button',{name:'Abrir formulario'}).click();
+    await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
+    await page.locator('.adc-mt2-document-back').click();
+    await processCard.getByRole('button',{name:'Guardar en borradores'}).click();
+    assert.equal(await processCard.isVisible(),false);
+    await page.locator('#adcTramites2 .mt2-view-tabs [data-mt2-view=drafts]').click();
+    const savedCard=page.locator('.mt2-dl01-drafts-area');
+    assert.equal(await savedCard.isVisible(),true);
+    assert.equal(await page.evaluate(()=>adcMotor01Drafts.load('dl01-mt2').state.status),'draft');
+    await savedCard.getByRole('button',{name:'Recuperar y seguir'}).click();
+    await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
     assert.equal(await dialog.isVisible(),false);assert.match(await page.locator('[data-mt2-dl01-context]').innerText(),/IES Elegida/);
     assert.match(await page.locator('[data-mt2-dl01-context]').innerText(),/23\/11\/2026.*24\/11\/2026/);
     assert.equal(await page.locator('[data-mt2-viewer=dl01-mt2].adc-mt2-viewer-active [data-vpi-shell][data-vpi-active="true"]').isVisible(),true);
@@ -159,8 +197,10 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
 
 
     await page.locator('[data-mt2-dl01-print-frame]').evaluate(frame=>{frame.contentWindow.print=()=>{frame.contentWindow.mt2PrintRequested=true}});
+    const savedState=await page.evaluate(()=>adcMotor01Drafts.load('dl01-mt2').state);
     await page.locator('#adcMT2DL01Workspace [data-dl01-acc1-top] [data-acc1-action="print"]').click();assert.equal(await page.locator('[data-mt2-dl01-print-frame]').evaluate(frame=>frame.contentWindow.mt2PrintRequested),true);
     assert.ok(await page.locator('[data-mt2-dl01-print-frame]').evaluate(frame=>frame.contentDocument.querySelectorAll('canvas').length)>0);
+    assert.equal(await page.evaluate(()=>adcMotor01Drafts.load('dl01-mt2')),null,'Imprimir retira el trámite guardado');
     const text=await page.evaluate(async()=>{
       const directory=new URL('assets/vendor/pdfjs/',location.href).href;
       const pdfjs=await import(directory+'pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=directory+'pdf.worker.min.mjs';
@@ -168,16 +208,25 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
       const words=[];for(let i=1;i<=pdf.numPages;i++)words.push(...(await(await pdf.getPage(i)).getTextContent()).items.map(item=>item.str));await pdf.destroy();return words.join(' ');
     });
     assert.match(text,/07\s+12\s+2026/,'La fecha manual llega al PDF');assert.match(text,/PRUEBA/);assert.match(text,/ANA/);assert.match(text,/30\.123\.456/);assert.match(text,/IES Elegida/);assert.match(text,/23\s+11\s+2026\s+24\s+11\s+2026/);
+    await page.evaluate(state=>{adcMotor01Drafts.save('dl01-mt2',state);window.dispatchEvent(new Event('adc-mt2-dl01-draft-change'))},savedState);
+    const downloadEvent=page.waitForEvent('download');
+    await page.locator('#adcMT2DL01Workspace [data-dl01-acc1-top] [data-acc1-action="download"]').click();
+    assert.equal((await downloadEvent).suggestedFilename(),'DL-01-enfermedad-comun.pdf');
+    assert.equal(await page.evaluate(()=>adcMotor01Drafts.load('dl01-mt2')),null,'Descargar retira el trámite guardado');
     await page.screenshot({path:path.join(output,'dl01-vpi.png'),fullPage:true});
     await page.locator('.adc-mt2-document-back').click();assert.equal(await page.locator('#adcTramites2').isVisible(),true);
+    assert.equal(await page.locator('.mt2-dl01-process-area').isVisible(),false);
+    assert.equal(await page.locator('.mt2-dl01-drafts-area').isVisible(),true);
+    assert.equal(await page.locator('.mt2-dl01-drafts-area [data-mt2-draft-id]').count(),0);
     assert.equal(await page.locator('#adcMT2DL01Workspace').isVisible(),false);
     assert.equal(await page.locator('#license').count(),0,'No reconstruye la pantalla antigua');
     assert.equal(await page.locator('body').getAttribute('data-adc-mt2-dl01-ready'),null);
+    await page.locator('#adcTramites2 .mt2-view-tabs [data-mt2-view=new]').click();
     await page.locator('[data-mt2-frequent]').getByRole('button',{name:'Enfermedad o lesión común',exact:true}).click();
     await page.locator('#adcMT2IllnessSchool').selectOption({label:'IES Elegida'});await dialog.getByRole('button',{name:'Continuar',exact:true}).click();
     await page.locator('#adcMT2IllnessFrom').fill('2026-11-26');await page.locator('#adcMT2IllnessUntil').fill('2026-11-27');
     await dialog.getByRole('button',{name:'Seguir',exact:true}).click();await dialog.getByRole('button',{name:'Aceptar',exact:true}).click();
-    await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).click();await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
+    await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
     assert.equal(await page.locator('#adcMT2DL01Workspace').count(),1,'Reutiliza el espacio, sin duplicados');
     assert.match(await page.locator('[data-mt2-dl01-context]').innerText(),/26\/11\/2026.*27\/11\/2026/);
     assert.equal(await page.locator('#adcMT2DL01Workspace [data-mt2-viewer=dl01-mt2].adc-mt2-viewer-active [data-vpi-shell][data-vpi-active="true"]:visible').count(),1);

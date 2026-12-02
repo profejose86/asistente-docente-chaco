@@ -355,7 +355,7 @@ function adcOLSaveDraft(){
  const values={};for(const control of adcOLForm.elements)if(control.name&&!['post','mode'].includes(control.name)&&!['radio','checkbox'].includes(control.type))values[control.name]=control.value;
  for(const key of ['teacherSex','sex'])values[key]=adcOLFields[key].value;
  const posts=[...$('adcOLPosts').querySelectorAll('input:checked')].map(input=>input.dataset.postKey);
- const draft={version:1,values,posts,profileAutomatic:adcOLProfileAutomatic,stage:adcOLFamilyStage.value,manualSign:adcOLManualSign,automaticSign:adcOLAutomaticSign,automaticPlace:adcOLAutomaticPlace};
+ const draft={version:1,savedAt:new Date().toISOString(),values,posts,profileAutomatic:adcOLProfileAutomatic,stage:adcOLFamilyStage.value,manualSign:adcOLManualSign,automaticSign:adcOLAutomaticSign,automaticPlace:adcOLAutomaticPlace};
  try{(globalThis.adcUserStorage||localStorage).setItem('adc-ol01-draft-'+adcOLDraftKey,JSON.stringify(draft))}catch{$('adcOLStatus').textContent='No se pudo guardar el borrador en este navegador. No cierres el formulario.'}
 }
 function adcOLRestoreDraft(){
@@ -429,8 +429,8 @@ function adcOLSyncTeacherProfile(){
  if(changed)adcOLInvalidate();
  adcOLPaperVariant();
 }
-function adcOLStart(contextual){
- const key=contextual?JSON.stringify([selected,$('escuelaSelect').value,$('desde').value,$('hasta').value]):'standalone';
+function adcOLStart(contextual,requestedKey=null){
+ const key=requestedKey|| (contextual?JSON.stringify([selected,$('escuelaSelect').value,$('desde').value,$('hasta').value]):'standalone');
  if(adcOLDraftKey===key){adcOLSyncTeacherProfile();adcOLRefreshSchools();adcOLSyncRule();tab('ol01');$('adcOLTitle').focus();return}
  adcOLSaveDraft();adcOLGuided.cancel();
  adcOLDraftKey=key;adcOLInvalidate();adcOLForm.reset();adcOLProfileAutomatic={};adcOLFamilyStage.value='initial';
@@ -454,6 +454,30 @@ function adcOLStart(contextual){
  adcOLRestoreDraft();adcOLSuggestSchool();adcOLPosts(fields.school.value,false,adcOLRestoreDraft.posts);adcOLSyncRule();
  tab('ol01');$('adcOLTitle').focus();
 }
+window.adcOLDrafts=Object.freeze({
+ open(key){
+  const store=globalThis.adcUserStorage||localStorage,storageKey='adc-ol01-draft-'+key;
+  let draft;
+  try{draft=JSON.parse(store.getItem(storageKey)||'null')}catch(error){throw Error(`No se pudo leer el borrador OL-01. ${error.message}`)}
+  if(!draft||typeof draft!=='object')return false;
+  const values=draft.values||{};
+  selected=String(values.catalogReason||'');
+  $('escuelaSelect').value=String(values.school||'');
+  $('desde').value=String(values.from||'');
+  $('hasta').value=String(values.until||'');
+  adcOLStart(key!=='standalone',key);
+  return true;
+ },
+ delete(key){
+  const store=globalThis.adcUserStorage||localStorage,storageKey='adc-ol01-draft-'+key;
+  try{
+   store.removeItem(storageKey);
+   if(store.getItem(storageKey)!==null)throw Error('No se confirmó la eliminación del borrador.');
+   if(adcOLDraftKey===key){adcOLDraftKey=null;adcOLInvalidate();adcOLForm.reset();adcOLProfileAutomatic={};adcOLFamilyStage.value='initial';adcOLManualSign=false;adcOLAutomaticSign='';adcOLAutomaticPlace=''}
+   return {ok:true};
+  }catch(error){return {ok:false,error:error.message}}
+ }
+});
 $('adcOL').addEventListener('change',event=>{
  const name=event.target.name;
  if(name==='signDate')adcOLManualSign=true;

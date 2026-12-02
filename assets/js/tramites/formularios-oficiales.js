@@ -214,7 +214,7 @@
     try {
       const store = globalThis.adcUserStorage||localStorage;
       const raw = JSON.stringify({
-        schemaVersion:2,values,marked:[...marked],profileOrigin:[...profileOrigin],touched:[...touched],rowCounts,draftWarnings,profileAcknowledged,...(md01MncEnabled()?{md01MncValues,md01MncConfirmed:[...md01MncConfirmed]}:{})
+        schemaVersion:2,savedAt:new Date().toISOString(),values,marked:[...marked],profileOrigin:[...profileOrigin],touched:[...touched],rowCounts,draftWarnings,profileAcknowledged,...(md01MncEnabled()?{md01MncValues,md01MncConfirmed:[...md01MncConfirmed]}:{})
       });
       store.setItem(storageKey(activeForm),raw);
       if(pilotOwned && store.getItem(storageKey(activeForm)) !== raw)throw Error('No se pudo confirmar la copia local.');
@@ -1458,13 +1458,27 @@
   });
   replaceCatalogCards();
   // Apertura compartida: no necesita una tarjeta ni la pantalla del catálogo.
-  window.adcOfficialForms=Object.freeze({open(id,{trigger=null,smartViewer=false}={}){
-    const form=formById.get(id);
-    if(!form||form.catalogState==='pending')return false;
-    if(pilotOwned&&!releasePilot())return false;
-    if(activeForm&&!preparedReadOnly()&&persistCurrentValues()!==true)return false;
-    return loadForm(form,trigger,false,smartViewer)!==false;
-  },releaseViewer(){if(masterViewer){masterViewer=false;smartViewer.setEnabled(false);}}});
+  window.adcOfficialForms=Object.freeze({
+    open(id,{trigger=null,smartViewer=false}={}){
+      const form=formById.get(id);
+      if(!form||form.catalogState==='pending')return false;
+      if(pilotOwned&&!releasePilot())return false;
+      if(activeForm&&!preparedReadOnly()&&persistCurrentValues()!==true)return false;
+      return loadForm(form,trigger,false,smartViewer)!==false;
+    },
+    deleteDraft(id){
+      const form=formById.get(id);
+      if(!form)return {ok:false,error:'Formulario no reconocido.'};
+      const store=globalThis.adcUserStorage||localStorage,key=storageKey(form);
+      try{
+        store.removeItem(key);
+        if(store.getItem(key)!==null)throw Error('No se confirmó la eliminación del borrador.');
+        if(activeForm?.id===id){loadDraft(form,{fresh:true});renderFields();invalidatePreview();}
+        return {ok:true};
+      }catch(error){return {ok:false,error:error.message};}
+    },
+    releaseViewer(){if(masterViewer){masterViewer=false;smartViewer.setEnabled(false);}}
+  });
 
   function releasePilot(){
     if(!pilotOwned)return true;

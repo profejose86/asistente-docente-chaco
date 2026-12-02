@@ -184,11 +184,16 @@ function renderMonthView(root,y,openMonth,{from='',until='',selectedDay='',pickE
  }
 }
 function calendarStatus(y,institution){return (y!==2026||!isIES(institution)?'Calendario escolar de Chaco pendiente de confirmar. ':'Calendario institucional 2026. ')+versions();}
+function firstSchoolObligation(year,institution){
+ if(year!==2026||!isIES(institution))return null;
+ const event=adcCalEvents.find(([start,,label])=>start.startsWith('2026-')&&label==='Presentación del personal de gestión institucional y académica, administrativo y docente.');
+ return event?{date:event[0],source:'Calendario institucional 2026'}:null;
+}
 function render(){
  renderMonthView($('adcCalMonths'),Number(year.value),openMonth,{from:$('desde').value,until:$('hasta').value,selectedDay:day.value,pickEnd,years:Array.from(year.options,option=>Number(option.value))});
  $('adcCalStatus').textContent=calendarStatus(Number(year.value),school());showDay();
 }
-window.adcRequestCalendarView=Object.freeze({render:renderMonthView,status:calendarStatus,nextPresentation(end,institution,now=new Date()){
+window.adcRequestCalendarView=Object.freeze({render:renderMonthView,status:calendarStatus,firstSchoolObligation,nextPresentation(end,institution,now=new Date()){
  if(!date(end)||!institution)return null;
  const duty=nextDuty(end,institution.entries||[],institution,now,true);
  return duty?{...duty,covered:adcOLCalendarCoverage(duty.date,institution)}:null;
