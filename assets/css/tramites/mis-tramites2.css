@@ -74,7 +74,9 @@ html[data-theme] #adcTramites2 dialog.mt2-dialog{border:2px solid var(--mt2-oran
 /* Adaptadores del visor compartido: sólo las aperturas realizadas desde MT2. */
 .adc-mt2-document-back{margin:0 0 16px}
 body[data-adc-mt2-document=dl01][data-adc-mt2-dl01-ready=true] [data-mt2-dl01-aux]{display:none!important}
-body[data-adc-mt2-dl01-ready] #adcTramites2>*:not(#adcMT2DL01Workspace){display:none!important}
+body[data-adc-mt2-dl01-ready] #adcTramites2>*:not(#adcMT2DL01Region):not(#adcMT2DL01Workspace){display:none!important}
+#adcMT2DL01Region{display:grid;grid-template-columns:minmax(270px,32%) minmax(0,1fr);gap:18px;align-items:start;min-width:0}
+#adcMT2DL01Region[hidden]{display:none!important}
 #adcMT2DL01Workspace{min-width:0}
 #adcMT2DL01Workspace[hidden]{display:none!important}
 #adcMT2DL01Workspace>h2{font-size:24px;margin:0 0 10px}
@@ -83,7 +85,29 @@ body[data-adc-mt2-dl01-ready] #adcTramites2>*:not(#adcMT2DL01Workspace){display:
 #adcMT2DL01Workspace>.status>p{flex-basis:100%;margin:0}
 #adcMT2DL01Workspace>.status>.toolbar{margin:0}
 #adcMT2DL01Workspace .mt2-dl01-pages{width:max-content;max-width:none}
-#adcMT2DL01Workspace .mt2-dl01-pages canvas{display:block;margin:0 0 16px;background:#fff}
+#adcMT2DL01Region>.mt2-dl01-sidebar{position:sticky;top:16px;min-width:0;padding:14px;border:1px solid var(--mt2-border);border-radius:12px;background:var(--mt2-card);color:var(--mt2-text)}
+#adcMT2DL01Region .mt2-dl01-sidebar h3{margin:0 0 12px;font-size:17px}
+#adcMT2DL01Region .mt2-dl01-recent-scroll{max-height:62vh;overflow:auto}
+#adcMT2DL01Region .mt2-dl01-sidebar table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;line-height:1.4}
+#adcMT2DL01Region .mt2-dl01-sidebar :is(th,td):nth-child(1){width:27%}
+#adcMT2DL01Region .mt2-dl01-sidebar :is(th,td):nth-child(2){width:31%}
+#adcMT2DL01Region .mt2-dl01-sidebar :is(th,td):nth-child(3){width:42%}
+#adcMT2DL01Region .mt2-dl01-sidebar th,#adcMT2DL01Region .mt2-dl01-sidebar td{padding:7px 5px;border-bottom:1px solid var(--mt2-border);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+#adcMT2DL01Region .mt2-dl01-sidebar th{font-weight:750}
+#adcMT2DL01Region .mt2-dl01-recent-status{margin:10px 0 0;font-size:12px;line-height:1.4;color:var(--mt2-muted)}
+#adcMT2DL01Workspace .mt2-dl01-page{position:relative;width:max-content;max-width:none;line-height:0}
+#adcMT2DL01Workspace .mt2-dl01-page canvas{display:block;margin:0 0 16px;background:#fff}
+#adcMT2DL01Workspace .mt2-dl01-editor-overlay{position:absolute;z-index:2;box-sizing:border-box;height:1.65%;min-height:14px;margin:0;padding:0 2px;border:1px solid #6c4ac7;border-radius:2px;background:#fffefa;color:#14213a;font:700 12px/1.1 system-ui,sans-serif;line-height:1.1}
+#adcMT2DL01Workspace .mt2-dl01-editor-overlay:focus-visible{outline:2px solid #6c4ac7;outline-offset:1px}
+#adcMT2DL01Workspace .mt2-dl01-suggestion{box-sizing:border-box;width:min(440px,calc(100vw - 28px));padding:20px;border:1px solid #a48aff;border-radius:14px;background:var(--mt2-card);color:var(--mt2-text);box-shadow:0 0 24px #a855f788}
+#adcMT2DL01Workspace .mt2-dl01-suggestion::backdrop{background:#07172b88}
+#adcMT2DL01Workspace .mt2-dl01-suggestion p{margin:0;line-height:1.5}
+#adcMT2DL01Workspace .mt2-dl01-suggestion-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+#adcMT2DL01Workspace .mt2-dl01-suggestion-actions button{min-height:42px;margin:0}
+#adcMT2DL01Workspace .mt2-dl01-institution-pulse{animation:mt2-dl01-lilac-pulse 1.15s ease-in-out 3}
+@keyframes mt2-dl01-lilac-pulse{0%,100%{box-shadow:0 0 0 0 #b026ff00}50%{box-shadow:0 0 0 6px #b026ffb8,0 0 24px 8px #d946ef}}
+@media(max-width:900px){#adcMT2DL01Region{grid-template-columns:minmax(0,1fr)}#adcMT2DL01Region>.mt2-dl01-sidebar{position:static}#adcMT2DL01Region .mt2-dl01-recent-scroll{max-height:34vh}}
+@media(prefers-reduced-motion:reduce){#adcMT2DL01Workspace .mt2-dl01-institution-pulse{animation:none;outline:3px solid #b026ff;outline-offset:3px}}
 #adcTramites2 .mt2-license-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #adcTramites2 .mt2-license-dates input{min-width:0;width:100%;box-sizing:border-box}
 #adcTramites2 .mt2-license-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:20px}

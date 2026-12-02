@@ -3,6 +3,8 @@
   const teacher='Formularios docentes',admin='Formularios para administrativos';
   const dl01IllnessDraftId='dl01-mt2';
   const dl01IllnessDraftKind='dl01-enfermedad-comun';
+  const dl01RecentKey='adc_dl01_recent_actions_v1';
+  const dl01RecentLimit=20;
   function getDL01IllnessDraft(){
     const state=window.adcMotor01Drafts?.load?.(dl01IllnessDraftId)?.state;
     const snapshot=state?.snapshot;
@@ -18,6 +20,78 @@
     const result=window.adcMotor01Drafts.clear(dl01IllnessDraftId);
     if(result.ok)window.dispatchEvent(new Event('adc-mt2-dl01-draft-change'));
     return result;
+  }
+  function readDL01Recent(){
+    const raw=(window.adcUserStorage||localStorage).getItem(dl01RecentKey);
+    if(raw===null)return [];
+    let value;
+    try{value=JSON.parse(raw)}catch(error){throw Error(`No se pudo leer el historial reciente. ${error.message}`)}
+    if(value?.version!==1||!Array.isArray(value.items))throw Error('El historial reciente tiene un formato incompatible; no se modificó.');
+    for(const item of value.items){
+      if(!item||typeof item.institutionId!=='string'||!item.institutionName||!date(item.from)||!date(item.until)||item.until<item.from||!item.reason||!['download','print'].includes(item.output)||!item.createdAt)throw Error('El historial reciente contiene un registro inválido; no se modificó.');
+    }
+    return value.items;
+  }
+  function writeDL01Recent(item){
+    const store=window.adcUserStorage||localStorage;
+    const items=[item,...readDL01Recent()].slice(0,dl01RecentLimit);
+    const raw=JSON.stringify({version:1,items});
+    store.setItem(dl01RecentKey,raw);
+    if(store.getItem(dl01RecentKey)!==raw)throw Error('No se confirmó el guardado del historial reciente.');
+    return items;
+  }
+  function dl01InstitutionOptions(snapshot){
+    const schools=typeof inst!=='undefined'&&Array.isArray(inst)?inst:[];
+    return schools.filter(institution=>institution&&Array.isArray(institution.entries)).map(institution=>{
+      const rows=adcDL01Affected(institution,snapshot.fields.desde,snapshot.fields.hasta);
+      if(!rows.length||rows.some(({e})=>!mapping(e,snapshot.reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01CodigoCargo(e,institution,snapshot.reason)))return null;
+      return {institution,rows};
+    }).filter(Boolean);
+  }
+  function dl01SnapshotForInstitution(snapshot,institutionId){
+    const match=dl01InstitutionOptions(snapshot).find(({institution})=>String(institution.id)===String(institutionId));
+    if(!match)throw Error('No hay cargos u horarios compatibles con este período en la institución elegida.');
+    return {...structuredClone(snapshot),institution:structuredClone(match.institution),rows:structuredClone(match.rows)};
+  }
+  function ensureDL01WorkspaceLayout(workspace){
+    let region=document.getElementById('adcMT2DL01Region');
+    const previousLayout=workspace.querySelector('.mt2-dl01-layout');
+    let sidebar=region?.querySelector('[data-dl01-recent-panel]')||previousLayout?.querySelector('[data-dl01-recent-panel]');
+    if(previousLayout){
+      const previousMain=previousLayout.querySelector('[data-dl01-main]');
+      if(previousMain)for(const child of [...previousMain.children])workspace.append(child);
+      previousLayout.remove();
+    }
+    if(!sidebar){
+      sidebar=document.createElement('aside');sidebar.className='mt2-dl01-sidebar';sidebar.dataset.dl01RecentPanel='';
+      const heading=document.createElement('h3');heading.textContent='Trámites realizados recientemente';
+      const scroll=document.createElement('div');scroll.className='mt2-dl01-recent-scroll';
+      const table=document.createElement('table');table.dataset.dl01RecentTable='';
+      table.innerHTML='<thead><tr><th scope="col">Institución</th><th scope="col">Período</th><th scope="col">Motivo / salida</th></tr></thead><tbody data-dl01-recent-body></tbody>';
+      const status=document.createElement('p');status.className='mt2-dl01-recent-status';status.dataset.dl01RecentStatus='';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+      scroll.append(table);sidebar.append(heading,scroll,status);
+    }
+    if(!region){
+      region=document.createElement('div');region.id='adcMT2DL01Region';region.className='mt2-dl01-region';
+      workspace.parentElement.insertBefore(region,workspace);
+    }
+    if(sidebar.parentElement!==region)region.append(sidebar);
+    if(workspace.parentElement!==region)region.append(workspace);
+    region.hidden=false;workspace.hidden=false;
+    return {sidebar,main:workspace};
+  }
+  function dl01FooterPageLayouts(rows){
+    const result=new Map();let page=0;
+    for(let start=0;start<rows.length;start+=5){
+      const two=rows.slice(start,start+5).length>2;
+      if(two){result.set(page+1,true);page+=2}
+      else{result.set(page,false);page++}
+    }
+    return result;
+  }
+  function dl01CalendarDays(from,until){
+    const [fromYear,fromMonth,fromDay]=from.split('-').map(Number),[untilYear,untilMonth,untilDay]=until.split('-').map(Number);
+    return (Date.UTC(untilYear,untilMonth-1,untilDay)-Date.UTC(fromYear,fromMonth-1,fromDay))/86400000+1;
   }
   const specialized=[
     {id:'dj01',code:'DJ-01',title:'Cargos y horarios',group:teacher,view:'dj',size:'#djPreview',open:()=>tab('dj')},
@@ -124,7 +198,7 @@
     document.body.removeAttribute('data-adc-mt2-dl01-ready');document.querySelectorAll('[data-mt2-dl01-aux]').forEach(node=>node.removeAttribute('data-mt2-dl01-aux'));
     owned?.acc1?.destroy?.();
     if(owned?.adapter)owned.adapter.disable();
-    if(owned?.mounted){const {actions,actionsAnchor,pages,workspace,printFrame,url}=owned.mounted;pages.replaceChildren();if(actionsAnchor)actionsAnchor.replaceWith(actions);else actions.remove();printFrame?.remove();if(url)URL.revokeObjectURL(url);workspace.hidden=true;if(back){back.textContent='← Volver a Mis trámites';document.querySelector('body > .wrap').prepend(back);}}
+    if(owned?.mounted){const {actions,actionsAnchor,pages,workspace,printFrame,url}=owned.mounted;pages.replaceChildren();if(actionsAnchor)actionsAnchor.replaceWith(actions);else actions.remove();printFrame?.remove();if(url)URL.revokeObjectURL(url);workspace.hidden=true;if(workspace.parentElement?.id==='adcMT2DL01Region')workspace.parentElement.hidden=true;if(back){back.textContent='← Volver a Mis trámites';document.querySelector('body > .wrap').prepend(back);}}
     if(owned?.view==='official')adcOfficialForms.releaseViewer();owned=null;if(back)back.hidden=true;document.body.removeAttribute('data-adc-mt2-document');document.body.removeAttribute('data-adc-mt2-reason');
   }
   function open(id,{reason=null,trigger=null}={}){
@@ -180,6 +254,7 @@
       workspace.innerHTML='<h2 id="adcMT2DL01Title" tabindex="-1">DL-01 · Enfermedad o lesión común</h2><p data-mt2-dl01-context></p><div id="adcMT2DL01Pages" class="mt2-dl01-pages"></div>';root.append(workspace);
     }
     const title=workspace.querySelector('h2'),pages=workspace.querySelector('.mt2-dl01-pages');pages.replaceChildren();workspace.hidden=false;
+    if(workspace.parentElement?.id==='adcMT2DL01Region')workspace.parentElement.hidden=false;
     workspace.querySelector('[data-mt2-dl01-context]').textContent=[document.getElementById('escuelaSelect').selectedOptions[0]?.textContent,...['desde','hasta'].map(id=>`${id==='desde'?'Desde':'Hasta'} ${document.getElementById(id).value.split('-').reverse().join('/')}`)].filter(Boolean).join(' · ');
     for(const [index,source] of sourcePages.entries()){
       const canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;
@@ -238,17 +313,19 @@
       workspace.querySelector('[data-mt2-dl01-context]').after(accTop);
       workspace.querySelector('#adcMT2DL01Pages').after(accBottom,accPreview);
     }
+    const {sidebar,main}=ensureDL01WorkspaceLayout(workspace);
     const pages=workspace.querySelector('.mt2-dl01-pages');pages.replaceChildren();workspace.hidden=false;
     workspace.querySelector('[data-mt2-dl01-context]').textContent=`${snapshot.institution.name} · Desde ${fmt(from)} · Hasta ${fmt(until)}`;
     let navigation=workspace.querySelector('.mt2-dl01-navigation');
-    if(!navigation){navigation=document.createElement('div');navigation.className='mt2-dl01-navigation';workspace.querySelector('[data-mt2-dl01-context]').after(navigation);}
+    if(!navigation){navigation=document.createElement('div');navigation.className='mt2-dl01-navigation';}
+    workspace.querySelector('[data-mt2-dl01-context]').after(navigation);
     const backStep=document.createElement('button');backStep.type='button';backStep.className='mt2-secondary';backStep.textContent='Volver atrás';navigation.replaceChildren(backStep);
     const actions=document.createElement('div');actions.className='status';
     const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Preparando DL-01 con los datos del perfil docente…';
     const download=document.createElement('a');download.textContent='Descargar DL-01 completado';download.download='DL-01-enfermedad-comun.pdf';download.hidden=true;
     const print=document.createElement('button');print.type='button';print.textContent='Imprimir DL-01';print.disabled=true;print.dataset.mt2Dl01Print='';actions.append(download,print,status);
-    (workspace.querySelector('.adc-dl01-vpi-host,.adc-pdf-viewer')||pages).before(actions);
-    const printFrame=document.createElement('iframe');printFrame.hidden=true;printFrame.title='Copia de impresión DL-01';printFrame.dataset.mt2Dl01PrintFrame='';workspace.append(printFrame);
+    (main.querySelector('.adc-dl01-vpi-host,.adc-pdf-viewer')||pages).before(actions);
+    const printFrame=document.createElement('iframe');printFrame.hidden=true;printFrame.title='Copia de impresión DL-01';printFrame.dataset.mt2Dl01PrintFrame='';main.append(printFrame);
     const mounted={actions,pages,workspace,printFrame,url:null,onBackToStep3,snapshot,presentationMode},scope=window.adcUserStorage?.scope?.();
     owned={id:'dl01',view:'tramites2',adapter:null,mounted};
     backStep.onclick=()=>{const {onBackToStep3,snapshot:savedSnapshot,presentationMode:savedMode}=mounted;release();onBackToStep3(savedSnapshot,savedMode);};
@@ -261,8 +338,104 @@
       mounted.url=URL.createObjectURL(new Blob([result.pdf],{type:'application/pdf'}));download.href=mounted.url;download.hidden=false;
       const ready=await adcDL01ShowPreview(printFrame,result.pdf,mounted,print,status,{isCurrent:current});if(!current())return false;if(!ready)throw Error(status.textContent);
       for(const [index,source] of [...printFrame.contentDocument.querySelectorAll('canvas')].entries()){
-        const canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;canvas.style.width=source.style.width;canvas.style.height=source.style.height;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',`DL-01 completado · página ${index+1} de ${result.pagesGenerated}`);canvas.getContext('2d').drawImage(source,0,0);pages.append(canvas);
+        const page=document.createElement('div');page.className='mt2-dl01-page';page.dataset.pageIndex=String(index);
+        const canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;canvas.style.width=source.style.width;canvas.style.height=source.style.height;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',`DL-01 completado · página ${index+1} de ${result.pagesGenerated}`);canvas.getContext('2d').drawImage(source,0,0);page.append(canvas);pages.append(page);
       }
+      function editorOverlay(pageIndex,{left,top,width,label,type,value,options,onChange}){
+        const wrapper=pages.querySelector(`[data-page-index="${pageIndex}"]`);
+        if(!wrapper)return null;
+        const input=document.createElement(type==='select'?'select':'input');
+        input.className='mt2-dl01-editor-overlay';input.setAttribute('aria-label',label);
+        input.style.left=`${left/612*100}%`;input.style.top=`${top/1008.12*100}%`;input.style.width=`${width/612*100}%`;
+        if(type==='select'){
+          input.add(new Option('Elegí una institución',''));
+          for(const item of options)input.add(new Option(item.institution.name,String(item.institution.id)));
+          input.value=String(value);
+        }else{input.type='date';input.lang='es-AR';input.value=value}
+        input.addEventListener('change',()=>onChange(input.value,input));
+        wrapper.append(input);
+        const measure=document.createElement('canvas').getContext('2d');
+        if(measure){
+          const text=type==='select'?input.selectedOptions[0]?.textContent||'':input.value.split('-').reverse().join('/');
+          const reserve=type==='select'?28:34,available=Math.max(0,input.clientWidth-reserve),style=getComputedStyle(input);
+          let size=12;
+          while(size>9){
+            measure.font=`${style.fontWeight} ${size}px ${style.fontFamily}`;
+            if(measure.measureText(text).width<=available)break;
+            size=Math.max(9,size-.5);
+          }
+          input.style.fontSize=`${size}px`;
+        }
+        return input;
+      }
+      function refreshRecent(items){
+        const body=sidebar.querySelector('[data-dl01-recent-body]'),recentStatus=sidebar.querySelector('[data-dl01-recent-status]');
+        body.replaceChildren();
+        try{items=items||readDL01Recent()}
+        catch(error){recentStatus.textContent=error.message;return}
+        if(!items.length){
+          const row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=3;cell.textContent='Todavía no hay trámites descargados o impresos.';row.append(cell);body.append(row);recentStatus.textContent='El historial se conserva en este dispositivo y no se sincroniza.';return;
+        }
+        for(const item of items){
+          const row=document.createElement('tr');
+          const days=dl01CalendarDays(item.from,item.until);
+          for(const text of [item.institutionName,`${fmt(item.from)} – ${fmt(item.until)}`,`${days} ${days===1?'día':'días'} · ${item.reason} · ${item.output==='print'?'Impreso':'Descargado'}`]){
+            const cell=document.createElement('td');cell.textContent=text;row.append(cell);
+          }
+          body.append(row);
+        }
+        recentStatus.textContent=`Se muestran hasta ${dl01RecentLimit} salidas recientes. Este historial es local y no se sincroniza.`;
+      }
+      function recordOutput(output){
+        const item={institutionId:String(snapshot.institution.id),institutionName:snapshot.institution.name,from:snapshot.fields.desde,until:snapshot.fields.hasta,reason:snapshot.reason,output,createdAt:new Date().toISOString()};
+        const items=writeDL01Recent(item);refreshRecent(items);
+        const alternatives=dl01InstitutionOptions(snapshot).filter(({institution})=>String(institution.id)!==String(snapshot.institution.id));
+        if(alternatives.length){
+          const suggestion=document.createElement('dialog');suggestion.className='mt2-dl01-suggestion';
+          const message=document.createElement('p');message.textContent='¿Querés que ahora hagamos lo mismo para otra institución?';
+          const controls=document.createElement('div');controls.className='mt2-dl01-suggestion-actions';
+          const yes=document.createElement('button');yes.type='button';yes.textContent='Sí';
+          const no=document.createElement('button');no.type='button';no.className='mt2-secondary';no.textContent='Ahora no';
+          controls.append(yes,no);suggestion.append(message,controls);workspace.append(suggestion);
+          const close=()=>{suggestion.close();suggestion.remove()};
+          no.onclick=close;
+          yes.onclick=()=>{close();const selector=pages.querySelector('[data-dl01-institution]');selector?.focus();selector?.classList.remove('mt2-dl01-institution-pulse');void selector?.offsetWidth;selector?.classList.add('mt2-dl01-institution-pulse');};
+          suggestion.addEventListener('close',()=>suggestion.remove(),{once:true});
+          suggestion.showModal();yes.focus();
+        }
+      }
+      refreshRecent();
+      const options=dl01InstitutionOptions(snapshot);
+      let pageIndex=0;
+      for(let start=0;start<snapshot.rows.length;start+=5){
+        const batch=snapshot.rows.slice(start,start+5),two=batch.length>2;
+        const institutionPage=pages.querySelector(`[data-page-index="${pageIndex}"]`);
+        if(institutionPage){
+          const control=editorOverlay(pageIndex,{left:two?143.8:129.1,top:two?238.2:243.8,width:two?212:167.8,label:'Unidad Educativa',type:'select',value:snapshot.institution.id,options,onChange:(value,input)=>{
+            try{
+              const next=dl01SnapshotForInstitution(snapshot,value);
+              openIllness({savedSnapshot:next,presentationMode,onBackToStep3:mounted.onBackToStep3}).catch(error=>{status.textContent=error.message});
+            }catch(error){input.value=String(snapshot.institution.id);status.textContent=error.message}
+          }});
+          if(control){control.dataset.dl01Institution='';control.disabled=options.length<2;}
+        }
+        pageIndex+=two?2:1;
+      }
+      const footerLayouts=dl01FooterPageLayouts(snapshot.rows);
+      for(const [index,two] of footerLayouts){
+        editorOverlay(index,{left:two?77.5:75.3,top:two?815.5:782.8,width:two?119.9:74.6,label:'Fecha de entrega del trámite',type:'date',value:snapshot.fields.presentacion,onChange:(value,input)=>{
+          if(!date(value)){input.value=snapshot.fields.presentacion;status.textContent='Elegí una fecha válida para la entrega.';return}
+          const next={...structuredClone(snapshot),fields:{...snapshot.fields,presentacion:value}};
+          openIllness({savedSnapshot:next,presentationMode:'manual',onBackToStep3:mounted.onBackToStep3}).catch(error=>{status.textContent=error.message});
+        }});
+      }
+      const outputComplete=output=>{
+        try{
+          recordOutput(output);
+          const completed=clearDL01IllnessDraft();
+          owned.acc1?.setSaveState(completed.ok?'local':'error',completed.ok?'Salida registrada en el historial reciente; trámite retirado del proceso.':`La salida se registró, pero no se pudo retirar el trámite en proceso. ${completed.error||''}`.trim());
+        }catch(error){owned.acc1?.setSaveState('error',`La salida se inició, pero no se pudo guardar en el historial; el trámite sigue disponible. ${error.message}`);}
+      };
       try{adcDL01StorePending(adcPersonalDigits(snapshot.fields.dni),snapshot.rows.map(({e})=>{const [,ref]=mapping(e,reason,'con'),[articulo,inciso='']=ref.split('-');return {articulo,inciso,motivo:dj02Motivo(reason),desde:from,hasta:until,unidad:snapshot.institution.name,disposicion:''}}))}catch{status.textContent+=' El PDF está listo, pero no se pudo guardar su antecedente pendiente.'}
       owned.adapter=attach({id:'dl01-mt2',size:'#adcMT2DL01Pages'});owned.adapter.enable();document.body.dataset.adcMt2Dl01Ready='true';
       if(window.adcMotor01Acc1&&window.adcMotor01Drafts){
@@ -279,15 +452,13 @@
           noteText:'El guardado y la limpieza de esta ficha son locales y experimentales; no modifican el perfil docente ni los trámites productivos.',
           onDownload:()=>{
             download.click();
-            const completed=clearDL01IllnessDraft();
-            owned.acc1?.setSaveState(completed.ok?'local':'error',completed.ok?'Descarga iniciada; trámite retirado del proceso.':`No se pudo archivar la salida. ${completed.error||''}`.trim());
+            outputComplete('download');
           },
           onPrint:()=>{
             if(!printFrame.contentWindow){owned.acc1?.setSaveState('error','Volvé a generar el DL-01 antes de imprimir.');return;}
             try{
               printFrame.contentWindow.focus();printFrame.contentWindow.print();
-              const completed=clearDL01IllnessDraft();
-              owned.acc1?.setSaveState(completed.ok?'local':'error',completed.ok?'Impresión solicitada; trámite retirado del proceso.':`No se pudo archivar la salida. ${completed.error||''}`.trim());
+              outputComplete('print');
             }catch(error){owned.acc1?.setSaveState('error','No se pudo iniciar la impresión. '+error.message);}
           },
           onSave:()=>{

@@ -20,6 +20,12 @@ function server(){
  };
 }
 const profile=name=>JSON.stringify({nombre:name,inst:[{name:'Escuela',entries:[]}]});
+test('Historial reciente DL-01 permanece local y no es sincronizable',()=>{
+ const d=device(),key='adc_dl01_recent_actions_v1';
+ assert.match(d.store.category(key),/^sólo local:/);assert.equal(d.store.syncable(key),false);
+ d.store.setItem(key,'{"version":1,"items":[]}');assert.equal(d.store.getItem(key),'{"version":1,"items":[]}');
+ assert.equal(d.store.entries().some(row=>row.key===key),false);
+});
 test('Sincronización: consentimiento, importación completa/idempotente y otro dispositivo',async()=>{
  const cloud=server(),raw=profile('Ana');const d=device({'adc-auth-local-owner':a,adc_v08:raw,'adc-sc01-borrador-v1':'{"values":{"motivo":"dato medico"}}',adc_theme:'dark','adc-design-draft-v60':'{"operations":[]}'});
  const sync=d.factory.create({store:d.store,remote:cloud});await sync.prepare(a);assert.equal(cloud.writes,0);assert.equal(d.store.getItem('adc_v08'),raw);

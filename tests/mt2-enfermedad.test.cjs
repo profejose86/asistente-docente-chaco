@@ -11,7 +11,7 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     await page.evaluate(()=>{
       adcSetSharedField('perfilApellidos','PRUEBA');adcSetSharedField('perfilNombres','ANA');adcSetSharedField('dni','30123456');$('sexo').value='F';
       inst=[];
-      for(const name of ['IES Primera','IES Elegida'])addInst({name,office:'1438',level:'Superior',entries:[{type:'asignatura',subject:'Matemática',year:'1',division:'1',revista:'Titular',turno:'Mañana',schedule:[2,2,2,2,2,0,0],djIntervals:[0,1,2,3,4].map(day=>({day,start:'08:00',end:'10:00'}))}]});
+      for(const name of ['IES Primera','IES Elegida','Instituto Superior de Educación Técnica'])addInst({name,office:'1438',level:'Superior',entries:[{type:'asignatura',subject:'Matemática',year:'1',division:'1',revista:'Titular',turno:'Mañana',schedule:[2,2,2,2,2,0,0],djIntervals:[0,1,2,3,4].map(day=>({day,start:'08:00',end:'10:00'}))}]});
     });
     await page.locator('#adcTabTramites2').click();
     await page.evaluate(()=>{
@@ -101,6 +101,29 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
       assert.equal(await mount.isVisible(),true);
       assert.deepEqual(await mount.locator('button[data-acc1-action]').allInnerTexts(),['Ver Vista Preliminar','Descargar PDF Completado','Imprimir','Guardar cambios','Limpiar formulario']);
     }
+    const institutionSelect=page.locator('#adcMT2DL01Workspace [data-dl01-institution]').first();
+    assert.equal(await institutionSelect.locator('option').count(),4,'Sólo muestra instituciones con cargos y códigos compatibles, además del placeholder');
+    let previousPdf=await page.locator('#adcMT2DL01Workspace a[download]').getAttribute('href');
+    await institutionSelect.selectOption({label:'Instituto Superior de Educación Técnica'});
+    await page.waitForFunction(old=>document.body.dataset.adcMt2Dl01Ready==='true'&&document.querySelector('[data-mt2-dl01-context]')?.textContent.includes('Instituto Superior de Educación Técnica')&&document.querySelector('#adcMT2DL01Workspace a[download]')?.href!==old,previousPdf);
+    const institutionFont=Number(await page.locator('#adcMT2DL01Workspace [data-dl01-institution]').first().evaluate(el=>getComputedStyle(el).fontSize.replace('px','')));
+    assert.ok(institutionFont<12&&institutionFont>=9,`El nombre largo reduce la fuente hasta el mínimo permitido (${institutionFont}px)`);
+    previousPdf=await page.locator('#adcMT2DL01Workspace a[download]').getAttribute('href');
+    await page.locator('#adcMT2DL01Workspace [data-dl01-institution]').first().selectOption({label:'IES Elegida'});
+    await page.waitForFunction(old=>document.body.dataset.adcMt2Dl01Ready==='true'&&document.querySelector('[data-mt2-dl01-context]')?.textContent.includes('IES Elegida')&&document.querySelector('#adcMT2DL01Workspace a[download]')?.href!==old,previousPdf);
+    assert.equal(Number(await page.locator('#adcMT2DL01Workspace [data-dl01-institution]').first().evaluate(el=>getComputedStyle(el).fontSize.replace('px',''))),12,'Un nombre corto conserva la fuente predeterminada de 12px');
+    previousPdf=await page.locator('#adcMT2DL01Workspace a[download]').getAttribute('href');
+    const footerDate=page.locator('#adcMT2DL01Workspace .mt2-dl01-editor-overlay[type=date]').first();
+    const dateFont=Number(await footerDate.evaluate(el=>getComputedStyle(el).fontSize.replace('px','')));
+    assert.ok(dateFont<=12&&dateFont>=9,`La fecha respeta el rango tipográfico de 9–12px (${dateFont}px)`);
+    await footerDate.fill('2026-12-08');
+    await page.waitForFunction(old=>document.body.dataset.adcMt2Dl01Ready==='true'&&document.querySelector('#adcMT2DL01Workspace a[download]')?.href!==old,previousPdf);
+    previousPdf=await page.locator('#adcMT2DL01Workspace a[download]').getAttribute('href');
+    await page.locator('#adcMT2DL01Workspace .mt2-dl01-editor-overlay[type=date]').first().fill('2026-12-07');
+    await page.waitForFunction(old=>document.body.dataset.adcMt2Dl01Ready==='true'&&document.querySelector('#adcMT2DL01Workspace a[download]')?.href!==old,previousPdf);
+    assert.equal(await page.locator('#adcMT2DL01Region').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2,'Historial a la izquierda del VPI en escritorio');
+    assert.equal(await page.locator('#adcMT2DL01Region > [data-dl01-recent-panel]').count(),1);
+    assert.equal(await page.locator('#adcMT2DL01Region > #adcMT2DL01Workspace').count(),1,'El historial es hermano del visor, no un elemento dentro de éste');
     assert.equal(await page.evaluate(()=>adcMotor01Drafts.load('dl01-mt2').state.status),'in-progress');
     await page.locator('.adc-mt2-document-back').click();
     const processCard=page.locator('.mt2-dl01-process-area');
@@ -112,7 +135,7 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     await page.evaluate(()=>{
       adcSetSharedField('perfilApellidos','PRUEBA');adcSetSharedField('perfilNombres','ANA');adcSetSharedField('dni','30123456');$('sexo').value='F';
       inst=[];
-      for(const name of ['IES Primera','IES Elegida'])addInst({name,office:'1438',level:'Superior',entries:[{type:'asignatura',subject:'Matemática',year:'1',division:'1',revista:'Titular',turno:'Mañana',schedule:[2,2,2,2,2,0,0],djIntervals:[0,1,2,3,4].map(day=>({day,start:'08:00',end:'10:00'}))}]});
+      for(const name of ['IES Primera','IES Elegida','Instituto Superior de Educación Técnica'])addInst({name,office:'1438',level:'Superior',entries:[{type:'asignatura',subject:'Matemática',year:'1',division:'1',revista:'Titular',turno:'Mañana',schedule:[2,2,2,2,2,0,0],djIntervals:[0,1,2,3,4].map(day=>({day,start:'08:00',end:'10:00'}))}]});
     });
     await page.evaluate(()=>{
       for(const name of ['generatePDF','adcDL01Open','choose','adcDocsStart'])window[name]=()=>{throw Error('No debe usar el recorrido anterior: '+name)};
@@ -200,6 +223,13 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     const savedState=await page.evaluate(()=>adcMotor01Drafts.load('dl01-mt2').state);
     await page.locator('#adcMT2DL01Workspace [data-dl01-acc1-top] [data-acc1-action="print"]').click();assert.equal(await page.locator('[data-mt2-dl01-print-frame]').evaluate(frame=>frame.contentWindow.mt2PrintRequested),true);
     assert.ok(await page.locator('[data-mt2-dl01-print-frame]').evaluate(frame=>frame.contentDocument.querySelectorAll('canvas').length)>0);
+    const suggestion=page.locator('#adcMT2DL01Workspace .mt2-dl01-suggestion');
+    await suggestion.waitFor();assert.match(await suggestion.innerText(),/¿Querés que ahora hagamos lo mismo para otra institución\?/);
+    await suggestion.getByRole('button',{name:'Sí'}).click();
+    assert.equal(await page.locator('#adcMT2DL01Workspace [data-dl01-institution]').first().evaluate(el=>document.activeElement===el&&el.classList.contains('mt2-dl01-institution-pulse')),true,'Aceptar enfoca y anima el selector de institución');
+    assert.equal(await page.locator('#adcMT2DL01Region [data-dl01-recent-body] tr').count(),1);
+    assert.match(await page.locator('#adcMT2DL01Region [data-dl01-recent-body]').innerText(),/IES Elegida.*Enfermedad o lesión común · Impreso/s);
+    assert.equal(await page.evaluate(()=>adcUserStorage.syncable('adc_dl01_recent_actions_v1')),false,'El historial reciente no se sincroniza');
     assert.equal(await page.evaluate(()=>adcMotor01Drafts.load('dl01-mt2')),null,'Imprimir retira el trámite guardado');
     const text=await page.evaluate(async()=>{
       const directory=new URL('assets/vendor/pdfjs/',location.href).href;
@@ -212,6 +242,8 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     const downloadEvent=page.waitForEvent('download');
     await page.locator('#adcMT2DL01Workspace [data-dl01-acc1-top] [data-acc1-action="download"]').click();
     assert.equal((await downloadEvent).suggestedFilename(),'DL-01-enfermedad-comun.pdf');
+    await page.locator('#adcMT2DL01Workspace .mt2-dl01-suggestion').getByRole('button',{name:'Ahora no'}).click();
+    assert.equal(await page.locator('#adcMT2DL01Region [data-dl01-recent-body] tr').count(),2);
     assert.equal(await page.evaluate(()=>adcMotor01Drafts.load('dl01-mt2')),null,'Descargar retira el trámite guardado');
     await page.screenshot({path:path.join(output,'dl01-vpi.png'),fullPage:true});
     await page.locator('.adc-mt2-document-back').click();assert.equal(await page.locator('#adcTramites2').isVisible(),true);
@@ -231,6 +263,7 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     assert.match(await page.locator('[data-mt2-dl01-context]').innerText(),/26\/11\/2026.*27\/11\/2026/);
     assert.equal(await page.locator('#adcMT2DL01Workspace [data-mt2-viewer=dl01-mt2].adc-mt2-viewer-active [data-vpi-shell][data-vpi-active="true"]:visible').count(),1);
     await page.setViewportSize({width:390,height:1000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    assert.equal(await page.locator('#adcMT2DL01Region').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),1,'Historial se apila sobre el documento en móvil');
     await page.locator('#adcMT2DL01Workspace [data-dl01-acc1-bottom] [data-acc1-action="clear"]').click();
     const confirm=page.locator('#adcMT2DL01Workspace [data-dl01-acc1-bottom] dialog.acc1-confirm');
     assert.equal(await confirm.isVisible(),true);
