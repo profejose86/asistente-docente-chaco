@@ -16,6 +16,8 @@ Se reutilizan los colores azul marino `#0B192C`, naranja `#D66824` y azul `#144D
 
 La bienvenida usa el nombre actual del perfil mediante `textContent` o «profe» si no hay nombre. El contador se obtiene del catálogo existente; las instituciones se cuentan desde `inst`. No se inventan borradores DJ-01, recordatorios, verificación de identidad ni estado de sincronización. Los enlaces abren las secciones existentes, sin copiar formularios protegidos.
 
+El menú de cuenta se monta en `document.body` para escapar del `overflow:auto` que pueden tener las medidas guardadas de `.adc-start-masthead`. Conserva sus nodos y acciones; se posiciona con `fixed` desde el avatar, se ajusta al viewport y se cierra al seleccionar, hacer clic afuera o presionar Escape. Su apertura no cambia la altura ni el desplazamiento del encabezado. `tests/cuenta-menu.test.cjs` cubre Light/Dark, móvil, teclado, reposición y conservación de las acciones.
+
 La pestaña **Mis trámites 2** es una sección independiente de prueba. Conecta INCAPACIDAD con `adcMotor01Pilot` y su persistencia/guardado comprobado, sin otro visor, iframe de aplicación ni almacenamiento nuevo. No presenta el visor maestro como terminado y todavía no incorpora BD-02. Las salidas continúan pasando por la barrera de guardado del piloto; un fallo conserva el documento activo. El catálogo habitual sigue en Mis trámites.
 
 ## Revisar localmente

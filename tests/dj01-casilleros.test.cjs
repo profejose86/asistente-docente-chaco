@@ -90,7 +90,7 @@ test('DJ01-CAS-01 Prueba A: autoajuste, centrado, Shift+Enter, rayas -------, ag
     await page.goto(url);
     await page.evaluate(seedDJ01TwoRows);
 
-    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     await page.locator('#adcMT2Catalog [data-mt2-form="dj01"]').click();
     await page.waitForSelector('#dj:not(.hide) #djSheet1 .dj01-pdf-paper');
     await page.waitForSelector('#djSheet2 .dj01-pdf-paper');
@@ -510,7 +510,7 @@ test('DJ01-CAS-01 conflictos y errores de intervalos: distintos colores en formu
       djPersist();
     });
 
-    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     await page.locator('#adcMT2Catalog [data-mt2-form="dj01"]').click();
     await page.waitForSelector('#dj:not(.hide) #djSheet1 .dj01-pdf-paper');
 
@@ -575,7 +575,7 @@ test('DJ01-CAS-01 conflictos y errores de intervalos: distintos colores en formu
     assert.equal(profileEndVal, '16:40', 'La corrección impacta en Mi perfil docente');
 
     // 5. Volver a DJ-01 con el segundo acordeón aún cerrado y hacer clic en el color del solapamiento en fila 2 Lunes
-    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     await page.locator('#adcMT2Catalog [data-mt2-form="dj01"]').click();
     await page.waitForSelector('#dj:not(.hide) #djSheet1 .dj01-pdf-paper');
     const r2LunesPillAgain = page.locator('#djSheet1 [data-dj01-box="dj01-p1-r2-lunes"] .dj01-conflict-pill').first();
@@ -619,7 +619,7 @@ test('DJ01-CAS-01 Nueva declaración viva, ACC1, Mi Historial en VPI, Mis Borrad
     await page.goto(url);
     await page.evaluate(seedDJ01TwoRows);
 
-    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     await page.locator('#adcMT2Catalog [data-mt2-form="dj01"]').click();
     await page.waitForSelector('#dj:not(.hide) #djSheet1 .dj01-pdf-paper');
 

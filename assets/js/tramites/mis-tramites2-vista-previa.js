@@ -523,9 +523,10 @@
       }
       card.style.visibility = 'hidden';
       card.hidden = false;
+      card.style.removeProperty('max-height');
 
       const w = card.offsetWidth || 316;
-      const h = card.offsetHeight || 280;
+      let h = card.offsetHeight || 280;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const margin = 12;
@@ -544,11 +545,14 @@
         const spaceAbove = rect.top - minTop - gap;
         if (h <= spaceBelow || spaceBelow >= spaceAbove) {
           side = 'bottom';
-          top = clamp(rect.bottom + gap, minTop, maxTop);
         } else {
           side = 'top';
-          top = clamp(rect.top - gap - h, minTop, maxTop);
         }
+        // Las migas y categorías pueden dejar menos espacio: reducir el popup,
+        // no desplazarlo sobre la fila de tarjetas que lo abrió.
+        card.style.maxHeight = `${Math.max(0, Math.floor(side === 'bottom' ? spaceBelow : spaceAbove))}px`;
+        h = card.offsetHeight;
+        top = clamp(side === 'bottom' ? rect.bottom + gap : rect.top - gap - h, minTop, Math.max(minTop, vh - h - margin));
         left = clamp(rect.left + (rect.width - w) / 2, margin, vw - w - margin);
       } else {
         side = 'right';

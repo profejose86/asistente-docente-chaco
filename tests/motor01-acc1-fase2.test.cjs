@@ -35,7 +35,7 @@ test('MOTOR-01 Fase 2: ACC1 doble barra idéntica, vista preliminar, impresión 
     // Verificar clasificación no sincronizable de clave experimental.
     assert.equal(await page.evaluate(() => adcUserStorage.syncable('adc-motor01-exp-draft-v1:dp01')), false);
 
-    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     await page.locator('#adcMT2Tabcatalog').click();
 
     const topBar = page.locator('[data-acc1-top] .acc1-group');

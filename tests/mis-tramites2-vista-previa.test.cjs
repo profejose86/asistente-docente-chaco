@@ -36,7 +36,7 @@ test('MT2: popover vertical arriba/abajo, retardo interactivo, multipágina con 
     assert.equal(formAssetRequests.some(p => p.includes('DP-01') || p.includes('miniaturas/') || p.endsWith('.pdf')), false);
     formAssetRequests.length = 0;
 
-    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     assert.equal(formAssetRequests.length, 0, 'No debe descargar miniaturas antes de previsualizar');
 
     const root = page.locator('#adcTramites2');
@@ -188,6 +188,7 @@ test('MT2: popover vertical arriba/abajo, retardo interactivo, multipágina con 
     );
     await touchPage.goto(url);
     await touchPage.locator('#adcTabTramites2').tap();
+    await touchPage.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').tap();
     await touchPage.getByRole('tab', { name: 'Formularios para administrativos', exact: true }).tap();
     const dpTouchCard = touchPage.locator('#adcMT2Catalog [data-mt2-form=dp01]');
     await dpTouchCard.tap();

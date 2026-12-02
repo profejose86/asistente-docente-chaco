@@ -8,7 +8,7 @@ test('MT2: catálogo y apertura con visor compartido sin la pantalla Mis trámit
     page.on('pageerror',error=>errors.push(error.message));await page.route(/^https:\/\//,route=>route.abort());
     await page.route('**/assets/datos/ajustes-pagina.json',route=>route.fulfill({json:require('../assets/js/editor/ajustes-proyecto-datos.js').empty()}));
     await page.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1&adc-motor01=incapacidad`);
-    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     const records=await page.evaluate(()=>adcMT2Documents.records().map(({id,status})=>({id,status})));
     assert.equal(records.length,31);assert.equal(new Set(records.map(item=>item.id)).size,31);
     // El arranque histórico aún existe; las aperturas nuevas no consultan su pantalla.

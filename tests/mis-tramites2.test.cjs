@@ -16,7 +16,7 @@ test('MT2-01: búsqueda local editable, catálogo y asistente explícito sin alt
       const html=selector=>{const copy=document.querySelector(selector).cloneNode(true);for(const node of copy.querySelectorAll('[style]'))if(!node.getAttribute('style').trim())node.removeAttribute('style');return copy.innerHTML};
       return {storage:Object.fromEntries(Object.entries(localStorage).filter(([key])=>!['adc-login-theme','adc_theme'].includes(key))),legacy:html('#adcTramitesMenu'),home:html('#adcInicio'),profile:html('#profile'),values:[...document.querySelectorAll('#profile input,#profile select,#adcTramitesMenu input,#adcTramitesMenu select')].map(el=>[el.id,el.value,el.checked])};
     });
-    const before=await snapshot();await page.locator('#adcTabTramites2').click();
+    const before=await snapshot();await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     const root=page.locator('#adcTramites2'),input=root.locator('#adcMT2Search'),dialog=root.locator('.mt2-dialog'),catalog=root.locator('#adcMT2Catalog'),suggestions=root.locator('#adcMT2Suggestions');
     assert.deepEqual(errors,[]);assert.equal(await dialog.isVisible(),false);assert.equal(await catalog.isVisible(),true);assert.ok(await catalog.locator('[data-mt2-form]').count()>0);
     assert.equal(await input.evaluate(el=>el.classList.contains('mt2-search-start')),true);assert.equal(await input.evaluate(el=>getComputedStyle(el).animationName),'adcMT2SearchPulse');
@@ -47,15 +47,15 @@ test('MT2-01: búsqueda local editable, catálogo y asistente explícito sin alt
     await query('zzzzzzsincoincidencias');assert.equal(await priority.locator('[data-mt2-form]').count(),0);
     await query('DJ-02');await input.press('ArrowUp');assert.ok(await input.getAttribute('aria-activedescendant'));await input.press('Enter');assert.equal(await dialog.isVisible(),false);
     await query('');assert.equal(await catalog.isVisible(),true);assert.equal(await suggestions.isVisible(),false);
-    const viewTabs=root.locator('.mt2-view-tabs [role=tab]');assert.equal(await viewTabs.count(),3);assert.deepEqual(await viewTabs.allTextContents(),['Trámite Nuevo','Catálogo de Formularios','Mis Borradores']);
-    await viewTabs.nth(1).click();assert.equal(await root.locator('#adcVpiMaestro').isVisible(),true);assert.equal(await page.evaluate(()=>adcMotor01Maestro.isAllowed()),true);
-    await viewTabs.nth(0).click();
+    assert.equal(await root.locator('.mt2-view-tabs').isVisible(),false);
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=catalog]').click();assert.equal(await root.locator('#adcVpiMaestro').isVisible(),true);assert.equal(await page.evaluate(()=>adcMotor01Maestro.isAllowed()),true);
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     const tabs=root.locator('.mt2-category-tabs [role=tab]');assert.equal(await tabs.count(),2);await tabs.nth(1).click();assert.ok(await catalog.locator('[data-mt2-form=dp01]').count());assert.equal(await catalog.locator('[data-mt2-form=incapacidad]').count(),0);
     await tabs.nth(1).press('ArrowLeft');assert.equal(await tabs.nth(0).getAttribute('aria-selected'),'true');assert.equal(await catalog.locator('[data-mt2-form=incapacidad]').count(),1);
     const first=catalog.locator('.mt2-card').first();const plain=await first.evaluate(el=>getComputedStyle(el).backgroundColor);await first.hover();await page.waitForTimeout(220);assert.notEqual(await first.evaluate(el=>getComputedStyle(el).backgroundColor),plain);assert.equal(await first.evaluate(el=>getComputedStyle(el).borderColor),'rgb(214, 104, 36)');
     await page.mouse.move(0,0);await page.waitForTimeout(220);assert.equal(await first.evaluate(el=>getComputedStyle(el).backgroundColor),plain);await first.focus();assert.equal(await first.evaluate(el=>getComputedStyle(el).outlineStyle),'solid');
     await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await first.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
-    await page.locator('#adcTabInicio').click();await page.locator('#adcTabTramites2').click();assert.equal(await input.evaluate(el=>el.classList.contains('mt2-search-start')),true);assert.equal(await input.evaluate(el=>getComputedStyle(el).animationName),'none');assert.equal(await input.evaluate(el=>getComputedStyle(el).borderColor),'rgb(214, 104, 36)');
+    await page.locator('#adcTabInicio').click();await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();assert.equal(await input.evaluate(el=>el.classList.contains('mt2-search-start')),true);assert.equal(await input.evaluate(el=>getComputedStyle(el).animationName),'none');assert.equal(await input.evaluate(el=>getComputedStyle(el).borderColor),'rgb(214, 104, 36)');
     for(const width of [320,390,768,1440]){
       await page.setViewportSize({width,height:1000});
       for(const theme of ['light','dark']){
@@ -78,18 +78,18 @@ test('MT2-01: búsqueda local editable, catálogo y asistente explícito sin alt
     const touch=await browser.newPage({viewport:{width:390,height:1000},hasTouch:true});
     await touch.route(/^https:\/\//,r=>r.abort());await touch.route('**/assets/datos/ajustes-pagina.json',r=>r.fulfill({json:require('../assets/js/editor/ajustes-proyecto-datos.js').empty()}));
     await touch.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1&adc-motor01=incapacidad`);
-    await touch.locator('#adcTabTramites2').tap();await touch.locator('#adcMT2Search').fill('asuntos particulares');
+    await touch.locator('#adcTabTramites2').tap();await touch.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').tap();await touch.locator('#adcMT2Search').fill('asuntos particulares');
     await touch.locator('#adcMT2Suggestions').getByRole('option').filter({hasText:'Asuntos particulares'}).tap();assert.equal(await touch.locator('#adcTramites2 .mt2-dialog').isVisible(),true);
     await touch.getByRole('button',{name:'Cerrar asistente',exact:true}).tap();assert.equal(await touch.locator('#adcMT2Search').inputValue(),'asuntos particulares');await touch.close();
-    await page.locator('#adcTabTramites2').click();await query('DJ-02');await suggestions.getByRole('option').filter({hasText:'Formulario · DJ-02'}).click();await root.locator('[data-mt2-selected] button').click();assert.equal(await page.locator('#dj02').isVisible(),true);
-    await page.locator('#adcTabTramites2').click();await query('traslado');await suggestions.getByRole('option').filter({hasText:'Motivo'}).filter({hasText:'Traslado transitorio por razones de salud'}).click();await dialog.getByRole('button',{name:'Revisar respuestas',exact:true}).click();await dialog.getByRole('button',{name:/^DJ-02/}).click();await dialog.getByRole('button',{name:'Abrir DJ-02',exact:true}).click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();await query('DJ-02');await suggestions.getByRole('option').filter({hasText:'Formulario · DJ-02'}).click();await root.locator('[data-mt2-selected] button').click();assert.equal(await page.locator('#dj02').isVisible(),true);
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();await query('traslado');await suggestions.getByRole('option').filter({hasText:'Motivo'}).filter({hasText:'Traslado transitorio por razones de salud'}).click();await dialog.getByRole('button',{name:'Revisar respuestas',exact:true}).click();await dialog.getByRole('button',{name:/^DJ-02/}).click();await dialog.getByRole('button',{name:'Abrir DJ-02',exact:true}).click();
     assert.equal(await page.locator('#dj02').isVisible(),true);assert.equal(await page.locator('#adcDJ02FromSelector').isVisible(),true);assert.equal(await page.locator('body').getAttribute('data-adc-mt2-reason'),'Traslado transitorio por razones de salud');
     await page.evaluate(()=>localStorage.setItem('adc-sc01-borrador-v1',JSON.stringify({motivo:'BORRADOR DE PRUEBA MT2',_adcDraft:{savedAt:'2026-03-01T10:00:00.000Z'}})));
-    await page.locator('#adcTabTramites2').click();await root.locator('.mt2-view-tabs [data-mt2-view=drafts]').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=drafts]').click();
     const savedCard=root.locator('[data-mt2-draft-id=sc01]');assert.equal(await savedCard.count(),1);assert.match(await savedCard.innerText(),/SC-01/);assert.match(await savedCard.innerText(),/Fecha pendiente/);
     await savedCard.getByRole('button',{name:'Recuperar y seguir'}).click();await page.waitForSelector('#adcSC01Sheet');
     assert.equal(await page.locator('#adcSC01Sheet [name=motivo]').inputValue(),'BORRADOR DE PRUEBA MT2');
-    await page.locator('#adcTabTramites2').click();await root.locator('.mt2-view-tabs [data-mt2-view=drafts]').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=drafts]').click();
     await root.locator('[data-mt2-draft-id=sc01]').getByRole('button',{name:'Eliminar'}).click();
     await page.locator('.mt2-dl01-discard-dialog').getByRole('button',{name:'Sí, eliminar'}).click();
     assert.equal(await root.locator('[data-mt2-draft-id=sc01]').count(),0);assert.equal(await page.evaluate(()=>localStorage.getItem('adc-sc01-borrador-v1')),null);

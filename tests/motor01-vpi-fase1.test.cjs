@@ -35,7 +35,7 @@ test('MOTOR-01 Fase 1: VPI-01 experimental aislado, bajo demanda, tiradores, ges
     const initialProfileWidth = Math.round((await page.locator('#profile').boundingBox()).width);
 
     // Entrar a Mis trámites y verificar que todavía no se descargó ningún PDF.
-    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     assert.equal(pdfRequests.length, 0, 'No debe descargar PDFs antes de seleccionar uno');
     await page.locator('#adcMT2Tabcatalog').click();
     assert.equal(await page.locator('#adcVpiMaestro').isVisible(), true);
@@ -368,7 +368,7 @@ test('MOTOR-01 Fase 1: VPI-01 experimental aislado, bajo demanda, tiradores, ges
       }, { s: session });
       await supaPage.goto(`http://127.0.0.1:${server.address().port}/adc/index.html`, { waitUntil: 'domcontentloaded' });
       await supaPage.waitForSelector('#adcTabTramites2');
-      await supaPage.locator('#adcTabTramites2').click();
+      await supaPage.locator('#adcTabTramites2').click();await supaPage.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
       await supaPage.waitForTimeout(300);
       const catalogTab=supaPage.locator('#adcMT2Tabcatalog');
       assert.equal(await catalogTab.isVisible(),true,`Acceso al catálogo para ${role}`);

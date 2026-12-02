@@ -78,7 +78,7 @@
     document.addEventListener('click',event=>{
       const target=event.target.closest('[data-adc-start-target]');
       // Los botones históricos mantienen sus handlers originales.
-      if(target&&![ 'tabP','adcTramitesToggle','tabCalendar' ].includes(target.id))window.tab(target.dataset.adcStartTarget);
+      if(target&&![ 'tabP','adcTramitesToggle','tabCalendar' ].includes(target.id)&&!(target.id==='adcTabTramites2'&&target.getAttribute('aria-haspopup')==='menu'))window.tab(target.dataset.adcStartTarget);
       if(event.target.closest('[data-adc-start-pilot]')){
         const status=lab.querySelector('[data-adc-start-status]');
         if(!window.adcMotor01Pilot){status.textContent='Esta prueba se abre desde el servidor local de Inicio. El catálogo habitual sigue disponible.';return;}

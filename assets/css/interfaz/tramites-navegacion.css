@@ -1,0 +1,34 @@
+/* Sólo el desplegable de Mis trámites y su ubicación jerárquica. */
+#adcTabTramites2 .adc-tramites-caret{display:inline-block;margin-left:4px;font-size:12px}
+#adcTabTramites2 .adc-tramites-caret::after{content:'▾'}
+#adcTramitesNavMenu{position:fixed;z-index:2147483290;width:280px;box-sizing:border-box;margin:0;padding:8px;overflow:auto;background:#0b192c;color:#f1f5fb;border:1px solid #496382;border-radius:12px;box-shadow:0 6px 18px #07122024;font:14px system-ui}
+#adcTramitesNavMenu[hidden],.adc-tramites-breadcrumbs[hidden]{display:none!important}
+#adcTramitesNavMenu button{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:12px;border:1px solid transparent;border-radius:8px;background:#142b47;color:#f1f5fb;text-align:left;font:600 14px system-ui;transition:background-color .15s,border-color .15s}
+#adcTramitesNavMenu button+button{margin-top:6px}
+#adcTramitesNavMenu button:hover{background:#244463}
+#adcTramitesNavMenu button[aria-current=page]{border-color:#ed8b44;background:#1e3a58}
+#adcTramitesNavMenu button:focus-visible,.adc-tramites-breadcrumbs button:focus-visible{outline:3px solid #ec9d57;outline-offset:2px}
+#adcTramitesNavMenu svg{width:22px;height:22px;flex:none}
+.adc-tramites-breadcrumbs{margin:0 0 18px;color:#405570;font:13px/1.4 system-ui}
+.adc-tramites-breadcrumbs ol{display:flex;align-items:center;flex-wrap:wrap;gap:6px 0;list-style:none;padding:0;margin:0}
+.adc-tramites-breadcrumbs li{display:flex;align-items:center;min-width:0;max-width:100%}
+.adc-tramites-breadcrumbs button,.adc-tramites-breadcrumbs [aria-current=page]{display:block;max-width:240px;min-width:0;margin:0;padding:8px;border:0;border-radius:6px;background:transparent;color:inherit;text-align:left;font:inherit}
+.adc-tramites-breadcrumbs button:hover{background:#dfe8f3;color:#173e70}
+.adc-tramites-breadcrumbs :is(button,[aria-current])>span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.adc-tramites-breadcrumbs [aria-current=page]{color:#87400d;font-weight:700}
+.adc-tramites-breadcrumbs small{display:block;max-width:240px;font-size:11px;font-weight:400;overflow-wrap:anywhere}
+.adc-tramites-separator{display:flex;align-items:center;color:#71839a;flex:none}
+.adc-tramites-separator svg{width:15px;height:15px}
+html[data-theme=dark] .adc-tramites-breadcrumbs{color:#b9cce3}
+html[data-theme=dark] .adc-tramites-breadcrumbs [aria-current=page]{color:#ffb57e}
+html[data-theme=dark] .adc-tramites-breadcrumbs button:hover{background:#213e60;color:#fff}
+#adcTramites2 .mt2-view-tabs[hidden]{display:none!important}
+#adcTramites2 .mt2-category-browse{margin-top:18px;padding-top:16px;border-top:1px solid var(--mt2-border)}
+#adcTramites2 .mt2-category-browse h3{font-size:16px}
+#adcTramites2 .mt2-category-browse .mt2-category-options{display:flex;gap:8px;flex-wrap:wrap}
+#adcTramites2 .mt2-category-browse button{margin:0;min-height:44px}
+#adcTramites2 .mt2-category-reasons{display:grid;gap:8px;margin-top:12px}
+#adcTramites2 .mt2-category-reasons button{text-align:left}
+@media(max-width:600px){.adc-tramites-breadcrumbs{font-size:12px}.adc-tramites-breadcrumbs :is(button,[aria-current=page]){max-width:160px;padding:6px}.adc-tramites-breadcrumbs small{max-width:160px}}
+@media(prefers-reduced-motion:reduce){#adcTramitesNavMenu button{transition:none}}
+@media print{#adcTramitesNavMenu,.adc-tramites-breadcrumbs{display:none!important}}

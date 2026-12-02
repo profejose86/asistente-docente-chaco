@@ -49,7 +49,7 @@ test('Inicio: fachada aislada, navegación real, temas, perfil y borrador preser
     await page.locator('#adcInicio [data-adc-start-target=tramites2]').last().click();assert.equal(await page.locator('#adcTramites2').isVisible(),true);assert.equal(await page.locator('#adcTramitesMenu').isVisible(),false);assert.equal(await page.locator('#adcInicio').isVisible(),false);
     await page.evaluate(()=>window.tab('tramites'));assert.equal(await page.locator('#adcTramites2').isVisible(),true);assert.equal(await page.locator('#adcTramitesMenu').isVisible(),false);
     await page.locator('#adcTabInicio').click();await page.locator('#adcInicio [data-adc-start-target=calendar]').click();assert.equal(await page.locator('#adcCalendar').isVisible(),true);
-    await page.locator('#adcTabTramites2').click();assert.equal(await page.locator('#adcTramites2').isVisible(),true);assert.equal(await page.locator('#adcTramitesMenu').isVisible(),false);
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();assert.equal(await page.locator('#adcTramites2').isVisible(),true);assert.equal(await page.locator('#adcTramitesMenu').isVisible(),false);
     await page.locator('[data-adc-start-pilot]').click();assert.equal(await page.locator('#adcOfficialForm').getAttribute('data-adc-form-id'),'incapacidad');
     assert.equal(await page.locator('#adcTabTramites2').getAttribute('aria-current'),'page');
     assert.equal(await page.locator('[data-adc-field=apellido]').inputValue(),'Prueba inicio');

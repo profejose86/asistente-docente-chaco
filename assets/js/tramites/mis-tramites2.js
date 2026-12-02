@@ -49,7 +49,7 @@
       const next=event.key==='Home'?0:event.key==='End'?viewDefinitions.length-1:(current+(event.key==='ArrowRight'?1:-1)+viewDefinitions.length)%viewDefinitions.length;
       event.preventDefault();selectView(viewDefinitions[next][0],true);
     });
-    window.adcMT2Tabs=Object.freeze({select:selectView,panel:id=>viewDefinitions.find(([key])=>key===id)?.[2]||null,onChange:fn=>{
+    window.adcMT2Tabs=Object.freeze({select:selectView,category:selectReasonCategory,panel:id=>viewDefinitions.find(([key])=>key===id)?.[2]||null,onChange:fn=>{
       if(typeof fn!=='function')return ()=>{};
       viewChangeListeners.add(fn);
       return ()=>viewChangeListeners.delete(fn);
@@ -59,6 +59,17 @@
     const total=root.querySelector('.mt2-total');total.textContent=`${forms.length} formularios`;
     let results=[],active=-1,category=groups[0],chosenForm=null;
     const preview=window.adcMT2Preview?.create({root,openForm:record=>openForm(record),startAssistant:(record,trigger)=>startAssistant(record,trigger)})||null;
+    const categoryBrowse=el('section',undefined,'mt2-category-browse'),categoryChoices=el('div',undefined,'mt2-category-options'),categoryReasons=el('div',undefined,'mt2-category-reasons');
+    const reasonCategories=[...new Set(reasons.map(record=>record.category))];
+    categoryBrowse.append(el('h3','Explorar motivos por categoría'),categoryChoices,categoryReasons);root.querySelector('.mt2-search').append(categoryBrowse);
+    for(const name of reasonCategories){const option=button(name,'mt2-secondary');option.dataset.mt2ReasonCategory=name;option.setAttribute('aria-pressed','false');option.onclick=()=>selectReasonCategory(name);categoryChoices.append(option);}
+    function selectReasonCategory(name){
+      if(name!==null&&!reasonCategories.includes(name))return false;
+      for(const option of categoryChoices.children)option.setAttribute('aria-pressed',String(option.dataset.mt2ReasonCategory===name));
+      categoryReasons.replaceChildren();
+      for(const record of reasons.filter(record=>record.category===name)){const option=button(record.title,'mt2-secondary');option.dataset.mt2Reason=record.reason;option.onclick=()=>startAssistant(record,option);categoryReasons.append(option);}
+      window.adcTramiteNavigation?.category(name);return true;
+    }
     function confirmDiscard(onConfirm,{titleText='Desestimar este trámite',message='Se eliminarán los datos locales de este trámite. Esta acción no se puede deshacer.',confirmText='Sí, desestimar',cancelText='Conservar trámite'}={}){
       const dialog=el('dialog',undefined,'mt2-dl01-discard-dialog');
       const title=el('h2',titleText);title.id='adcMT2DL01DiscardTitle';
@@ -130,6 +141,7 @@
                 }})
                 :await window.adcMT2Documents.openDraft(item.id);
               if(opened===false)throw new Error('El borrador ya no está disponible.');
+              window.adcTramiteNavigation?.draft(item);
             }catch(error){draftStatus.textContent=`No se pudo recuperar el borrador. ${error.message}`;}
           };
           const remove=button('Eliminar','mt2-secondary');
@@ -170,6 +182,7 @@
       preview?.hide();
       if(record.status==='pending')return;
       if(record.nativeId==='dl01'){
+        window.adcTramiteNavigation?.form(record.nativeId);
         hideSuggestions();
         const label=el('label','Motivo de licencia'),select=el('select');select.id='adcMT2DL01Reason';label.htmlFor=select.id;
         select.append(new Option('Seleccioná el motivo',''),...reasons.map(item=>new Option(item.title,item.reason)));
@@ -317,6 +330,7 @@
       body.querySelector('h3').focus({preventScroll:true});
     }
     function startAssistant(record,trigger){
+      window.adcTramiteNavigation?.reason(record.reason);
       preview?.hide();
       if(record.reason==='Enfermedad o lesión común'){
         startIllness(record,trigger);
@@ -326,6 +340,7 @@
       if(!dialog.open)dialog.showModal();renderAssistant();
     }
     function startIllness(record,trigger,resumeState=null){
+      window.adcTramiteNavigation?.reason(record.reason);
       hideSuggestions();returnFocus=trigger;title.textContent=record.title;progress.textContent='Paso 1 de 3';
       const schools=inst.filter(item=>String(item.name||'').trim());
       const label=el('label','¿En qué institución vas a presentar?'),school=el('select');school.id='adcMT2IllnessSchool';school.required=true;label.htmlFor=school.id;

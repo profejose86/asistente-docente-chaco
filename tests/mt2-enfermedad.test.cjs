@@ -13,7 +13,7 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
       inst=[];
       for(const name of ['IES Primera','IES Elegida','Instituto Superior de Educación Técnica'])addInst({name,office:'1438',level:'Superior',entries:[{type:'asignatura',subject:'Matemática',year:'1',division:'1',revista:'Titular',turno:'Mañana',schedule:[2,2,2,2,2,0,0],djIntervals:[0,1,2,3,4].map(day=>({day,start:'08:00',end:'10:00'}))}]});
     });
-    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     await page.evaluate(()=>{
       for(const name of ['generatePDF','adcDL01Open','choose','adcDocsStart'])window[name]=()=>{throw Error('No debe usar el recorrido anterior: '+name)};
       document.getElementById('license').remove();document.getElementById('adcTramitesMenu').remove();
@@ -130,7 +130,7 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     assert.equal(await processCard.isVisible(),true);
     assert.match(await processCard.innerText(),/Tenés un trámite en proceso.*DL-01.*IES Elegida/s);
     await page.reload();
-    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     assert.equal(await processCard.isVisible(),true,'El trámite en proceso sobrevive a recargar la página');
     await page.evaluate(()=>{
       adcSetSharedField('perfilApellidos','PRUEBA');adcSetSharedField('perfilNombres','ANA');adcSetSharedField('dni','30123456');$('sexo').value='F';
@@ -154,7 +154,7 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     await page.locator('.adc-mt2-document-back').click();
     await processCard.getByRole('button',{name:'Guardar en borradores'}).click();
     assert.equal(await processCard.isVisible(),false);
-    await page.locator('#adcTramites2 .mt2-view-tabs [data-mt2-view=drafts]').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=drafts]').click();
     const savedCard=page.locator('.mt2-dl01-drafts-area');
     assert.equal(await savedCard.isVisible(),true);
     assert.equal(await page.evaluate(()=>adcMotor01Drafts.load('dl01-mt2').state.status),'draft');
@@ -253,7 +253,7 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     assert.equal(await page.locator('#adcMT2DL01Workspace').isVisible(),false);
     assert.equal(await page.locator('#license').count(),0,'No reconstruye la pantalla antigua');
     assert.equal(await page.locator('body').getAttribute('data-adc-mt2-dl01-ready'),null);
-    await page.locator('#adcTramites2 .mt2-view-tabs [data-mt2-view=new]').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     await page.locator('[data-mt2-frequent]').getByRole('button',{name:'Enfermedad o lesión común',exact:true}).click();
     await page.locator('#adcMT2IllnessSchool').selectOption({label:'IES Elegida'});await dialog.getByRole('button',{name:'Continuar',exact:true}).click();
     await page.locator('#adcMT2IllnessFrom').fill('2026-11-26');await page.locator('#adcMT2IllnessUntil').fill('2026-11-27');

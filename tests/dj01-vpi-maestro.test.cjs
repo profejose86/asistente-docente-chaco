@@ -81,7 +81,7 @@ test('DJ01-VPI-MAESTRO: DJ-01 abierto desde catálogo usa VPI Maestro con tirado
     await page.evaluate(seedDJ01Profile);
 
     // Abrir DJ-01 haciendo clic real en la tarjeta del Catálogo de trámites (MT2)
-    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     await page.locator('#adcMT2Catalog [data-mt2-form="dj01"]').click();
 
     await page.waitForSelector('#dj:not(.hide)');
