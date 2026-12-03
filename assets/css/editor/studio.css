@@ -36,14 +36,21 @@
 [data-studio-grip=nw]{left:0;top:0;cursor:nwse-resize}[data-studio-grip=n]{left:50%;top:0;cursor:ns-resize}[data-studio-grip=ne]{left:100%;top:0;cursor:nesw-resize}[data-studio-grip=e]{left:100%;top:50%;cursor:ew-resize}[data-studio-grip=se]{left:100%;top:100%;cursor:nwse-resize}[data-studio-grip=s]{left:50%;top:100%;cursor:ns-resize}[data-studio-grip=sw]{left:0;top:100%;cursor:nesw-resize}[data-studio-grip=w]{left:0;top:50%;cursor:ew-resize}
 body.adc-studio-mounted #adcDevRulers>.adc-dev-rule{display:none!important}
 #adcStudioRulers{position:fixed;inset:0;pointer-events:none;z-index:9010;font:10px system-ui}
-.adc-studio-ruler{position:absolute;background:#eef5ff;border:1px solid #93b0d1;pointer-events:auto;touch-action:none;box-shadow:0 2px 7px #18365e20;overflow:visible}
+.adc-studio-ruler{position:absolute;background:#eef5ff;border:1px solid #93b0d1;color:#163b6c;pointer-events:auto;touch-action:none;box-shadow:0 2px 7px #18365e20;overflow:visible}
 .adc-studio-ticks{position:absolute;inset:0;overflow:hidden;background-repeat:repeat}
-.adc-studio-ruler.x .adc-studio-ticks{background-image:repeating-linear-gradient(90deg,#6488b4 0 1px,transparent 1px var(--studio-step))}
-.adc-studio-ruler.y .adc-studio-ticks{background-image:repeating-linear-gradient(#6488b4 0 1px,transparent 1px var(--studio-step))}
-.adc-studio-ticks span{position:absolute;padding:4px 3px;background:#eef5ffdd}
+.adc-studio-ruler.x .adc-studio-ticks{background-image:repeating-linear-gradient(90deg,#2453a3 0 1px,transparent 1px var(--studio-step)),repeating-linear-gradient(90deg,#8aa6c9 0 1px,transparent 1px var(--studio-half-step));background-size:100% 8px,100% 4px;background-position:0 0,0 0}
+.adc-studio-ruler.y .adc-studio-ticks{background-image:repeating-linear-gradient(#2453a3 0 1px,transparent 1px var(--studio-step)),repeating-linear-gradient(#8aa6c9 0 1px,transparent 1px var(--studio-half-step));background-size:8px 100%,4px 100%;background-position:0 0,0 0}
+.adc-studio-ticks span{position:absolute;padding:0 3px;line-height:1.15;font-weight:600;white-space:nowrap;color:#163b6c;background:transparent;pointer-events:none}
+.adc-studio-ruler.x .adc-studio-ticks .adc-studio-cm-mark{top:8px}
+.adc-studio-ruler.y .adc-studio-ticks .adc-studio-cm-mark{left:7px;padding:1px 2px;font-size:9px;letter-spacing:-.02em}
+.adc-studio-ticks .adc-studio-px-mark{bottom:1px;font-size:8.5px;opacity:.72}
 .adc-studio-ruler button{position:absolute;width:24px;height:24px;min-height:0;padding:0;border:1px solid #93b0d1;background:#dceaff;color:#163b6c;cursor:grab;font:12px system-ui;touch-action:none}
 .adc-studio-ruler.x [data-ruler-move]{left:-25px;top:-1px}.adc-studio-ruler.x [data-ruler-resize]{right:-25px;top:-1px;cursor:ew-resize}
-.adc-studio-ruler.y [data-ruler-move]{left:-1px;top:-25px}.adc-studio-ruler.y [data-ruler-resize]{bottom:-25px;left:-1px;cursor:ns-resize}
+.adc-studio-ruler.y [data-ruler-move]{left:-1px;top:-25px;width:28px}.adc-studio-ruler.y [data-ruler-resize]{bottom:-25px;left:-1px;width:28px;cursor:ns-resize}
+.adc-studio-ruler-measure{position:absolute;z-index:2;padding:3px 7px;border-radius:6px;border:1px solid #93b0d1;background:#ffffffeb;color:#152844;box-shadow:0 2px 8px #18365e24;font:700 11px/1.25 system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.adc-studio-ruler-measure.is-moving{border-color:#d66824;background:#144d9c;color:#fff;box-shadow:0 4px 12px #07122040}
+.adc-studio-guide-preview{position:fixed;z-index:9009;background:#00a4ad;outline:2px solid #00a4ad33;pointer-events:none}
+[data-ruler-guide-measure]{position:fixed;z-index:9012}
 .adc-studio-guide{border:0;z-index:8995;cursor:move;background:#00a4ad;outline:3px solid #00a4ad22;display:none}
 body.adcDesignActive .adc-studio-guide{display:block}
 .adc-studio-preset{position:relative;box-sizing:border-box;padding:14px 18px;margin:12px 0;border:1px solid #b8c8da;border-radius:8px;background:var(--surface,#fff);color:var(--ink,#152844);max-width:100%}

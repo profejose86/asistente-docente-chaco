@@ -29,13 +29,32 @@ test('Studio: pestañas, edición directa, inspector cm, duplicación, historial
  await page.locator('#adcLoginPassword').fill('NO-DEBE-SALIR-EN-PREVIEW');await page.getByLabel('Vista',{exact:true}).selectOption('phone');await page.waitForSelector('.adc-studio-device iframe');
  const frame=page.frameLocator('.adc-studio-device iframe');assert.equal(await frame.locator('#adcDesignPanel').count(),0);assert.equal(await frame.locator('#adcLoginPassword').inputValue(),'');assert.equal(await frame.locator('body').evaluate(()=>innerWidth),390);assert.equal(await frame.locator('canvas').count(),0);assert.match(await frame.locator('img[alt="Vista del documento"]').getAttribute('src'),/^data:image\/png/);await page.getByRole('button',{name:'Cerrar vista',exact:true}).click();
 }));
-test('Studio: reglas movibles/redimensionables, guías guardables y snapping sin grilla con Alt',()=>withPage(async(page,base)=>{
+test('Studio: reglas movibles/redimensionables, marcas cada 1 cm, lectura móvil en cm, guías guardables y snapping sin grilla con Alt',()=>withPage(async(page,base)=>{
  await page.goto(base+'/ADC_Ingreso_Editable.html');await require('./support/ajustes.cjs').clickGear(page);
  const ruler=page.locator('.adc-studio-ruler.x'),initial=await ruler.boundingBox();
- const grip=page.locator('.adc-studio-ruler.x [data-ruler-move]');await grip.hover();await page.mouse.down();await page.mouse.move(initial.x-12+20,initial.y+12+25,{steps:4});await page.mouse.up();let moved=await ruler.boundingBox();assert.ok(moved.x>initial.x+10);assert.ok(moved.y>initial.y+15);
- const resize=page.locator('.adc-studio-ruler.x [data-ruler-resize]');const resizeBox=await resize.boundingBox();await resize.hover();await page.mouse.down();await page.mouse.move(resizeBox.x+resizeBox.width/2+40,resizeBox.y+12,{steps:4});await page.mouse.up();assert.ok((await ruler.boundingBox()).width>moved.width+30);
+ // Marcas estáticas cada 1 cm en ambas reglas
+ assert.deepEqual(await ruler.locator('[data-ruler-cm]').allTextContents().then(items=>items.slice(0,3)),['0 cm','1 cm','2 cm']);
+ assert.deepEqual(await page.locator('.adc-studio-ruler.y [data-ruler-cm]').allTextContents().then(items=>items.slice(0,3)),['0 cm','1 cm','2 cm']);
+ const [cm0,cm1]=await Promise.all([ruler.locator('[data-ruler-cm="0"]').boundingBox(),ruler.locator('[data-ruler-cm="1"]').boundingBox()]);
+ assert.ok(Math.abs((cm1.x-cm0.x)-(96/2.54))<2,'Separación estática de 1 cm entre marcas');
+ const measureX=ruler.locator('[data-ruler-measure="x"]');
+ const initialMeasureText=await measureX.textContent();
+ assert.match(initialMeasureText,/^\d+\.\d{2} cm$/);
+ const grip=page.locator('.adc-studio-ruler.x [data-ruler-move]');await grip.hover();await page.mouse.down();await page.mouse.move(initial.x-12+20,initial.y+12+25,{steps:4});
+ assert.equal(await measureX.evaluate(el=>el.classList.contains('is-moving')),true);
+ assert.match(await measureX.textContent(),/cm · X \d+\.\d{2} cm$/);
+ await page.mouse.up();let moved=await ruler.boundingBox();assert.ok(moved.x>initial.x+10);assert.ok(moved.y>initial.y+15);
+ const resize=page.locator('.adc-studio-ruler.x [data-ruler-resize]');const resizeBox=await resize.boundingBox();const beforeEndBox=await measureX.boundingBox();await resize.hover();await page.mouse.down();await page.mouse.move(resizeBox.x+resizeBox.width/2+40,resizeBox.y+12,{steps:4});
+ const movingEndBox=await measureX.boundingBox();
+ assert.ok(movingEndBox.x>beforeEndBox.x+20,'La lectura en cm se desplaza con el final de la medición');
+ assert.notEqual(await measureX.textContent(),initialMeasureText,'La lectura en cm se actualiza en movimiento');
+ await page.mouse.up();assert.ok((await ruler.boundingBox()).width>moved.width+30);
  const beforeCancel=await ruler.boundingBox();await grip.hover();await page.mouse.down();await page.mouse.move(beforeCancel.x+70,beforeCancel.y+45,{steps:3});await page.keyboard.press('Escape');await page.mouse.up();assert.deepEqual(await ruler.boundingBox(),beforeCancel);
- const vertical=await page.locator('.adc-studio-ruler.y').boundingBox();await page.mouse.move(vertical.x+12,vertical.y+80);await page.mouse.down();await page.mouse.move(800,400,{steps:5});await page.mouse.up();assert.equal(await page.locator('.adc-studio-guide').count(),1);
+ const vertical=await page.locator('.adc-studio-ruler.y').boundingBox();await page.mouse.move(vertical.x+12,vertical.y+80);await page.mouse.down();await page.mouse.move(800,400,{steps:5});
+ assert.equal(await page.locator('.adc-studio-guide-preview').isVisible(),true);
+ assert.match(await page.locator('[data-ruler-guide-measure]').textContent(),/cm \(X \d+\.\d{2} cm\)$/);
+ await page.mouse.up();assert.equal(await page.locator('.adc-studio-guide').count(),1);
+ assert.equal(await page.locator('[data-ruler-guide-measure]').isVisible(),false);
  await page.evaluate(()=>{const b=document.createElement('button');b.id='snapTest';b.textContent='Imán';Object.assign(b.style,{position:'fixed',left:'650px',top:'700px',width:'120px',height:'40px'});document.getElementById('adcLoginCanvas').append(b);});
  await page.mouse.move(680,720);await page.mouse.down();await page.mouse.move(825,720,{steps:4});await page.mouse.up();assert.ok(Math.abs((await page.locator('#snapTest').boundingBox()).x-800)<2);
  await page.keyboard.down('Alt');await page.mouse.move(830,720);await page.mouse.down();await page.mouse.move(833,720,{steps:3});await page.mouse.up();await page.keyboard.up('Alt');assert.ok((await page.locator('#snapTest').boundingBox()).x>801);
