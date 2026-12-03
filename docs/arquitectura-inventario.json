@@ -812,8 +812,8 @@
     },
     {
       "file": "assets/css/interfaz/fondo.css",
-      "bytes": 104346,
-      "lines": 1,
+      "bytes": 891,
+      "lines": 22,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -821,7 +821,7 @@
     },
     {
       "file": "assets/css/interfaz/inicio-clima.css",
-      "bytes": 1980,
+      "bytes": 2002,
       "lines": 23,
       "generated": false,
       "functions": [],
@@ -830,7 +830,7 @@
     },
     {
       "file": "assets/css/interfaz/inicio-dia.css",
-      "bytes": 5092,
+      "bytes": 5137,
       "lines": 48,
       "generated": false,
       "functions": [],
@@ -1325,7 +1325,7 @@
     },
     {
       "file": "assets/js/calendario/solicitudes.js",
-      "bytes": 24056,
+      "bytes": 24059,
       "lines": 378,
       "generated": false,
       "functions": [
@@ -1873,7 +1873,7 @@
     },
     {
       "file": "assets/js/interfaz/inicio-clima.js",
-      "bytes": 12361,
+      "bytes": 12463,
       "lines": 103,
       "generated": false,
       "functions": [
@@ -1886,7 +1886,7 @@
     },
     {
       "file": "assets/js/interfaz/inicio-dia.js",
-      "bytes": 7961,
+      "bytes": 8018,
       "lines": 59,
       "generated": false,
       "functions": [
@@ -1913,7 +1913,7 @@
     },
     {
       "file": "assets/js/interfaz/inicio.js",
-      "bytes": 14051,
+      "bytes": 14053,
       "lines": 122,
       "generated": false,
       "functions": [],
@@ -3434,7 +3434,7 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 45314,
+      "bytes": 45323,
       "lines": 286,
       "generated": false,
       "functions": [],
@@ -3497,8 +3497,8 @@
     },
     {
       "file": "docs/inicio-fachada.md",
-      "bytes": 13003,
-      "lines": 74,
+      "bytes": 14510,
+      "lines": 80,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -3767,7 +3767,7 @@
     },
     {
       "file": "REVIEW_ADC_v60.md",
-      "bytes": 41022,
+      "bytes": 41025,
       "lines": 374,
       "generated": false,
       "functions": [],
@@ -4290,7 +4290,7 @@
     },
     {
       "file": "tests/inicio-clima.test.cjs",
-      "bytes": 5011,
+      "bytes": 5039,
       "lines": 29,
       "generated": false,
       "functions": [],
@@ -4299,7 +4299,7 @@
     },
     {
       "file": "tests/inicio-dia.test.cjs",
-      "bytes": 2663,
+      "bytes": 2678,
       "lines": 17,
       "generated": false,
       "functions": [],
@@ -4955,7 +4955,7 @@
     },
     {
       "file": "tools/inicio-capturas.cjs",
-      "bytes": 1193,
+      "bytes": 1195,
       "lines": 4,
       "generated": false,
       "functions": [],
@@ -5341,6 +5341,18 @@
     },
     {
       "from": "assets/css/acceso/ingreso.css",
+      "to": "assets/img/acceso/fondo-escolar-dark.png",
+      "kind": "css-url",
+      "exists": true
+    },
+    {
+      "from": "assets/css/interfaz/fondo.css",
+      "to": "assets/img/acceso/fondo-escolar-light.png",
+      "kind": "css-url",
+      "exists": true
+    },
+    {
+      "from": "assets/css/interfaz/fondo.css",
       "to": "assets/img/acceso/fondo-escolar-dark.png",
       "kind": "css-url",
       "exists": true

@@ -513,8 +513,8 @@ Hojas de estilo en orden de carga:
 | `assets/formularios/SR-01-pagina-1.png` | `assets/datos/formularios-pdf.js` |
 | `assets/formularios/SR-01.pdf` | `assets/datos/formularios-pdf.js`, `assets/js/motor01/registro-experimental.js` |
 | `assets/formularios/Traslado-Transitorio.pdf` | `assets/datos/formularios-pdf.js`, `assets/js/motor01/registro-experimental.js` |
-| `assets/img/acceso/fondo-escolar-dark.png` | `assets/css/acceso/ingreso.css` |
-| `assets/img/acceso/fondo-escolar-light.png` | `assets/css/acceso/ingreso.css` |
+| `assets/img/acceso/fondo-escolar-dark.png` | `assets/css/acceso/ingreso.css`, `assets/css/interfaz/fondo.css` |
+| `assets/img/acceso/fondo-escolar-light.png` | `assets/css/acceso/ingreso.css`, `assets/css/interfaz/fondo.css` |
 | `assets/img/acceso/image-gen-3.png` | `assets/js/interfaz/inicio.js` |
 | `assets/img/acceso/logo-adc.png` | `ADC_Ingreso_Editable.html`, `assets/js/interfaz/inicio.js` |
 | `assets/js/acceso/autenticacion.js` | `ADC_Ingreso_Editable.html` |
