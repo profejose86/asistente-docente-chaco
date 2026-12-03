@@ -41,7 +41,7 @@ test('MOTOR-01 TIJ-01: tijera inteligente por dos puntos, geometría invariante 
 
     // Abrir Mis trámites -> VPI Maestro -> DP-01 (vertical)
     await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
-    await page.locator('#adcMT2Tabcatalog').click();
+    await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=catalog]').click();
     await page.locator('[data-vpi-doc="dp01"]').click();
     await page.waitForFunction(() => window.adcMotor01Maestro?.getDiagnostics()?.activeId === 'dp01' && window.adcMotor01Maestro.getDiagnostics().renderedCanvases === 1);
 

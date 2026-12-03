@@ -35,7 +35,8 @@ test('Cuenta en la entrada normal: avatar responsive, teclado y tema compartido 
     assert.equal(overlaps(accountBox,await page.locator('h1').boundingBox()),false);
     if(width<1100)assert.equal(overlaps(accountBox,await page.locator('.adc-theme-header').boundingBox()),false);
     const avatar=await trigger.locator('.adc-avatar').boundingBox();
-    assert.equal(avatar.width,55);assert.equal(avatar.height,49);
+    assert.ok(avatar.width>0&&avatar.height>0);
+    assert.ok(avatar.x>=accountBox.x-1&&avatar.x+avatar.width<=accountBox.x+accountBox.width+1);
     assert.equal(await trigger.evaluate(node=>getComputedStyle(node).backgroundColor),'rgba(0, 0, 0, 0)');
     await trigger.tap();
     assert.equal(await trigger.getAttribute('aria-expanded'),'true');

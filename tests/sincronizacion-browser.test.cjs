@@ -34,7 +34,7 @@ test('Sync en Chrome y SDK: consentimiento, dos dispositivos, conflicto, red y c
  }
  async function authorize(page){
   await page.locator('#adcProfileBtn').click();
-  await page.locator('#adcSessionBar').getByRole('button',{name:'Mis datos / sincronización',exact:true}).click();
+  await page.locator('#adcSyncBtn').click();
   if(!await page.locator('#adcSyncConsent').isVisible())await page.locator('#adcSyncPanel summary').click();
   await page.locator('#adcSyncConsent').check();await page.getByRole('button',{name:'Autorizar e importar los datos compatibles',exact:true}).click();
  }
