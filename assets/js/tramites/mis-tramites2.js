@@ -365,22 +365,24 @@
           for(const node of Array.from(form.children))if(node!==feedback)period.append(node);
           form.prepend(period);summary.hidden=true;form.append(summary);presentation.hidden=true;submit.hidden=true;submit.disabled=true;footer.prepend(follow);const presentationOptions=el('div',undefined,'mt2-presentation-options');presentationOptions.append(accept,manualLabel);presentation.append(presentationOptions);editPeriod.hidden=true;const presentationActions=el('div',undefined,'mt2-presentation-actions');presentationActions.append(editPeriod,submit);presentation.append(presentationActions);
           let presentationStep=false,accepted=false;
+          const hasPresentation=()=>Boolean((manualDate.value&&manualDate.checkValidity())||accepted||presentationDate.dataset.date);
           function validatePeriod(){
             until.setCustomValidity(until.value&&until.value<from.value?'Hasta debe ser igual o posterior a Desde.':'');
             return form.reportValidity();
           }
           follow.onclick=()=>{
             if(!validatePeriod())return;
-            presentationStep=true;accepted=false;period.hidden=true;summary.hidden=false;presentation.hidden=false;submit.hidden=false;follow.hidden=true;editPeriod.hidden=false;
+            presentationStep=true;accepted=false;period.hidden=true;summary.hidden=false;presentation.hidden=false;submit.hidden=false;follow.hidden=true;editPeriod.hidden=false;presentation.insertBefore(feedback,presentationActions);feedback.textContent='';
             const count=form.querySelector('#adcMT2IllnessDays').value;
             summary.replaceChildren(el('p',schools.find(item=>String(item.id)===school.value).name,'mt2-muted'),el('strong',count?count+' d\u00eda(s) indicados':'Per\u00edodo indicado'),el('p','Desde '+from.value.split('-').reverse().join('/')+' al '+until.value.split('-').reverse().join('/')));
-            progress.textContent='Paso 3 de 3';accept.disabled=!presentationDate.dataset.date;submit.disabled=!manualDate.value;accept.setAttribute('aria-pressed','false');accept.focus();
+            progress.textContent='Paso 3 de 3';accept.disabled=!presentationDate.dataset.date;submit.disabled=!hasPresentation();accept.setAttribute('aria-pressed','false');(submit.disabled?manualDate:submit).focus();
           };
           accept.onclick=()=>{if(!presentationDate.dataset.date)return;manualDate.value='';accepted=true;submit.disabled=false;accept.setAttribute('aria-pressed','true');form.requestSubmit(submit)};
-          manualDate.oninput=()=>{accepted=false;accept.setAttribute('aria-pressed','false');submit.disabled=!manualDate.value||!manualDate.checkValidity()};
-          editPeriod.onclick=()=>{presentationStep=false;period.hidden=false;summary.hidden=true;presentation.hidden=true;submit.hidden=true;follow.hidden=false;editPeriod.hidden=true;progress.textContent='Paso 2 de 3';form.querySelector('#adcMT2IllnessDays').focus()};
+          const syncManualDate=()=>{accepted=false;accept.setAttribute('aria-pressed','false');submit.disabled=!hasPresentation();};
+          manualDate.oninput=syncManualDate;manualDate.onchange=syncManualDate;
+          editPeriod.onclick=()=>{presentationStep=false;form.append(feedback);feedback.textContent='';period.hidden=false;summary.hidden=true;presentation.hidden=true;submit.hidden=true;follow.hidden=false;editPeriod.hidden=true;progress.textContent='Paso 2 de 3';form.querySelector('#adcMT2IllnessDays').focus()};
           form.onsubmit=async event=>{
-            event.preventDefault();if(!presentationStep){follow.click();return;}if(!form.reportValidity()||(!manualDate.value&&!accepted))return;
+            event.preventDefault();if(!presentationStep){follow.click();return;}if(!form.reportValidity()||!hasPresentation())return;
             if(until.value<from.value){until.setCustomValidity('Hasta debe ser igual o posterior a Desde.');until.reportValidity();return;}
             submit.disabled=true;feedback.textContent='Preparando DL-01 con los datos de tu perfil docente…';
             try{
@@ -393,7 +395,7 @@
               });
               chosenForm=formById('dl01');renderCatalog();
             }catch(error){feedback.textContent=error.message;root.querySelector('[data-adc-start-status]').textContent=error.message;}
-            finally{submit.disabled=false;}
+            finally{submit.disabled=!hasPresentation();}
           };
           if(resumeState?.snapshot){
             const fields=resumeState.snapshot.fields;
@@ -408,7 +410,7 @@
               presentationDate.dataset.date=fields.presentacion;
               const formatted=new Intl.DateTimeFormat('es-AR',{weekday:'long',day:'2-digit',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(fields.presentacion+'T12:00:00Z')).replace(/ de (\d{4})$/,' del $1');
               presentationDate.textContent=formatted[0].toUpperCase()+formatted.slice(1);
-              accept.disabled=false;
+              accept.disabled=false;submit.disabled=!hasPresentation();
             }
             (resumeState.presentationMode==='manual'?manualDate:accept).focus();
           }else (form.querySelector('#adcMT2IllnessDays')||from).focus();

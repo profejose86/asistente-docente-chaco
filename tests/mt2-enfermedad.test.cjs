@@ -33,7 +33,11 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     await page.locator('#adcMT2IllnessFrom').fill('2026-12-01');await page.locator('#adcMT2IllnessUntil').fill('2026-12-04');
     await dialog.getByRole('button',{name:'Seguir',exact:true}).click();
     assert.match(await dialog.innerText(),/Paso 3 de 3/);
-    assert.equal(await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).isDisabled(),true);
+    assert.equal(await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).isDisabled(),false,'Abrir Formulario habilitado cuando ya existe fecha estimada');
+    await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).click();
+    await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
+    assert.equal(await dialog.isVisible(),false,'Abrir Formulario abre el documento con la fecha estimada');
+    await page.locator('#adcMT2DL01Workspace .mt2-dl01-navigation').getByRole('button',{name:'Volver atrás'}).click();
     await dialog.getByRole('button',{name:'Aceptar',exact:true}).click();
     await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
     assert.equal(await dialog.isVisible(),false,'Aceptar abre automáticamente el formulario con la fecha sugerida');

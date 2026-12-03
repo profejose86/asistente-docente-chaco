@@ -53,7 +53,7 @@
     if(!match)throw Error('No hay cargos u horarios compatibles con este período en la institución elegida.');
     return {...structuredClone(snapshot),institution:structuredClone(match.institution),rows:structuredClone(match.rows)};
   }
-  function ensureDL01WorkspaceLayout(workspace){
+  function ensureDL01WorkspaceLayout(workspace,context=null){
     let region=document.getElementById('adcMT2DL01Region');
     const previousLayout=workspace.querySelector('.mt2-dl01-layout');
     let sidebar=region?.querySelector('[data-dl01-recent-panel]')||previousLayout?.querySelector('[data-dl01-recent-panel]');
@@ -76,9 +76,10 @@
       workspace.parentElement.insertBefore(region,workspace);
     }
     if(sidebar.parentElement!==region)region.append(sidebar);
+    const tra01=window.adcTra01Panel?.ensure?.({region,recentPanel:sidebar,context:context||{}})||null;
     if(workspace.parentElement!==region)region.append(workspace);
     region.hidden=false;workspace.hidden=false;
-    return {sidebar,main:workspace};
+    return {sidebar,tra01,main:workspace};
   }
   function dl01FooterPageLayouts(rows){
     const result=new Map();let page=0;
@@ -313,7 +314,11 @@
       workspace.querySelector('[data-mt2-dl01-context]').after(accTop);
       workspace.querySelector('#adcMT2DL01Pages').after(accBottom,accPreview);
     }
-    const {sidebar,main}=ensureDL01WorkspaceLayout(workspace);
+    const {sidebar,main}=ensureDL01WorkspaceLayout(workspace,{
+      title:'Enfermedad o lesión común · DL-01',
+      institutionName:snapshot.institution.name,
+      period:`${fmt(from)} al ${fmt(until)}`
+    });
     const pages=workspace.querySelector('.mt2-dl01-pages');pages.replaceChildren();workspace.hidden=false;
     workspace.querySelector('[data-mt2-dl01-context]').textContent=`${snapshot.institution.name} · Desde ${fmt(from)} · Hasta ${fmt(until)}`;
     let navigation=workspace.querySelector('.mt2-dl01-navigation');
