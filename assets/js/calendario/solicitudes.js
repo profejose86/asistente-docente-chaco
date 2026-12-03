@@ -193,7 +193,7 @@ function render(){
  renderMonthView($('adcCalMonths'),Number(year.value),openMonth,{from:$('desde').value,until:$('hasta').value,selectedDay:day.value,pickEnd,years:Array.from(year.options,option=>Number(option.value))});
  $('adcCalStatus').textContent=calendarStatus(Number(year.value),school());showDay();
 }
-window.adcRequestCalendarView=Object.freeze({render:renderMonthView,status:calendarStatus,firstSchoolObligation,nextPresentation(end,institution,now=new Date()){
+window.adcRequestCalendarView=Object.freeze({render:renderMonthView,status:calendarStatus,firstSchoolObligation,eventsForInstitution(day,institution){return events(day).filter(event=>event.ies?isIES(institution):matches(event,institution)).map(event=>({...event,date:day}));},nextPresentation(end,institution,now=new Date()){
  if(!date(end)||!institution)return null;
  const duty=nextDuty(end,institution.entries||[],institution,now,true);
  return duty?{...duty,covered:adcOLCalendarCoverage(duty.date,institution)}:null;

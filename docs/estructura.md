@@ -279,3 +279,7 @@ La fecha de presentación del popup de enfermedad en Mis Trámites reutiliza `ad
 El popup inicia el foco en Días indicados (opcional), seguido de Desde con Tab. Presenta la fecha automática como `Lunes, 07 de diciembre del 2026` y permite una fecha manual mediante control de fecha con calendario. La fecha manual tiene prioridad al generar DL-01; si queda vacía se usa la sugerencia automática.
 
 Enfermedad común se divide en tres pasos: institución, período con Seguir y presentación con resumen. Aceptar confirma la sugerencia; una fecha manual la reemplaza. Volver al período conserva las entradas y requiere revisar nuevamente la presentación.
+
+## Inicio en prueba — 03/12/2026
+
+La nueva distribución se implementa sobre la fachada existente en `prueba-inicio-docente`, sin publicación. `interfaz/inicio-dia.js` adapta datos existentes; no crea persistencia ni motores de formularios. Diseño, contratos, resultados y pendientes se documentan en [Inicio](inicio-fachada.md#nuevo-inicio--revisión-local-del-03122026). Este documento de estructura sigue siendo la referencia arquitectónica; no se encontró un archivo independiente denominado Documento Maestro y no se inventa una promoción maestra.

@@ -17,6 +17,12 @@
     ".gitignore",
     "ADC_Ingreso_Editable.html",
     "AGENTS.md",
+    "artifacts/inicio/1440-dark.png",
+    "artifacts/inicio/1440-light.png",
+    "artifacts/inicio/390-dark.png",
+    "artifacts/inicio/390-light.png",
+    "artifacts/inicio/768-dark.png",
+    "artifacts/inicio/768-light.png",
     "assets/css/acceso/autenticacion.css",
     "assets/css/acceso/editor.css",
     "assets/css/acceso/efectos.css",
@@ -36,6 +42,8 @@
     "assets/css/interfaz/dialogos.css",
     "assets/css/interfaz/espacio-trabajo.css",
     "assets/css/interfaz/fondo.css",
+    "assets/css/interfaz/inicio-clima.css",
+    "assets/css/interfaz/inicio-dia.css",
     "assets/css/interfaz/inicio.css",
     "assets/css/interfaz/mnc.css",
     "assets/css/interfaz/navegacion.css",
@@ -124,6 +132,7 @@
     "assets/formularios/Traslado-Transitorio.pdf",
     "assets/img/acceso/fondo-escolar-dark.png",
     "assets/img/acceso/fondo-escolar-light.png",
+    "assets/img/acceso/image-gen-3.png",
     "assets/img/acceso/logo-adc.png",
     "assets/js/acceso/autenticacion.js",
     "assets/js/acceso/editor.js",
@@ -163,6 +172,8 @@
     "assets/js/editor/studio.js",
     "assets/js/interfaz/cuenta.js",
     "assets/js/interfaz/espacio-trabajo.js",
+    "assets/js/interfaz/inicio-clima.js",
+    "assets/js/interfaz/inicio-dia.js",
     "assets/js/interfaz/inicio-local.js",
     "assets/js/interfaz/inicio.js",
     "assets/js/interfaz/navegacion.js",
@@ -218,6 +229,7 @@
     "assets/js/tramites/ol01.js",
     "assets/js/tramites/sc01.js",
     "assets/js/tramites/solicitudes.js",
+    "assets/js/tramites/tra01-recorrido.js",
     "assets/vendor/pdf-lib/LICENSE.md",
     "assets/vendor/pdf-lib/pdf-lib.min.js",
     "assets/vendor/pdf-lib/README.md",
@@ -348,6 +360,8 @@
     "tests/geografia.test.cjs",
     "tests/incapacidad-pdf.test.cjs",
     "tests/ingreso.test.cjs",
+    "tests/inicio-clima.test.cjs",
+    "tests/inicio-dia.test.cjs",
     "tests/inicio.test.cjs",
     "tests/interinos-pdf.test.cjs",
     "tests/local-editor-bridge.test.cjs",
@@ -364,6 +378,7 @@
     "tests/motor01-vpi-fase1.test.cjs",
     "tests/mt2-enfermedad.test.cjs",
     "tests/navegacion.test.cjs",
+    "tests/notificaciones-campana.test.cjs",
     "tests/ol01-guia.test.cjs",
     "tests/ol01-interfaz.test.cjs",
     "tests/ol01-perfil.test.cjs",
@@ -389,6 +404,7 @@
     "tests/support/md01-server.cjs",
     "tests/sync-sandbox.test.cjs",
     "tests/sync-staging.test.cjs",
+    "tests/tra01-paso-a-paso.test.cjs",
     "tests/tramites-navegacion.test.cjs",
     "tests/traslado-pdf.test.cjs",
     "tools/ajustes-store.cjs",
@@ -400,6 +416,7 @@
     "tools/env.cjs",
     "tools/extract-nomenclatura.py",
     "tools/importar-ajustes.cjs",
+    "tools/inicio-capturas.cjs",
     "tools/inicio-preview.cjs",
     "tools/local-editor-bridge.cjs",
     "tools/motor01-preview.cjs",
@@ -536,6 +553,7 @@
         "assets/js/perfil/autoguardado.js",
         "assets/js/perfil/presentacion.js",
         "assets/js/interfaz/inicio.js",
+        "assets/js/tramites/tra01-recorrido.js",
         "assets/js/tramites/mis-tramites2-documentos.js",
         "assets/js/tramites/mis-tramites2-vista-previa.js",
         "assets/js/tramites/mis-tramites2.js",
@@ -548,7 +566,9 @@
         "assets/js/tramites/dj01-casilleros.js",
         "assets/datos/calendario-escolar-2026.js",
         "assets/js/calendario/niveles.js",
-        "assets/js/interfaz/tramites-navegacion.js"
+        "assets/js/interfaz/tramites-navegacion.js",
+        "assets/js/interfaz/inicio-dia.js",
+        "assets/js/interfaz/inicio-clima.js"
       ],
       "styles": [
         "assets/css/acceso/autenticacion.css",
@@ -594,7 +614,9 @@
         "assets/css/tramites/mis-tramites2.css",
         "assets/css/motor01/vpi-maestro.css",
         "assets/css/tramites/dj01-casilleros.css",
-        "assets/css/interfaz/tramites-navegacion.css"
+        "assets/css/interfaz/tramites-navegacion.css",
+        "assets/css/interfaz/inicio-dia.css",
+        "assets/css/interfaz/inicio-clima.css"
       ]
     }
   ],
@@ -798,9 +820,27 @@
       "storageKeys": []
     },
     {
+      "file": "assets/css/interfaz/inicio-clima.css",
+      "bytes": 1980,
+      "lines": 23,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "assets/css/interfaz/inicio-dia.css",
+      "bytes": 5092,
+      "lines": 48,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "assets/css/interfaz/inicio.css",
-      "bytes": 10923,
-      "lines": 69,
+      "bytes": 13842,
+      "lines": 87,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1033,8 +1073,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 40757,
-      "lines": 350,
+      "bytes": 49873,
+      "lines": 417,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1060,8 +1100,8 @@
     },
     {
       "file": "assets/datos/ajustes-pagina.json",
-      "bytes": 21393,
-      "lines": 717,
+      "bytes": 26912,
+      "lines": 925,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1285,7 +1325,7 @@
     },
     {
       "file": "assets/js/calendario/solicitudes.js",
-      "bytes": 23892,
+      "bytes": 24056,
       "lines": 378,
       "generated": false,
       "functions": [
@@ -1832,6 +1872,35 @@
       "storageKeys": []
     },
     {
+      "file": "assets/js/interfaz/inicio-clima.js",
+      "bytes": 12361,
+      "lines": 103,
+      "generated": false,
+      "functions": [
+        "render",
+        "load",
+        "recommend"
+      ],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "assets/js/interfaz/inicio-dia.js",
+      "bytes": 7961,
+      "lines": 59,
+      "generated": false,
+      "functions": [
+        "nextClasses",
+        "missing",
+        "openCalendar",
+        "refresh"
+      ],
+      "globals": [
+        "adcInicioDay"
+      ],
+      "storageKeys": []
+    },
+    {
       "file": "assets/js/interfaz/inicio-local.js",
       "bytes": 935,
       "lines": 19,
@@ -1844,8 +1913,8 @@
     },
     {
       "file": "assets/js/interfaz/inicio.js",
-      "bytes": 10543,
-      "lines": 94,
+      "bytes": 14051,
+      "lines": 122,
       "generated": false,
       "functions": [],
       "globals": [
@@ -2961,8 +3030,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 46529,
-      "lines": 611,
+      "bytes": 46811,
+      "lines": 616,
       "generated": false,
       "functions": [
         "getDL01IllnessDraft",
@@ -3041,8 +3110,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2.js",
-      "bytes": 48367,
-      "lines": 500,
+      "bytes": 48775,
+      "lines": 502,
       "generated": false,
       "functions": [
         "selectView",
@@ -3210,6 +3279,25 @@
       ]
     },
     {
+      "file": "assets/js/tramites/tra01-recorrido.js",
+      "bytes": 15820,
+      "lines": 332,
+      "generated": false,
+      "functions": [
+        "genericRefSvg",
+        "initialSampleSteps",
+        "iconForKind",
+        "openSimpleViewer",
+        "openStepTarget",
+        "ensure",
+        "render"
+      ],
+      "globals": [
+        "adcTra01Panel"
+      ],
+      "storageKeys": []
+    },
+    {
       "file": "config/publicacion.json",
       "bytes": 193,
       "lines": 7,
@@ -3346,8 +3434,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 44752,
-      "lines": 282,
+      "bytes": 45314,
+      "lines": 286,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -3409,8 +3497,8 @@
     },
     {
       "file": "docs/inicio-fachada.md",
-      "bytes": 6592,
-      "lines": 44,
+      "bytes": 13003,
+      "lines": 74,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -3652,7 +3740,7 @@
     },
     {
       "file": "index.html",
-      "bytes": 47621,
+      "bytes": 47931,
       "lines": 170,
       "generated": false,
       "functions": [],
@@ -3679,8 +3767,8 @@
     },
     {
       "file": "REVIEW_ADC_v60.md",
-      "bytes": 40351,
-      "lines": 370,
+      "bytes": 41022,
+      "lines": 374,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -3864,8 +3952,8 @@
     },
     {
       "file": "tests/cuenta-online.test.cjs",
-      "bytes": 4203,
-      "lines": 65,
+      "bytes": 4283,
+      "lines": 66,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4201,8 +4289,26 @@
       "storageKeys": []
     },
     {
+      "file": "tests/inicio-clima.test.cjs",
+      "bytes": 5011,
+      "lines": 29,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/inicio-dia.test.cjs",
+      "bytes": 2663,
+      "lines": 17,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "tests/inicio.test.cjs",
-      "bytes": 7988,
+      "bytes": 7945,
       "lines": 69,
       "generated": false,
       "functions": [],
@@ -4326,7 +4432,7 @@
     },
     {
       "file": "tests/motor01-acc1-fase2.test.cjs",
-      "bytes": 9199,
+      "bytes": 9284,
       "lines": 151,
       "generated": false,
       "functions": [],
@@ -4355,7 +4461,7 @@
     },
     {
       "file": "tests/motor01-tij01.test.cjs",
-      "bytes": 14870,
+      "bytes": 14955,
       "lines": 242,
       "generated": false,
       "functions": [
@@ -4368,8 +4474,8 @@
     },
     {
       "file": "tests/motor01-vpi-fase1.test.cjs",
-      "bytes": 25386,
-      "lines": 395,
+      "bytes": 25435,
+      "lines": 393,
       "generated": false,
       "functions": [],
       "globals": [
@@ -4382,8 +4488,8 @@
     },
     {
       "file": "tests/mt2-enfermedad.test.cjs",
-      "bytes": 28737,
-      "lines": 279,
+      "bytes": 29200,
+      "lines": 283,
       "generated": false,
       "functions": [],
       "globals": [
@@ -4400,6 +4506,15 @@
       "functions": [
         "createDomStub"
       ],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/notificaciones-campana.test.cjs",
+      "bytes": 6096,
+      "lines": 119,
+      "generated": false,
+      "functions": [],
       "globals": [],
       "storageKeys": []
     },
@@ -4490,7 +4605,7 @@
     },
     {
       "file": "tests/sincronizacion-browser.test.cjs",
-      "bytes": 11702,
+      "bytes": 11631,
       "lines": 99,
       "generated": false,
       "functions": [
@@ -4595,7 +4710,7 @@
     },
     {
       "file": "tests/supabase-auth.test.cjs",
-      "bytes": 9776,
+      "bytes": 9720,
       "lines": 92,
       "generated": false,
       "functions": [],
@@ -4686,6 +4801,15 @@
       "file": "tests/sync-staging.test.cjs",
       "bytes": 1980,
       "lines": 22,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/tra01-paso-a-paso.test.cjs",
+      "bytes": 10803,
+      "lines": 184,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4826,6 +4950,15 @@
       "functions": [
         "incorporate"
       ],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tools/inicio-capturas.cjs",
+      "bytes": 1193,
+      "lines": 4,
+      "generated": false,
+      "functions": [],
       "globals": [],
       "storageKeys": []
     },
@@ -5462,6 +5595,18 @@
       "from": "assets/js/editor/elementos.js",
       "to": "assets/vendor/pdfjs/pdf.min.mjs",
       "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "assets/js/interfaz/inicio.js",
+      "to": "assets/img/acceso/logo-adc.png",
+      "kind": "web-asset",
+      "exists": true
+    },
+    {
+      "from": "assets/js/interfaz/inicio.js",
+      "to": "assets/img/acceso/image-gen-3.png",
+      "kind": "web-asset",
       "exists": true
     },
     {
@@ -6426,6 +6571,12 @@
     },
     {
       "from": "index.html",
+      "to": "assets/js/tramites/tra01-recorrido.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
+      "from": "index.html",
       "to": "assets/js/tramites/mis-tramites2-documentos.js",
       "kind": "script",
       "exists": true
@@ -6517,6 +6668,30 @@
     {
       "from": "index.html",
       "to": "assets/js/interfaz/tramites-navegacion.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
+      "from": "index.html",
+      "to": "assets/css/interfaz/inicio-dia.css",
+      "kind": "link",
+      "exists": true
+    },
+    {
+      "from": "index.html",
+      "to": "assets/js/interfaz/inicio-dia.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
+      "from": "index.html",
+      "to": "assets/css/interfaz/inicio-clima.css",
+      "kind": "link",
+      "exists": true
+    },
+    {
+      "from": "index.html",
+      "to": "assets/js/interfaz/inicio-clima.js",
       "kind": "script",
       "exists": true
     },
@@ -7049,6 +7224,18 @@
       "exists": true
     },
     {
+      "from": "tests/inicio-clima.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/inicio-dia.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
       "from": "tests/inicio.test.cjs",
       "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
@@ -7313,6 +7500,18 @@
       "exists": true
     },
     {
+      "from": "tests/notificaciones-campana.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/notificaciones-campana.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
       "from": "tests/ol01-guia.test.cjs",
       "to": "tests/support/demo-config.cjs",
       "kind": "literal-module",
@@ -7499,6 +7698,18 @@
       "exists": true
     },
     {
+      "from": "tests/tra01-paso-a-paso.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/tra01-paso-a-paso.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
       "from": "tests/tramites-navegacion.test.cjs",
       "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
@@ -7573,6 +7784,12 @@
     {
       "from": "tools/importar-ajustes.cjs",
       "to": "tools/ajustes-store.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tools/inicio-capturas.cjs",
+      "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
       "exists": true
     },
@@ -13316,9 +13533,9 @@
     ]
   },
   "summary": {
-    "files": 400,
-    "ownTextModules": 306,
-    "ownJavaScript": 193,
+    "files": 417,
+    "ownTextModules": 316,
+    "ownJavaScript": 201,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

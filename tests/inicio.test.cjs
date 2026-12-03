@@ -13,8 +13,8 @@ test('Inicio: fachada aislada, navegación real, temas, perfil y borrador preser
     await page.evaluate(([key,value])=>{localStorage.setItem(key,value);localStorage.setItem('adc-official-form-cf01-draft-v1','conservar')},[key,draft]);
     await page.goto(base+'&adc-inicio=1&adc-motor01=incapacidad');
     assert.equal(await page.locator('#adcInicio').isVisible(),true);assert.equal(await page.locator('#profile').isVisible(),false);
-    assert.match(await page.locator('#adcInicioTitle').innerText(),/Hola, profe/);
-    assert.equal(await page.locator('#adcInicio .adc-start-card').count(),3);
+    assert.match(await page.locator('#adcInicioGreeting').innerText(),/Hola, docente/);
+    assert.equal(await page.locator('#adcInicio .adc-start-card').count(),6);
     assert.equal(await page.locator('#adcTramitesToggle').isVisible(),false);
     assert.equal((await page.locator('#adcTabTramites2').innerText()).trim(),'Mis trámites');
     assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),draft);
@@ -39,13 +39,13 @@ test('Inicio: fachada aislada, navegación real, temas, perfil y borrador preser
           const a=navButtons[i],b=navButtons[j];assert.equal(a.x<b.right&&b.x<a.right&&a.y<b.bottom&&b.y<a.bottom,false,'Pestañas sin superposición');
         }
         const cards=await page.locator('#adcInicio .adc-start-card').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width}}));
-        if(width<761)assert.ok(cards[1].y>cards[0].y);else assert.equal(Math.round(cards[1].y),Math.round(cards[0].y));
+        assert.equal(Math.round(cards[1].y),Math.round(cards[0].y));
         if([390,1440].includes(width))await page.screenshot({path:path.join(output,`inicio-${width}-${theme}.png`),fullPage:true});
       }
     }
     await page.setViewportSize({width:1440,height:1000});
     await page.locator('#adcInicio [data-adc-start-target=profile]').first().click();assert.equal(await page.locator('#profile').isVisible(),true);
-    await page.locator('#perfilNombres').fill('Ana María');await page.locator('#adcTabInicio').click();assert.match(await page.locator('#adcInicioTitle').innerText(),/Hola, Ana/);
+    await page.locator('#perfilNombres').fill('Ana María');await page.locator('#adcTabInicio').click();assert.match(await page.locator('#adcInicioGreeting').innerText(),/Hola, Ana/);
     await page.locator('#adcInicio [data-adc-start-target=tramites2]').last().click();assert.equal(await page.locator('#adcTramites2').isVisible(),true);assert.equal(await page.locator('#adcTramitesMenu').isVisible(),false);assert.equal(await page.locator('#adcInicio').isVisible(),false);
     await page.evaluate(()=>window.tab('tramites'));assert.equal(await page.locator('#adcTramites2').isVisible(),true);assert.equal(await page.locator('#adcTramitesMenu').isVisible(),false);
     await page.locator('#adcTabInicio').click();await page.locator('#adcInicio [data-adc-start-target=calendar]').click();assert.equal(await page.locator('#adcCalendar').isVisible(),true);

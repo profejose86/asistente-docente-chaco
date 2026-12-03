@@ -1,5 +1,17 @@
 # Inicio — fachada en revisión
 
+## Pronóstico meteorológico (03/12/2026)
+
+Integración autorizada de Open-Meteo en `interfaz/inicio-clima.js` y `interfaz/inicio-clima.css`, montada después del registro histórico del editor. Conserva la fachada y las tarjetas actuales; no implementa todavía la distribución completa de la nueva imagen. No modifica formularios, navegación ni clientes Supabase.
+
+Muestra Resistencia inicialmente y permite buscar localidades pobladas de Chaco mediante la API de geocodificación del mismo proveedor. La respuesta real usa «Provincia del Chaco», además se admite «Chaco». Sólo transmite el nombre buscado o coordenadas públicas de la localidad: no envía perfil, cuenta o instituciones ni solicita geolocalización. Localidad y caché permanecen en memoria durante esta página; no se sincronizan ni persisten.
+
+Consulta al abrir Inicio, al volver a la pestaña o recuperar conexión, reutilizando respuestas menores de 30 minutos; revisa cada 30 minutos únicamente con Inicio visible. Solicitudes con cancelación y límite de 12 segundos. Ante fallo conserva los datos de esa localidad y señala su desactualización; sin respuesta previa no muestra valores de ejemplo. Incluye estado actual, sensación, viento, mínimas/máximas, probabilidad de lluvia, seis horas y siete días. Hora de consulta en Argentina. Open-Meteo tiene atribución visible; el enlace al SMN abre las alertas oficiales, cuya ingestión automática queda pendiente. No se transforma probabilidad de lluvia en alerta oficial.
+
+Condiciones consultadas: https://open-meteo.com/en/pricing y https://open-meteo.com/en/docs. El endpoint sin clave es para uso no comercial y tiene límites; antes de un uso comercial se debe contratar la modalidad correspondiente o cambiar de proveedor. No se contrataron servicios ni se publicaron estos cambios.
+
+Verificación: prueba Playwright `tests/inicio-clima.test.cjs` con respuestas controladas para localidad, exclusión de otras provincias/aeropuertos, caché, fallos con/sin datos previos, siete días, seis horas y anchos 320/390/768/1440 en Light/Dark. Se revisaron capturas de celular oscuro y escritorio claro. También aprobaron las regresiones de Inicio y menú de cuenta y `architecture:check`. Consulta real del endpoint de pronóstico: zona horaria Argentina, siete días/168 horas; geocodificación real de Villa Ángela comprobada. Esto no acredita precisión meteorológica local, alertas del SMN integradas ni funcionamiento publicado.
+
 Fecha: 23/11/2026. Rama creada y activada por pedido del propietario: `inicio`, desde HEAD `407052bd6bdc99f2b3e47abba658e3efca09b200`. Se conservaron los cambios locales anteriores; crear la rama no equivale a un commit ni a un respaldo adicional. No se hizo commit, push o publicación.
 
 ## Referencia preservada
@@ -41,3 +53,23 @@ Selector de tema (23/11/2026): la fachada muestra sol, Modo claro, interruptor a
 Actualización del selector de tema (27/11/2026): se restauró el botón compartido Light/Dark de la pantalla de ingreso (`#adcSharedThemeContent` y `selector-tema.css`) quitando la sobreescritura visual de `inicio.js` e `inicio.css`, manteniendo `position:static;margin:0` dentro de `.adc-start-tools`, el soporte por teclado, la clave `adc-login-theme` y el diseño responsivo.
 
 Retiro visual de Mis trámites (1) (27/11/2026): en `body.adc-inicio-shell` se oculta `#adcTramitesToggle` y `#adcTramitesMenu`, se renombra visiblemente «Mis trámites 2» (`#adcTabTramites2`, `#adcTramites2Title` y botón de retorno) a «Mis trámites» y se redirigen los accesos y `tab('tramites')` hacia `tramites2` (grilla móvil de 2×2 para 4 pestañas). `#adcTramitesMenu` permanece en el DOM para compatibilidad del arranque histórico, índices `base-*` de ADC Studio y modo clásico (`adc-inicio=0`).
+
+## Nuevo Inicio — revisión local del 03/12/2026
+
+Rama: `prueba-inicio-docente`. Sin commit, push, publicación ni migraciones. Se conservaron los cambios previos de clima y documentación. Se mantiene Modo Candado: no se habilitan herramientas de edición restringidas ni se modifican formularios protegidos.
+
+Distribución: encabezado completo; grilla 32/40/28; bienvenida sobre izquierda y centro; próxima clase izquierda; accesos centro; clima, recomendación y día no laborable a la derecha; noticias abajo a todo el ancho. Tablet usa dos columnas y celular apila los bloques principales antes de los complementarios. No se usaron las líneas rojas como bordes. Se reutiliza el logo original disponible (difiere del logotipo ilustrativo de las imágenes), tema y menú de trámites actuales.
+
+`inicio-dia.js` adapta `inst`, `entries`, `djIntervals`, `djPeriods`, `adcOLCalendarClosed`, `adcOLCalendarCoverage`, catálogo escolar y navegación existente. Usa hora Argentina, vigencias, clases en curso y solapamientos; limita la búsqueda al calendario disponible 2026. El detalle selecciona la fecha real en Agenda y muestra el contexto institucional. No agrega una agenda nueva. Noticias: conectar la futura fuente a `adcInicioDay.setNews([{title,source,date,description,url}])`; admite HTTPS, elimina URLs duplicadas y tiene desplazamiento manual, controles, teclado y táctil. No hay ingestión ni publicaciones ficticias.
+
+Open-Meteo se reutiliza con caché en memoria de 30 minutos, búsqueda por localidad de la institución, consulta horaria, estados de error y atribución. Documentación comprobada: https://open-meteo.com/en/docs. Recomendación explícita: probabilidad horaria >=50 % durante el intervalo de clase sugiere paraguas; no se denomina alerta oficial. Sin cobertura horaria o con datos vencidos se informa la limitación. No hay credenciales nuevas ni almacenamiento sincronizable nuevo.
+
+Verificación local: `inicio-dia.test.cjs`, `inicio.test.cjs`, `inicio-clima.test.cjs`, `cuenta-menu.test.cjs`, `notificaciones-campana.test.cjs`, `navegacion.test.cjs`, `ol01-guia.test.cjs`, `dl01-interfaz.test.cjs`, `dj01-vpi-maestro.test.cjs`, `dj02-vpi-prueba.test.cjs`. Fixtures locales; no prueba online de cuentas o precisión meteorológica. Sin suite completa ni recompilación Supabase porque no cambió su fuente. Capturas 390/768/1440, Light/Dark, en `artifacts/inicio/`; prueba de desborde adicional a 320. Comparación visual: posiciones y jerarquía coinciden con el boceto; sin ilustración paisajística ni noticias de ejemplo.
+
+Pendientes para aprobación final: fuente editorial de noticias; cobertura de calendarios posteriores a 2026; pruebas físicas de dispositivos y online. La selección manual de localidad se limita a esta visita. Las pruebas históricas se actualizaron sólo por la nueva bienvenida y cantidad/disposición de accesos.
+
+Cierre de integración: se agregó el acceso de lectura `adcRequestCalendarView.eventsForInstitution` al calendario existente para consultar eventos locales por alcance sin duplicar reglas. El próximo evento combina esa consulta con el catálogo escolar y conserva aplicación a confirmar. La guía busca primero controles de horarios disponibles y usa un dato institucional si todavía no existe un intervalo. El saludo consulta metadata de la cuenta con el cliente existente cuando falta nombre en perfil. Ajustes reutiliza su control y conserva su visibilidad bajo Candado. El cambio de cuenta invalida el contexto de clase y el caché meteorológico. Capturas reproducibles con `node tools/inicio-capturas.cjs`.
+
+Saludo (03/12/2026): se incorporó la imagen aportada assets/img/acceso/image-gen-3.png, alineada a la derecha y al pie de la bienvenida, con adaptación móvil y contraste Dark. El saludo personalizado conserva la manito 👋🏽. Prueba de Inicio y architecture:check aprobadas; capturas locales regeneradas.
+
+Publicación autorizada el 03/12/2026: el propietario pidió commit, push y publicación del nuevo Inicio con ilustración y saludo 👋🏽. Se excluyen y conservan los cambios locales independientes de DJ-01. La publicación usa main y el workflow Pages existente, sin cambios remotos en Supabase. Verificación previa: 26 pruebas CI aprobadas, architecture:check y regresiones de Inicio/formularios. El resultado remoto debe comprobarse mediante Actions y build-info.json.
