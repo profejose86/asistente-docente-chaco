@@ -11,7 +11,8 @@
       profile:icon('<circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
       forms:icon('<path d="M14 3H6a2 2 0 0 0-2 2v15a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9zM14 3v6h6M8 13h8M8 17h6"/>'),
       calendar:icon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h1m3 0h1m3 0h1"/>'),
-      lab:icon('<path d="M9 3h6m-5 0v6l-6 10a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2L14 9V3M7 15h10"/>')
+      lab:icon('<path d="M9 3h6m-5 0v6l-6 10a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2L14 9V3M7 15h10"/>'),
+      bell:icon('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')
     };
     const button=(label,view)=>{const el=document.createElement('button');el.type='button';el.textContent=label;el.dataset.adcStartTarget=view;return el};
     const homeTab=button('Inicio','inicio');homeTab.id='adcTabInicio';homeTab.insertAdjacentHTML('afterbegin',icons.home);nav.prepend(homeTab);
@@ -24,6 +25,29 @@
     const tools=document.createElement('div');tools.className='adc-start-tools';
     const themeSwitch=document.getElementById('adcThemeSwitch');
     if(themeSwitch)tools.append(themeSwitch);
+    const notifWrap=document.createElement('div');notifWrap.className='adc-notif-wrap';
+    notifWrap.innerHTML=`<button type="button" id="adcNotifBtn" class="adc-notif-trigger" aria-label="Notificaciones" aria-haspopup="dialog" aria-expanded="false" aria-controls="adcNotifPanel" title="Notificaciones">${icons.bell}<span class="adc-notif-dot" data-adc-notif-dot aria-hidden="true" hidden></span></button><section id="adcNotifPanel" class="adc-notif-panel" role="dialog" aria-labelledby="adcNotifTitle" hidden><div class="adc-notif-panel-head"><h2 id="adcNotifTitle">Notificaciones</h2></div><p class="adc-notif-empty" data-adc-notif-empty>No tenés notificaciones por el momento</p><div class="adc-notif-categories" role="list"><section class="adc-notif-category" role="listitem" data-adc-notif-category="tramites"><h3>Seguimiento de trámites</h3><p>Sin novedades por ahora.</p></section><section class="adc-notif-category" role="listitem" data-adc-notif-category="calendario"><h3>Recordatorios del calendario escolar</h3><p>Sin novedades por ahora.</p></section><section class="adc-notif-category" role="listitem" data-adc-notif-category="personales"><h3>Cumpleaños y fechas personales</h3><p>Sin novedades por ahora.</p></section></div></section>`;
+    const notifBtn=notifWrap.querySelector('#adcNotifBtn'),notifPanel=notifWrap.querySelector('#adcNotifPanel');
+    const positionNotifPanel=()=>{
+      if(notifPanel.hidden)return;
+      if(matchMedia('(max-width:600px)').matches){
+        const rect=notifBtn.getBoundingClientRect();
+        notifPanel.style.top=`${Math.round(rect.bottom+8)}px`;
+      }else{
+        notifPanel.style.top='';
+      }
+    };
+    const setNotifOpen=(open,{returnFocus=false}={})=>{
+      notifPanel.hidden=!open;
+      notifBtn.setAttribute('aria-expanded',String(open));
+      if(open)positionNotifPanel();
+      else{notifPanel.style.top='';if(returnFocus)notifBtn.focus({preventScroll:true})}
+    };
+    notifBtn.addEventListener('click',()=>setNotifOpen(notifPanel.hidden));
+    document.addEventListener('click',event=>{if(!notifPanel.hidden&&!notifWrap.contains(event.target))setNotifOpen(false)});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!notifPanel.hidden){event.preventDefault();setNotifOpen(false,{returnFocus:true})}});
+    window.addEventListener('resize',positionNotifPanel,{passive:true});
+    tools.append(notifWrap);
     masthead.append(brand,nav,tools);header.append(masthead);document.body.insertBefore(header,wrap);
     document.body.classList.add('adc-inicio-shell');
     const moveAccount=()=>{const bar=document.getElementById('adcSessionBar');if(!bar)return false;if(bar.parentElement!==tools)tools.append(bar);return true};

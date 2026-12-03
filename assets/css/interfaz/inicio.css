@@ -21,7 +21,25 @@ html[data-theme=dark] .adc-inicio-shell .adc-main-nav button.adc-start-nav-activ
 .adc-inicio-shell .adc-main-nav svg{width:17px;height:17px}
 .adc-inicio-shell .adc-start-tools{display:flex;align-items:center;gap:14px}
 .adc-inicio-shell .adc-start-tools #adcThemeSwitch{position:static;margin:0}
-@media(max-width:600px){.adc-inicio-shell .adc-start-masthead .adc-start-tools{grid-column:1/-1;grid-row:2;justify-content:space-between}.adc-inicio-shell .adc-start-masthead .adc-main-nav{grid-row:3}}
+.adc-inicio-shell .adc-notif-wrap{position:relative;display:flex;align-items:center;flex:none}
+.adc-inicio-shell #adcNotifBtn.adc-notif-trigger{position:relative;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:1px solid #23416a80;border-radius:10px;background:#071220;color:#d6e4f6;cursor:pointer;transition:background-color .16s,border-color .16s,color .16s}
+html[data-theme=dark] .adc-inicio-shell #adcNotifBtn.adc-notif-trigger{background:#071220!important;border-color:#23416a80!important;color:#d6e4f6!important}
+.adc-inicio-shell #adcNotifBtn.adc-notif-trigger:hover,.adc-inicio-shell #adcNotifBtn.adc-notif-trigger[aria-expanded=true]{background:#1d3451;border-color:#6585af;color:#fff}
+html[data-theme=dark] .adc-inicio-shell #adcNotifBtn.adc-notif-trigger:hover,html[data-theme=dark] .adc-inicio-shell #adcNotifBtn.adc-notif-trigger[aria-expanded=true]{background:#1d3451!important;border-color:#6585af!important;color:#fff!important}
+.adc-inicio-shell #adcNotifBtn svg{width:20px;height:20px;display:block}
+.adc-inicio-shell .adc-notif-dot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#d66824;border:2px solid #071220;pointer-events:none}
+.adc-inicio-shell .adc-notif-dot[hidden]{display:none}
+.adc-inicio-shell .adc-notif-panel{position:absolute;top:calc(100% + 12px);right:0;z-index:1200;width:min(360px,calc(100vw - 24px));max-height:min(74dvh,500px);overflow:auto;box-sizing:border-box;padding:16px;border:1px solid var(--start-border);border-radius:14px;background:var(--start-card);color:var(--start-text);box-shadow:0 16px 34px #07122038;text-align:left}
+.adc-inicio-shell .adc-notif-panel[hidden]{display:none}
+.adc-inicio-shell .adc-notif-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--start-border)}
+.adc-inicio-shell .adc-notif-panel-head h2{margin:0;font-size:16px;font-weight:750;color:var(--start-text)}
+.adc-inicio-shell .adc-notif-empty{margin:12px 0;padding:10px 12px;border-radius:10px;background:#f2f5f9;border:1px solid var(--start-border);color:var(--start-muted);font-size:13px;line-height:1.5}
+html[data-theme=dark] .adc-inicio-shell .adc-notif-empty{background:#0f213a}
+.adc-inicio-shell .adc-notif-categories{display:grid;gap:8px}
+.adc-inicio-shell .adc-notif-category{padding:10px 12px;border:1px solid var(--start-border);border-left:3px solid #d66824;border-radius:10px;background:transparent}
+.adc-inicio-shell .adc-notif-category h3{margin:0 0 3px;font-size:13px;font-weight:700;color:var(--start-text)}
+.adc-inicio-shell .adc-notif-category p{margin:0;font-size:12px;line-height:1.45;color:var(--start-muted)}
+@media(max-width:600px){.adc-inicio-shell .adc-start-masthead .adc-start-tools{grid-column:1/-1;grid-row:2;justify-content:space-between}.adc-inicio-shell .adc-start-masthead .adc-main-nav{grid-row:3}.adc-inicio-shell .adc-notif-panel{position:fixed;left:12px;right:12px;width:auto;max-width:calc(100vw - 24px)}}
 .adc-inicio-shell .adc-start-tools #adcSessionBar.adc-account{position:relative;inset:auto;max-width:none;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
 .adc-inicio-shell .adc-start-tools #adcProfileBtn{min-height:44px;gap:0;padding:0;color:#d5e4f6}
 .adc-inicio-shell .adc-start-tools #adcProfileBtn .adc-avatar{width:34px;height:34px;font-size:20px;border:1px solid #6585af;background:#203e64}
@@ -64,5 +82,5 @@ html[data-theme=dark] .adc-inicio-shell .adc-start-text-button{color:#b3d0ff}
 @media(max-width:760px){body.adc-inicio-shell:is([data-adc-start-view=inicio],[data-adc-start-view=tramites2])>.wrap{padding:24px 16px!important}.adc-inicio-shell .adc-start-cards,.adc-start-lab-grid{grid-template-columns:1fr}.adc-inicio-shell .adc-start-welcome{padding:25px}.adc-inicio-shell .adc-start-card{padding:25px}.adc-start-help{flex-wrap:wrap}.adc-start-help>div{flex:1;min-width:200px}.adc-inicio-shell .adc-start-help .adc-start-text-button{margin-left:50px}.adc-start-card p{margin-bottom:24px}}
 @media(max-width:480px){.adc-inicio-shell .adc-start-brand-copy{display:none}.adc-inicio-shell .adc-start-masthead{padding:12px 16px}.adc-start-brand>strong{font-size:24px}.adc-inicio-shell .adc-main-nav button{font-size:13px;padding:8px 10px}.adc-inicio-shell .adc-start-tools{gap:10px}.adc-inicio-shell .adc-start-welcome{padding:22px}.adc-inicio-shell .adc-start-primary{white-space:normal;width:100%}.adc-inicio-shell .adc-start-help{gap:12px}}
 @media(max-width:760px){.adc-inicio-shell .adc-main-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.adc-inicio-shell .adc-main-nav button{min-width:0;width:100%;white-space:normal;font-size:13px;padding:8px 4px}.adc-inicio-shell .adc-main-nav svg{display:none}}
-@media(prefers-reduced-motion:reduce){.adc-inicio-shell .adc-start-card{transition:none;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.adc-inicio-shell .adc-start-card,.adc-inicio-shell #adcNotifBtn.adc-notif-trigger{transition:none;transform:none!important}}
 @media print{body.adc-inicio-shell>header.adc-start-header,.adc-inicio-shell .adc-start-view{display:none!important}}
