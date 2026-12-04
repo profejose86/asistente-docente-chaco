@@ -126,8 +126,9 @@
   window.addEventListener('adc:studio-change',()=>{updateHistory();updateBadge();});
   const badge=document.createElement('aside');badge.id='adcStudioInspector';badge.dataset.adcStudioUi='';badge.hidden=true;
   const measures=document.createElement('output');badge.append(measures);
+  const measureHelp=document.createElement('span');measureHelp.dataset.studioMeasureHelp='';measureHelp.setAttribute('role','status');badge.append(measureHelp);
   const positionFields={},pendingMeasures=new Set();let measureUnit=units.value;
-  for(const key of ['x','y','width','height']){const label=document.createElement('label');label.textContent=({x:'X',y:'Y',width:'Ancho',height:'Alto'})[key];const input=document.createElement('input');input.type='number';input.step='.01';input.title='Ajusta '+label.textContent.toLowerCase()+' en las unidades elegidas.';input.setAttribute('aria-label','Inspector '+key);label.append(input);badge.append(label);positionFields[key]=input;input.oninput=()=>{pendingMeasures.add(key);input.setCustomValidity('');acceptMeasures.disabled=false;};}
+  for(const key of ['x','y','width','height']){const label=document.createElement('label');label.textContent=({x:'X',y:'Y',width:'Ancho',height:'Alto'})[key];const input=document.createElement('input');input.type='text';input.inputMode='decimal';input.dataset.studioMeasure=key;input.addEventListener('focus',()=>input.select());input.title='Ajusta '+label.textContent.toLowerCase()+' en las unidades elegidas.';input.setAttribute('aria-label','Inspector '+key);label.append(input);badge.append(label);positionFields[key]=input;input.oninput=()=>{pendingMeasures.add(key);input.setCustomValidity('');acceptMeasures.disabled=false;};}
   const acceptMeasures=button('Aceptar','Aplica juntos los cambios de X, Y, Ancho y Alto. Deshacer revierte la operaci\u00f3n.',applyMeasures,badge);acceptMeasures.dataset.studioAcceptMeasures='';acceptMeasures.disabled=true;
   let copiedFormat=null,badgeTarget=null,dismissedTarget=null;
   button('×','Oculta el inspector para seleccionar elementos que estén debajo; reaparece al cambiar la selección.',()=>{dismissedTarget=api.selected();badge.hidden=true;},badge).dataset.studioDismiss='';
@@ -165,6 +166,7 @@
    measures.textContent=(P().anchored(n)?'🔒 Estructura protegida · ':'')+(r.width/conversion).toFixed(2)+' × '+(r.height/conversion).toFixed(2)+' '+unit;
    const values={x:r.left+scrollX,y:r.top+scrollY,width:r.width,height:r.height};for(const [key,input] of Object.entries(positionFields)){if(!pendingMeasures.has(key)&&document.activeElement!==input)input.value=(values[key]/conversion).toFixed(2);input.disabled=P().anchored(n)||P().locked(n);}
    acceptMeasures.disabled=!pendingMeasures.size||P().anchored(n)||locked;
+   measureHelp.textContent=P().anchored(n)?'Esta estructura est\u00e1 protegida; sus medidas no se pueden editar.':locked?'Caja bloqueada. Puls\u00e1 Desbloquear para editar sus medidas.':'Edit\u00e1 los valores y puls\u00e1 Aceptar. Pod\u00e9s usar coma o punto decimal.';
    const anchor=(n.closest('.adc-interactive-card,.adc-design-created')||n).getBoundingClientRect(),area=panel.getBoundingClientRect(),w=badge.offsetWidth,h=badge.offsetHeight;
    const candidates=[[anchor.left,anchor.top-h-8],[anchor.left,anchor.bottom+8],[anchor.right+8,anchor.top],[anchor.left-w-8,anchor.top]].map(([x,y])=>{const left=Math.max(8,Math.min(innerWidth-w-8,x)),top=Math.max(8,Math.min(innerHeight-h-8,y));return {left,top,right:left+w,bottom:top+h};});
    const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
@@ -176,7 +178,7 @@
    const n=api.selected();if(!n?.isConnected||n!==badgeTarget||P().anchored(n)||P().locked(n)||!pendingMeasures.size)return;
    const r=n.getBoundingClientRect(),scale=factor(n),conversion=units.value==='cm'?P().pxPerCm:1,op={kind:'style',target:api.keyFor(n),space:'local'};
    for(const key of pendingMeasures){
-    const input=positionFields[key],value=input.valueAsNumber;
+    const input=positionFields[key],raw=input.value.trim(),value=/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(raw)?Number(raw.replace(',','.')):NaN;
     input.setCustomValidity('');
     if(!Number.isFinite(value)||(['width','height'].includes(key)&&value*conversion/scale[key==='width'?'x':'y']<(n.matches('.adc-studio-guide')?1:24))){input.setCustomValidity('Ingresá un número válido. Ancho y Alto deben respetar el tamaño mínimo de la caja.');input.reportValidity();return;}
     const pixels=value*conversion;

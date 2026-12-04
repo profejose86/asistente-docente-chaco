@@ -28,7 +28,7 @@
 #adcStudioInspector[hidden],#adcStudioHover[hidden]{display:none!important}
 #adcStudioInspector output{flex-basis:100%;font-weight:bold}
 #adcStudioInspector label{font:10px system-ui;display:grid;gap:2px}
-#adcStudioInspector input[type=number]{width:66px;min-height:28px;font:11px system-ui;padding:3px;border:1px solid #b8c8da;border-radius:4px}
+#adcStudioInspector [data-studio-measure]{width:66px;min-height:28px;font:11px system-ui;padding:3px;border:1px solid #b8c8da;border-radius:4px}
 #adcStudioInspector input[type=color]{width:32px;height:30px;padding:1px;border:1px solid #b8c8da}
 #adcStudioInspector button{min-height:28px;padding:3px 7px;font:11px system-ui;color:#18365e;background:#edf3fc;border:1px solid #b8c8da;border-radius:5px;cursor:pointer}
 #adcStudioHover{position:fixed;z-index:9004;border:1px dashed #0082d9;box-sizing:border-box;pointer-events:none}
@@ -100,3 +100,5 @@ body.adcDesignActive [data-adc-studio-locked]{outline:1px dashed #d9822b!importa
 .adc-tijera-guide{position:fixed;inset:0;width:100vw;height:100vh;z-index:2147482990;pointer-events:none}
 body.adcTijeraActive{cursor:crosshair}
 @media print{.adc-tijera-guide{display:none!important}}
+
+#adcStudioInspector [data-studio-measure-help]{flex-basis:100%;font-size:11px}

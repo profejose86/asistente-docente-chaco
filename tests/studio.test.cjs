@@ -100,12 +100,12 @@ for(const screen of ['ADC_Ingreso_Editable.html','index.html?adc-preview=1'])tes
  await page.evaluate(()=>{const box=document.createElement('div');box.id='measureTest';box.className='adc-design-created adc-design-section';box.textContent='Medidas';Object.assign(box.style,{position:'fixed',left:'850px',top:'650px',width:'240px',height:'180px',background:'#fff'});(document.getElementById('adcLoginCanvas')||document.getElementById('profile')).append(box);});
  await page.getByLabel('Unidades',{exact:true}).selectOption('px');const node=page.locator('#measureTest');await node.click();const before=await node.boundingBox();
  const fields=k=>page.getByLabel('Inspector '+k,{exact:true}),accept=page.locator('[data-studio-accept-measures]');
- for(const [key,value] of Object.entries({x:800,y:600,width:280,height:200}))await fields(key).fill(String(value));
+ for(const [key,value] of Object.entries({x:800,y:600,width:280,height:200})){await fields(key).click();await page.keyboard.type(String(value));assert.equal(await fields(key).inputValue(),String(value));}
  await fields('x').blur();await page.evaluate(()=>window.dispatchEvent(new Event('resize')));assert.deepEqual(await node.boundingBox(),before);assert.equal(await fields('x').inputValue(),'800');
  await accept.click();let r=await node.boundingBox();for(const [key,value] of Object.entries({x:800,y:600,width:280,height:200}))assert.ok(Math.abs(r[key]-value)<1,key);
  await page.locator('[data-act=undo]').click();assert.deepEqual(await node.boundingBox(),before);await page.locator('[data-act=redo]').click();assert.ok(Math.abs((await node.boundingBox()).width-280)<1);await node.click();
  await fields('width').fill('');await fields('x').fill('700');const valid=await node.boundingBox();await accept.click();assert.deepEqual(await node.boundingBox(),valid);
  await fields('width').fill('-10');await accept.click();assert.deepEqual(await node.boundingBox(),valid);
- await page.getByLabel('Unidades',{exact:true}).selectOption('cm');await fields('width').fill('7.62');await accept.click();assert.ok(Math.abs((await node.boundingBox()).width-288)<1);
- await page.locator('[data-studio-lock]').click();assert.equal(await accept.isDisabled(),true);assert.equal(await fields('width').isDisabled(),true);
+ await page.getByLabel('Unidades',{exact:true}).click();await page.getByLabel('Unidades',{exact:true}).selectOption('cm');await fields('width').click();await page.keyboard.type('7,62');assert.equal(await fields('width').inputValue(),'7,62');await accept.click();assert.ok(Math.abs((await node.boundingBox()).width-288)<1);
+ await page.locator('[data-studio-lock]').click();assert.equal(await accept.isDisabled(),true);assert.equal(await fields('width').isDisabled(),true);assert.match(await page.locator('[data-studio-measure-help]').innerText(),/Desbloquear/);await page.locator('[data-studio-lock]').click();assert.equal(await fields('width').isEnabled(),true);await fields('width').click();await page.keyboard.type('8.00');await accept.click();assert.ok(Math.abs((await node.boundingBox()).width-8*96/2.54)<1);
 }));
