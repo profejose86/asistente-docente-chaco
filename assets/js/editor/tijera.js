@@ -9,7 +9,6 @@
     usedIds.add(nextId);
     return nextId;
   }
-
   function computeCutPlan({ pageNumber = 1, pageWidth, pageHeight, pointA, pointB, boxes, minBoxPx = MIN_BOX_PX, maxAngleDeg = MAX_AXIS_ANGLE_DEG }) {
     if (!Number.isFinite(pageWidth) || !Number.isFinite(pageHeight) || pageWidth <= 0 || pageHeight <= 0 || !pointA || !pointB) {
       return { valid: false, axis: 'invalid', reason: 'invalid-geometry', affectedIds: [], invalidIds: [], message: 'Geometría de página o puntos inválida.' };
@@ -163,40 +162,79 @@
   }
 
 
- let api=null,active=false,pointA=null,guide=null;
+ let api=null,active=false,gesture=null,guide=null,line=null;
  const isAvailable=()=>Boolean(api&&!api.panel.hidden&&!document.getElementById('adcDesignGear')?.hasAttribute('data-adc-locked'));
  const inViewer=target=>target instanceof Element&&Boolean(target.closest('#adcVpiMaestro'));
  const candidate=target=>{
-  if(!(target instanceof Element)||window.adcStudioPolicy.isUi(target)||target.closest('#adcVpiMaestro'))return null;
+  if(!(target instanceof Element)||window.adcStudioPolicy.isUi(target)||inViewer(target))return null;
   const node=target.closest('.adc-design-created.adc-design-section');
-  if(!node||node.matches('input,textarea,select,button,a,form')||node.querySelector('input,textarea,select,button,a,form')||window.adcStudioPolicy.anchored(node)||window.adcStudioPolicy.locked(node))return null;
+  if(!node||node.matches('input,textarea,select,button,a,form')||node.querySelector('input,textarea,select,button,a,form,img,canvas,svg,iframe,video,audio')||window.adcStudioPolicy.anchored(node)||window.adcStudioPolicy.locked(node))return null;
   return node;
  };
- function cancelPending(){const had=!!pointA;pointA=null;guide?.remove();guide=null;return had;}
- function setActive(flag){active=Boolean(flag&&isAvailable());if(!active)cancelPending();document.body.classList.toggle('adcTijeraActive',active);return active;}
- function planFor(node,event){
-  const r=node.getBoundingClientRect();return computeCutPlan({pageWidth:r.width,pageHeight:r.height,pageNumber:1,pointA:{x:(pointA.x-r.left)/r.width*100,y:(pointA.y-r.top)/r.height*100},pointB:{x:(event.clientX-r.left)/r.width*100,y:(event.clientY-r.top)/r.height*100},boxes:[{id:'selected',page:1,x:0,y:0,w:100,h:100,label:'Caja'}]});
+ function cancelPending(){
+  const previous=gesture;gesture=null;guide?.remove();guide=null;line=null;
+  try{if(previous?.node.hasPointerCapture(previous.id))previous.node.releasePointerCapture(previous.id);}catch{}
+  return Boolean(previous);
+ }
+ function setActive(flag){cancelPending();active=Boolean(flag&&isAvailable());document.body.classList.toggle('adcTijeraActive',active);return active;}
+ function contentSide(node,axis,ratio){
+  const r=node.getBoundingClientRect(),cut=(axis==='horizontal'?r.top:r.left)+ratio*(axis==='horizontal'?r.height:r.width),sides=new Set();
+  const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);let text;
+  while((text=walker.nextNode())){
+   if(!text.textContent.trim())continue;
+   const range=document.createRange();range.selectNodeContents(text);
+   const rects=[...range.getClientRects()].filter(b=>b.width>0&&b.height>0);
+   if(!rects.length)return null;
+   for(const b of rects){
+    const min=axis==='horizontal'?b.top:b.left,max=axis==='horizontal'?b.bottom:b.right;
+    if(b.left<r.left-1||b.top<r.top-1||b.right>r.right+1||b.bottom>r.bottom+1)return null;
+    if(max<=cut-1)sides.add('leading');else if(min>=cut+1)sides.add('trailing');else return null;
+   }
+  }
+  return sides.size>1?null:sides.values().next().value||'leading';
+ }
+ function planFor(g,event){
+  const r=g.rect;return computeCutPlan({pageWidth:g.width,pageHeight:g.height,pageNumber:1,pointA:{x:(g.x-r.left)/r.width*100,y:(g.y-r.top)/r.height*100},pointB:{x:(event.clientX-r.left)/r.width*100,y:(event.clientY-r.top)/r.height*100},boxes:[{id:'selected',page:1,x:0,y:0,w:100,h:100,label:'Caja'}]});
  }
  function draw(event){
-  guide?.remove();guide=document.createElementNS('http://www.w3.org/2000/svg','svg');guide.dataset.adcStudioUi='';guide.classList.add('adc-tijera-guide');
-  const line=document.createElementNS(guide.namespaceURI,'line');for(const [k,v] of Object.entries({x1:pointA.x,y1:pointA.y,x2:event.clientX,y2:event.clientY,stroke:planFor(pointA.node,event).valid?'#28c44c':'#dc5939','stroke-width':2}))line.setAttribute(k,v);guide.append(line);document.body.append(guide);
+  if(!guide){guide=document.createElementNS('http://www.w3.org/2000/svg','svg');guide.dataset.adcStudioUi='';guide.classList.add('adc-tijera-guide');line=document.createElementNS(guide.namespaceURI,'line');line.setAttribute('stroke','#f58220');line.setAttribute('stroke-width','2.5');guide.append(line);document.body.append(guide);}
+  for(const [k,v] of Object.entries({x1:gesture.x,y1:gesture.y,x2:event.clientX,y2:event.clientY}))line.setAttribute(k,v);
  }
  function attach(editorApi){api=editorApi;}
  window.addEventListener('pointerdown',event=>{
   if(!active)return;if(!isAvailable()){setActive(false);return;}
-  if(event.button!==0||window.adcStudioPolicy.isUi(event.target))return;
-  if(inViewer(event.target)){cancelPending();return;}
-  event.preventDefault();event.stopImmediatePropagation();
-  const node=candidate(event.target);
-  if(!node){cancelPending();api.say('TIJ-01 corta cajas creadas en Ajustes, sin controles ni campos oficiales. Elegí una caja editable.');return;}
-  if(!pointA){pointA={node,x:event.clientX,y:event.clientY};api.say('Punto A fijado. Mové el cursor y hacé clic en B en la misma caja. Esc cancela.');return;}
-  if(pointA.node!==node){cancelPending();api.say('Los puntos A y B deben pertenecer a la misma caja.');return;}
-  const plan=planFor(node,event);cancelPending();if(!plan.valid){api.say(plan.message);return;}
-  if(api.commit({kind:'splitBox',target:api.keyFor(node),id:window.adcStudioPolicy.uid(),axis:plan.axis,ratio:plan.cutPct/100})){api.say('Corte aplicado. El contenido se conserva en la primera parte; la segunda queda vacía. Podés deshacerlo con el historial de Studio.');}
+  if(event.button!==0||!event.isPrimary||window.adcStudioPolicy.isUi(event.target)||inViewer(event.target))return;
+  event.preventDefault();event.stopImmediatePropagation();cancelPending();
+  const node=candidate(event.target)||candidate(api.selected?.());
+  if(!node){api.say('Elegí una caja creada en Ajustes, sin controles ni campos oficiales. TIJ-01 no recorta el PDF.');return;}
+  const rect=node.getBoundingClientRect();
+  if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom){api.say('Iniciá el arrastre dentro de la caja.');return;}
+  if(!rect.width||!rect.height||!node.offsetWidth||!node.offsetHeight){api.say('La caja no tiene geometría editable disponible.');return;}
+  gesture={node,rect,width:node.offsetWidth,height:node.offsetHeight,x:event.clientX,y:event.clientY,id:event.pointerId,html:node.innerHTML};
+  try{node.setPointerCapture(event.pointerId);}catch{cancelPending();api.say('No se pudo capturar el puntero. Volvé a iniciar el arrastre.');return;}
+  draw(event);api.say('Mantené el clic izquierdo y arrastrá. Soltá para dividir; Esc cancela.');
  },true);
- window.addEventListener('pointermove',event=>{if(!active||!pointA||!isAvailable())return;if(inViewer(event.target)){cancelPending();return;}draw(event);},true);
+ window.addEventListener('pointermove',event=>{
+  if(!gesture||event.pointerId!==gesture.id)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  if(!isAvailable()||!(event.buttons&1)){cancelPending();return;}draw(event);
+ },true);
+ window.addEventListener('pointerup',event=>{
+  if(!gesture||event.pointerId!==gesture.id)return;
+  event.preventDefault();event.stopImmediatePropagation();const g=gesture,r=g.node.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom){cancelPending();api.say('Soltaste fuera de la caja. Corte cancelado.');return;}
+  if(event.button!==0||!isAvailable()||!g.node.isConnected||!candidate(g.node)||g.html!==g.node.innerHTML||['left','top','width','height'].some(k=>Math.abs(r[k]-g.rect[k])>.5)){cancelPending();api.say('La caja cambió durante el gesto. Corte cancelado; revisala e intentá de nuevo.');return;}
+  if(Math.hypot(event.clientX-g.x,event.clientY-g.y)<5){cancelPending();api.say('Arrastrá una línea más larga. No se modificó la caja.');return;}
+  const plan=planFor(g,event),side=plan.valid?contentSide(g.node,plan.axis,plan.cutPct/100):null;cancelPending();
+  if(!plan.valid){api.say(plan.message);return;}
+  if(!side){api.say('El corte atraviesa texto o separa contenido en ambas partes. Revisión manual necesaria; no se modificó la caja.');return;}
+  if(api.commit({kind:'splitBox',target:api.keyFor(g.node),id:window.adcStudioPolicy.uid(),axis:plan.axis,ratio:plan.cutPct/100,layout:'independent',contentSide:side})){api.say('Caja dividida. Seleccioná la parte sobrante y usá Eliminar. La tijera sigue activa.');}
+ },true);
+ for(const name of ['pointercancel','lostpointercapture'])window.addEventListener(name,event=>{if(gesture?.id===event.pointerId){cancelPending();api.say('Se interrumpió el puntero. Corte cancelado.');}},true);
  window.addEventListener('click',event=>{if(active&&isAvailable()&&!window.adcStudioPolicy.isUi(event.target)&&!inViewer(event.target)){event.preventDefault();event.stopImmediatePropagation();}},true);
- window.addEventListener('keydown',event=>{if(active&&event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();if(cancelPending())api.say('Corte pendiente cancelado. Esc otra vez para salir.');else api.setTool('');}},true);
+ window.addEventListener('keydown',event=>{if(active&&event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();if(cancelPending())api.say('Corte cancelado. Podés iniciar otro arrastre.');else api.setTool('');}},true);
+ window.addEventListener('blur',cancelPending);
  window.addEventListener('adc:account-locked',()=>setActive(false));
  window.adcEditorTijera=Object.freeze({attach,computeCutPlan,MIN_BOX_PX,MAX_AXIS_ANGLE_DEG,isAvailable,isActive:()=>active,setActive,cancelPending});
+
 })();

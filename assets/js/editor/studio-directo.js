@@ -14,7 +14,10 @@
    hover=node;
    if(!enabled()||!node?.isConnected||(policy.anchored(node)||policy.locked(node))||!node.getClientRects().length){frame.hidden=true;return;}
    const r=node.getBoundingClientRect();frame.hidden=false;Object.assign(frame.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-   if(!frame.children.length)for(const side of ['nw','n','ne','e','se','s','sw','w']){const grip=document.createElement('button');grip.type='button';grip.dataset.studioGrip=side;grip.title='Arrastrá para redimensionar desde '+side;grip.setAttribute('aria-label','Redimensionar '+side);frame.append(grip);}
+   if(!frame.children.length){
+    for(const side of ['n','e','s','w']){const edge=document.createElement('span');edge.dataset.studioEdge=side;edge.setAttribute('aria-hidden','true');edge.title='Arrastrá el borde para cambiar el tamaño';frame.append(edge);}
+    for(const side of ['nw','n','ne','e','se','s','sw','w']){const grip=document.createElement('button');grip.type='button';grip.dataset.studioGrip=side;grip.title='Arrastrá para redimensionar desde '+side;grip.setAttribute('aria-label','Redimensionar '+side);frame.append(grip);}
+   }
   }
   function begin(event,node,side){
    if(!enabled()||event.button!==0||!node?.isConnected||(policy.anchored(node)||policy.locked(node)))return;
@@ -51,8 +54,8 @@
    cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>paint(candidate(event.target)));
   },true);
   window.addEventListener('pointerdown',event=>{
-   const grip=event.target.closest?.('[data-studio-grip]');
-   if(grip){begin(event,hover,grip.dataset.studioGrip);return;}
+   const grip=event.target.closest?.('[data-studio-grip],[data-studio-edge]');
+   if(grip){begin(event,hover,grip.dataset.studioGrip||grip.dataset.studioEdge);return;}
    if(!enabled()||policy.isUi(event.target))return;
    if(policy.locked(event.target)){event.preventDefault();event.stopImmediatePropagation();api.select(event.target.closest('[data-adc-studio-locked]')||event.target);return;}
    const node=candidate(event.target);if(!node||(policy.anchored(node)||policy.locked(node)))return;

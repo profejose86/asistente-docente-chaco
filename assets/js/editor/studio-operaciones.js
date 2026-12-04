@@ -27,7 +27,19 @@
    node.before(wrapper);wrapper.append(node,second);register(wrapper,op.id);register(second,op.id+'-part');
    for(const [part,ratio] of [[node,op.ratio],[second,1-op.ratio]])Object.assign(part.style,{position:'relative',inset:'auto',translate:'none',transform:'none',width:'auto',height:'auto',maxWidth:'none',margin:'0',minWidth:'0',minHeight:'0',boxSizing:'border-box',flex:ratio+' 1 0',overflow:'auto'});
    delete node.dataset.adcDesignX;delete node.dataset.adcDesignY;
-   return ()=>{wrapper.before(node);wrapper.remove();if(before===null)node.removeAttribute('style');else node.setAttribute('style',before);if(oldX===undefined)delete node.dataset.adcDesignX;else node.dataset.adcDesignX=oldX;if(oldY===undefined)delete node.dataset.adcDesignY;else node.dataset.adcDesignY=oldY;};
+   const restore=()=>{wrapper.before(node);wrapper.remove();if(before===null)node.removeAttribute('style');else node.setAttribute('style',before);if(oldX===undefined)delete node.dataset.adcDesignX;else node.dataset.adcDesignX=oldX;if(oldY===undefined)delete node.dataset.adcDesignY;else node.dataset.adcDesignY=oldY;};
+   if(op.layout==='independent'){
+    wrapper.className='adc-studio-split';
+    Object.assign(wrapper.style,{display:'block',background:'transparent',border:'0',boxShadow:'none',overflow:'visible',outline:'none'});
+    if(wrapper.style.position==='static')wrapper.style.position='relative';
+    const trailing=op.contentSide==='trailing';
+    for(const [part,start,size] of [[node,trailing?op.ratio:0,trailing?1-op.ratio:op.ratio],[second,trailing?0:op.ratio,trailing?op.ratio:1-op.ratio]]){
+     Object.assign(part.style,{position:'absolute',inset:'auto',left:(op.axis==='vertical'?start*100:0)+'%',top:(op.axis==='horizontal'?start*100:0)+'%',width:(op.axis==='vertical'?size*100:100)+'%',height:(op.axis==='horizontal'?size*100:100)+'%',flex:'none'});
+     part.style.setProperty('position','absolute','important');
+    }
+
+   }
+   return restore;
   }
   if(['relativeBox','replacePdfBackground','backgroundOffset'].includes(op.kind))return window.adcDocumentBackground.apply(op,node);
   if(op.kind==='labelText'){

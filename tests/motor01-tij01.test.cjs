@@ -22,9 +22,19 @@ for(const screen of ['index.html?adc-preview=1','ADC_Ingreso_Editable.html'])tes
   await clickTool(page,'[data-act=box]');await page.mouse.move(700,450);await page.mouse.down();await page.mouse.move(960,610,{steps:6});await page.mouse.up();
   const original=page.locator('.adc-design-created.adc-design-section').last();await original.waitFor();const text=await original.innerText();
   await clickTool(page,'[data-act=split]');assert.equal(await page.evaluate(()=>adcEditorTijera.isActive()),true);
-  const r=await original.boundingBox();await page.mouse.click(r.x+12,r.y+r.height/2);assert.equal(await page.locator('.adc-studio-split').count(),0);await page.mouse.move(r.x+r.width-12,r.y+r.height/2);await page.mouse.click(r.x+r.width-12,r.y+r.height/2);
+  const r=await original.boundingBox();
+  const drag=async(y,endX=r.x+r.width-12)=>{await page.mouse.move(r.x+12,y);await page.mouse.down();await page.mouse.move(endX,y,{steps:6});};
+  await drag(r.y+r.height/2);await page.keyboard.press('Escape');await page.mouse.up();assert.equal(await page.locator('.adc-studio-split').count(),0);assert.equal(await page.locator('.adc-tijera-guide').count(),0);
+  await drag(r.y+r.height/2,r.x+r.width+30);await page.mouse.up();assert.equal(await page.locator('.adc-studio-split').count(),0);
+  await drag(r.y+r.height/2);await original.evaluate(n=>n.releasePointerCapture(1));await page.mouse.up();assert.equal(await page.locator('.adc-studio-split').count(),0);
+  const textRect=await original.evaluate(n=>{const range=document.createRange();range.selectNodeContents(n);const b=range.getBoundingClientRect();return {y:b.y,height:b.height};});
+  await drag(textRect.y+textRect.height/2);await page.mouse.up();assert.equal(await page.locator('.adc-studio-split').count(),0);
+  await page.mouse.move(r.x+12,r.y+r.height/2);await page.mouse.down();await page.mouse.move(r.x+r.width-12,r.y+r.height/2,{steps:8});assert.equal(await page.locator('.adc-studio-split').count(),0);assert.equal(await page.locator('.adc-tijera-guide line').getAttribute('stroke'),'#f58220');await page.mouse.up();
   assert.equal(await page.locator('.adc-studio-split').count(),1,await panel.locator('[data-status]').innerText());assert.equal(await page.locator('.adc-studio-split > *').count(),2);assert.match(await page.locator('.adc-studio-split').innerText(),new RegExp(text));
   await clickTool(page,'[data-act=undo]');assert.equal(await page.locator('.adc-studio-split').count(),0);await clickTool(page,'[data-act=redo]');assert.equal(await page.locator('.adc-studio-split').count(),1);
+  // Each piece keeps its geometry when the empty part is removed with the existing tool.
+  const parts=page.locator('.adc-studio-split > *'),kept=await parts.first().boundingBox(),blank=await parts.last().boundingBox();
+  await clickTool(page,'[data-act=erase]');await page.mouse.move(blank.x+20,blank.y+20);await page.mouse.down();await page.waitForTimeout(700);await page.mouse.up();assert.equal(await parts.count(),1);assert.deepEqual(await parts.first().boundingBox(),kept);await clickTool(page,'[data-act=undo]');assert.equal(await parts.count(),2);
   await clickTool(page,'[data-act=save]');await page.reload();await clickGear(page);assert.equal(await page.locator('.adc-studio-split').count(),1);assert.ok(Math.abs((await panel.boundingBox()).x-placed.x)<2);
   await page.setViewportSize({width:390,height:800});const fit=await panel.boundingBox();assert.ok(fit.x>=0&&fit.x+fit.width<=391);await grip.focus();await page.keyboard.press('Home');assert.ok((await panel.boundingBox()).x<10);
   assert.deepEqual(errors,[]);

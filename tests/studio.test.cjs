@@ -10,6 +10,25 @@ async function withPage(run){
  const browser=await chromium.launch({channel:'chrome',headless:true});
  try{const page=await browser.newPage({viewport:{width:1500,height:1100}});page.setDefaultTimeout(12000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/assets/datos/ajustes-pagina.json',r=>r.fulfill({json:contract.empty()}));await run(page,'http://127.0.0.1:'+server.address().port);assert.deepEqual(errors,[]);}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
+for(const screen of ['ADC_Ingreso_Editable.html','index.html?adc-preview=1'])test('Studio: arrastrar bordes completos, reducir, cancelar y deshacer: '+screen,()=>withPage(async(page,base)=>{
+ await page.goto(base+'/'+screen);await require('./support/ajustes.cjs').clickGear(page);
+ await page.evaluate(()=>{const box=document.createElement('div');box.id='studioEdgeTest';box.className='adc-design-created adc-design-section';box.textContent='Caja';Object.assign(box.style,{position:'fixed',left:'850px',top:'650px',width:'240px',height:'180px',background:'#fff'});(document.getElementById('adcLoginCanvas')||document.getElementById('profile')).append(box);});
+ const node=page.locator('#studioEdgeTest');await page.keyboard.down('Alt');
+ for(const side of ['e','s','w','n']){
+  const before=await node.boundingBox();await page.mouse.move(before.x+before.width/2,before.y+before.height/2);await page.waitForTimeout(80);
+  const x=before.x+(['e','w'].includes(side)?(side==='e'?before.width:0):before.width*.27),y=before.y+(['n','s'].includes(side)?(side==='s'?before.height:0):before.height*.27);
+  await page.mouse.move(x,y);assert.equal(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.dataset.studioEdge,{x,y}),side);
+  const dx=side==='e'?30:side==='w'?-30:0,dy=side==='s'?30:side==='n'?-30:0;
+  await page.mouse.down();await page.mouse.move(x+dx,y+dy,{steps:5});await page.mouse.up();
+  const after=await node.boundingBox();assert.ok(Math.abs(after.width-before.width-(['e','w'].includes(side)?30:0))<2);assert.ok(Math.abs(after.height-before.height-(['n','s'].includes(side)?30:0))<2);
+  if(side==='w')assert.ok(Math.abs(after.x-before.x+30)<2);if(side==='n')assert.ok(Math.abs(after.y-before.y+30)<2);
+  await page.locator('[data-act=undo]').click();assert.deepEqual(await node.boundingBox(),before);
+ }
+ const before=await node.boundingBox(),x=before.x+before.width,y=before.y+before.height*.3;
+ await page.mouse.move(before.x+50,before.y+50);await page.waitForTimeout(80);await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-35,y,{steps:5});await page.keyboard.press('Escape');await page.mouse.up();assert.deepEqual(await node.boundingBox(),before);
+ await page.mouse.move(before.x+50,before.y+50);await page.waitForTimeout(80);await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-35,y,{steps:5});await page.mouse.up();assert.ok(Math.abs((await node.boundingBox()).width-before.width+35)<2);
+ await page.keyboard.up('Alt');
+}));
 test('Studio: pestañas, edición directa, inspector cm, duplicación, historial, presets, colores y simulador seguro',()=>withPage(async(page,base)=>{
  await page.goto(base+'/ADC_Ingreso_Editable.html');await require('./support/ajustes.cjs').clickGear(page);
  assert.equal(await page.locator('[role=tab]').count(),5);assert.equal(await page.locator('[data-commit-local]').isVisible(),true);

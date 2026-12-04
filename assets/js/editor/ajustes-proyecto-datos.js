@@ -5,13 +5,13 @@
   else root.adcProjectLayoutData=api;
 })(typeof window==='object'?window:globalThis,()=>{
   const schema='adc-project-layout-v1';
-  const studioAllowed={splitBox:['id','axis','ratio'],replacePdfBackground:['src'],backgroundOffset:['x','y'],relativeBox:['left','top','width','height'],labelText:['text'],placeholder:['text'],studioLock:['locked'],studioLayer:['direction','level'],studioFormat:['backgroundColor','color','fontFamily','fontSize','fontWeight','fontStyle','textAlign','borderColor','borderStyle','borderWidth','borderRadius'],theme:['primary','accent','stamp'],studioGuide:['id','axis','left','top','length'],preset:['id','variant','title','body','width'],duplicate:['id']};
+  const studioAllowed={splitBox:['id','axis','ratio','layout','contentSide'],replacePdfBackground:['src'],backgroundOffset:['x','y'],relativeBox:['left','top','width','height'],labelText:['text'],placeholder:['text'],studioLock:['locked'],studioLayer:['direction','level'],studioFormat:['backgroundColor','color','fontFamily','fontSize','fontWeight','fontStyle','textAlign','borderColor','borderStyle','borderWidth','borderRadius'],theme:['primary','accent','stamp'],studioGuide:['id','axis','left','top','length'],preset:['id','variant','title','body','width'],duplicate:['id']};
   const allowed={
     ...studioAllowed,
     annotation:['id','shape','title','left','top','width','height','color','strokeWidth','reverse','x1','y1','x2','y2','stroke','flip'],
     image:['id','src','alt','left','top','width','height','unit'],replaceImage:['src'],pdf:['id','src','title'],
     lineEndpoints:['x1','y1','x2','y2'],hideOriginal:[],front:['level'],documentTransform:['x','y','scale'],style:['x','y','width','height','center','background','color','strokeWidth'],text:['html'],
-    reorder:['direction'],group:['destination'],split:['id','title','fold','open'],splitBox:['id','axis','ratio'],
+    reorder:['direction'],group:['destination'],split:['id','title','fold','open'],splitBox:['id','axis','ratio','layout','contentSide'],
     section:['id','title','fold','open','width','height','left','top','unit'],box:['id','title','width','height','left','top','overlay','unit'],
     button:['id','title','action','left','top','tone','width','height','overlay','unit'],bubble:['id','title','tone','popup','left','top'],dropdown:['id','title','direction'],
     fold:['open'],detailsOpen:['open'],restoreStyle:[],restoreFold:[],always:[],unfold:[],removeAdded:[],hideOLEdges:[],removeBackground:[]
@@ -52,7 +52,7 @@
         if(op.kind==='studioGuide'&&(!op.id||!['x','y'].includes(op.axis)||![op.left,op.top,op.length].every(Number.isFinite)||op.length<24))throw Error('Guía no admitida.');
         if(op.kind==='preset'&&(!op.id||!['alert','heading','normativa'].includes(op.variant)))throw Error('Plantilla no admitida.');
         if(op.kind==='duplicate'&&!op.id)throw Error('Falta identificador de la copia.');
-        if(op.kind==='splitBox'&&(!op.id||!['horizontal','vertical'].includes(op.axis)||!Number.isFinite(op.ratio)||op.ratio<=0||op.ratio>=1))throw Error('Corte de caja no admitido.');
+        if(op.kind==='splitBox'&&((op.layout!==undefined&&op.layout!=='independent')||(op.contentSide!==undefined&&!['leading','trailing'].includes(op.contentSide))||!op.id||!['horizontal','vertical'].includes(op.axis)||!Number.isFinite(op.ratio)||op.ratio<=0||op.ratio>=1))throw Error('Corte de caja no admitido.');
         if(['placeholder','labelText'].includes(op.kind)&&(typeof op.text!=='string'||op.text.length>2000))throw Error('Sugerencia no admitida.');
         if(op.kind==='studioLock'&&typeof op.locked!=='boolean')throw Error('Candado no admitido.');
         if(op.kind==='studioLayer'&&(!['front','back'].includes(op.direction)||!Number.isInteger(op.level)||op.level<0))throw Error('Capa no admitida.');

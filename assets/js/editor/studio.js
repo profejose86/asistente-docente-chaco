@@ -34,7 +34,7 @@
   window.addEventListener('resize',fitFloating);if(typeof ResizeObserver==='function')new ResizeObserver(fitFloating).observe(panel);
   new MutationObserver(fitFloating).observe(panel,{attributes:true,attributeFilter:['hidden','data-orientation']});
   window.adcEditorTijera?.attach(api);
-  const tijeraButton=panel.querySelector('[data-act=split]');if(tijeraButton){tijeraButton.textContent='✂ Tijera TIJ-01';tijeraButton.title='Marcá A y B sobre una caja creada en Ajustes para dividirla horizontal o verticalmente. No corta PDF ni campos oficiales.';}
+  const tijeraButton=panel.querySelector('[data-act=split]');if(tijeraButton){tijeraButton.textContent='✂ Tijera TIJ-01';tijeraButton.title='Sostené el clic izquierdo, arrastrá y soltá sobre una caja creada en Ajustes. No corta PDF ni campos oficiales.';}
   const global=document.createElement('div');global.className='adc-studio-global';top.append(global);
   const tabs=document.createElement('div');tabs.className='adc-studio-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Herramientas de ADC Studio');
   const content=document.createElement('div');content.className='adc-studio-content';

@@ -13,7 +13,7 @@
  const rulers=document.createElement('div');rulers.id='adcDevRulers';rulers.setAttribute('aria-hidden','true');document.body.append(rulers);
  const rulesSwitch=document.getElementById('adcDevRules');
  rulesSwitch.onchange=()=>scheduleMarks();
- const instructions={note:'Dibujá dónde querés escribir la nota.',rectangle:'Arrastrá para dibujar el recuadro.',ellipse:'Arrastrá para dibujar el óvalo.','doc-size':'Elegí la vista previa y arrastrá ↔ o ↕. Esc cancela.',move:'Agarrá los seis puntitos. Soltá para mover. Esc cancela.', 'center-area':'Revisá el centro de la columna.','center-peer':'Tocá la sección de referencia.','center-screen':'Revisá la guía y pulsá Aplicar centrado.',size:'Arrastrá el centro para mover o un borde para ajustar.',section:'Dibujá el cuadro y soltá.',box:'Dibujá la caja y soltá.',split:'TIJ-01: marcá A y B en la misma caja creada en Ajustes. Esc cancela.',button:'Hacé clic donde va el botón.',bubble:'Hacé clic junto al elemento.',dropdown:'Elegí un control para ubicar el panel.',fold:'Elegí la sección que querés plegar.',erase:'Apuntá y mantené presionado para eliminar. También podés seleccionar y pulsar Eliminar.'};
+ const instructions={note:'Dibujá dónde querés escribir la nota.',rectangle:'Arrastrá para dibujar el recuadro.',ellipse:'Arrastrá para dibujar el óvalo.','doc-size':'Elegí la vista previa y arrastrá ↔ o ↕. Esc cancela.',move:'Agarrá los seis puntitos. Soltá para mover. Esc cancela.', 'center-area':'Revisá el centro de la columna.','center-peer':'Tocá la sección de referencia.','center-screen':'Revisá la guía y pulsá Aplicar centrado.',size:'Arrastrá el centro para mover o un borde para ajustar.',section:'Dibujá el cuadro y soltá.',box:'Dibujá la caja y soltá.',split:'TIJ-01: sostené el clic izquierdo, arrastrá y soltá en la misma caja creada en Ajustes. Esc cancela.',button:'Hacé clic donde va el botón.',bubble:'Hacé clic junto al elemento.',dropdown:'Elegí un control para ubicar el panel.',fold:'Elegí la sección que querés plegar.',erase:'Apuntá y mantené presionado para eliminar. También podés seleccionar y pulsar Eliminar.'};
  const foldSummaries=new WeakMap();
  const selector = 'header,nav,main,footer,section,article,aside,form,div,details,summary,h1,h2,h3,h4,h5,h6,p,span,small,strong,label,button,a,input,textarea,select,table,thead,tbody,tr,th,td,ul,ol,li';
  let selected, grouping, range, drag, lineEndpointDrag, suppressClick=false;
@@ -642,7 +642,7 @@
    document.body.classList.toggle('adcDesignSizing',next==='size'||next==='doc-size');
    document.body.classList.toggle('adcDesignMoving',!next&&!panel.hidden);
    panel.querySelectorAll('[data-act]').forEach(button=>{if(instructions[button.dataset.act])button.setAttribute('aria-pressed',String(tool===button.dataset.act))});
-   if(tijeraReady)say('Tijera TIJ-01 activa: hacé clic en A, mové el mouse y hacé clic en B para cortar. Esc cancela.');
+   if(tijeraReady)say('Tijera TIJ-01 activa: sostené el clic izquierdo, arrastrá y soltá para cortar. Esc cancela.');
    else if(next)say(instructions[next]);
    scheduleMarks();
  }
