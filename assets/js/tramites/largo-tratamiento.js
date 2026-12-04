@@ -9,6 +9,7 @@
   catalog:{label:'Catálogo real de ADC',note:'Verifica disponibilidad y denominación, no obligatoriedad para esta licencia.'}
  };
  const requirements=[
+  {id:'dl01',group:'A',formId:'dl01',workflowStep:true,label:'DL-01 · Licencias y permisos',rule:'Bloqueado · encuadre oficial pendiente de confirmar',source:'catalog',note:'Será el primer formulario del recorrido. La generación no está habilitada para Enfermedad de largo tratamiento hasta confirmar su motivo y código oficiales.'},
   {id:'note',group:'A',label:'Nota de solicitud de licencia',rule:'Pendiente de verificación',source:'catalog',note:'Sin generador específico en ADC. Confirmá si corresponde y preparala externamente sólo si te la solicitan.'},
   {id:'ol01',group:'A',formId:'ol01',label:'OL-01 · Solicitud de licencia',rule:'Pendiente de verificación',source:'catalog',note:'Confirmar exigencia en el circuito vigente.'},
   {id:'dj01',group:'A',formId:'dj01',label:'DJ-01 · Declaración jurada de cargos',rule:'Pendiente de verificación',source:'catalog',note:'Incluye cargos y horarios. No se modifica la plantilla ni el perfil.'},
@@ -25,7 +26,7 @@
  document.addEventListener('DOMContentLoaded',()=>{
   const root=document.getElementById('adcTramites2'),wrap=document.querySelector('body > .wrap');
   if(!root||!window.adcTra01Panel)return;
-  let db=null,active=false,opening=false,locked=false,readError=false,scope=null,panel=null,currentForm=null;
+  let db=null,active=false,opening=false,locked=false,readError=false,scope=null,panel=null,currentForm=null,dl01WarningTrigger=null;
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
   const btn=(text,run)=>{const n=el('button',text);n.type='button';n.onclick=run;return n;};
   const view=el('section',undefined,'adc-long-view');view.id='adcLongTreatment';view.hidden=true;
@@ -33,12 +34,27 @@
   const recent=el('section',undefined,'mt2-dl01-sidebar');recent.append(el('h3','Trámites realizados recientemente'));
   const recentList=el('div');recent.append(recentList);side.append(recent);
   const output=el('section',undefined,'mt2-dl01-sidebar');output.hidden=true;
+  const dl01Warning=el('dialog',undefined,'adc-long-warning-dialog');
+  dl01Warning.setAttribute('role','alertdialog');
+  dl01Warning.setAttribute('aria-labelledby','adcLongDL01WarningTitle');
+  dl01Warning.setAttribute('aria-describedby','adcLongDL01WarningMessage');
+  const warningHeading=el('div',undefined,'mt2-dialog-heading');
+  const warningTitle=el('h2','DL-01 pendiente de verificación');warningTitle.id='adcLongDL01WarningTitle';
+  const warningClose=btn('×',()=>dl01Warning.close());warningClose.className='mt2-dialog-close';warningClose.setAttribute('aria-label','Cerrar aviso');
+  warningHeading.append(warningTitle,warningClose);
+  const warningBody=el('div',undefined,'mt2-question');
+  const warningMessage=el('p','El encuadre oficial de DL-01 para Enfermedad de largo tratamiento aún no está confirmado en ADC. Para evitar generar un documento con un motivo incorrecto, no se abrirá el generador. Verificá el motivo y el código vigentes con tu institución o Reconocimientos Médicos.');warningMessage.id='adcLongDL01WarningMessage';
+  warningBody.append(warningMessage);
+  const warningFooter=el('div',undefined,'mt2-dialog-footer');
+  const warningDismiss=btn('Entendido',()=>dl01Warning.close());warningDismiss.className='mt2-open';warningFooter.append(warningDismiss);
+  dl01Warning.append(warningHeading,warningBody,warningFooter);
+  dl01Warning.addEventListener('close',()=>{const trigger=dl01WarningTrigger;dl01WarningTrigger=null;trigger?.focus?.({preventScroll:true});});
   const status=el('p',undefined,'adc-long-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const sideStatus=status.cloneNode();side.append(sideStatus);
   new MutationObserver(()=>{sideStatus.textContent=status.textContent;}).observe(status,{childList:true,characterData:true,subtree:true});
   const heading=el('h2',title);heading.tabIndex=-1;
   const intro=el('p','Vamos a ayudarte a organizar la documentación necesaria para solicitar esta licencia y realizar el seguimiento de tu trámite');
-  const content=el('div');view.append(heading,intro,status,content);root.append(view);wrap.append(side);
+  const content=el('div');view.append(heading,intro,status,content);root.append(view,dl01Warning);wrap.append(side);
   const storage=()=>window.adcUserStorage;
   const current=()=>db?.items.find(item=>item.id===db.current);
   function valid(data){
@@ -61,10 +77,10 @@
    catch(error){db=before;status.textContent='No se pudo guardar. El estado anterior se conserva. '+error.message;render();return false;}
   }
   function newRecord(kind){
-   return update(()=>{if(db.items.length>=100)throw Error('Se alcanzó el límite local de recorridos conservados.');const id=crypto.randomUUID();db.items.push({id,kind,createdAt:new Date().toISOString(),posts:{},tasks:{},submitted:false});db.current=id;});
+   return update(()=>{if(db.items.length>=100)throw Error('Se alcanzó el límite local de recorridos conservados.');const id=crypto.randomUUID();db.items.push({id,kind,workflowVersion:2,createdAt:new Date().toISOString(),posts:{},tasks:{},submitted:false});db.current=id;});
   }
   function task(id){return current()?.tasks[id]||{};}
-  const included=r=>r.required||task(r.id).included===true;
+  const included=r=>r.required||(r.workflowStep===true&&current()?.workflowVersion===2)||task(r.id).included===true;
   const done=r=>r.formId?task(r.id).prepared===true:task(r.id).done===true;
   const tasks=()=>requirements.filter(included);
   const postsReady=()=>{
@@ -84,7 +100,14 @@
    document.body.toggleAttribute('data-adc-long-active',inGuide||inDocs);output.hidden=!inDocs;
   }
   function returnToGuide(){if(window.adcNavigation.go('tramites2')===false)return false;currentForm=null;show();render();heading.focus();return true;}
+  function showDL01Warning(trigger=document.activeElement){
+   if(active&&currentForm){if(!returnToGuide())return;dl01WarningTrigger=heading;}
+   else dl01WarningTrigger=trigger;
+   if(!dl01Warning.open)dl01Warning.showModal();
+   warningDismiss.focus({preventScroll:true});
+  }
   function openForm(r){
+   if(r.id==='dl01'){showDL01Warning();return;}
    if(!included(r)){status.textContent='Confirmá primero si tu institución solicitó este documento. Su obligatoriedad sigue pendiente de verificación.';return;}
    opening=true;
    try{if(!window.adcMT2Documents.open(r.formId,{reason,trigger:document.activeElement})){status.textContent='No se pudo abrir el formulario. Revisá los avisos del documento activo.';return;}currentForm=r;active=true;show();renderOutput();}
@@ -92,6 +115,7 @@
   }
   function openTask(r){if(r.formId)openForm(r);else {if(returnToGuide())view.querySelector('[data-long-requirement="'+r.id+'"]')?.scrollIntoView({block:'center'});}}
   function confirmTask(r){
+   if(r.id==='dl01'){showDL01Warning();return;}
    if(!done(r)&&!confirm(r.formId?'¿Confirmás que preparaste este documento? No acredita descarga, impresión ni presentación.':'¿Confirmás que completaste este paso externo? ADC no verifica su realización.'))return;
    setTask(r.id,r.formId?'prepared':'done',!done(r));
   }
@@ -142,9 +166,10 @@
     const block=el('section');block.append(el('h4',label));
     for(const r of requirements.filter(x=>x.group===group)){
      const card=el('article',undefined,'adc-long-requirement');card.dataset.longRequirement=r.id;card.append(el('h4',r.label),el('strong',r.rule),el('p',r.note));source(card,r.source);
-     if(!r.required){const label=el('label'),check=el('input');check.type='checkbox';check.checked=included(r);label.append(check,' '+(r.formId||r.id==='note'?'Mi institución me lo solicitó · incluir en mi preparación':'Me lo solicitaron para este caso · incluir en seguimiento'));check.onchange=()=>setTask(r.id,'included',check.checked);card.append(label);}
-     if(included(r)){if(r.formId)card.append(btn('Abrir '+r.label.split(' · ')[0],()=>openForm(r)));card.append(btn(done(r)?'Completado por declaración ✓':'Confirmar '+(r.formId?'documento preparado':'paso externo realizado'),()=>confirmTask(r)));}
-     card.append(el('p',r.formId?[task(r.id).prepared?'Documento preparado':'Documento pendiente',task(r.id).download?'Descarga iniciada (declarada)':'',task(r.id).print?'Impresión solicitada (declarada)':''].filter(Boolean).join(' · '):done(r)?'Realizado por declaración':'Sin confirmación'));block.append(card);
+     if(!r.required&&!r.workflowStep){const label=el('label'),check=el('input');check.type='checkbox';check.checked=included(r);label.append(check,' '+(r.formId||r.id==='note'?'Mi institución me lo solicitó · incluir en mi preparación':'Me lo solicitaron para este caso · incluir en seguimiento'));check.onchange=()=>setTask(r.id,'included',check.checked);card.append(label);}
+     if(r.id==='dl01')card.append(btn('Verificar encuadre oficial',()=>showDL01Warning()));
+     else if(included(r)){if(r.formId)card.append(btn('Abrir '+r.label.split(' · ')[0],()=>openForm(r)));card.append(btn(done(r)?'Completado por declaración ✓':'Confirmar '+(r.formId?'documento preparado':'paso externo realizado'),()=>confirmTask(r)));}
+     card.append(el('p',r.id==='dl01'?'Generación bloqueada hasta verificar el encuadre oficial':r.formId?[task(r.id).prepared?'Documento preparado':'Documento pendiente',task(r.id).download?'Descarga iniciada (declarada)':'',task(r.id).print?'Impresión solicitada (declarada)':''].filter(Boolean).join(' · '):done(r)?'Realizado por declaración':'Sin confirmación'));block.append(card);
     }
     docs.append(block);
    }
@@ -153,9 +178,9 @@
    const submit=btn(s.submitted?'Retirar declaración de presentación':'Declarar presentación y dejar pendiente de resolución',()=>{if(!s.submitted&&!confirm('¿Confirmás que presentaste la solicitud por el canal oficial? ADC sólo registra tu declaración; no verifica SIE ni el otorgamiento.'))return;update(()=>{current().submitted=!current().submitted;});});submit.disabled=!prepared()&&s.kind!=='continue'&&!s.submitted;follow.append(submit,el('p','NOT-01 y TRA-02: integración futura sin activar. No se registrará automáticamente esta solicitud como licencia confirmada en DJ-02.'),el('p','PDF unificado no disponible. “No corresponde” sólo se asignará cuando exista una justificación verificable; desmarcar un candidato no equivale a ese estado.'));content.append(follow);
    panel=window.adcTra01Panel.ensure({container:side,context:{title,period:kinds[s.kind]},titleId:'adcLongTreatmentProgressTitle',workflow:{
     notice:'Seguimiento declarado. Requisitos pendientes de verificación fuera del progreso hasta incluirlos. No acredita otorgamiento.',
-    steps:()=>[{id:'posts',label:'Revisar cargos y situación de revista',kind:'external-step',note:postsReady()?'Revisados para esta gestión':'Pendiente',done:postsReady()},...tasks().map(r=>({...r,kind:r.formId?'form':r.group==='B'?'external-doc':'external-step',note:done(r)?'Completado por declaración':'Pendiente',done:done(r)}))],
+    steps:()=>postsReady()?tasks().map(r=>({...r,kind:r.formId?'form':r.group==='B'?'external-doc':'external-step',note:r.id==='dl01'?'Bloqueado · verificar encuadre oficial':done(r)?'Completado por declaración':'Pendiente',done:done(r)})):[],
     status:journeyStatus,toggle:r=>{if(r.id==='posts'){returnToGuide();view.querySelector('.adc-long-post input')?.focus();}else confirmTask(r);},open:r=>{if(r.id==='posts'){returnToGuide();view.querySelector('.adc-long-post input')?.focus();}else openTask(r);}
-   }});panel.hidden=false;side.append(sideStatus,output);renderOutput();show();
+   }});panel.hidden=!postsReady();side.append(sideStatus,output);renderOutput();show();
   }
   function deactivate(){active=false;currentForm=null;show();}
   window.adcLongTreatment=Object.freeze({open(){
