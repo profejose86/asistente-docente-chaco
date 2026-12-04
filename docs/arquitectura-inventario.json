@@ -1202,7 +1202,7 @@
     },
     {
       "file": "assets/js/acceso/editor.js",
-      "bytes": 57763,
+      "bytes": 57788,
       "lines": 962,
       "generated": false,
       "functions": [
@@ -1649,7 +1649,7 @@
     },
     {
       "file": "assets/js/editor/editor.js",
-      "bytes": 67959,
+      "bytes": 67984,
       "lines": 1066,
       "generated": false,
       "functions": [
@@ -2083,8 +2083,8 @@
     },
     {
       "file": "assets/js/motor01/vpi-maestro-ui.js",
-      "bytes": 9466,
-      "lines": 234,
+      "bytes": 9583,
+      "lines": 236,
       "generated": false,
       "functions": [
         "renderMeta",
@@ -3474,8 +3474,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 45323,
-      "lines": 286,
+      "bytes": 47369,
+      "lines": 294,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4538,8 +4538,8 @@
     },
     {
       "file": "tests/motor01-tij01.test.cjs",
-      "bytes": 4983,
-      "lines": 27,
+      "bytes": 5920,
+      "lines": 36,
       "generated": false,
       "functions": [],
       "globals": [],

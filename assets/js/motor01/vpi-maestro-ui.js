@@ -172,6 +172,7 @@
         acc1?.setDocument(null);
       } else if (ok) {
         acc1?.setDocument(entry);
+        if(selectedId===id)window.adcTramiteNavigation?.form?.(id);
       }
       renderMeta(instance.getDiagnostics());
       return ok;
@@ -187,6 +188,7 @@
       } else {
         renderMeta();
       }
+      window.adcTramiteNavigation?.form?.(null);
     }
 
     function setMode(mode) {

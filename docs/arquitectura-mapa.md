@@ -255,7 +255,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/motor01/acc1-motor.js` | 354 | 12 | `adcMotor01Acc1` |
 | `assets/js/motor01/estado-borrador.js` | 76 | 6 | `adcMotor01Drafts` |
 | `assets/js/motor01/registro-experimental.js` | 54 | 1 | `adcMotor01Registry` |
-| `assets/js/motor01/vpi-maestro-ui.js` | 234 | 8 | `adcMotor01Maestro` |
+| `assets/js/motor01/vpi-maestro-ui.js` | 236 | 8 | `adcMotor01Maestro` |
 | `assets/js/motor01/vpi-motor.js` | 1024 | 30 | `adcMotor01Vpi` |
 | `assets/js/perfil/autoguardado.js` | 33 | 2 | `adcProfileDraft` |
 | `assets/js/perfil/contactos-instituciones.js` | 100 | 5 | `adcSchoolContacts`, `adcSchoolContactsRender` |
@@ -356,7 +356,7 @@ Hojas de estilo en orden de carga:
 | `tests/mis-tramites2.test.cjs` | 103 | 0 |  |
 | `tests/motor01-acc1-fase2.test.cjs` | 151 | 0 | `__acc1BackupStore`, `adcUserStorage` |
 | `tests/motor01-piloto.test.cjs` | 116 | 0 | `originalPilotStore`, `adcUserStorage` |
-| `tests/motor01-tij01.test.cjs` | 27 | 0 |  |
+| `tests/motor01-tij01.test.cjs` | 36 | 0 |  |
 | `tests/motor01-vpi-fase1.test.cjs` | 388 | 0 | `adcConfig` |
 | `tests/mt2-enfermedad.test.cjs` | 283 | 0 | `mt2Navigation`, `tab` |
 | `tests/navegacion.test.cjs` | 179 | 1 |  |
