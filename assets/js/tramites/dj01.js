@@ -3,6 +3,7 @@ let djInstitutionOrder=[],djPresentedAt='';
 let djAccordionOpen=new Set(),djAccordionInitialized=false,djDragId=null;
 let djClipboard=null;
 let djHistory=[],djChosen={},djSub='new',djViewing=null,djToastTimer=null;
+let djCompactInstitutionsOpen=false,djLastTra01Active=false;
 function djUid(){return 'dj-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)}
 function djEntries(){return inst.flatMap(i=>i.entries.map((e,n)=>({i,e,n,key:e.djUid||(e.djUid=djUid())}))) }
 function djToast(message){const t=$('djToast');t.textContent=message;t.classList.remove('hide');clearTimeout(djToastTimer);djToastTimer=setTimeout(()=>t.classList.add('hide'),3000)}
@@ -15,9 +16,9 @@ function djSubtab(v){
  $('djNew')?.classList.toggle('hide',v!=='new');
  $('djHistory')?.classList.toggle('hide',v!=='history');
  $('djDrafts')?.classList.toggle('hide',v!=='drafts');
- if($('djTabNew'))$('djTabNew').className=v==='new'?'':'alt';
- if($('djTabHistory'))$('djTabHistory').className=v==='history'?'':'alt';
- if($('djTabDrafts'))$('djTabDrafts').className=v==='drafts'?'':'alt';
+ if($('djTabNew')){$('djTabNew').className=v==='new'?'':'alt';$('djTabNew').hidden=true;$('djTabNew').setAttribute('aria-hidden','true');$('djTabNew').tabIndex=-1;}
+ if($('djTabHistory')){$('djTabHistory').className=v==='history'?'':'alt';$('djTabHistory').setAttribute('aria-pressed',String(v==='history'));}
+ if($('djTabDrafts')){$('djTabDrafts').className=v==='drafts'?'':'alt';$('djTabDrafts').setAttribute('aria-pressed',String(v==='drafts'));}
  djRender();
 }
 function djCourseKey(e){
@@ -41,6 +42,7 @@ function djFocusCourseInterval(uid,index=null,day=null){
   const exitBtn=expandedShell.querySelector('.vpi-floating-fullscreen');
   if(exitBtn)exitBtn.click();else expandedShell.classList.remove('vpi-expanded');
  }
+ djCompactInstitutionsOpen=true;
  djAccordionOpen.add(String(x.i.id));
  djCourseAccordionOpen.add(String(x.key));
  djRender();
@@ -304,7 +306,7 @@ function djProfileExtras(){
   adcPaintIntervalIssues(el);
  });
 }
-function djRender(){if(!$('dj')||$('dj').classList.contains('hide'))return;djEnsureExtraDom();djRenderLiveProfileStrip();if(djSub==='history'){djRenderHistory();return}if(djSub==='drafts'){djRenderDrafts();return}const all=djOrderedEntries();const side=$('djCargoList');
+function djRender(){if(!$('dj')||$('dj').classList.contains('hide'))return;djEnsureExtraDom();djSyncTra01SideMode();djRenderLiveProfileStrip();if(djSub==='history'){djRenderHistory();return}if(djSub==='drafts'){djRenderDrafts();return}const all=djOrderedEntries();const side=$('djCargoList');
 const presented=$('djPresentedAt');
 presented.innerHTML='<option value="">Seleccioná una institución</option>'+djInstitutionGroups().map(g=>`<option value="${esc(String(g.i.id))}" ${String(g.i.id)===djPresentedAt?'selected':''}>${esc(g.i.name)}</option>`).join('');
 if(!djAccordionInitialized){djAccordionOpen=new Set();djAccordionInitialized=true;}
@@ -426,20 +428,92 @@ function djPreviewHTML(snapshot,transfer=snapshot.rows?.some(r=>r.transfer)){
 const DJ_DRAFTS_KEY='adc_dj01_drafts_v1';
 const djVpiViewers=new Map();
 
+function djScrollToSheet(sheetId){
+ const sheet=$('dj')?.querySelector('#'+sheetId)||document.getElementById(sheetId);
+ if(!sheet)return;
+ const vp=sheet.closest('.vpi-viewport');
+ if(vp&&vp.clientHeight>0&&vp.scrollHeight>vp.clientHeight+2){
+  const vpRect=vp.getBoundingClientRect();
+  const sRect=sheet.getBoundingClientRect();
+  vp.scrollTo({top:Math.max(0,vp.scrollTop+sRect.top-vpRect.top-8),behavior:'smooth'});
+  return;
+ }
+ sheet.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function djSyncTra01SideMode(){
+ const root=$('dj');
+ if(!root)return;
+ const tra01Active=Boolean(window.adcTra01Panel?.isActiveForForm?.('dj01'));
+ if(tra01Active&&!djLastTra01Active)djCompactInstitutionsOpen=false;
+ djLastTra01Active=tra01Active;
+ if(tra01Active)root.dataset.djTra01='true';
+ else delete root.dataset.djTra01;
+ const box=$('djPresentedBox');
+ if(box)box.dataset.compactOpen=tra01Active?String(djCompactInstitutionsOpen):'true';
+ const toggle=$('djPresentedCompactToggle');
+ if(toggle){
+  toggle.hidden=!tra01Active;
+  toggle.setAttribute('aria-expanded',String(djCompactInstitutionsOpen));
+  toggle.setAttribute('aria-label',djCompactInstitutionsOpen?'Ocultar instituciones':'Desplegar instituciones');
+ }
+ const mount=$('djTra01Mount');
+ if(mount){
+  mount.hidden=!tra01Active;
+  if(tra01Active)window.adcTra01Panel?.ensure?.({container:mount,titleId:'adcTra01TitleDj'});
+ }
+}
+
+function djEnsureSubpanelBack(panel){
+ if(!panel||panel.querySelector('[data-dj-back-form]'))return;
+ const bar=document.createElement('div');
+ bar.className='dj-subpanel-back';
+ const backBtn=document.createElement('button');
+ backBtn.type='button';
+ backBtn.className='alt';
+ backBtn.dataset.djBackForm='1';
+ backBtn.textContent='← Volver al formulario';
+ backBtn.onclick=()=>djSubtab('new');
+ bar.append(backBtn);
+ panel.prepend(bar);
+}
+
 function djEnsureExtraDom(){
- const tabs=$('dj')?.querySelector('.dj-tabs');
+ const djRoot=$('dj');
+ const tabs=djRoot?.querySelector('.dj-tabs');
+ const newBtn=$('djTabNew');
+ if(newBtn){
+  newBtn.hidden=true;
+  newBtn.setAttribute('aria-hidden','true');
+  newBtn.tabIndex=-1;
+ }
+ const histBtn=$('djTabHistory');
+ if(histBtn&&histBtn.dataset.djToggleBound!=='1'){
+  histBtn.dataset.djToggleBound='1';
+  histBtn.onclick=()=>djSubtab(djSub==='history'?'new':'history');
+ }
  if(tabs&&!$('djTabDrafts')){
   const btn=document.createElement('button');
   btn.id='djTabDrafts';
   btn.type='button';
   btn.className='alt';
   btn.textContent='Mis Borradores';
-  btn.onclick=()=>djSubtab('drafts');
-  const histBtn=$('djTabHistory');
+  btn.onclick=()=>djSubtab(djSub==='drafts'?'new':'drafts');
   if(histBtn)histBtn.after(btn);
   else tabs.append(btn);
  }
- const section=$('dj')?.querySelector('section');
+ const draftsBtn=$('djTabDrafts');
+ const modeSelect=$('adcDjMode');
+ const modeLabel=modeSelect?.closest('label');
+ if(tabs&&draftsBtn&&modeLabel){
+  modeLabel.classList.add('dj-mode-inline');
+  if(draftsBtn.nextElementSibling!==modeLabel)draftsBtn.after(modeLabel);
+  if(modeSelect.dataset.djInlineBound!=='1'){
+   modeSelect.dataset.djInlineBound='1';
+   modeSelect.addEventListener('change',()=>{if(djSub!=='new')djSubtab('new');});
+  }
+ }
+ const section=djRoot?.querySelector('section');
  if(section&&!$('djDrafts')){
   const panel=document.createElement('div');
   panel.id='djDrafts';
@@ -449,13 +523,55 @@ function djEnsureExtraDom(){
   if(histPanel)histPanel.after(panel);
   else section.append(panel);
  }
- if($('djNew')&&!$('djProfileLiveSummary')){
-  const strip=document.createElement('div');
-  strip.id='djProfileLiveSummary';
-  strip.className='dj-profile-live-card';
-  const layout=$('djNew').querySelector('.dj-layout');
-  if(layout)$('djNew').insertBefore(strip,layout);
-  else $('djNew').prepend(strip);
+ djEnsureSubpanelBack($('djHistory'));
+ djEnsureSubpanelBack($('djDrafts'));
+ const pageNav=djRoot?.querySelector('.dj-preview .dj-page-nav');
+ if(pageNav&&pageNav.dataset.djNavBound!=='1'){
+  pageNav.dataset.djNavBound='1';
+  const navButtons=pageNav.querySelectorAll('button');
+  if(navButtons[0]){navButtons[0].removeAttribute('onclick');navButtons[0].onclick=()=>djScrollToSheet('djSheet1');}
+  if(navButtons[1]){navButtons[1].removeAttribute('onclick');navButtons[1].onclick=()=>djScrollToSheet('djSheet2');}
+ }
+ const sideAside=djRoot?.querySelector('aside.dj-side');
+ if(sideAside&&!$('djPresentedBox')){
+  const instHeading=[...sideAside.children].find(el=>el.tagName==='H3');
+  const instHelp=instHeading?.nextElementSibling?.matches('p.small')?instHeading.nextElementSibling:null;
+  const presentedLabel=$('djPresentedAt')?.closest('label');
+  const cargoList=$('djCargoList');
+  if(instHeading)instHeading.classList.add('dj-inst-heading');
+  if(instHelp)instHelp.classList.add('dj-inst-help');
+  if(presentedLabel)presentedLabel.classList.add('dj-presented-label');
+  const box=document.createElement('div');
+  box.id='djPresentedBox';
+  box.className='dj-presented-box';
+  box.dataset.compactOpen='true';
+  const head=document.createElement('div');
+  head.className='dj-presented-head';
+  if(presentedLabel)head.append(presentedLabel);
+  const toggle=document.createElement('button');
+  toggle.type='button';
+  toggle.id='djPresentedCompactToggle';
+  toggle.className='alt dj-presented-chevron';
+  toggle.dataset.djPresentedToggle='1';
+  toggle.hidden=true;
+  toggle.setAttribute('aria-expanded','false');
+  toggle.setAttribute('aria-controls','djCargoList');
+  toggle.setAttribute('aria-label','Desplegar instituciones');
+  toggle.title='Mostrar u ocultar instituciones';
+  toggle.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  toggle.onclick=()=>{djCompactInstitutionsOpen=!djCompactInstitutionsOpen;djSyncTra01SideMode();};
+  head.append(toggle);
+  if(instHeading)box.append(instHeading);
+  if(instHelp)box.append(instHelp);
+  box.append(head);
+  if(cargoList)box.append(cargoList);
+  const mount=document.createElement('div');
+  mount.id='djTra01Mount';
+  mount.className='dj-tra01-mount';
+  mount.hidden=true;
+  const statusEl=$('adcTransferStatus');
+  if(statusEl&&statusEl.parentElement===sideAside)statusEl.after(box,mount);
+  else sideAside.append(box,mount);
  }
  if(document.body&&!$('djOfflineNotice')){
   const notice=document.createElement('div');
@@ -466,22 +582,14 @@ function djEnsureExtraDom(){
   notice.innerHTML='<strong>⚠ Se perdió la conexión a internet</strong><div>Lo último trabajado en este navegador se guarda automáticamente en <b>Mis Borradores</b> y estará disponible en tu cuenta al recuperar internet.</div>';
   document.body.append(notice);
  }
+ djSyncTra01SideMode();
 }
 
 function djRenderLiveProfileStrip(){
  const strip=$('djProfileLiveSummary');
  if(!strip)return;
- const fullName=String($('nombre')?.value||'').trim()||'Sin completar';
- const dniVal=typeof adcPersonalFormat==='function'?adcPersonalFormat($('dni')?.value||'','dni'):($('dni')?.value||'');
- const sexVal=String($('sexo')?.value||'').trim()||'—';
- const classVal=String($('perfilClase')?.value||'').trim()||'—';
- const domVal=String($('perfilDomicilio')?.value||'').trim()||'—';
- const locVal=String($('perfilLocalidad')?.value||'').trim()||'—';
- const titVal=String($('perfilTitulo')?.value||'').trim()||'—';
- const antVal=String($('perfilAntiguedad')?.value||'').trim()||'—';
- const totalEntries=djEntries().length;
- strip.innerHTML=`<div class="dj-profile-live-head"><strong>Datos de Mi perfil docente (actualizados en vivo)</strong><button type="button" class="alt" data-dj-edit-profile>Actualizar en Mi perfil docente</button></div><div class="dj-profile-live-grid"><span><b>Docente:</b> ${esc(fullName)}</span><span><b>DNI:</b> ${esc(dniVal||'Sin completar')} · <b>Sexo/Clase:</b> ${esc(sexVal)} / ${esc(classVal)}</span><span><b>Domicilio:</b> ${esc(domVal)} · ${esc(locVal)}</span><span><b>Título / Antigüedad:</b> ${esc(titVal)} · ${esc(antVal)}</span><span><b>Cargos declarados:</b> ${inst.length} escuela(s) · ${totalEntries} cargo(s)/asignatura(s)</span></div>`;
- strip.querySelector('[data-dj-edit-profile]')?.addEventListener('click',()=>{if(typeof tab==='function')tab('profile');});
+ strip.innerHTML='';
+ strip.hidden=true;
 }
 
 function djCurrentPresentedAt(){
@@ -807,26 +915,128 @@ window.adcDJ01Drafts=Object.freeze({
 window.addEventListener('DOMContentLoaded',()=>{djEnsureExtraDom();djSyncOfflineUi();djUpdateDraftsTabBadge();});
 window.addEventListener('offline',djHandleOfflineEvent);
 window.addEventListener('online',djHandleOnlineEvent);
-let djGuidedReview;
+let djValidationAction=null,djValidationCallback=null,djValidationDialog=null;
+
+function djValidationField(id){
+ return document.querySelector(`#djSheet2 [data-dj01-input="${id}"]`);
+}
+
 function djReviewPending(){
- const inFormIds=['dj01-p2-apellido','dj01-p2-nombre','dj01-p2-dni','dj01-p2-clase','dj01-p2-sexo','dj01-p2-domicilio','dj01-p2-localidad','dj01-p2-titulo','dj01-p2-otorgado','dj01-p2-registro','dj01-p2-antiguedad'];
- const inFormControls=inFormIds.map(id=>document.querySelector(`#djSheet2 [data-dj01-input="${id}"]`)).filter(Boolean);
- const pending=inFormControls.length
-  ?inFormControls.filter(input=>!String(input.value||'').trim()).map(input=>({key:input.dataset.dj01Input,label:input.getAttribute('aria-label')||'Dato del docente',controls:[input]}))
-  :[...document.querySelectorAll('#dj .adc-shared-editor input')].filter(input=>!input.value.trim()).map(input=>({key:input.dataset.adcShared||input.id,label:input.closest('label')?.textContent.trim()||'Dato del docente',controls:[input]}));
+ const pending=[];
+ const add=(key,label,controls,message,reveal)=>{
+  if(!controls?.length)return;
+  pending.push({key,label,message:message||`${label} — Falta completar.`,controls,reveal});
+ };
+ const surname=djValidationField('dj01-p2-apellido');
+ const given=djValidationField('dj01-p2-nombre');
+ if(!String(surname?.value||'').trim()||!String(given?.value||'').trim()){
+  add('apellido-nombres','Apellido y nombres',[surname,given].filter(Boolean),'Apellido y nombres — Información incompleta.',()=>document.querySelector('#djSheet2')?.scrollIntoView({behavior:'smooth',block:'start'}));
+ }
+ const dni=djValidationField('dj01-p2-dni');
+ const dniDigits=String(dni?.value||'').replace(/\D/g,'');
+ if(dniDigits.length<7||dniDigits.length>8){
+  add('dni','DNI',[dni].filter(Boolean),'DNI — Falta completar o verificar.',()=>document.querySelector('#djSheet2')?.scrollIntoView({behavior:'smooth',block:'start'}));
+ }
+ const sex=djValidationField('dj01-p2-sexo');
+ if(!String(sex?.value||'').trim())add('sexo','Sexo',[sex].filter(Boolean),'Sexo — Información incompleta.');
+ const clase=djValidationField('dj01-p2-clase');
+ if(!String(clase?.value||'').trim())add('clase','Clase',[clase].filter(Boolean),'Clase — Información no disponible.');
+ const domicilio=djValidationField('dj01-p2-domicilio');
+ if(!String(domicilio?.value||'').trim())add('domicilio','Domicilio',[domicilio].filter(Boolean),'Domicilio — Falta completar.');
+ const presented=djValidationField('dj01-p2-presentada')||$('djPresentedAt');
+ if(!String(presented?.value||'').trim())add('presentada','Presentada ante',[presented].filter(Boolean),'Presentada ante — Falta indicar la institución.');
+ const lugar=djValidationField('dj01-p2-lugar');
+ if(!String(lugar?.value||'').trim())add('lugar','Lugar de declaración',[lugar].filter(Boolean),'Lugar de declaración — Falta completar.');
+ const fecha=djValidationField('dj01-p2-fecha');
+ if(!String(fecha?.value||'').trim())add('fecha','Fecha de declaración',[fecha].filter(Boolean),'Fecha de declaración — Falta completar.');
  for(const item of djEntries().filter(djSelected)){
   const period=item.e.djPeriods?.at(-1)||{};
-  for(const [part,label] of [['desde','Fecha de alta'],['hasta','Fecha de finalización']]){
-   if(period[part]||(part==='hasta'&&period.modo!=='fecha'))continue;
-   pending.push({key:`${item.key}.${part}`,label:`${label} — ${djCourseDisplay(item.e)}`,get controls(){return [...document.querySelectorAll(`[data-dj-period="${CSS.escape(item.key)}"][data-field="${part}"]`)];},reveal:()=>{djAccordionOpen.add(String(item.i.id));djCourseAccordionOpen.add(item.key);djRender();}});
+  if(!String(period.desde||'').trim()){
+   const controls=[...document.querySelectorAll(`[data-dj-period="${CSS.escape(item.key)}"][data-field="desde"]`)];
+   pending.push({key:`${item.key}.desde`,label:`Fecha de alta — ${djCourseDisplay(item.e)}`,message:`Fecha de alta — ${djCourseDisplay(item.e)} — Falta completar.`,controls,reveal:()=>{djCompactInstitutionsOpen=true;djAccordionOpen.add(String(item.i.id));djCourseAccordionOpen.add(item.key);djRender();}});
   }
  }
  return pending;
 }
-async function djPrint(){
- if(!djGuidedReview)djGuidedReview=adcGuidedValidation.create({root:$('dj'),collect:djReviewPending});
- if(!await djGuidedReview.review())return;
- if(window.adcDJ01Casilleros?.confirmInstitutionBeforePrint&&!await window.adcDJ01Casilleros.confirmInstitutionBeforePrint())return;
- djRecordHistoryEntry('print');
- document.body.classList.add('dj-print-mode');window.print();setTimeout(()=>document.body.classList.remove('dj-print-mode'),1000)
+
+function djEnsureValidationDialog(){
+ if(djValidationDialog)return djValidationDialog;
+ const backdrop=document.createElement('div');
+ backdrop.className='dj01-validation-backdrop';
+ backdrop.hidden=true;
+ backdrop.setAttribute('role','dialog');
+ backdrop.setAttribute('aria-modal','true');
+ backdrop.setAttribute('aria-labelledby','dj01ValidationTitle');
+ backdrop.innerHTML='<section class="dj01-validation-card"><h3 id="dj01ValidationTitle">Verificá esta información antes de continuar</h3><p>Encontramos algunos datos que necesitan revisión en tu declaración jurada. Corregilos para continuar.</p><ul class="dj01-validation-list"></ul><div class="dj01-validation-actions"><button type="button" class="alt" data-dj-validation-cancel>Cancelar</button></div></section>';
+ document.body.append(backdrop);
+ backdrop.querySelector('[data-dj-validation-cancel]').addEventListener('click',()=>djCancelValidation());
+ backdrop.addEventListener('click',event=>{if(event.target===backdrop)djCancelValidation();});
+ djValidationDialog=backdrop;
+ return backdrop;
 }
+
+function djCancelValidation(){
+ djValidationAction=null;djValidationCallback=null;
+ if(djValidationDialog)djValidationDialog.hidden=true;
+}
+
+function djRefreshValidation(){
+ const dialog=djEnsureValidationDialog();
+ const list=dialog.querySelector('.dj01-validation-list');
+ const pending=djReviewPending();
+ list.replaceChildren();
+ if(!pending.length){
+  dialog.hidden=true;
+  const callback=djValidationCallback;
+  djValidationAction=null;djValidationCallback=null;
+  if(typeof callback==='function')Promise.resolve(callback()).catch(err=>djToast(err?.message||'No se pudo continuar.'));
+  return true;
+ }
+ dialog.hidden=false;
+ for(const item of pending){
+  const li=document.createElement('li');
+  const label=document.createElement('span');
+  label.textContent=item.message;
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent='Corregir';
+  button.addEventListener('click',()=>{
+   dialog.hidden=true;
+   item.reveal?.();
+   const input=item.controls?.find(node=>node&&!node.disabled);
+   if(!input)return;
+   for(let parent=input.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+   input.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
+   input.classList.remove('adc-pending-pulse');void input.offsetWidth;input.classList.add('adc-pending-pulse');
+   setTimeout(()=>input.classList.remove('adc-pending-pulse'),2000);
+   input.focus({preventScroll:true});
+  });
+  li.append(label,button);list.append(li);
+ }
+ return false;
+}
+
+async function djValidateAction(action,callback){
+ djValidationAction=action;
+ djValidationCallback=callback;
+ if(djRefreshValidation())return true;
+ return false;
+}
+
+async function djPrint(){
+ await djValidateAction('print',async()=>{
+  if(window.adcDJ01Casilleros?.confirmInstitutionBeforePrint&&!await window.adcDJ01Casilleros.confirmInstitutionBeforePrint())return;
+  djRecordHistoryEntry('print');
+  document.body.classList.add('dj-print-mode');window.print();setTimeout(()=>document.body.classList.remove('dj-print-mode'),1000);
+ });
+}
+
+window.adcDJ01Validation=Object.freeze({run:djValidateAction,collect:djReviewPending});
+window.addEventListener('DOMContentLoaded',()=>{
+ djEnsureValidationDialog();
+ const root=$('dj');
+ if(root){
+  root.addEventListener('input',()=>{if(djValidationAction)djRefreshValidation();});
+  root.addEventListener('change',()=>{if(djValidationAction)djRefreshValidation();});
+ }
+});

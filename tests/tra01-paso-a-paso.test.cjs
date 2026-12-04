@@ -174,6 +174,47 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     await page.waitForSelector('#dj:not(.hide)');
     assert.equal(await page.locator('body').getAttribute('data-adc-mt2-document'), 'dj01');
     assert.equal(await page.evaluate(() => adcMotor01Drafts.has('dl01-mt2')), true, 'El borrador de DL-01 se conserva al ir a DJ-01');
+    assert.equal(await page.locator('#dj').getAttribute('data-dj-tra01'), 'true', 'DJ-01 activa el modo contextual TRA-01');
+
+    // En modo TRA-01: «Nueva declaración» oculto, «Tipo de declaración» junto a «Mis Borradores» y «Ir a hoja 1/2» centrado al formulario
+    assert.equal(await page.locator('#djTabNew').isVisible(), false, 'Nueva declaración eliminada visualmente');
+    const [djDraftsBox, djModeBox, djNavBox, djShellBox] = await Promise.all([
+      page.locator('#djTabDrafts').boundingBox(),
+      page.locator('#dj .dj-tabs .dj-mode-inline').boundingBox(),
+      page.locator('#dj .dj-page-nav').boundingBox(),
+      page.locator('#dj .adc-dj01-vpi-host [data-vpi-shell]').boundingBox()
+    ]);
+    assert.ok(djModeBox.x >= djDraftsBox.x + djDraftsBox.width - 2, 'Tipo de declaración ubicado al lado de Mis Borradores');
+    assert.ok(Math.abs((djNavBox.x + djNavBox.width / 2) - (djShellBox.x + djShellBox.width / 2)) <= 8, 'Ir a hoja 1/2 centrado respecto al formulario');
+
+    // «Presentada ante» compactado con flecha desplegable y TRA-01 abierto debajo
+    const presentedBox = page.locator('#djPresentedBox');
+    const compactToggle = page.locator('#djPresentedCompactToggle');
+    const traDjPanel = page.locator('#djTra01Mount [data-tra01-panel]');
+    assert.equal(await presentedBox.getAttribute('data-compact-open'), 'false', 'Presentada ante inicia compactado en modo TRA-01');
+    assert.equal(await compactToggle.isVisible(), true);
+    assert.equal(await compactToggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('#djCargoList').isVisible(), false, 'Lista de instituciones oculta mientras Presentada ante está compactada');
+    assert.equal(await traDjPanel.isVisible(), true, 'TRA-01 abierto en el lateral de DJ-01');
+    const [presRect, traDjRect] = await Promise.all([presentedBox.boundingBox(), traDjPanel.boundingBox()]);
+    assert.ok(traDjRect.y >= presRect.y + presRect.height - 1, 'TRA-01 se ubica debajo de la caja compacta Presentada ante');
+
+    // Desplegar y volver a compactar instituciones con la flecha
+    await compactToggle.click();
+    assert.equal(await presentedBox.getAttribute('data-compact-open'), 'true');
+    assert.equal(await page.locator('#djCargoList').isVisible(), true, 'Al abrir la flecha se despliegan las instituciones');
+    await compactToggle.click();
+    assert.equal(await presentedBox.getAttribute('data-compact-open'), 'false');
+    assert.equal(await page.locator('#djCargoList').isVisible(), false);
+
+    // Abrir DJ-01 de manera independiente restaura Presentada ante normal y oculta TRA-01
+    await page.evaluate(() => window.adcMT2Documents.open('dj01'));
+    await page.waitForSelector('#dj:not(.hide)');
+    assert.equal(await page.locator('#dj').getAttribute('data-dj-tra01'), null);
+    assert.equal(await page.locator('#djTra01Mount').isVisible(), false);
+    assert.equal(await compactToggle.isVisible(), false);
+    assert.equal(await page.locator('#djCargoList').isVisible(), true, 'En DJ-01 independiente las instituciones permanecen tal cual');
+    assert.equal(await page.locator('#djTabNew').isVisible(), false, 'En DJ-01 independiente Nueva declaración sigue oculta');
 
     assert.deepEqual(errors, []);
   } finally {

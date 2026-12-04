@@ -623,11 +623,23 @@ test('DJ01-CAS-01 Nueva declaración viva, ACC1, Mi Historial en VPI, Mis Borrad
     await page.locator('#adcMT2Catalog [data-mt2-form="dj01"]').click();
     await page.waitForSelector('#dj:not(.hide) #djSheet1 .dj01-pdf-paper');
 
-    // 1. Subpestaña "Mis Borradores" junto a "Mi historial" e info de "Mi perfil docente" visible y viva en "Nueva declaración"
-    const subtabsOrder = await page.locator('#dj .dj-tabs button').allInnerTexts();
-    assert.ok(subtabsOrder.some(t => /Nueva declaración/.test(t)));
+    // 1. Subpestaña "Mis Borradores" junto a "Mi historial", "Nueva declaración" eliminada visualmente, "Tipo de declaración" al lado y botones "Ir a hoja 1/2" centrados
+    assert.equal(await page.locator('#djTabNew').isVisible(), false, '#djTabNew oculto al eliminarse "Nueva declaración"');
+    const subtabsOrder = await page.locator('#dj .dj-tabs button:not([hidden])').allInnerTexts();
     assert.ok(subtabsOrder.some(t => /Mi historial/.test(t)));
     assert.ok(subtabsOrder.some(t => /Mis Borradores/.test(t)));
+    const [draftsBtnBox, modeBox, pageNavBox, formShellBox] = await Promise.all([
+      page.locator('#djTabDrafts').boundingBox(),
+      page.locator('#dj .dj-tabs .dj-mode-inline').boundingBox(),
+      page.locator('#dj .dj-page-nav').boundingBox(),
+      page.locator('#dj .adc-dj01-vpi-host [data-vpi-shell]').boundingBox()
+    ]);
+    assert.ok(modeBox && draftsBtnBox && modeBox.x >= draftsBtnBox.x + draftsBtnBox.width - 2, 'Tipo de declaración ubicado al lado de Mis Borradores');
+    assert.ok(Math.abs((pageNavBox.x + pageNavBox.width / 2) - (formShellBox.x + formShellBox.width / 2)) <= 8, 'Ir a hoja 1/2 centrado respecto al formulario');
+    assert.equal(await page.locator('#djPresentedCompactToggle').isVisible(), false, 'En DJ-01 independiente no se compacta Presentada ante');
+    assert.equal(await page.locator('#djTra01Mount').isVisible(), false, 'En DJ-01 independiente no aparece TRA-01');
+    assert.equal(await page.locator('#djPresentedAt').isVisible(), true);
+    assert.equal(await page.locator('#djCargoList').isVisible(), true);
     assert.equal(await page.locator('#djProfileLiveSummary').isVisible(), true);
     assert.match(await page.locator('#djProfileLiveSummary').textContent(), /PÉREZ/);
 
@@ -685,7 +697,7 @@ test('DJ01-CAS-01 Nueva declaración viva, ACC1, Mi Historial en VPI, Mis Borrad
     await page.waitForSelector('#djHistoryDetail canvas[data-vpi-rendered="true"]');
 
     // 6. Sin conexión: aviso naranja abajo a la derecha, autoguardado en "Mis Borradores" y comparación en colores al volver online
-    await page.locator('#djTabNew').click();
+    await page.locator('#djHistory [data-dj-back-form]').click();
     await page.evaluate(() => {
       Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
       window.dispatchEvent(new Event('offline'));
@@ -726,7 +738,7 @@ test('DJ01-CAS-01 Nueva declaración viva, ACC1, Mi Historial en VPI, Mis Borrad
     assert.notEqual(diffColors.draftBg, diffColors.curBg);
 
     await diffRow.locator('[data-dj-draft-use-field]').click();
-    await page.locator('#djTabNew').click();
+    await page.locator('#djTabDrafts').click();
     assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-act-0"]').inputValue(), 'Borrador sin internet');
 
     assert.deepEqual(errors, []);

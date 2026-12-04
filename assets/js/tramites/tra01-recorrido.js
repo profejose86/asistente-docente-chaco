@@ -170,40 +170,90 @@
     dialog.querySelector('[data-tra01-ref-close]')?.focus({ preventScroll: true });
   }
 
+  let sharedSteps = null;
+  let lastContext = { title: 'Enfermedad o lesión común · DL-01', institutionName: '', period: '' };
+  let activeFormId = null;
+  let openingFromTra01 = false;
+  const mountedPanels = new Set();
+
+  function getSharedSteps() {
+    if (!sharedSteps) sharedSteps = initialSampleSteps();
+    return sharedSteps;
+  }
+
+  function renderPanel(panel) {
+    if (!panel || typeof panel._tra01Render !== 'function') return;
+    panel._tra01Render();
+  }
+
+  function syncAllPanels() {
+    for (const panel of [...mountedPanels]) {
+      if (!panel.isConnected) {
+        mountedPanels.delete(panel);
+        continue;
+      }
+      renderPanel(panel);
+    }
+  }
+
   function openStepTarget(step, trigger) {
     if (step.formId) {
       if (step.formId === 'dl01') {
         const ws = document.getElementById('adcMT2DL01Workspace');
-        ws?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        ws?.querySelector('h2')?.focus({ preventScroll: true });
-        return;
+        if (ws && !ws.hidden && !ws.closest('[hidden], .hide')) {
+          ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          ws.querySelector('h2')?.focus({ preventScroll: true });
+          return;
+        }
+        if (window.adcMT2Documents?.getIllnessDraft?.()) {
+          window.adcMT2Documents.openPendingIllness?.();
+          return;
+        }
       }
-      if (window.adcMT2Documents?.open?.(step.formId, { trigger })) return;
+      openingFromTra01 = true;
+      activeFormId = step.formId;
+      try {
+        if (window.adcMT2Documents?.open?.(step.formId, { trigger, fromTra01: true })) {
+          if (step.formId === 'dj01' && typeof window.djRender === 'function') window.djRender();
+          return;
+        }
+        activeFormId = null;
+      } finally {
+        openingFromTra01 = false;
+      }
     }
     if (step.refImage || step.refPdf) {
       openSimpleViewer(step, trigger);
     }
   }
 
-  function ensure({ region, recentPanel, context = {} } = {}) {
-    if (!region || !recentPanel) return null;
+  function ensure({ region = null, recentPanel = null, container = null, context = null, titleId = 'adcTra01Title', workflow = null } = {}) {
+    const host = container || region;
+    if (!host) return null;
+    if (!container && !recentPanel) return null;
 
-    let panel = region.querySelector('[data-tra01-panel]');
-    let steps = panel?._tra01Steps;
-    if (!Array.isArray(steps) || !steps.length) {
-      steps = initialSampleSteps();
+    if (!workflow && context && (context.title || context.institutionName || context.period)) {
+      lastContext = {
+        title: context.title || lastContext.title || 'Enfermedad o lesión común · DL-01',
+        institutionName: context.institutionName ?? lastContext.institutionName ?? '',
+        period: context.period ?? lastContext.period ?? ''
+      };
     }
+
+    const scopedSteps = () => workflow ? workflow.steps() : getSharedSteps();
+    const steps = scopedSteps();
+    let panel = host.querySelector(':scope > [data-tra01-panel]') || host.querySelector('[data-tra01-panel]');
 
     if (!panel) {
       panel = document.createElement('aside');
       panel.className = 'mt2-dl01-sidebar mt2-tra01-panel';
       panel.dataset.tra01Panel = '';
-      panel.setAttribute('aria-labelledby', 'adcTra01Title');
+      panel.setAttribute('aria-labelledby', titleId);
       panel._tra01Steps = steps;
       panel.innerHTML = `
         <div class="mt2-tra01-head">
           <span class="mt2-tra01-title-icon">${ICONS.clipboard}</span>
-          <h3 id="adcTra01Title">Mi trámite paso a paso</h3>
+          <h3 id="${titleId}">Mi trámite paso a paso</h3>
         </div>
         <p class="mt2-tra01-management" data-tra01-management></p>
         <p class="mt2-tra01-sample-note" data-tra01-sample-note>Datos de prueba visuales (TRA-01): estructura inicial de referencia, no verifican requisitos oficiales.</p>
@@ -222,22 +272,28 @@
       panel.addEventListener('click', event => {
         const toggle = event.target.closest('[data-tra01-step-toggle]');
         if (toggle) {
-          const step = panel._tra01Steps.find(item => item.id === toggle.dataset.tra01StepToggle);
+          const step = scopedSteps().find(item => item.id === toggle.dataset.tra01StepToggle);
           if (!step) return;
-          step.done = !step.done;
-          render();
+          if(workflow)workflow.toggle(step);else step.done = !step.done;
+          syncAllPanels();
           panel.querySelector(`[data-tra01-step-toggle="${step.id}"]`)?.focus({ preventScroll: true });
           return;
         }
         const openBtn = event.target.closest('[data-tra01-step-open]');
         if (openBtn) {
-          const step = panel._tra01Steps.find(item => item.id === openBtn.dataset.tra01StepOpen);
-          if (step) openStepTarget(step, openBtn);
+          const step = scopedSteps().find(item => item.id === openBtn.dataset.tra01StepOpen);
+          if (step) {if(workflow)workflow.open(step,openBtn);else openStepTarget(step, openBtn);}
         }
       });
     }
 
-    if (recentPanel.nextElementSibling !== panel || panel.parentElement !== region) {
+    mountedPanels.add(panel);
+    panel._tra01Steps = steps;
+    if(workflow)panel.querySelector('[data-tra01-sample-note]').textContent=workflow.notice;
+
+    if (container) {
+      if (panel.parentElement !== container) container.append(panel);
+    } else if (recentPanel.nextElementSibling !== panel || panel.parentElement !== region) {
       recentPanel.after(panel);
     }
 
@@ -249,15 +305,16 @@
     const countEl = panel.querySelector('[data-tra01-count]');
     const listEl = panel.querySelector('[data-tra01-list]');
 
-    const managementParts = [
-      context.title || 'Enfermedad o lesión común · DL-01',
-      context.institutionName || '',
-      context.period || ''
-    ].filter(Boolean);
-    managementEl.textContent = managementParts.join(' · ');
-
     function render() {
-      const currentSteps = panel._tra01Steps;
+      const panelContext=workflow?context:lastContext;
+      const managementParts = [
+        panelContext.title || 'Enfermedad o lesión común · DL-01',
+        panelContext.institutionName || '',
+        panelContext.period || ''
+      ].filter(Boolean);
+      managementEl.textContent = managementParts.join(' · ');
+
+      const currentSteps = scopedSteps();
       const total = currentSteps.length;
       const completed = currentSteps.filter(item => item.done).length;
       const percent = total ? Math.round((completed / total) * 100) : 0;
@@ -272,6 +329,7 @@
         stateLabel = 'En preparación (requiere atención)';
         tone = 'attention';
       }
+      if(workflow)stateLabel=workflow.status();
 
       const legend = `${completed} de ${total} pasos completados`;
       stateEl.textContent = stateLabel;
@@ -297,7 +355,7 @@
         rowBtn.type = 'button';
         rowBtn.className = 'mt2-tra01-row-btn';
         rowBtn.dataset.tra01StepOpen = item.id;
-        const actionHint = item.formId ? 'Abrir formulario' : 'Ver referencia';
+        const actionHint = workflow?'Revisar paso':item.formId ? 'Abrir formulario' : 'Ver referencia';
         rowBtn.setAttribute('aria-label', `${item.label}. ${actionHint}`);
         rowBtn.innerHTML = `
           <span class="mt2-tra01-kind-icon">${iconForKind(item.kind)}</span>
@@ -323,9 +381,31 @@
       }
     }
 
+    panel._tra01Render = render;
     render();
     return panel;
   }
 
-  window.adcTra01Panel = Object.freeze({ ensure, openSimpleViewer });
+  let navHookBound = false;
+  function bindNavigationReset() {
+    if (navHookBound || !window.adcNavigation?.onNavigate) return;
+    navHookBound = true;
+    window.adcNavigation.onNavigate(next => {
+      if (openingFromTra01) return;
+      if (activeFormId) {
+        activeFormId = null;
+        if (next === 'dj' && typeof window.djRender === 'function') window.djRender();
+      }
+    });
+  }
+  bindNavigationReset();
+  document.addEventListener('DOMContentLoaded', bindNavigationReset, { once: true });
+
+  window.adcTra01Panel = Object.freeze({
+    ensure,
+    openSimpleViewer,
+    isActiveForForm: formId => activeFormId === formId,
+    setActiveForm: formId => { activeFormId = formId || null; },
+    getContext: () => ({ ...lastContext })
+  });
 })();

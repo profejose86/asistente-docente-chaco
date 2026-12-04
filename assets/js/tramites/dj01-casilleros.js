@@ -1450,31 +1450,35 @@
     let clearReturnFocus = null;
     const handleAction = async (action, trigger) => {
       if (action === 'preview') {
-        try {
-          await renderPdfPreviewInto(previewBox);
-          previewBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        } catch (err) {
-          setAcc1Status('error', `No se pudo generar la vista: ${err.message}`);
-          if (typeof djToast === 'function') djToast(`No se pudo generar el PDF: ${err.message}`);
-        }
+        await (window.adcDJ01Validation?.run ? window.adcDJ01Validation.run(action, async () => {
+          try {
+            await renderPdfPreviewInto(previewBox);
+            previewBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          } catch (err) {
+            setAcc1Status('error', `No se pudo generar la vista: ${err.message}`);
+            if (typeof djToast === 'function') djToast(`No se pudo generar el PDF: ${err.message}`);
+          }
+        }) : renderPdfPreviewInto(previewBox).then(() => previewBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' })));
         return;
       }
       if (action === 'download') {
-        try {
-          const bytes = await buildPdf();
-          const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'DJ-01-completado.pdf';
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 60000);
-          if (typeof djRecordHistoryEntry === 'function') djRecordHistoryEntry('download');
-          setAcc1Status('local', 'PDF descargado y copia guardada en Mi historial.');
-          if (typeof djToast === 'function') djToast('PDF DJ-01 descargado y guardado en Mi historial.');
-        } catch (err) {
-          setAcc1Status('error', `Error al descargar: ${err.message}`);
-          if (typeof djToast === 'function') djToast(`No se pudo descargar el PDF: ${err.message}`);
-        }
+        await (window.adcDJ01Validation?.run ? window.adcDJ01Validation.run(action, async () => {
+          try {
+            const bytes = await buildPdf();
+            const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'DJ-01-completado.pdf';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+            if (typeof djRecordHistoryEntry === 'function') djRecordHistoryEntry('download');
+            setAcc1Status('local', 'PDF descargado y copia guardada en Mi historial.');
+            if (typeof djToast === 'function') djToast('PDF DJ-01 descargado y guardado en Mi historial.');
+          } catch (err) {
+            setAcc1Status('error', `Error al descargar: ${err.message}`);
+            if (typeof djToast === 'function') djToast(`No se pudo descargar el PDF: ${err.message}`);
+          }
+        }) : null);
         return;
       }
       if (action === 'print') {

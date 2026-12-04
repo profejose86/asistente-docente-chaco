@@ -49,7 +49,7 @@
       const next=event.key==='Home'?0:event.key==='End'?viewDefinitions.length-1:(current+(event.key==='ArrowRight'?1:-1)+viewDefinitions.length)%viewDefinitions.length;
       event.preventDefault();selectView(viewDefinitions[next][0],true);
     });
-    window.adcMT2Tabs=Object.freeze({select:selectView,category:selectReasonCategory,panel:id=>viewDefinitions.find(([key])=>key===id)?.[2]||null,onChange:fn=>{
+    window.adcMT2Tabs=Object.freeze({select:selectView,category:selectReasonCategory,guided:openGuided,panel:id=>viewDefinitions.find(([key])=>key===id)?.[2]||null,onChange:fn=>{
       if(typeof fn!=='function')return ()=>{};
       viewChangeListeners.add(fn);
       return ()=>viewChangeListeners.delete(fn);
@@ -329,7 +329,22 @@
       if(session.index){const back=button('Pregunta anterior','mt2-secondary');back.onclick=()=>{session.index--;renderAssistant()};footer.prepend(back);}
       body.querySelector('h3').focus({preventScroll:true});
     }
+    function openGuided(trigger){
+      preview?.hide();returnFocus=trigger;session=null;
+      title.textContent='Trámite paso a paso';progress.textContent='Elegí el motivo para empezar';
+      body.replaceChildren();footer.replaceChildren();
+      const label=el('label','¿Qué trámite querés hacer?'),select=el('select');
+      select.id='adcMT2GuidedReason';label.htmlFor=select.id;
+      select.append(new Option('Seleccioná un motivo',''),...reasons.map(item=>new Option(item.title,item.id)));
+      const next=button('Comenzar','mt2-open');next.disabled=true;
+      select.onchange=()=>{next.disabled=!select.value;};
+      next.onclick=()=>{const record=reasons.find(item=>item.id===select.value);if(record)startAssistant(record,trigger);};
+      body.append(label,select);footer.append(next);
+      if(!dialog.open)dialog.showModal();select.focus();
+    }
     function startAssistant(record,trigger){
+      if(record.reason==='Enfermedad de largo tratamiento'&&window.adcLongTreatment){closeAssistant();window.adcLongTreatment.open();return;}
+      window.adcLongTreatment?.deactivate();
       window.adcTramiteNavigation?.reason(record.reason);
       preview?.hide();
       if(record.reason==='Enfermedad o lesión común'){

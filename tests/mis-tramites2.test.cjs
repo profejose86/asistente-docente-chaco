@@ -13,7 +13,7 @@ test('MT2-01: búsqueda local editable, catálogo y asistente explícito sin alt
     ]),[{date:'2026-02-23',source:'Calendario institucional 2026'},null]);
     const snapshot=()=>page.evaluate(()=>{
       // El editor puede añadir style="" al cambiar el ancho; no altera estilos ni datos.
-      const html=selector=>{const copy=document.querySelector(selector).cloneNode(true);for(const node of copy.querySelectorAll('[style]'))if(!node.getAttribute('style').trim())node.removeAttribute('style');return copy.innerHTML};
+      const html=selector=>{const copy=document.querySelector(selector).cloneNode(true);if(selector==='#adcInicio')for(const live of copy.querySelectorAll('[data-day-weather],[data-day-advice]'))live.replaceChildren();for(const node of copy.querySelectorAll('[style]'))if(!node.getAttribute('style').trim())node.removeAttribute('style');return copy.innerHTML};
       return {storage:Object.fromEntries(Object.entries(localStorage).filter(([key])=>!['adc-login-theme','adc_theme'].includes(key))),legacy:html('#adcTramitesMenu'),home:html('#adcInicio'),profile:html('#profile'),values:[...document.querySelectorAll('#profile input,#profile select,#adcTramitesMenu input,#adcTramitesMenu select')].map(el=>[el.id,el.value,el.checked])};
     });
     const before=await snapshot();await page.locator('#adcTabTramites2').click();await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();

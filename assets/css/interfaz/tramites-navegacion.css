@@ -32,3 +32,16 @@ html[data-theme=dark] .adc-tramites-breadcrumbs button:hover{background:#213e60;
 @media(max-width:600px){.adc-tramites-breadcrumbs{font-size:12px}.adc-tramites-breadcrumbs :is(button,[aria-current=page]){max-width:160px;padding:6px}.adc-tramites-breadcrumbs small{max-width:160px}}
 @media(prefers-reduced-motion:reduce){#adcTramitesNavMenu button{transition:none}}
 @media print{#adcTramitesNavMenu,.adc-tramites-breadcrumbs{display:none!important}}
+/* Subsolapas persistentes fuera del encabezado; breadcrumb debajo. */
+#adcTramitesNavMenu{position:static;z-index:auto;display:flex;align-items:stretch;gap:4px;width:100%;max-width:none;max-height:none;margin:0 0 8px;padding:6px 6px 0;overflow:visible;background:var(--start-card,#fff);color:var(--start-text,#17263c);border:1px solid var(--start-border,#dfe5ed);border-radius:12px 12px 0 0;box-shadow:none;font:14px system-ui}
+#adcTramitesNavMenu button{justify-content:center;width:auto;flex:1;min-width:0;min-height:48px;margin:0;padding:10px 14px;border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;background:transparent;color:inherit;text-align:center;white-space:normal}
+#adcTramitesNavMenu button+button{margin:0}
+#adcTramitesNavMenu button:hover{background:#144d9c12}
+#adcTramitesNavMenu button[aria-current=page]{border-color:#d66824;background:#d6682415;color:var(--start-text,#17263c)}
+.adc-tramites-breadcrumbs{font-size:12px}
+.adc-tramites-breadcrumbs small{font-size:12px}
+@media(max-width:600px){#adcTramitesNavMenu{gap:2px;padding:4px 4px 0}#adcTramitesNavMenu button{flex-direction:column;gap:5px;padding:10px 4px;font-size:12px}#adcTramitesNavMenu svg{width:20px;height:20px}}
+@media(max-width:360px){#adcTramites2 .mt2-category-tabs button{min-width:0;overflow-wrap:anywhere;padding-inline:6px}}
+body.adc-inicio-shell[data-adc-tramites-navigation]>.wrap{padding-top:0!important}
+#adcTramitesNavMenu{border-radius:0 0 12px 12px}
+@media(max-width:600px){#adcTramitesNavMenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
