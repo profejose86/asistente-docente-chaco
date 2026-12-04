@@ -7,6 +7,34 @@
   const {panel,say}=api;if(panel.dataset.adcStudio)return;panel.dataset.adcStudio='';document.body.classList.add('adc-studio-mounted');
   const original=[...panel.children],top=document.createElement('div');top.className='adc-studio-top';
   const title=document.createElement('strong');title.textContent='ADC Studio';top.append(title);
+  const grip=document.createElement('button');grip.type='button';grip.className='adc-studio-panel-grip';grip.textContent='⠿ Mover tablero';grip.setAttribute('aria-label','Mover tablero de herramientas');grip.title='Mantené presionado para mover el tablero. Flechas: mover; Inicio: volver a la esquina.';top.prepend(grip);
+  const positionKey='adc-studio-floating-'+api.scope,store=()=>window.adcUserStorage||localStorage;
+  let floating=null,panelGesture=null;
+  const savePosition=()=>{try{if(floating)store().setItem(positionKey,JSON.stringify(floating));else store().removeItem(positionKey);}catch{say('La posición se mantiene en esta visita; no se pudo conservar.');}};
+  function fitFloating(){
+   if(!floating||panel.hidden)return;
+   const width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
+   panel.setAttribute('data-adc-floating','');panel.style.right='auto';panel.style.bottom='auto';panel.style.maxHeight=Math.max(80,height-16)+'px';
+   floating.x=Math.max(8,Math.min(floating.x,width-panel.offsetWidth-8));floating.y=Math.max(8,Math.min(floating.y,height-panel.offsetHeight-8));
+   panel.style.left=floating.x+'px';panel.style.top=floating.y+'px';
+  }
+  try{const saved=JSON.parse(store().getItem(positionKey)||'null');if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){floating=saved;panel.setAttribute('data-adc-floating','');}}catch{}
+  grip.addEventListener('pointerdown',event=>{
+   if(event.button!==0||!event.isPrimary)return;event.preventDefault();event.stopPropagation();
+   const r=panel.getBoundingClientRect();panelGesture={id:event.pointerId,x:event.clientX,y:event.clientY,left:r.left,top:r.top,before:floating?{...floating}:null};
+   grip.setPointerCapture(event.pointerId);grip.classList.add('is-dragging');
+  });
+  grip.addEventListener('pointermove',event=>{if(panelGesture?.id!==event.pointerId)return;floating={x:panelGesture.left+event.clientX-panelGesture.x,y:panelGesture.top+event.clientY-panelGesture.y};fitFloating();});
+  const finish=event=>{if(panelGesture?.id!==event.pointerId)return;const previous=panelGesture;panelGesture=null;grip.classList.remove('is-dragging');if(event.type==='pointercancel'){floating=previous.before;if(!floating)panel.removeAttribute('data-adc-floating');fitFloating();}else savePosition();};
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(name,finish);
+  grip.addEventListener('keydown',event=>{
+   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(event.key))return;event.preventDefault();event.stopImmediatePropagation();const r=panel.getBoundingClientRect(),step=event.shiftKey?1:10;
+   floating=event.key==='Home'?{x:8,y:52}:{x:(floating?.x??r.left)+(event.key==='ArrowRight'?step:event.key==='ArrowLeft'?-step:0),y:(floating?.y??r.top)+(event.key==='ArrowDown'?step:event.key==='ArrowUp'?-step:0)};fitFloating();savePosition();
+  });
+  window.addEventListener('resize',fitFloating);if(typeof ResizeObserver==='function')new ResizeObserver(fitFloating).observe(panel);
+  new MutationObserver(fitFloating).observe(panel,{attributes:true,attributeFilter:['hidden','data-orientation']});
+  window.adcEditorTijera?.attach(api);
+  const tijeraButton=panel.querySelector('[data-act=split]');if(tijeraButton){tijeraButton.textContent='✂ Tijera TIJ-01';tijeraButton.title='Marcá A y B sobre una caja creada en Ajustes para dividirla horizontal o verticalmente. No corta PDF ni campos oficiales.';}
   const global=document.createElement('div');global.className='adc-studio-global';top.append(global);
   const tabs=document.createElement('div');tabs.className='adc-studio-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Herramientas de ADC Studio');
   const content=document.createElement('div');content.className='adc-studio-content';

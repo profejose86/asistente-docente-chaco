@@ -167,9 +167,8 @@
 
     const interactiveSelector = 'input,textarea,select,button,a,label,[contenteditable],[data-vpi-interactive],[data-vpi-resize],.adc-document-editor-shield,.adc-mnc-control,.adc-mnc-button,.dj01-conflict-pill';
     const isInteractive = target => Boolean(target?.closest?.(interactiveSelector));
-    const isTijeraActive = () => document.body.classList.contains('adcTijeraActive');
     const isDesignActive = () => document.body.classList.contains('adcDesignActive');
-    const isAdminToolActive = () => isTijeraActive() || isDesignActive();
+    const isAdminToolActive = () => isDesignActive();
     const clampScale = value => Math.max(MIN_SCALE, Math.min(MAX_SCALE, Number(value) || 1));
     const expanded = () => document.fullscreenElement === shell || shell.classList.contains('vpi-expanded');
 
@@ -744,7 +743,7 @@
 
     // Pan libre con mouse (vertical, horizontal y diagonal)
     function startPan(event, allowDesignPan = false) {
-      if (!activeEntry || event.pointerType !== 'mouse' || event.button !== 0 || isInteractive(event.target) || isTijeraActive() || (isDesignActive()&&!allowDesignPan) || String(getSelection()).trim()) return false;
+      if (!activeEntry || event.pointerType !== 'mouse' || event.button !== 0 || isInteractive(event.target) || (isDesignActive()&&!allowDesignPan) || String(getSelection()).trim()) return false;
       dragPan = { id: event.pointerId, x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop, allowDesignPan };
       viewport.setPointerCapture(event.pointerId);
       shell.classList.add('vpi-grabbing');
@@ -756,7 +755,7 @@
 
     viewport.addEventListener('pointermove', event => {
       if (dragPan?.id !== event.pointerId) return;
-      if (isTijeraActive() || (isDesignActive()&&!dragPan.allowDesignPan)) { endPan(); return; }
+      if (isDesignActive()&&!dragPan.allowDesignPan) { endPan(); return; }
       viewport.scrollLeft = dragPan.left - (event.clientX - dragPan.x);
       viewport.scrollTop = dragPan.top - (event.clientY - dragPan.y);
       syncUi();

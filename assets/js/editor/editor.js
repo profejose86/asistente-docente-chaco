@@ -314,6 +314,7 @@
    if(Number.isFinite(saved?.x)&&Number.isFinite(saved?.y))settingsPosition=saved;
  }catch{}
  function positionSettings(){
+   if(panel.hasAttribute('data-adc-floating'))return;
    const width=document.documentElement.clientWidth;
    const height=document.documentElement.clientHeight;
    const clamp=(value,max)=>Math.max(settingsMargin,Math.min(value,max-settingsMargin));
@@ -374,7 +375,7 @@
  document.addEventListener('click',event => {
    if (panel.hidden || event.target.closest('#adcDesignContext,[data-adc-studio-ui]') || event.target.closest('#adcThemeSwitch') || panel.contains(event.target) || gear.contains(event.target)||marks.contains(event.target)) return;
    if(suppressClick){event.preventDefault();event.stopImmediatePropagation();return}
-   if(window.adcMotor01Tijera?.isActive?.()&&event.target.closest('#adcVpiMaestro'))return;
+
    const node = event.target.closest(selector);
    if (!node || !keyFor(node)) return;
    event.preventDefault();
@@ -391,7 +392,7 @@
  document.addEventListener('keydown',event => {
    if (!panel.hidden && event.key === 'Escape'){
      event.preventDefault();
-     if(tool==='split'&&window.adcMotor01Tijera?.cancelPending?.()){
+     if(tool==='split'&&window.adcEditorTijera?.cancelPending?.()){
        event.stopImmediatePropagation();
        say('Corte pendiente cancelado. Marcá un nuevo punto A o pulsá Esc otra vez para salir de Tijera.');
        return;
@@ -449,7 +450,7 @@
    redo=[];select(null);
    return 0;
  }
- const serialize = () => JSON.stringify({schema:storageKey,operations:operations.filter(op=>!op.__tijera)},null,2);
+ const serialize = () => JSON.stringify({schema:storageKey,operations:operations.slice()},null,2);
  const importer = document.getElementById('adcDesignImport');
  importer.onchange = async () => {
    try {
@@ -477,7 +478,7 @@
      const op = redo.pop();
      if (op) {
        setTool('');
-       const reverse = op.__apply ? (op.__apply() ? op.__undo : null) : apply(op);
+       const reverse = apply(op);
        if (reverse) { operations.push(op); reversals.push(reverse);dirty=true;scheduleMarks();say('Cambio rehecho.'); }
      }
      return;
@@ -632,20 +633,12 @@
    const r=rect(raw.left+(guides.find(g=>g.axis==='x')?.delta||0),raw.top+(guides.find(g=>g.axis==='y')?.delta||0),raw.width,raw.height);
    return {host,base,r,guides};
  }
- function recordExternal({ kind, label, applyFn, undoFn }) {
-   if (typeof applyFn !== 'function' || typeof undoFn !== 'function') return false;
-   if (!applyFn()) return false;
-   const op = { kind: String(kind || 'tijera'), target: 'project:#adcVpiMaestro', label: label || '', __tijera: true, __apply: applyFn, __undo: undoFn };
-   operations.push(op); reversals.push(undoFn); redo = []; dirty = true; scheduleMarks();
-   window.dispatchEvent(new CustomEvent('adc:studio-change'));
-   return true;
- }
  function setTool(next){
    centerPreview=null;centerApply.hidden=true;
    clearErase();previewErase(null);document.body.classList.toggle('adcEraser',next==='erase');
    tool=next;drag=null;cut=null;grouping=null;
-   const tijeraReady=next==='split'&&!panel.hidden&&window.adcMotor01Tijera?.isAvailable?.();
-   window.adcMotor01Tijera?.setActive?.(tijeraReady,{say,recordTransaction:recordExternal,deactivateTool:()=>{if(tool==='split')setTool('');}});
+   const tijeraReady=next==='split'&&!panel.hidden&&window.adcEditorTijera?.isAvailable?.();
+   window.adcEditorTijera?.setActive?.(tijeraReady);
    document.body.classList.toggle('adcDesignSizing',next==='size'||next==='doc-size');
    document.body.classList.toggle('adcDesignMoving',!next&&!panel.hidden);
    panel.querySelectorAll('[data-act]').forEach(button=>{if(instructions[button.dataset.act])button.setAttribute('aria-pressed',String(tool===button.dataset.act))});
@@ -809,7 +802,7 @@
      for(const g of preview.guides)drawGuide(g.axis,g.position,g.label);
    }
    if(tool==='split'){
-     if(window.adcMotor01Tijera?.isActive?.())return;
+     if(window.adcEditorTijera?.isActive?.())return;
      marks.replaceChildren();
      const host=event.target.closest('section,article,aside,.card,main');
      if(!host||!usable(event.target))return;
@@ -958,6 +951,7 @@
    if(tool==='size'){select(node.closest('.adc-design-created')||(selected?.contains(node)?selected:null)||node.closest(blocks)||node);say(instructions[tool]);return true}
    if(drawingTools.includes(tool))return true;
    if(tool==='split'){
+     if(window.adcEditorTijera?.isActive?.())return true;
      const next=gap(event);
      if(!cut){cut={x:event.clientX};say('Mové la línea y hacé clic para cortar.');return true}
      if(!next){say('Mové la línea al espacio entre dos elementos.');return true}

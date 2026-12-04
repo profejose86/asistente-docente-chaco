@@ -289,6 +289,7 @@
    if(Number.isFinite(saved?.x)&&Number.isFinite(saved?.y))settingsPosition=saved;
  }catch{}
  function positionSettings(){
+   if(panel.hasAttribute('data-adc-floating'))return;
    const width=document.documentElement.clientWidth;
    const height=document.documentElement.clientHeight;
    const clamp=(value,max)=>Math.max(settingsMargin,Math.min(value,max-settingsMargin));
@@ -577,6 +578,7 @@
    centerPreview=null;centerApply.hidden=true;
    clearErase();previewErase(null);document.body.classList.toggle('adcEraser',next==='erase');
    tool=next;drag=null;cut=null;grouping=null;
+   window.adcEditorTijera?.setActive(next==='split'&&!panel.hidden);
    document.body.classList.toggle('adcDesignSizing',next==='size'||next==='doc-size');
    document.body.classList.toggle('adcDesignMoving',!next&&!panel.hidden);
    panel.querySelectorAll('[data-act]').forEach(button=>{if(instructions[button.dataset.act])button.setAttribute('aria-pressed',String(tool===button.dataset.act))});
@@ -710,6 +712,7 @@
      for(const g of preview.guides)drawGuide(g.axis,g.position,g.label);
    }
    if(tool==='split'){
+     if(window.adcEditorTijera?.isActive?.())return true;
      marks.replaceChildren();
      const host=event.target.closest('.adc-design-pdf-page')||event.target.closest('section,article,aside,.card,main');
      if(!host||!usable(event.target))return;

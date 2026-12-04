@@ -15,6 +15,20 @@
   if(all.length)theme(all.at(-1));
  }
  function apply(op,{node,register}){
+  if(op.kind==='splitBox'){
+   if(!node.matches('.adc-design-created.adc-design-section')||node.querySelector('input,select,textarea,button,a,form')||!['horizontal','vertical'].includes(op.axis)||!Number.isFinite(op.ratio)||op.ratio<=0||op.ratio>=1||!/^new-[a-z0-9-]+$/i.test(op.id||'')||window.adcStudioPolicy.anchored(node)||window.adcStudioPolicy.locked(node))return;
+   const before=node.getAttribute('style'),oldX=node.dataset.adcDesignX,oldY=node.dataset.adcDesignY;
+   const width=node.offsetWidth||parseFloat(node.style.width),height=node.offsetHeight||parseFloat(node.style.height);
+   if(!width||!height||(op.axis==='horizontal'?height:width)*Math.min(op.ratio,1-op.ratio)<16)return;
+   const wrapper=document.createElement('div'),second=document.createElement('div');
+   wrapper.className='adc-design-created adc-design-section adc-studio-split';
+   wrapper.setAttribute('style',before||'');Object.assign(wrapper.style,{position:getComputedStyle(node).position,display:'flex',flexDirection:op.axis==='horizontal'?'column':'row',width:width+'px',height:height+'px',padding:'0',gap:'0',boxSizing:'border-box',minWidth:'0',minHeight:'0'});
+   second.className='adc-design-created adc-design-section';second.setAttribute('aria-label','Segunda parte de la caja');
+   node.before(wrapper);wrapper.append(node,second);register(wrapper,op.id);register(second,op.id+'-part');
+   for(const [part,ratio] of [[node,op.ratio],[second,1-op.ratio]])Object.assign(part.style,{position:'relative',inset:'auto',translate:'none',transform:'none',width:'auto',height:'auto',maxWidth:'none',margin:'0',minWidth:'0',minHeight:'0',boxSizing:'border-box',flex:ratio+' 1 0',overflow:'auto'});
+   delete node.dataset.adcDesignX;delete node.dataset.adcDesignY;
+   return ()=>{wrapper.before(node);wrapper.remove();if(before===null)node.removeAttribute('style');else node.setAttribute('style',before);if(oldX===undefined)delete node.dataset.adcDesignX;else node.dataset.adcDesignX=oldX;if(oldY===undefined)delete node.dataset.adcDesignY;else node.dataset.adcDesignY=oldY;};
+  }
   if(['relativeBox','replacePdfBackground','backgroundOffset'].includes(op.kind))return window.adcDocumentBackground.apply(op,node);
   if(op.kind==='labelText'){
    if(!node.matches('label'))return;

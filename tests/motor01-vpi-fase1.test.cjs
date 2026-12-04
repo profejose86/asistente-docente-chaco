@@ -374,13 +374,8 @@ test('MOTOR-01 Fase 1: VPI-01 experimental aislado, bajo demanda, tiradores, ges
       assert.equal(await supaPage.locator('#adcVpiMaestro').isVisible(),true,`Visibilidad de VPI Maestro para ${role}`);
       await supaPage.locator('[data-vpi-doc="dp01"]').click();
       await supaPage.waitForFunction(()=>window.adcMotor01Maestro?.getDiagnostics()?.activeId==='dp01');
-      await supaPage.waitForFunction(()=>window.adcMotor01Tijera?.isAvailable());
-      const tijera=supaPage.locator('[data-vpi-tijera-toggle]');
-      assert.equal(await tijera.isVisible(),true,`Tijera TIJ-01 disponible para ${role}`);
-      assert.equal(await tijera.isEnabled(),true);
-      await tijera.click();assert.equal(await tijera.getAttribute('aria-pressed'),'true');
-      assert.equal(await supaPage.evaluate(()=>adcMotor01Tijera.isActive()),true);
-      await tijera.click();assert.equal(await supaPage.evaluate(()=>adcMotor01Tijera.isActive()),false);
+      assert.equal(await supaPage.locator('[data-vpi-tijera-toggle],.tij-box-layer').count(),0);
+      assert.equal(await supaPage.evaluate(()=>adcEditorTijera.isActive()),false);
       await supaContext.close();
     }
 

@@ -30,6 +30,7 @@ Scripts en orden de carga:
 - `assets/js/editor/studio-alineacion.js`
 - `assets/js/editor/studio-directo.js`
 - `assets/js/editor/studio-guias.js`
+- `assets/js/editor/tijera.js`
 - `assets/js/editor/studio.js`
 - `assets/js/editor/comun.js`
 - `assets/js/acceso/editor.js`
@@ -108,6 +109,7 @@ Scripts en orden de carga:
 - `assets/js/editor/studio-alineacion.js`
 - `assets/js/editor/studio-directo.js`
 - `assets/js/editor/studio-guias.js`
+- `assets/js/editor/tijera.js`
 - `assets/js/editor/studio.js`
 - `assets/js/editor/comun.js`
 - `assets/js/editor/editor.js`
@@ -136,7 +138,6 @@ Scripts en orden de carga:
 - `assets/js/motor01/estado-borrador.js`
 - `assets/js/motor01/acc1-motor.js`
 - `assets/js/motor01/vpi-motor.js`
-- `assets/js/motor01/tijera-motor.js`
 - `assets/js/motor01/vpi-maestro-ui.js`
 - `assets/js/tramites/dj01-casilleros.js`
 - `assets/datos/calendario-escolar-2026.js`
@@ -205,7 +206,7 @@ Hojas de estilo en orden de carga:
 | `assets/datos/escuelas-chaco.js` | 2 | 0 | `adcEscuelasChaco` |
 | `assets/datos/formularios-pdf.js` | 554 | 0 | `adcPreparedPdfForms` |
 | `assets/js/acceso/autenticacion.js` | 67 | 4 |  |
-| `assets/js/acceso/editor.js` | 959 | 34 |  |
+| `assets/js/acceso/editor.js` | 962 | 34 |  |
 | `assets/js/acceso/efectos.js` | 33 | 4 |  |
 | `assets/js/acceso/ingreso.js` | 48 | 1 |  |
 | `assets/js/acceso/marca.js` | 12 | 0 |  |
@@ -224,25 +225,26 @@ Hojas de estilo en orden de carga:
 | `assets/js/documentos/plantillas-dl01.js` | 3 | 0 |  |
 | `assets/js/documentos/visor-pdf.js` | 266 | 13 | `adcPdfViewer` |
 | `assets/js/editor/acceso-ajustes.js` | 67 | 3 | `adcEditorAccess` |
-| `assets/js/editor/ajustes-proyecto-datos.js` | 68 | 3 |  |
+| `assets/js/editor/ajustes-proyecto-datos.js` | 69 | 3 |  |
 | `assets/js/editor/ajustes-proyecto.js` | 258 | 4 | `adcProjectLayout` |
 | `assets/js/editor/comun.js` | 91 | 8 | `adcEditorCommon` |
 | `assets/js/editor/documento-fondo.js` | 90 | 13 | `adcDocumentBackground` |
 | `assets/js/editor/documentos.js` | 101 | 4 | `adcDocumentEditor` |
-| `assets/js/editor/editor.js` | 1072 | 39 |  |
+| `assets/js/editor/editor.js` | 1066 | 38 |  |
 | `assets/js/editor/elementos.js` | 197 | 6 | `adcVisualElements` |
 | `assets/js/editor/modo-local.js` | 3 | 0 |  |
 | `assets/js/editor/puente-local.js` | 31 | 2 | `adcLocalEditorBridge` |
 | `assets/js/editor/studio-alineacion.js` | 53 | 5 |  |
 | `assets/js/editor/studio-directo.js` | 98 | 5 | `adcStudioDirect` |
 | `assets/js/editor/studio-guias.js` | 97 | 5 | `adcStudioGuides` |
-| `assets/js/editor/studio-operaciones.js` | 81 | 3 | `adcStudioOperations` |
+| `assets/js/editor/studio-operaciones.js` | 95 | 3 | `adcStudioOperations` |
 | `assets/js/editor/studio-politicas.js` | 28 | 2 | `adcStudioPolicy` |
 | `assets/js/editor/studio-texto.js` | 74 | 3 | `adcStudioText` |
-| `assets/js/editor/studio.js` | 180 | 14 | `adcStudio` |
+| `assets/js/editor/studio.js` | 208 | 15 | `adcStudio` |
+| `assets/js/editor/tijera.js` | 202 | 7 | `adcEditorTijera` |
 | `assets/js/interfaz/cuenta.js` | 70 | 3 | `adcAccount` |
 | `assets/js/interfaz/espacio-trabajo.js` | 92 | 3 |  |
-| `assets/js/interfaz/inicio-clima.js` | 351 | 6 |  |
+| `assets/js/interfaz/inicio-clima.js` | 311 | 6 |  |
 | `assets/js/interfaz/inicio-dia.js` | 59 | 4 | `adcInicioDay` |
 | `assets/js/interfaz/inicio-local.js` | 19 | 0 | `adcUserStorage` |
 | `assets/js/interfaz/inicio.js` | 122 | 0 | `tab` |
@@ -253,9 +255,8 @@ Hojas de estilo en orden de carga:
 | `assets/js/motor01/acc1-motor.js` | 354 | 12 | `adcMotor01Acc1` |
 | `assets/js/motor01/estado-borrador.js` | 76 | 6 | `adcMotor01Drafts` |
 | `assets/js/motor01/registro-experimental.js` | 54 | 1 | `adcMotor01Registry` |
-| `assets/js/motor01/tijera-motor.js` | 659 | 24 | `adcMotor01Tijera` |
-| `assets/js/motor01/vpi-maestro-ui.js` | 323 | 14 | `adcMotor01Maestro` |
-| `assets/js/motor01/vpi-motor.js` | 1025 | 30 | `adcMotor01Vpi` |
+| `assets/js/motor01/vpi-maestro-ui.js` | 234 | 8 | `adcMotor01Maestro` |
+| `assets/js/motor01/vpi-motor.js` | 1024 | 30 | `adcMotor01Vpi` |
 | `assets/js/perfil/autoguardado.js` | 33 | 2 | `adcProfileDraft` |
 | `assets/js/perfil/contactos-instituciones.js` | 100 | 5 | `adcSchoolContacts`, `adcSchoolContactsRender` |
 | `assets/js/perfil/datos-personales.js` | 137 | 17 | `adcPreviewRefreshProfile`, `adcAplicarGeografiaPerfil` |
@@ -340,7 +341,7 @@ Hojas de estilo en orden de carga:
 | `tests/geografia.test.cjs` | 60 | 0 |  |
 | `tests/incapacidad-pdf.test.cjs` | 373 | 0 | `incapacityDraws`, `savedIncapacityOpen`, `open`, `incapacityPrintRequested`, `adcPreparedPdfForms`, `originalIncapacityStore`, `adcUserStorage`, `incapacitySavingShown` |
 | `tests/ingreso.test.cjs` | 63 | 0 |  |
-| `tests/inicio-clima.test.cjs` | 69 | 0 | `setInterval`, `__adcWeatherInterval`, `__adcWeatherRefresh` |
+| `tests/inicio-clima.test.cjs` | 64 | 0 | `setInterval`, `__adcWeatherInterval`, `__adcWeatherRefresh` |
 | `tests/inicio-dia.test.cjs` | 17 | 0 |  |
 | `tests/inicio.test.cjs` | 69 | 0 | `inicioStore`, `adcUserStorage` |
 | `tests/interinos-pdf.test.cjs` | 67 | 0 | `draws`, `open`, `printCalled`, `realStore`, `adcUserStorage` |
@@ -355,8 +356,8 @@ Hojas de estilo en orden de carga:
 | `tests/mis-tramites2.test.cjs` | 103 | 0 |  |
 | `tests/motor01-acc1-fase2.test.cjs` | 151 | 0 | `__acc1BackupStore`, `adcUserStorage` |
 | `tests/motor01-piloto.test.cjs` | 116 | 0 | `originalPilotStore`, `adcUserStorage` |
-| `tests/motor01-tij01.test.cjs` | 242 | 1 |  |
-| `tests/motor01-vpi-fase1.test.cjs` | 393 | 0 | `adcConfig` |
+| `tests/motor01-tij01.test.cjs` | 27 | 0 |  |
+| `tests/motor01-vpi-fase1.test.cjs` | 388 | 0 | `adcConfig` |
 | `tests/mt2-enfermedad.test.cjs` | 283 | 0 | `mt2Navigation`, `tab` |
 | `tests/navegacion.test.cjs` | 179 | 1 |  |
 | `tests/notificaciones-campana.test.cjs` | 119 | 0 |  |
@@ -559,6 +560,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/editor/studio-politicas.js` | `ADC_Ingreso_Editable.html`, `index.html` |
 | `assets/js/editor/studio-texto.js` | `ADC_Ingreso_Editable.html`, `index.html` |
 | `assets/js/editor/studio.js` | `ADC_Ingreso_Editable.html`, `index.html` |
+| `assets/js/editor/tijera.js` | `ADC_Ingreso_Editable.html`, `index.html` |
 | `assets/js/interfaz/cuenta.js` | `index.html` |
 | `assets/js/interfaz/espacio-trabajo.js` | `index.html` |
 | `assets/js/interfaz/inicio-clima.js` | `index.html` |
@@ -572,7 +574,6 @@ Hojas de estilo en orden de carga:
 | `assets/js/motor01/acc1-motor.js` | `index.html` |
 | `assets/js/motor01/estado-borrador.js` | `index.html` |
 | `assets/js/motor01/registro-experimental.js` | `index.html` |
-| `assets/js/motor01/tijera-motor.js` | `index.html` |
 | `assets/js/motor01/vpi-maestro-ui.js` | `index.html` |
 | `assets/js/motor01/vpi-motor.js` | `index.html` |
 | `assets/js/perfil/autoguardado.js` | `index.html` |

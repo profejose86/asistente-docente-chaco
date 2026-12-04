@@ -30,12 +30,6 @@
             <button type="button" class="vpi-maestro-unload" data-vpi-unload disabled>Descargar de memoria</button>
           </div>
           <div class="vpi-maestro-meta" role="status" aria-live="polite" data-vpi-meta></div>
-          <div class="vpi-maestro-tools" role="group" aria-label="Herramientas experimentales de VPI Maestro">
-            <button type="button" data-vpi-tijera-toggle aria-pressed="false" disabled>Activar Tijera TIJ-01</button>
-            <button type="button" data-vpi-tijera-undo disabled>Deshacer corte</button>
-            <button type="button" data-vpi-tijera-redo disabled>Rehacer corte</button>
-            <span data-vpi-tijera-status role="status" aria-live="polite">Seleccioná un PDF para usar Tijera TIJ-01.</span>
-          </div>
           <div class="acc1-mount" data-acc1-top></div>
           <div class="vpi-maestro-host" data-vpi-host></div>
           <div class="acc1-mount" data-acc1-bottom></div>
@@ -56,92 +50,25 @@
     const accTop = panel.querySelector('[data-acc1-top]');
     const accBottom = panel.querySelector('[data-acc1-bottom]');
     const accPreview = panel.querySelector('[data-acc1-preview]');
-    const tijeraToggle = panel.querySelector('[data-vpi-tijera-toggle]');
-    const tijeraUndo = panel.querySelector('[data-vpi-tijera-undo]');
-    const tijeraRedo = panel.querySelector('[data-vpi-tijera-redo]');
-    const tijeraStatus = panel.querySelector('[data-vpi-tijera-status]');
 
     let viewer = null;
     let acc1 = null;
     let selectedId = null;
     let rawManifestAttempted = false;
-    const tijeraHistory = [];
-    const tijeraRedoHistory = [];
     const hasAdminAccess = () => true;
 
     const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-
-    function updateTijeraControls() {
-      const active = Boolean(window.adcMotor01Tijera?.isActive?.());
-      const available = Boolean(window.adcMotor01Tijera?.isAvailable?.());
-      tijeraToggle.disabled = !available;
-      tijeraToggle.setAttribute('aria-pressed', String(active));
-      tijeraToggle.textContent = active ? 'Desactivar Tijera TIJ-01' : 'Activar Tijera TIJ-01';
-      tijeraUndo.disabled = tijeraHistory.length === 0;
-      tijeraRedo.disabled = tijeraRedoHistory.length === 0;
-    }
-
-    function setTijeraStatus(message) {
-      tijeraStatus.textContent = message;
-      updateTijeraControls();
-    }
-
-    function recordTijeraTransaction(transaction) {
-      if (typeof transaction?.applyFn !== 'function' || typeof transaction?.undoFn !== 'function') return false;
-      if (!transaction.applyFn()) return false;
-      tijeraHistory.push(transaction);
-      tijeraRedoHistory.length = 0;
-      updateTijeraControls();
-      return true;
-    }
-
-    function toggleTijera() {
-      const next = !window.adcMotor01Tijera?.isActive?.();
-      window.adcMotor01Tijera?.setActive?.(next, {
-        say: setTijeraStatus,
-        recordTransaction: recordTijeraTransaction,
-        deactivateTool: updateTijeraControls
-      });
-      if (!next) setTijeraStatus('Tijera TIJ-01 desactivada.');
-      else updateTijeraControls();
-    }
-
-    function undoTijera() {
-      const transaction = tijeraHistory.pop();
-      if (!transaction) return;
-      if (!transaction.undoFn()) {
-        tijeraHistory.push(transaction);
-        setTijeraStatus('No se pudo deshacer el corte; el documento activo no coincide.');
-        return;
-      }
-      tijeraRedoHistory.push(transaction);
-      setTijeraStatus('Último corte deshecho.');
-    }
-
-    function redoTijera() {
-      const transaction = tijeraRedoHistory.pop();
-      if (!transaction) return;
-      if (!transaction.applyFn()) {
-        tijeraRedoHistory.push(transaction);
-        setTijeraStatus('No se pudo rehacer el corte; el documento activo no coincide.');
-        return;
-      }
-      tijeraHistory.push(transaction);
-      setTijeraStatus('Último corte rehecho.');
-    }
 
     function renderMeta(diag = viewer?.getDiagnostics()) {
       if (!diag?.activeId) {
         meta.textContent = `Sin PDF cargado en memoria · Liberaciones realizadas: ${diag?.releasedCount || 0}`;
         unloadBtn.disabled = true;
-        updateTijeraControls();
         return;
       }
       const entry = registry.byId(diag.activeId);
       const orientation = diag.widthPt > diag.heightPt ? 'Horizontal' : 'Vertical';
       meta.textContent = `${entry?.code || diag.activeId} (${orientation} · ${Math.round(diag.widthPt)} × ${Math.round(diag.heightPt)} pt · ${diag.pageCount} pág.) · Zoom ${diag.percent} % (${diag.zoomMode}) · Visor ${diag.containerWidth} × ${diag.containerHeight} px · Canvas activos: ${diag.activeCanvases} · Liberaciones: ${diag.releasedCount}`;
       unloadBtn.disabled = false;
-      updateTijeraControls();
     }
 
     function renderPicker() {
@@ -217,9 +144,7 @@
           getContext: () => ({
             entry: selectedId ? registry.byId(selectedId) : null,
             bytes: viewer?.getActiveBytes?.() || null,
-            diagnostics: viewer?.getDiagnostics?.() || null,
-            boxes: window.adcMotor01Tijera?.exportBoxes?.() || null,
-            onClear: () => window.adcMotor01Tijera?.resetDocumentBoxes?.()
+            diagnostics: viewer?.getDiagnostics?.() || null
           })
         });
       }
@@ -238,9 +163,6 @@
       setMode('maestro');
       const instance = ensureViewer();
       acc1?.setDocument(null);
-      window.adcMotor01Tijera?.unbindDocument?.();
-      tijeraHistory.length = 0;
-      tijeraRedoHistory.length = 0;
       selectedId = id;
       updatePickerButtons();
       const ok = await instance.loadPdf(entry);
@@ -249,12 +171,7 @@
         updatePickerButtons();
         acc1?.setDocument(null);
       } else if (ok) {
-        window.adcMotor01Tijera?.bindDocument?.(entry, instance.getPages?.() || [], {
-          viewer: instance,
-          onDirty: () => acc1?.setSaveState('idle', `${entry.code || entry.id} · cambios en casilleros sin guardar`)
-        });
         acc1?.setDocument(entry);
-        updateTijeraControls();
       }
       renderMeta(instance.getDiagnostics());
       return ok;
@@ -264,9 +181,6 @@
       selectedId = null;
       updatePickerButtons();
       acc1?.setDocument(null);
-      window.adcMotor01Tijera?.unbindDocument?.();
-      tijeraHistory.length = 0;
-      tijeraRedoHistory.length = 0;
       if (viewer) {
         await viewer.unloadPdf();
         renderMeta(viewer.getDiagnostics());
@@ -289,9 +203,6 @@
 
     filterInput.addEventListener('input', renderPicker);
     unloadBtn.addEventListener('click', closeDocument);
-    tijeraToggle.addEventListener('click', toggleTijera);
-    tijeraUndo.addEventListener('click', undoTijera);
-    tijeraRedo.addEventListener('click', redoTijera);
 
     window.adcMT2Tabs?.onChange?.(view => {
       panel.hidden = view !== 'catalog';

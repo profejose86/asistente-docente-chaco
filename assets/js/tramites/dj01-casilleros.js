@@ -1545,7 +1545,7 @@
       value: ''
     };
     let next;
-    if (window.adcMotor01Tijera?.computeCutPlan) {
+    if (window.adcEditorTijera?.computeCutPlan) {
       const clampedRatio = Math.max(0.2, Math.min(0.8, Number(ratio) || 0.5));
       const pointA = axis === 'horizontal'
         ? { x: normBox.x + 0.5, y: normBox.y + normBox.h * clampedRatio }
@@ -1553,7 +1553,7 @@
       const pointB = axis === 'horizontal'
         ? { x: normBox.x + normBox.w - 0.5, y: normBox.y + normBox.h * clampedRatio }
         : { x: normBox.x + normBox.w * clampedRatio, y: normBox.y + normBox.h - 0.5 };
-      const plan = window.adcMotor01Tijera.computeCutPlan({
+      const plan = window.adcEditorTijera.computeCutPlan({
         pageNumber: target.page,
         pageWidth: PAGE_W,
         pageHeight: PAGE_H,

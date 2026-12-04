@@ -7,7 +7,7 @@
   if(node.closest(roots)&&isOriginalField(node))return true;
   return [...node.querySelectorAll('input,select,textarea')].some(field=>field.closest(roots)&&isOriginalField(field));
  }
- const structural=new Set(['style','front','documentTransform','hideOriginal','removeAdded','restoreStyle','reorder','group','split','fold','unfold','always','restoreFold','detailsOpen','duplicate']);
+ const structural=new Set(['style','front','documentTransform','hideOriginal','removeAdded','restoreStyle','reorder','group','split','splitBox','fold','unfold','always','restoreFold','detailsOpen','duplicate']);
  const locked=node=>node instanceof Element&&!!(node.closest('[data-adc-studio-locked]')||node.querySelector('[data-adc-studio-locked]'));
  const canDuplicate=node=>node instanceof Element&&!anchored(node)&&!node.matches('input,select,textarea,form,main,body,html')&&!node.querySelector('input,select,textarea,form');
  function allows(op,resolve){

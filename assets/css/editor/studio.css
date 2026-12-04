@@ -87,3 +87,9 @@ body.adcDesignActive [data-adc-studio-locked]{outline:1px dashed #d9822b!importa
 [data-commit-feedback][data-save-state=error]{color:#a32b31;background:#fff1f2;padding:6px;border-radius:5px}
 #adcDesignPanel input[type=file][hidden]{display:none!important}
 [data-background-target]{display:block;font-size:12px;font-weight:600;margin-bottom:6px}
+/* Herramientas de edición: agarre propio, sin interceptar los controles. */
+#adcDesignPanel .adc-studio-panel-grip{cursor:grab;touch-action:none;user-select:none;min-height:32px;width:100%;font-size:12px;text-align:left}
+#adcDesignPanel .adc-studio-panel-grip.is-dragging{cursor:grabbing}
+.adc-tijera-guide{position:fixed;inset:0;width:100vw;height:100vh;z-index:2147482990;pointer-events:none}
+body.adcTijeraActive{cursor:crosshair}
+@media print{.adc-tijera-guide{display:none!important}}
