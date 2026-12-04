@@ -13,6 +13,8 @@ body.adc-inicio-shell .adc-weather[data-weather-scene=clear-night]{border-color:
 .adc-weather [data-weather-place]{font-size:1.04rem;font-weight:750}
 .adc-weather-head>div:first-child{flex:1 1 260px;min-width:0}
 .adc-weather .adc-weather-head h2{display:flex;align-items:center;gap:6px}
+.adc-inicio-shell #adcClimaTitle{font-family:Georgia,"Times New Roman",serif;font-size:2.25rem;line-height:1.1}
+.adc-inicio-shell #adcClimaTitle>span{font-family:inherit;font-size:inherit}
 .adc-weather .adc-weather-refresh{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;margin-left:auto;padding:0;border-radius:50%;background:rgba(255,255,255,.82)}
 .adc-weather .adc-weather-refresh svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .adc-weather[aria-busy=true] .adc-weather-refresh svg{animation:adcWeatherRefreshSpin .9s linear infinite}

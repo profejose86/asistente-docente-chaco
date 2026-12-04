@@ -24,7 +24,323 @@ function nextClasses(schools,now=new Date()){
  }
  return [];
 }
-window.adcInicioDay={nextClasses};
+function normText(value){
+ return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+}
+const LOCALITY_ALIASES={
+ 'saenz pena':'presidencia roque saenz pena',
+ 'p r saenz pena':'presidencia roque saenz pena',
+ 'p r s pena':'presidencia roque saenz pena',
+ 'pde roque saenz pena':'presidencia roque saenz pena',
+ 'presidencia roque saenz pena':'presidencia roque saenz pena',
+ 'vilelas':'puerto vilelas',
+ 'puerto vilelas':'puerto vilelas',
+ 'san martin':'general jose de san martin',
+ 'gral san martin':'general jose de san martin',
+ 'general san martin':'general jose de san martin',
+ 'gral jose de san martin':'general jose de san martin',
+ 'general jose de san martin':'general jose de san martin',
+ 'castelli':'juan jose castelli',
+ 'juan jose castelli':'juan jose castelli',
+ 'tirol':'puerto tirol',
+ 'puerto tirol':'puerto tirol',
+ 'pinedo':'general pinedo',
+ 'gral pinedo':'general pinedo',
+ 'general pinedo':'general pinedo',
+ 'plaza':'presidencia de la plaza',
+ 'presidencia de la plaza':'presidencia de la plaza'
+};
+function normalizeLocalityKey(name){
+ const key=normText(name);
+ return LOCALITY_ALIASES[key]||key;
+}
+let schoolLookupCache=null;
+function getSchoolLookup(){
+ const data=window.adcEscuelasChaco;
+ const registros=data?.registros;
+ if(schoolLookupCache&&schoolLookupCache.registros===registros)return schoolLookupCache;
+ const byCue=new Map(),byName=new Map();
+ if(Array.isArray(registros)){
+  for(const r of registros){
+   const loc=String(r?.localidad||'').trim();
+   if(!loc)continue;
+   const cue=String(r.cue||'').replace(/\D/g,'');
+   if(cue&&!byCue.has(cue))byCue.set(cue,loc);
+   const n=normText(r.nombre);
+   if(n&&!byName.has(n))byName.set(n,loc);
+  }
+ }
+ schoolLookupCache={registros,byCue,byName};
+ return schoolLookupCache;
+}
+function resolveSchoolLocality(school){
+ if(!school||typeof school!=='object')return '';
+ const direct=String(school.localidad||school.locality||'').trim();
+ if(direct)return direct;
+ const lookup=getSchoolLookup();
+ const cue=String(school.cue||'').replace(/\D/g,'');
+ if(cue&&lookup.byCue.has(cue))return lookup.byCue.get(cue);
+ const nameKey=normText(school.name||school.nombre);
+ if(nameKey&&lookup.byName.has(nameKey))return lookup.byName.get(nameKey);
+ if(nameKey.includes('san fernando rey'))return 'Resistencia';
+ return '';
+}
+const MECCYT_CALENDAR_URL='https://dirdocumentacion.educacion.chaco.gob.ar/calendario_escolar_2026/';
+const MECCYT_RES_07_URL='https://dirdocumentacion.educacion.chaco.gob.ar/wp-content/uploads/2026/02/Res.-N-07-26-Calendario-Escolar-2026.pdf';
+const CHACO_LOCALITY_EVENTS=[
+ {locality:'Resistencia',mmdd:'02-02',title:'Día de la ciudad de Resistencia',typeLine:'Asueto administrativo y escolar en Resistencia',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Resistencia',mmdd:'08-27',title:'San Fernando Rey · Patrono de Resistencia',typeLine:'Asueto administrativo y escolar en Resistencia',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 1176/96 y 1292/02'},
+ {locality:'Fontana',mmdd:'09-27',title:'Día de la ciudad de Fontana',typeLine:'Asueto local en Fontana (Aniversario)',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Margarita Belén',mmdd:'05-09',title:'Día de la localidad de Margarita Belén',typeLine:'Asueto local en Margarita Belén (Aniversario)',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Barranqueras',mmdd:'04-06',title:'Aniversario de Barranqueras',typeLine:'Asueto local en Barranqueras (Día del Pueblo)',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Puerto Vilelas',mmdd:'06-10',title:'Aniversario de Puerto Vilelas',typeLine:'Asueto local en Puerto Vilelas',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Puerto Tirol',mmdd:'08-06',title:'Aniversario de Puerto Tirol',typeLine:'Asueto local en Puerto Tirol',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Presidencia Roque Sáenz Peña',mmdd:'03-01',title:'Día de la ciudad de Sáenz Peña',typeLine:'Asueto local en P. R. Sáenz Peña',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Villa Ángela',mmdd:'05-24',title:'Día de la ciudad de Villa Ángela',typeLine:'Asueto local en Villa Ángela',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Charata',mmdd:'10-04',title:'Día de la ciudad de Charata',typeLine:'Asueto local en Charata',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Las Breñas',mmdd:'07-11',title:'Aniversario de Las Breñas',typeLine:'Asueto local en Las Breñas',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Quitilipi',mmdd:'11-30',title:'Aniversario de Quitilipi',typeLine:'Asueto local en Quitilipi',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Machagai',mmdd:'07-11',title:'Aniversario de Machagai',typeLine:'Asueto local en Machagai',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Juan José Castelli',mmdd:'10-03',title:'Aniversario de Juan José Castelli',typeLine:'Asueto local en Juan José Castelli',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'General José de San Martín',mmdd:'04-29',title:'Aniversario de Gral. José de San Martín',typeLine:'Asueto local en Gral. José de San Martín',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'General Pinedo',mmdd:'05-25',title:'Aniversario de General Pinedo',typeLine:'Asueto local en General Pinedo',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Tres Isletas',mmdd:'08-19',title:'Aniversario de Tres Isletas',typeLine:'Asueto local en Tres Isletas',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Presidencia de la Plaza',mmdd:'07-11',title:'Aniversario de Presidencia de la Plaza',typeLine:'Asueto local en Presidencia de la Plaza',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Villa Berthet',mmdd:'11-13',title:'Aniversario de Villa Berthet',typeLine:'Asueto local en Villa Berthet',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Taco Pozo',mmdd:'03-18',title:'Aniversario de Taco Pozo',typeLine:'Asueto local en Taco Pozo',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Santa Sylvina',mmdd:'12-18',title:'Aniversario de Santa Sylvina',typeLine:'Asueto local en Santa Sylvina',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Hermoso Campo',mmdd:'09-20',title:'Aniversario de Hermoso Campo',typeLine:'Asueto local en Hermoso Campo',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Pampa del Infierno',mmdd:'12-07',title:'Aniversario de Pampa del Infierno',typeLine:'Asueto local en Pampa del Infierno',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Colonia Benítez',mmdd:'03-11',title:'Aniversario de Colonia Benítez',typeLine:'Asueto local en Colonia Benítez',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Las Palmas',mmdd:'05-10',title:'Aniversario de Las Palmas',typeLine:'Asueto local en Las Palmas',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'La Leonesa',mmdd:'07-04',title:'Aniversario de La Leonesa',typeLine:'Asueto local en La Leonesa',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'},
+ {locality:'Basail',mmdd:'12-08',title:'Aniversario de Basail',typeLine:'Asueto local en Basail',basis:'Res. 07/26 MECCyT (pág. 88) · Dtos. 678/82 y 1176/96'}
+];
+const STATIC_PROVINCIAL_EVENTS=[
+ {mmdd:'12-13',title:'Día Provincial de la Memoria por la Verdad y la Justicia',typeLine:'Día no laborable provincial (Ley 3085-E)',basis:'Ley Provincial N° 3085-E · Provincia del Chaco'}
+];
+const KIND_META={
+ 'feriado-nacional':{priority:1,heading:'Próximo feriado',flag:'argentina'},
+ 'feriado-provincial':{priority:2,heading:'Próximo feriado',flag:'chaco'},
+ 'asueto-local':{priority:3,heading:'Día de la ciudad',flag:'chaco'},
+ 'asueto-institucional':{priority:4,heading:'Próximo asueto',flag:'chaco'},
+ 'dia-no-laborable':{priority:5,heading:'Próximo día no laborable',flag:'argentina'},
+ 'receso-invierno':{priority:6,heading:'Vacaciones de invierno',flag:'chaco'},
+ 'jornada':{priority:7,heading:'Jornada institucional',flag:'chaco'},
+ 'mesas':{priority:8,heading:'Período de mesas',flag:'chaco'}
+};
+const WEEKDAYS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function formatSpanishDate(iso){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||'')))return String(iso||'');
+ const d=new Date(iso+'T12:00:00Z');
+ return WEEKDAYS[d.getUTCDay()]+' '+d.getUTCDate()+' de '+MONTHS[d.getUTCMonth()];
+}
+function formatShortDate(iso){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||'')))return String(iso||'');
+ const parts=iso.split('-');
+ return Number(parts[2])+' de '+MONTHS[Number(parts[1])-1];
+}
+function levelLabel(lvl){
+ const map={comun:'Todos los niveles',inicial:'Inicial',primario:'Primario',secundario:'Secundario',superior:'Superior'};
+ return map[lvl]||lvl;
+}
+function extractNormRef(text,fallback){
+ const m=String(text||'').match(/(Res(?:oluci[oó]n|\.)\s*N?[°º]?\s*\d+\/\d+|Ley\s+(?:Prov(?:incial|\.)\s*)?N?[°º]?\s*[\d.-]+(?:-[A-Z])?|Dto\.?\s*[\d/]+)/i);
+ return m?m[1]:(fallback||'Calendario Escolar 2026 MECCyT');
+}
+function upcomingMilestones(schools=[],now=new Date()){
+ const list=Array.isArray(schools)?schools:[];
+ const today=clock.format(now).slice(0,10);
+ const limit=plus(today,365);
+ const years=[...new Set([Number(today.slice(0,4)),Number(limit.slice(0,4))])];
+ const localitiesMap=new Map();
+ const activeLevels=new Set();
+ for(const s of list){
+  const lvl=normText(s?.level);
+  if(lvl)activeLevels.add(lvl==='primaria'?'primario':lvl==='secundaria'?'secundario':lvl);
+  const loc=resolveSchoolLocality(s);
+  if(!loc)continue;
+  const key=normalizeLocalityKey(loc);
+  if(!localitiesMap.has(key))localitiesMap.set(key,{name:loc,schools:[]});
+  const schoolName=String(s?.name||'').trim();
+  if(schoolName&&!localitiesMap.get(key).schools.includes(schoolName))localitiesMap.get(key).schools.push(schoolName);
+ }
+ const storedLevels=window.adcUserStorage?.getJSON?.('adc_calendar_levels_v1',null);
+ if(Array.isArray(storedLevels)){
+  for(const l of storedLevels){
+   const n=normText(l);
+   if(n)activeLevels.add(n==='primaria'?'primario':n==='secundaria'?'secundario':n);
+  }
+ }
+ const items=[];
+ const officialData=window.adcSchoolCalendar2026;
+ if(officialData&&Array.isArray(officialData.events)){
+  const groupedReceso=new Map(),groupedJornadas=new Map(),groupedMesas=new Map();
+  for(const e of officialData.events){
+   if(!e||!e.start)continue;
+   const end=e.end||e.start;
+   if(end<today||e.start>limit)continue;
+   const lbl=String(e.label||'').trim();
+   const evtLvl=String(e.level||'comun').toLowerCase();
+   const src=e.source||officialData.source||MECCYT_CALENDAR_URL;
+   const ref=extractNormRef(lbl,'Res. 07/26 MECCyT');
+   if(/receso de invierno/i.test(lbl)){
+    const key=e.start+'|'+end;
+    if(!groupedReceso.has(key))groupedReceso.set(key,{start:e.start,end,levels:new Set(),source:src,ref});
+    groupedReceso.get(key).levels.add(evtLvl);
+    continue;
+   }
+   if(evtLvl==='comun'&&/no laborable|con fines tur[ií]sticos/i.test(lbl)){
+    const isTourist=/tur[ií]sticos/i.test(lbl);
+    items.push({kind:'dia-no-laborable',start:e.start,end,label:lbl,typeLine:isTourist?'Día no laborable con fines turísticos':'Día no laborable',detail:ref+' · Calendario Escolar Chaco',flag:'argentina',source:src,scope:'Nacional'});
+    continue;
+   }
+   if(evtLvl==='comun'&&(/feriado|navidad|a[ñn]o nuevo|viernes santo|carnaval|inmaculada|malvinas|revoluci[oó]n de mayo|belgrano|independencia|san mart[ií]n|soberan[ií]a|diversidad cultural|g[üu]emes|trabajador|memoria por la verdad/i.test(lbl))){
+    items.push({kind:'feriado-nacional',start:e.start,end,label:lbl,typeLine:'Feriado nacional ('+lbl+')',detail:ref+' · Calendario Escolar MECCyT',flag:'argentina',source:src,scope:'Nacional'});
+    continue;
+   }
+   if(activeLevels.size&&evtLvl!=='comun'&&!activeLevels.has(evtLvl))continue;
+   if(/jornada institucional/i.test(lbl)){
+    const noSusp=/sin suspensi[oó]n/i.test(lbl);
+    const key=e.start+'|'+end+'|'+(noSusp?'1':'0');
+    if(!groupedJornadas.has(key))groupedJornadas.set(key,{start:e.start,end,label:lbl,noSusp,levels:new Set(),source:src,ref});
+    groupedJornadas.get(key).levels.add(evtLvl);
+    continue;
+   }
+   if(/(?:\bmesas?\b|ex[aá]menes|previa|equivalencia|completar carrera)/i.test(lbl)){
+    const key=e.start+'|'+end;
+    if(!groupedMesas.has(key))groupedMesas.set(key,{start:e.start,end,label:lbl,levels:new Set(),source:src,ref});
+    groupedMesas.get(key).levels.add(evtLvl);
+   }
+  }
+  for(const r of groupedReceso.values()){
+   const rangeTxt=r.end>r.start?'Del '+formatShortDate(r.start)+' al '+formatShortDate(r.end):formatShortDate(r.start);
+   items.push({kind:'receso-invierno',start:r.start,end:r.end,label:'Inicio de vacaciones de invierno',typeLine:'Receso escolar de invierno ('+rangeTxt+')',detail:r.ref+' · Ministerio de Educación del Chaco',flag:'chaco',source:r.source,scope:'Provincia del Chaco'});
+  }
+  for(const j of groupedJornadas.values()){
+   const lvls=[...j.levels].filter(l=>l!=='comun').map(levelLabel).join(', ')||'Todos los niveles';
+   items.push({kind:'jornada',start:j.start,end:j.end,label:j.label,typeLine:j.noSusp?'Jornada institucional (sin suspensión)':'Jornada institucional',detail:lvls+' · '+j.ref,flag:'chaco',source:j.source,scope:'Provincia del Chaco'});
+  }
+  for(const m of groupedMesas.values()){
+   const lvls=[...m.levels].filter(l=>l!=='comun').map(levelLabel).join(', ')||'Según nivel';
+   const rangeTxt=m.end>m.start?' · Del '+formatShortDate(m.start)+' al '+formatShortDate(m.end):'';
+   items.push({kind:'mesas',start:m.start,end:m.end,label:'Período de mesas de examen',typeLine:m.label+rangeTxt,detail:lvls+' · '+m.ref,flag:'chaco',source:m.source,scope:'Provincia del Chaco'});
+  }
+ }
+ for(const year of years){
+  for(const prov of STATIC_PROVINCIAL_EVENTS){
+   const date=year+'-'+prov.mmdd;
+   if(date<today||date>limit)continue;
+   items.push({kind:'feriado-provincial',start:date,end:date,label:prov.title,typeLine:prov.typeLine,detail:prov.basis,flag:'chaco',source:MECCYT_CALENDAR_URL,scope:'Provincia del Chaco'});
+  }
+  for(const [locKey,info] of localitiesMap.entries()){
+   for(const entry of CHACO_LOCALITY_EVENTS){
+    if(normalizeLocalityKey(entry.locality)!==locKey)continue;
+    const date=year+'-'+entry.mmdd;
+    if(date<today||date>limit)continue;
+    const schoolNote=info.schools.length?' · '+info.schools.join(', '):'';
+    items.push({kind:'asueto-local',start:date,end:date,label:entry.title,typeLine:entry.typeLine+' ('+entry.locality+')',detail:entry.basis+schoolNote,flag:'chaco',locality:entry.locality,source:MECCYT_RES_07_URL,scope:'Localidad: '+entry.locality});
+   }
+  }
+ }
+ const seenLocal=new Set();
+ const contexts=(list.length?list:[{name:'',localidad:'',level:''}]).map(s=>({...s,locality:s?.locality||resolveSchoolLocality(s)}));
+ const pushCalendarEvent=(day,e)=>{
+  const txt=(e.type||'')+' '+(e.label||'');
+  if(!/feriado|asueto|no laborable|suspensi[oó]n|jornada|mesa|receso|vacaciones|bolet[ií]n|resoluci[oó]n/i.test(txt))return;
+  const scope=String(e.scope||'');
+  const dedupeKey=day+'|'+scope+'|'+normText(e.label);
+  if(seenLocal.has(dedupeKey))return;
+  seenLocal.add(dedupeKey);
+  if(scope==='Nacional'&&items.some(it=>it.start===day&&(it.kind==='feriado-nacional'||it.kind==='dia-no-laborable')))return;
+  let kind='asueto-institucional';
+  if(/jornada/i.test(txt))kind='jornada';
+  else if(/mesa|examen/i.test(txt))kind='mesas';
+  else if(/receso|vacaciones/i.test(txt))kind='receso-invierno';
+  else if(/no laborable/i.test(txt))kind='dia-no-laborable';
+  else if(/feriado|bolet[ií]n|resoluci[oó]n/i.test(txt))kind=scope==='Nacional'?'feriado-nacional':'feriado-provincial';
+  else if(scope.startsWith('Localidad:'))kind='asueto-local';
+  const flag=scope==='Nacional'||kind==='feriado-nacional'?'argentina':'chaco';
+  const kindInfo=KIND_META[kind];
+  items.push({kind,start:day,end:day,label:e.label,typeLine:(e.type||'Evento oficial')+' ('+e.label+')',detail:(scope||'Chaco')+' · Calendario / Boletín',flag:flag||kindInfo.flag,source:e.source||MECCYT_CALENDAR_URL,scope});
+ };
+ if(window.adcRequestCalendarView?.eventsForInstitution){
+  for(let n=0;n<=365;n++){
+   const day=plus(today,n);
+   if(day>limit)break;
+   for(const school of contexts){
+    for(const e of window.adcRequestCalendarView.eventsForInstitution(day,school)||[])pushCalendarEvent(day,e);
+   }
+  }
+ }
+ let storedCalEvents=[];
+ try{storedCalEvents=JSON.parse(window.adcUserStorage?.getItem?.('adc.calendar.v1')||'{}')?.events||[];}catch{}
+ for(const e of Array.isArray(storedCalEvents)?storedCalEvents:[]){
+  const day=String(e?.date||'').trim();
+  if(!day||day<today||day>limit)continue;
+  const scope=String(e.scope||'');
+  let applies=scope==='Nacional'||scope==='Provincia del Chaco';
+  if(!applies&&scope.includes(':')){
+   const [kind,...parts]=scope.split(':');
+   const val=normText(parts.join(':'));
+   if(kind==='Localidad')applies=localitiesMap.has(normalizeLocalityKey(val));
+   else if(kind==='Institución')applies=contexts.some(s=>normText(s.name)===val);
+   else if(kind==='Nivel')applies=activeLevels.has(val);
+  }
+  if(applies)pushCalendarEvent(day,e);
+ }
+ items.sort((a,b)=>{
+  const d=a.start.localeCompare(b.start);
+  if(d!==0)return d;
+  return (KIND_META[a.kind]?.priority||9)-(KIND_META[b.kind]?.priority||9);
+ });
+ return items;
+}
+function createFlagSvg(flagKind){
+ const ns='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('viewBox','0 0 88 64');
+ svg.setAttribute('class','adc-holiday-flag adc-holiday-flag--'+flagKind);
+ svg.setAttribute('aria-hidden','true');
+ const defs=document.createElementNS(ns,'defs');
+ const grad=document.createElementNS(ns,'linearGradient');
+ grad.setAttribute('id',flagKind==='argentina'?'adcFlagShineAr':'adcFlagShineCh');
+ grad.setAttribute('x1','0%');grad.setAttribute('y1','0%');grad.setAttribute('x2','100%');grad.setAttribute('y2','15%');
+ for(const [off,col,op] of [['0%','#ffffff','0.15'],['45%','#ffffff','0'],['72%','#0f172a','0.12'],['100%','#ffffff','0.08']]){
+  const st=document.createElementNS(ns,'stop');st.setAttribute('offset',off);st.setAttribute('stop-color',col);st.setAttribute('stop-opacity',op);grad.append(st);
+ }
+ defs.append(grad);svg.append(defs);
+ const addPath=(d,fill)=>{const p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('fill',fill);svg.append(p);};
+ if(flagKind==='argentina'){
+  addPath('M8,10 C28,2 56,18 82,8 L79,23 C54,32 26,17 5,25 Z','#5fb6e8');
+  addPath('M5,25 C26,17 54,32 79,23 L76,38 C51,47 24,32 3,40 Z','#f8fbff');
+  addPath('M3,40 C24,32 51,47 76,38 L73,53 C49,61 22,47 1,55 Z','#5fb6e8');
+  const sun=document.createElementNS(ns,'circle');sun.setAttribute('cx','42');sun.setAttribute('cy','31');sun.setAttribute('r','4.5');sun.setAttribute('fill','#e3a81e');svg.append(sun);
+ }else{
+  addPath('M8,10 C28,2 56,18 82,8 L79,23 C54,32 26,17 5,25 Z','#4ca651');
+  addPath('M5,25 C26,17 54,32 79,23 L76,38 C51,47 24,32 3,40 Z','#f8fbff');
+  addPath('M3,40 C24,32 51,47 76,38 L73,53 C49,61 22,47 1,55 Z','#62b8ea');
+  const emblem=document.createElementNS(ns,'circle');emblem.setAttribute('cx','42');emblem.setAttribute('cy','31');emblem.setAttribute('r','3.2');emblem.setAttribute('fill','#deb135');emblem.setAttribute('opacity','0.85');svg.append(emblem);
+ }
+ addPath('M8,10 C28,2 56,18 82,8 L73,53 C49,61 22,47 1,55 Z','url(#'+(flagKind==='argentina'?'adcFlagShineAr':'adcFlagShineCh')+')');
+ return svg;
+}
+function createCalendarIconSvg(){
+ const ns='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('viewBox','0 0 24 24');
+ svg.setAttribute('fill','none');
+ svg.setAttribute('stroke','currentColor');
+ svg.setAttribute('stroke-width','2.2');
+ svg.setAttribute('stroke-linecap','round');
+ svg.setAttribute('stroke-linejoin','round');
+ for(const d of ['M8 3v3','M16 3v3','M3 9.5h18','M5 5.5h14a2 2 0 0 1 2 2v11.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2Z']){
+  const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p);
+ }
+ return svg;
+}
+window.adcInicioDay={nextClasses,upcomingMilestones,resolveSchoolLocality};
 document.addEventListener('DOMContentLoaded',()=>{
  const home=document.getElementById('adcInicio');if(!home)return;
  const header=document.querySelector('header.adc-start-header');
@@ -32,22 +348,51 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(header)new ResizeObserver(fitHome).observe(header);window.addEventListener('resize',fitHome);fitHome();
  const gear=document.getElementById('adcDesignGear');if(gear){gear.setAttribute('aria-label','Ajustes');document.querySelector('.adc-start-tools').append(gear);}
  const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
- let current=[],pendingField;
+ let current=[],pendingField,milestones=[],holidayIndex=0,lastToday='';
  const profile=document.getElementById('profile');
  const guide=window.adcGuidedValidation.createBlocking({root:profile,collect:()=>pendingField&&!pendingField.value.trim()?[{key:'inicio',message:'Completá este dato para personalizar Inicio.',controls:[pendingField],reveal:()=>{window.tab('profile');for(let p=pendingField.parentElement;p;p=p.parentElement){if(p.hidden)p.hidden=false;if(p.tagName==='DETAILS')p.open=true;}}}]:[]});
  function missing(field){pendingField=field;if(window.tab('profile')===false)return;guide.check();}
  function openCalendar(date,school){if(window.tab('calendar')===false)return;window.adcCalendarSelect?.(date);const detail=node('p',school.name+' · '+date);detail.id='adcInicioCalendarContext';document.getElementById(detail.id)?.remove();document.getElementById('adcCalendar').prepend(detail);}
+ const calIconHost=home.querySelector('.adc-holiday-cal-icon');if(calIconHost&&!calIconHost.hasChildNodes())calIconHost.append(createCalendarIconSvg());
+ const titleText=home.querySelector('[data-day-holiday-title] span:last-child');
+ const navHost=home.querySelector('[data-day-holiday-nav]');
+ function renderHoliday(){
+  const target=home.querySelector('[data-day-holiday]');target.replaceChildren();
+  const item=milestones[holidayIndex];
+  if(titleText)titleText.textContent=item?(KIND_META[item.kind]?.heading||'Próximo día no laborable'):'Próximo día no laborable';
+  if(navHost){
+   navHost.replaceChildren();
+   if(milestones.length>1){
+    navHost.hidden=false;
+    const prev=node('button','‹');prev.type='button';prev.setAttribute('aria-label','Evento anterior');prev.onclick=()=>{holidayIndex=(holidayIndex-1+milestones.length)%milestones.length;renderHoliday();};
+    const count=node('span',(holidayIndex+1)+'/'+milestones.length);
+    const next=node('button','›');next.type='button';next.setAttribute('aria-label','Siguiente evento');next.onclick=()=>{holidayIndex=(holidayIndex+1)%milestones.length;renderHoliday();};
+    navHost.append(prev,count,next);
+   }else navHost.hidden=true;
+  }
+  if(!item){target.append(node('p','Sin próximos eventos en el calendario disponible.'));return;}
+  const dateEl=node('p',formatSpanishDate(item.start));dateEl.className='adc-holiday-date';
+  const typeEl=node('p',item.typeLine||item.label);typeEl.className='adc-holiday-type';
+  const detailEl=node('p',item.detail||'');detailEl.className='adc-holiday-detail';
+  const b=node('button','Ver en calendario');b.type='button';b.className='adc-holiday-btn';b.onclick=()=>openCalendar(item.start,current[0]?.school||{name:item.scope||'Calendario general'});
+  const link=node('a','Resolución / Calendario');link.className='adc-holiday-link';
+  try{const url=new URL(item.source||MECCYT_CALENDAR_URL);if(url.protocol==='https:')link.href=url.href;}catch{}
+  link.target='_blank';link.rel='noopener noreferrer';
+  target.append(dateEl,typeEl);
+  if(item.detail)target.append(detailEl);
+  target.append(b,link,createFlagSvg(item.flag||KIND_META[item.kind]?.flag||'chaco'));
+ }
  function refresh(){
   const schools=typeof inst==='undefined'?[]:inst;current=nextClasses(schools);const area=home.querySelector('[data-day-next]');area.replaceChildren();
   if(!current.length){area.append(node('p',schools.some(i=>(i.entries||[]).some(e=>e.djIntervals?.length))?'No hay una próxima clase dentro del calendario disponible (2026).':'Cargá tus horarios para ver tu próxima clase'));const b=node('button','Completar horarios');b.type='button';b.onclick=()=>missing(document.querySelector('[data-horarios-panel] select:not([disabled]),[data-horarios-panel] input:not([type=hidden]):not([disabled])')||document.querySelector('#instituciones input')||document.getElementById('perfilNombres'));area.append(b);}
   if(current.length>1)area.append(node('strong','Coincidencia de horarios · '+current.length+' clases'));
   for(const c of current){const article=node('article','');article.append(node('h3',c.school.name||'Institución sin nombre'),node('p',c.entry.subject||c.entry.cargoName||'Cargo sin indicar'),node('p',typeof djCourseOrdinal==='function'?djCourseOrdinal(c.entry.course)||'':c.entry.course||''),node('strong',(c.inProgress?'En curso · ':'')+c.date+' · '+c.start+' a '+c.end));if(!c.covered)article.append(node('p','Aplicación del calendario institucional a confirmar.'));const b=node('button','Ver detalle de la clase');b.onclick=()=>openCalendar(c.date,c.school);article.append(b);area.append(article);}
   window.adcInicioDay.current=current;window.dispatchEvent(new CustomEvent('adc:inicio-class',{detail:current[0]||null}));
-  const target=home.querySelector('[data-day-holiday]');target.replaceChildren();const today=clock.format(new Date()).slice(0,10),data=window.adcSchoolCalendar2026,level=current[0]?.school.level?.toLowerCase();
-  const local=[];for(let n=0;n<366;n++){const day=plus(today,n);if(!day.startsWith('2026-'))break;for(const e of window.adcRequestCalendarView?.eventsForInstitution(day,current[0]?.school)||[]){if(/feriado|asueto|no laborable|suspensi[oó]n/i.test(e.type+' '+e.label))local.push({...e,start:day,end:day,level:e.scope});}if(local.length)break;}
-  const official=data?.events.filter(e=>e.end>=today&&(e.level==='comun'||e.level===level)&&/feriado|asueto|no laborable|suspensi[oó]n/i.test(e.label)).sort((a,b)=>a.start.localeCompare(b.start))[0];
-  const event=[...local,...(official?[official]:[])].sort((a,b)=>a.start.localeCompare(b.start))[0];
-  if(event){target.append(node('strong',event.label),node('p',event.start+' · '+(event.level==='comun'?'Calendario general':event.level)),node('p','Aplicación a confirmar · '+(event.type?'Evento del calendario existente; actualización no informada':'Revisado '+data.reviewedAt)));const link=node('a','Fuente oficial');try{const url=new URL(event.source);if(url.protocol==='https:')link.href=url.href;}catch{}link.target='_blank';link.rel='noopener noreferrer';target.append(link);const b=node('button','Ver en calendario');b.onclick=()=>openCalendar(event.start,current[0]?.school||{name:'Calendario general'});target.append(b);}else target.append(node('p','Sin próximos eventos en el calendario disponible.'));
+  const now=new Date(),today=clock.format(now).slice(0,10);
+  milestones=upcomingMilestones(schools,now);
+  if(today!==lastToday||holidayIndex>=milestones.length)holidayIndex=0;
+  lastToday=today;window.adcInicioDay.milestones=milestones;
+  renderHoliday();
  }
  home.querySelectorAll('[data-adc-start-target=tramites2]')[1].addEventListener('click',()=>document.querySelector('[data-mt2-view=catalog]')?.click());
  home.querySelector('[data-day-drafts]').onclick=()=>{if(window.tab('tramites2')!==false)document.querySelector('[data-mt2-view="drafts"]')?.click();};
@@ -56,6 +401,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  window.adcInicioDay.setNews=items=>{const track=home.querySelector('[data-day-news]'),seen=new Set();track.replaceChildren();for(const item of items){let url;try{url=new URL(item.url);if(url.protocol!=='https:'||seen.has(url.href))continue;}catch{continue;}seen.add(url.href);const a=node('article',''),link=node('a',item.title);link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';a.append(link,node('p',item.source+' · '+item.date),node('p',item.description||''));track.append(a);}if(!track.children.length)track.append(node('p','Todavía no hay publicaciones.'));};
  document.addEventListener('input',()=>queueMicrotask(()=>{guide.refresh();}));
  window.adcNavigation?.onNavigate(view=>{if(view==='inicio')refresh();else guide.cancel();});
- window.addEventListener('adc:user-storage',refresh);window.addEventListener('adc:account-locked',()=>{current=[];window.adcInicioDay.current=[];home.querySelector('[data-day-next]').replaceChildren(node('p','Ingresá a tu cuenta para ver tus clases.'));home.querySelector('[data-day-holiday]').replaceChildren();guide.cancel();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!home.classList.contains('hide'))refresh();},60000);refresh();
+ window.addEventListener('adc:user-storage',refresh);window.addEventListener('adc:account-locked',()=>{current=[];milestones=[];holidayIndex=0;window.adcInicioDay.current=[];window.adcInicioDay.milestones=[];home.querySelector('[data-day-next]').replaceChildren(node('p','Ingresá a tu cuenta para ver tus clases.'));home.querySelector('[data-day-holiday]').replaceChildren();if(navHost)navHost.hidden=true;guide.cancel();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!home.classList.contains('hide'))refresh();},60000);refresh();
 },{once:true});
 })();
