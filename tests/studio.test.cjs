@@ -94,3 +94,18 @@ test('Studio online: cinco clics revelan el panel sólo en esa pestaña, sin acc
  for(let i=0;i<4;i++)await page.locator('#adcDesignGear').click();assert.notEqual(await page.locator('#adcDesignGear').getAttribute('data-adc-locked'),null);
  await page.locator('#adcDesignGear').click();await require('./support/ajustes.cjs').clickGear(page);assert.equal(await page.getByRole('tab',{name:'Plantillas',exact:true}).isVisible(),true);assert.equal(await page.locator('[data-commit-local]').count(),0);assert.equal(await page.locator('[data-studio-local-disabled]').isDisabled(),true);assert.deepEqual(local,[]);
 }));
+
+for(const screen of ['ADC_Ingreso_Editable.html','index.html?adc-preview=1'])test('Studio: Aceptar aplica medidas juntas, valida y permite deshacer: '+screen,()=>withPage(async(page,base)=>{
+ await page.goto(base+'/'+screen);await require('./support/ajustes.cjs').clickGear(page);
+ await page.evaluate(()=>{const box=document.createElement('div');box.id='measureTest';box.className='adc-design-created adc-design-section';box.textContent='Medidas';Object.assign(box.style,{position:'fixed',left:'850px',top:'650px',width:'240px',height:'180px',background:'#fff'});(document.getElementById('adcLoginCanvas')||document.getElementById('profile')).append(box);});
+ await page.getByLabel('Unidades',{exact:true}).selectOption('px');const node=page.locator('#measureTest');await node.click();const before=await node.boundingBox();
+ const fields=k=>page.getByLabel('Inspector '+k,{exact:true}),accept=page.locator('[data-studio-accept-measures]');
+ for(const [key,value] of Object.entries({x:800,y:600,width:280,height:200}))await fields(key).fill(String(value));
+ await fields('x').blur();await page.evaluate(()=>window.dispatchEvent(new Event('resize')));assert.deepEqual(await node.boundingBox(),before);assert.equal(await fields('x').inputValue(),'800');
+ await accept.click();let r=await node.boundingBox();for(const [key,value] of Object.entries({x:800,y:600,width:280,height:200}))assert.ok(Math.abs(r[key]-value)<1,key);
+ await page.locator('[data-act=undo]').click();assert.deepEqual(await node.boundingBox(),before);await page.locator('[data-act=redo]').click();assert.ok(Math.abs((await node.boundingBox()).width-280)<1);await node.click();
+ await fields('width').fill('');await fields('x').fill('700');const valid=await node.boundingBox();await accept.click();assert.deepEqual(await node.boundingBox(),valid);
+ await fields('width').fill('-10');await accept.click();assert.deepEqual(await node.boundingBox(),valid);
+ await page.getByLabel('Unidades',{exact:true}).selectOption('cm');await fields('width').fill('7.62');await accept.click();assert.ok(Math.abs((await node.boundingBox()).width-288)<1);
+ await page.locator('[data-studio-lock]').click();assert.equal(await accept.isDisabled(),true);assert.equal(await fields('width').isDisabled(),true);
+}));

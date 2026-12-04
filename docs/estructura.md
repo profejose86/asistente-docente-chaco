@@ -294,3 +294,5 @@ Verificación de cierre TIJ-01 (04/12/2026): las 19 pruebas iniciales de Studio,
 
 
 ADC Studio permite redimensionar desde cualquier punto de los cuatro bordes del marco, con una zona de agarre transparente de 10 px y cursor según la dirección. Conserva los ocho puntos, el movimiento desde el interior, los candados y el historial compartido. Verificado en login y aplicación: cuatro bordes fuera de los puntos, reducción, Escape y Deshacer (fixtures locales).
+
+El inspector de ADC Studio conserva las modificaciones pendientes de X/Y/Ancho/Alto hasta pulsar Aceptar. Aplica las medidas editadas en una sola operación del historial compartido, con conversión cm/px y escala del elemento; valida números y dimensiones mínimas antes de modificar. Cambiar selección o unidades descarta el borrador de medidas. Los elementos protegidos o bloqueados mantienen deshabilitada la aplicación.

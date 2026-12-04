@@ -126,8 +126,9 @@
   window.addEventListener('adc:studio-change',()=>{updateHistory();updateBadge();});
   const badge=document.createElement('aside');badge.id='adcStudioInspector';badge.dataset.adcStudioUi='';badge.hidden=true;
   const measures=document.createElement('output');badge.append(measures);
-  const positionFields={};
-  for(const key of ['x','y','width','height']){const label=document.createElement('label');label.textContent=({x:'X',y:'Y',width:'Ancho',height:'Alto'})[key];const input=document.createElement('input');input.type='number';input.step='.01';input.title='Ajusta '+label.textContent.toLowerCase()+' en las unidades elegidas.';input.setAttribute('aria-label','Inspector '+key);label.append(input);badge.append(label);positionFields[key]=input;input.onchange=()=>setMeasure(key,Number(input.value));}
+  const positionFields={},pendingMeasures=new Set();let measureUnit=units.value;
+  for(const key of ['x','y','width','height']){const label=document.createElement('label');label.textContent=({x:'X',y:'Y',width:'Ancho',height:'Alto'})[key];const input=document.createElement('input');input.type='number';input.step='.01';input.title='Ajusta '+label.textContent.toLowerCase()+' en las unidades elegidas.';input.setAttribute('aria-label','Inspector '+key);label.append(input);badge.append(label);positionFields[key]=input;input.oninput=()=>{pendingMeasures.add(key);input.setCustomValidity('');acceptMeasures.disabled=false;};}
+  const acceptMeasures=button('Aceptar','Aplica juntos los cambios de X, Y, Ancho y Alto. Deshacer revierte la operaci\u00f3n.',applyMeasures,badge);acceptMeasures.dataset.studioAcceptMeasures='';acceptMeasures.disabled=true;
   let copiedFormat=null,badgeTarget=null,dismissedTarget=null;
   button('×','Oculta el inspector para seleccionar elementos que estén debajo; reaparece al cambiar la selección.',()=>{dismissedTarget=api.selected();badge.hidden=true;},badge).dataset.studioDismiss='';
   const formatKeys=window.adcProjectLayoutData.studioAllowed.studioFormat;
@@ -158,11 +159,12 @@
   const factor=node=>{const r=node.getBoundingClientRect();return {x:r.width/(node.offsetWidth||r.width)||1,y:r.height/(node.offsetHeight||r.height)||1};};
   function updateBadge(){
    const n=api.selected();if(dismissedTarget&&dismissedTarget!==n)dismissedTarget=null;if(panel.hidden||dismissedTarget===n||!['','size'].includes(api.tool())||window.adcStudioText?.isEditing()||!n?.isConnected||!n.getClientRects().length){badge.hidden=true;return;}
-   if(badgeTarget!==n){palette.open=false;badgeTarget=n;}
+   if(badgeTarget!==n||measureUnit!==units.value){pendingMeasures.clear();measureUnit=units.value;for(const input of Object.values(positionFields))input.setCustomValidity('');palette.open=false;badgeTarget=n;}
    const r=n.getBoundingClientRect(),unit=units.value,conversion=unit==='cm'?P().pxPerCm:1;badge.hidden=false;
    const locked=P().locked(n);duplicateButton.disabled=locked||!P().canDuplicate(n);pasteStyle.disabled=locked||!copiedFormat;frontButton.disabled=backButton.disabled=locked||P().anchored(n);lockButton.textContent=n.hasAttribute('data-adc-studio-locked')?'🔓 Desbloquear':'🔒 Bloquear';lockButton.setAttribute('aria-pressed',String(n.hasAttribute('data-adc-studio-locked')));badge.dataset.locked=String(locked);
    measures.textContent=(P().anchored(n)?'🔒 Estructura protegida · ':'')+(r.width/conversion).toFixed(2)+' × '+(r.height/conversion).toFixed(2)+' '+unit;
-   const values={x:r.left+scrollX,y:r.top+scrollY,width:r.width,height:r.height};for(const [key,input] of Object.entries(positionFields)){if(document.activeElement!==input)input.value=(values[key]/conversion).toFixed(2);input.disabled=P().anchored(n)||P().locked(n);}
+   const values={x:r.left+scrollX,y:r.top+scrollY,width:r.width,height:r.height};for(const [key,input] of Object.entries(positionFields)){if(!pendingMeasures.has(key)&&document.activeElement!==input)input.value=(values[key]/conversion).toFixed(2);input.disabled=P().anchored(n)||P().locked(n);}
+   acceptMeasures.disabled=!pendingMeasures.size||P().anchored(n)||locked;
    const anchor=(n.closest('.adc-interactive-card,.adc-design-created')||n).getBoundingClientRect(),area=panel.getBoundingClientRect(),w=badge.offsetWidth,h=badge.offsetHeight;
    const candidates=[[anchor.left,anchor.top-h-8],[anchor.left,anchor.bottom+8],[anchor.right+8,anchor.top],[anchor.left-w-8,anchor.top]].map(([x,y])=>{const left=Math.max(8,Math.min(innerWidth-w-8,x)),top=Math.max(8,Math.min(innerHeight-h-8,y));return {left,top,right:left+w,bottom:top+h};});
    const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
@@ -170,10 +172,17 @@
    const position=candidates.find(box=>!overlaps(box,anchor)&&!overlaps(box,area))||scan.find(box=>!overlaps(box,anchor)&&!overlaps(box,area))||scan.find(box=>!overlaps(box,area))||candidates[0];
    badge.style.left=position.left+'px';badge.style.top=position.top+'px';
   }
-  function setMeasure(key,value){
-   const n=api.selected();if(!n||!Number.isFinite(value)||P().anchored(n)||P().locked(n))return;const r=n.getBoundingClientRect(),scale=factor(n),pixels=value*(units.value==='cm'?P().pxPerCm:1),op={kind:'style',target:api.keyFor(n),space:'local'};
-   if(key==='x'||key==='y'){op.x=key==='x'?(pixels-r.left-scrollX)/scale.x:0;op.y=key==='y'?(pixels-r.top-scrollY)/scale.y:0;}else op[key]=pixels/scale[key==='width'?'x':'y'];
-   api.commit(op);updateBadge();
+  function applyMeasures(){
+   const n=api.selected();if(!n?.isConnected||n!==badgeTarget||P().anchored(n)||P().locked(n)||!pendingMeasures.size)return;
+   const r=n.getBoundingClientRect(),scale=factor(n),conversion=units.value==='cm'?P().pxPerCm:1,op={kind:'style',target:api.keyFor(n),space:'local'};
+   for(const key of pendingMeasures){
+    const input=positionFields[key],value=input.valueAsNumber;
+    input.setCustomValidity('');
+    if(!Number.isFinite(value)||(['width','height'].includes(key)&&value*conversion/scale[key==='width'?'x':'y']<(n.matches('.adc-studio-guide')?1:24))){input.setCustomValidity('Ingresá un número válido. Ancho y Alto deben respetar el tamaño mínimo de la caja.');input.reportValidity();return;}
+    const pixels=value*conversion;
+    if(key==='x'||key==='y'){op.x??=0;op.y??=0;op[key]=key==='x'?(pixels-r.left-scrollX)/scale.x:(pixels-r.top-scrollY)/scale.y;}else op[key]=pixels/scale[key==='width'?'x':'y'];
+   }
+   if(api.commit(op)){pendingMeasures.clear();updateBadge();say('Posición y tamaño aplicados. Podés revertirlos con Deshacer.');}
   }
   function preview(kind){
    const width={desktop:1280,tablet:820,phone:390}[kind];
