@@ -1,5 +1,7 @@
 # Revisión del Asistente Docente Chaco, versión 60
 
+Actualización local del 03/12/2026: TRA-01 dispone de respuesta específica para Enfermedad por largo tratamiento, con revista por cargo, fuentes y estados declarados separados. Se conservan formularios y otros motivos. Alcance, pruebas y reglas pendientes en [TRA-01 largo tratamiento](docs/tra01-largo-tratamiento.md). No se publica desde esta tarea.
+
 Fecha de revisión: 11 de noviembre de 2026.
 
 Archivo de la primera revisión: `Asistente_Docente_Chaco_v0_9_16_60.html`. La segunda revisión, al final del informe, corresponde al `index.html` actual.

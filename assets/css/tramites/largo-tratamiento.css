@@ -1,0 +1,33 @@
+/* Exclusivo del recorrido TRA-01 de largo tratamiento. No cambia las hojas PDF. */
+.adc-long-open>:not(#adcLongTreatment){display:none!important}
+.adc-long-view{color:var(--start-text,#17263c);overflow-wrap:anywhere}
+.adc-long-view h2{font-size:1.7rem}
+.adc-long-view h3{font-size:1.15rem}
+.adc-long-view h4{font-size:1rem}
+.adc-long-view p{line-height:1.55}
+.adc-long-view section,.adc-long-requirement{background:var(--start-card,#fff);border:1px solid var(--start-border,#dfe5ed);border-radius:14px;padding:18px;margin-block:14px;min-width:0}
+.adc-long-view button,.adc-long-side button{white-space:normal;min-height:44px}
+.adc-long-view input[type=checkbox]{width:20px;height:20px;flex:none;vertical-align:middle;margin:0 8px 0 0}
+.adc-long-view label{display:block;margin-block:12px;font-size:1rem;line-height:1.5}
+.adc-long-view select{width:100%;max-width:100%;min-height:44px}
+.adc-long-post{padding-block:8px;border-bottom:1px solid var(--start-border,#dfe5ed)}
+.adc-long-status:not(:empty){padding:12px;border-left:4px solid #d66824;background:var(--start-card,#fff)}
+.adc-long-source{font-size:.875rem;color:var(--start-muted,#566579)}
+.adc-long-side{min-width:0;display:flex;flex-direction:column;gap:16px;align-self:start}
+.adc-long-side>section{padding:16px;background:var(--start-card,#fff);border:1px solid var(--start-border,#dfe5ed);border-radius:14px}
+.adc-long-side p{font-size:.9rem;line-height:1.5}
+.adc-long-side[hidden],#adcLongTreatment[hidden]{display:none!important}
+@media screen{
+ body[data-adc-long-active]>.wrap{display:grid!important;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:16px;max-width:1550px!important;width:100%!important}
+ body[data-adc-long-active]>.wrap>:is(#adcTramitesNavMenu,.adc-tramites-breadcrumbs,.adc-mt2-document-back){grid-column:1/-1}
+ body[data-adc-long-active]>.wrap>#adcTramitesNavMenu{grid-row:1}
+ body[data-adc-long-active]>.wrap>.adc-tramites-breadcrumbs{grid-row:2}
+ body[data-adc-long-active]>.wrap>.adc-mt2-document-back{grid-row:3}
+ body[data-adc-long-active]>.wrap>#adcLongTreatmentSide{grid-column:1;grid-row:4}
+ body[data-adc-long-active]>.wrap>:is(#adcTramites2,#adcOL,#dj,#dj02,#adcOfficialForm):not(.hide){grid-column:2;grid-row:4;min-width:0}
+ body[data-adc-long-active]>.wrap>footer{grid-column:1/-1;grid-row:5}
+ body[data-adc-long-active] #djTra01Mount{display:none!important}
+}
+@media(max-width:900px){body[data-adc-long-active]>.wrap{display:flex!important;flex-direction:column}.adc-long-side{width:100%;order:3}body[data-adc-long-active]>.wrap>:is(#adcTramites2,#adcOL,#dj,#dj02,#adcOfficialForm){order:4}}
+@media(max-width:900px){body[data-adc-long-active]>.wrap>footer{order:5}}
+@media print{#adcLongTreatmentSide,#adcLongTreatment{display:none!important}}

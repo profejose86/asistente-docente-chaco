@@ -144,6 +144,7 @@ Scripts en orden de carga:
 - `assets/js/interfaz/tramites-navegacion.js`
 - `assets/js/interfaz/inicio-dia.js`
 - `assets/js/interfaz/inicio-clima.js`
+- `assets/js/tramites/largo-tratamiento.js`
 
 Hojas de estilo en orden de carga:
 
@@ -193,6 +194,7 @@ Hojas de estilo en orden de carga:
 - `assets/css/interfaz/tramites-navegacion.css`
 - `assets/css/interfaz/inicio-dia.css`
 - `assets/css/interfaz/inicio-clima.css`
+- `assets/css/tramites/largo-tratamiento.css`
 
 ## Módulos de código propio
 
@@ -290,6 +292,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/formularios-oficiales-datos.js` | 1327 | 0 | `adcOfficialFormsData` |
 | `assets/js/tramites/formularios-oficiales.js` | 1539 | 57 | `adcOfficialForms`, `tab`, `adcMotor01Pilot` |
 | `assets/js/tramites/interinos-revision.js` | 60 | 5 | `adcInterinosReview` |
+| `assets/js/tramites/largo-tratamiento.js` | 171 | 17 | `adcLongTreatment` |
 | `assets/js/tramites/mis-tramites2-documentos.js` | 617 | 33 | `tab`, `adcMT2Documents` |
 | `assets/js/tramites/mis-tramites2-vista-previa.js` | 787 | 22 | `adcMT2Preview` |
 | `assets/js/tramites/mis-tramites2.js` | 517 | 30 | `adcMT2Tabs` |
@@ -341,6 +344,7 @@ Hojas de estilo en orden de carga:
 | `tests/inicio-dia.test.cjs` | 17 | 0 |  |
 | `tests/inicio.test.cjs` | 69 | 0 | `inicioStore`, `adcUserStorage` |
 | `tests/interinos-pdf.test.cjs` | 67 | 0 | `draws`, `open`, `printCalled`, `realStore`, `adcUserStorage` |
+| `tests/largo-tratamiento.test.cjs` | 43 | 0 | `originalLongStore`, `adcUserStorage` |
 | `tests/local-editor-bridge.test.cjs` | 40 | 0 |  |
 | `tests/local-editor-ui.test.cjs` | 45 | 0 |  |
 | `tests/mbit.test.cjs` | 145 | 0 | `testMBITOpened` |
@@ -457,6 +461,7 @@ Hojas de estilo en orden de carga:
 | `assets/css/tramites/dl01.css` | `index.html` |
 | `assets/css/tramites/formularios-oficiales.css` | `index.html` |
 | `assets/css/tramites/interinos.css` | `index.html` |
+| `assets/css/tramites/largo-tratamiento.css` | `index.html` |
 | `assets/css/tramites/mis-tramites2.css` | `index.html` |
 | `assets/css/tramites/ol01.css` | `index.html` |
 | `assets/css/tramites/sc01.css` | `index.html` |
@@ -605,6 +610,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/formularios-oficiales-datos.js` | `index.html` |
 | `assets/js/tramites/formularios-oficiales.js` | `index.html` |
 | `assets/js/tramites/interinos-revision.js` | `index.html` |
+| `assets/js/tramites/largo-tratamiento.js` | `index.html` |
 | `assets/js/tramites/mis-tramites2-documentos.js` | `index.html` |
 | `assets/js/tramites/mis-tramites2-vista-previa.js` | `index.html` |
 | `assets/js/tramites/mis-tramites2.js` | `index.html` |
@@ -627,7 +633,7 @@ Hojas de estilo en orden de carga:
 | `tools/dev-server.cjs` | `tests/dev-server.test.cjs`, `tests/support/md01-server.cjs`, `tools/motor01-preview.cjs` |
 | `tools/env.cjs` | `tests/supabase-config.test.cjs`, `tools/build.cjs`, `tools/configurar-supabase.cjs`, `tools/publicar.cjs`, `tools/sync-staging.cjs` |
 | `tools/local-editor-bridge.cjs` | `tests/documento-fondo.test.cjs`, `tests/local-editor-bridge.test.cjs`, `tests/local-editor-ui.test.cjs`, `tools/dev-server.cjs` |
-| `tools/motor01-preview.cjs` | `tests/calendario-niveles.test.cjs`, `tests/cuenta-menu.test.cjs`, `tests/dj01-casilleros.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/inicio-clima.test.cjs`, `tests/inicio-dia.test.cjs`, `tests/inicio.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/navegacion.test.cjs`, `tests/notificaciones-campana.test.cjs`, `tests/tra01-paso-a-paso.test.cjs`, `tests/tramites-navegacion.test.cjs`, `tools/inicio-capturas.cjs`, `tools/inicio-preview.cjs` |
+| `tools/motor01-preview.cjs` | `tests/calendario-niveles.test.cjs`, `tests/cuenta-menu.test.cjs`, `tests/dj01-casilleros.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/inicio-clima.test.cjs`, `tests/inicio-dia.test.cjs`, `tests/inicio.test.cjs`, `tests/largo-tratamiento.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/navegacion.test.cjs`, `tests/notificaciones-campana.test.cjs`, `tests/tra01-paso-a-paso.test.cjs`, `tests/tramites-navegacion.test.cjs`, `tools/inicio-capturas.cjs`, `tools/inicio-preview.cjs` |
 | `tools/publicar.cjs` | `tests/publicacion.test.cjs` |
 | `tools/revisar-calendario.cjs` | `tests/calendario-revision.test.cjs` |
 | `tools/supabase-auth-settings.cjs` | `tests/publicacion.test.cjs`, `tools/configurar-supabase.cjs`, `tools/sync-staging.cjs` |
