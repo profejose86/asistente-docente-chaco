@@ -27,6 +27,9 @@ function nextClasses(schools,now=new Date()){
 window.adcInicioDay={nextClasses};
 document.addEventListener('DOMContentLoaded',()=>{
  const home=document.getElementById('adcInicio');if(!home)return;
+ const header=document.querySelector('header.adc-start-header');
+ const fitHome=()=>{const top=(header?.getBoundingClientRect().bottom||0)+16;home.style.setProperty('--adc-home-available',Math.max(510,innerHeight-top-102)+'px');};
+ if(header)new ResizeObserver(fitHome).observe(header);window.addEventListener('resize',fitHome);fitHome();
  const gear=document.getElementById('adcDesignGear');if(gear){gear.setAttribute('aria-label','Ajustes');document.querySelector('.adc-start-tools').append(gear);}
  const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
  let current=[],pendingField;
