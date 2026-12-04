@@ -11,6 +11,11 @@ body.adc-inicio-shell .adc-weather[data-weather-scene=clear-night]{border-color:
 .adc-weather .adc-weather-live{display:inline-flex;align-items:center;gap:7px;border:1px solid #b5d4c2;border-radius:999px;background:#effaf3;color:#21643e;padding:6px 11px;font-size:.78rem;font-weight:700}
 .adc-weather .adc-weather-live:before{width:7px;height:7px;border-radius:50%;background:#32a56a;content:"";animation:adcPulseDot 2.2s ease-in-out infinite}
 .adc-weather [data-weather-place]{font-size:1.04rem;font-weight:750}
+.adc-weather-head>div:first-child{flex:1 1 260px;min-width:0}
+.adc-weather .adc-weather-head h2{display:flex;align-items:center;gap:6px}
+.adc-weather .adc-weather-refresh{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;margin-left:auto;padding:0;border-radius:50%;background:rgba(255,255,255,.82)}
+.adc-weather .adc-weather-refresh svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.adc-weather[aria-busy=true] .adc-weather-refresh svg{animation:adcWeatherRefreshSpin .9s linear infinite}
 .adc-weather [data-weather-current]{display:flex;flex-direction:column;gap:10px;min-width:0}
 .adc-weather .adc-weather-stage{position:relative;overflow:hidden;min-width:0;padding:14px;border-radius:16px;border:1px solid rgba(118,158,207,.35);background:linear-gradient(155deg,#e4f1ff 0%,#cde3ff 100%);color:#112b4b;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
 .adc-weather .adc-weather-stage[data-stage-scene=sunny]{background:linear-gradient(155deg,#fff6d6 0%,#dceeff 100%)}
@@ -68,17 +73,21 @@ body.adc-inicio-shell .adc-weather[data-weather-scene=clear-night]{border-color:
 .adc-weather .adc-weather-stage:is([data-stage-scene=storm],[data-stage-scene=clear-night]) .adc-weather-preview-badge{background:rgba(255,255,255,.2);color:#fff}
 .adc-weather .adc-weather-metrics{display:grid;gap:4px}
 .adc-weather .adc-weather-metric{margin:0;font-size:.92rem;line-height:1.4}
-.adc-weather .adc-weather-scenes{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
-.adc-weather .adc-weather-chip{min-height:34px;padding:5px 10px;border-radius:999px;font-size:.78rem;line-height:1.2;border:1px solid #9cb9db;background:#fff;color:#12365f}
-.adc-weather .adc-weather-chip[aria-pressed=true]{background:#144d9c;border-color:#144d9c;color:#fff}
 .adc-weather button,.adc-weather input{box-sizing:border-box;min-height:44px;max-width:100%;border:1px solid #9cb9db;border-radius:10px;padding:8px 12px;font:inherit;background:#fff;color:#12365f}
 .adc-weather button.adc-weather-orb{min-height:64px;border-radius:50%;padding:0}
-.adc-weather button.adc-weather-chip{min-height:34px;border-radius:999px;padding:5px 10px}
 .adc-weather button,.adc-weather summary{cursor:pointer}
 .adc-weather button{font-weight:650;transition:background-color .15s ease,border-color .15s ease,transform .15s ease}
 .adc-weather button:hover{background:#edf5ff;border-color:#7398c3}
-.adc-weather .adc-weather-chip[aria-pressed=true]:hover{background:#103e80;border-color:#103e80}
 .adc-weather :is(button,input,summary,a,[role=button]):focus-visible{outline:3px solid #d66824;outline-offset:3px}
+.adc-weather-head [data-weather-location]{position:relative;margin:0 0 0 auto;border:0;padding:0}
+.adc-weather-head [data-weather-location]>summary{display:flex;align-items:center;min-height:42px;padding:7px 12px;border:1px solid #9cb9db;border-radius:10px;background:rgba(255,255,255,.82);list-style:none}
+.adc-weather-head [data-weather-location]>summary::-webkit-details-marker{display:none}
+.adc-weather-location-panel{position:absolute;z-index:20;top:calc(100% + 8px);right:0;width:min(320px,calc(100vw - 48px));padding:14px;border:1px solid #9cb9db;border-radius:12px;background:#fff;color:#12365f;box-shadow:0 12px 30px rgba(17,43,75,.22)}
+.adc-weather-location-panel form{margin-top:8px}
+.adc-weather [data-weather-details]{display:grid;gap:8px;min-width:0}
+.adc-weather [data-weather-details][hidden]{display:none}
+.adc-weather [data-weather-details]>h3{margin:4px 0}
+.adc-weather [data-weather-hours-details]{margin-top:4px}
 .adc-weather details{margin-top:12px;border-top:1px solid #bad4f3;padding-top:12px}
 .adc-weather summary{min-height:32px;font-weight:700}
 .adc-weather details[open] summary{margin-bottom:10px}
@@ -94,8 +103,13 @@ body.adc-inicio-shell .adc-weather[data-weather-scene=clear-night]{border-color:
 .adc-weather .adc-hour-emoji{grid-column:2;justify-self:end;font-size:1.3rem;line-height:1}
 .adc-weather .adc-hour-temp{font-size:1rem;grid-column:1}
 .adc-weather .adc-hour-rain{font-size:.78rem;grid-column:2;justify-self:end;color:#415b7a}
-.adc-weather [data-weather-days]{display:grid;gap:6px;min-width:0}
-.adc-weather .adc-weather-day-item{margin:0;padding:8px 10px;border:1px solid #c3d9f2;border-radius:10px;background:rgba(255,255,255,.72);font-size:.88rem;line-height:1.4;cursor:pointer;transition:border-color .16s ease,background-color .16s ease}
+.adc-weather [data-weather-days]{display:grid;gap:2px;min-width:0;padding:10px;border-radius:14px;background:linear-gradient(145deg,#34436f,#465887);color:#f4f7ff}
+.adc-weather .adc-weather-day-item{display:grid;grid-template-columns:minmax(0,1fr) auto 24px auto;align-items:center;gap:4px;margin:0;padding:7px 5px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font-size:.88rem;line-height:1.3;cursor:pointer;transition:border-color .16s ease,background-color .16s ease}
+.adc-weather .adc-weather-day-item.is-past{opacity:.55}
+.adc-weather .adc-day-date{min-width:0;overflow-wrap:anywhere}
+.adc-weather .adc-day-rain{font-size:.76rem;opacity:.72;white-space:nowrap}
+.adc-weather .adc-day-icon{font-size:1.2rem;text-align:center}
+.adc-weather .adc-day-temperatures{text-align:right;white-space:nowrap}
 .adc-weather :is(.adc-weather-hour-item,.adc-weather-day-item):hover{border-color:#2670b8;transform:translateY(-1px);box-shadow:0 4px 10px rgba(20,77,156,.09)}
 .adc-weather :is(.adc-weather-hour-item,.adc-weather-day-item).is-selected{border-color:#d66824;background:#fff4e8;box-shadow:0 0 0 1px #d66824}
 .adc-weather footer{display:grid;gap:8px;margin-top:14px}
@@ -109,9 +123,12 @@ html[data-theme=dark] .adc-weather .adc-weather-stage[data-stage-scene=sunny]{ba
 html[data-theme=dark] .adc-weather .adc-weather-orb{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28)}
 html[data-theme=dark] .adc-weather .adc-weather-preview-badge{background:rgba(255,255,255,.16);color:#d7e8ff}
 html[data-theme=dark] .adc-weather :is(button,input){background:#14273e;color:#eef5ff;border-color:#7896bb}
-html[data-theme=dark] .adc-weather .adc-weather-chip[aria-pressed=true]{background:#d66824;border-color:#d66824;color:#fff}
 html[data-theme=dark] .adc-weather :is(.adc-weather-hour-item,.adc-weather-day-item){background:#13253c;border-color:#3a567b;color:#eef5ff}
+html[data-theme=dark] .adc-weather .adc-weather-day-item{background:transparent;border-color:transparent;color:#eef5ff}
 html[data-theme=dark] .adc-weather :is(.adc-weather-hour-item,.adc-weather-day-item).is-selected{border-color:#f09652;background:#2f241c}
+html[data-theme=dark] .adc-weather .adc-weather-day-item.is-selected{background:rgba(47,36,28,.8)}
+html[data-theme=dark] .adc-weather-head [data-weather-location]>summary{background:#14273e;color:#eef5ff}
+html[data-theme=dark] .adc-weather-location-panel{background:#14273e;color:#eef5ff;border-color:#7896bb}
 html[data-theme=dark] .adc-weather .adc-hour-rain{color:#bfd2ea}
 html[data-theme=dark] .adc-weather a{color:#a7cfff}
 html[data-theme=dark] .adc-weather .adc-weather-caption{color:#b4c6dc}
@@ -128,6 +145,7 @@ html[data-theme=dark] .adc-weather .adc-weather-live{background:#193b2b;border-c
 @keyframes adcStormFlash{0%,73%,85%,100%{opacity:0}76%{opacity:.55}80%{opacity:.15}82%{opacity:.4}}
 @keyframes adcMistWave{0%{transform:translateX(-8%)}100%{transform:translateX(8%)}}
 @keyframes adcGustFloat{0%,100%{transform:translateX(0)}50%{transform:translateX(-8px)}}
+@keyframes adcWeatherRefreshSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){
   .adc-weather *{animation:none!important;transition:none!important}
 }

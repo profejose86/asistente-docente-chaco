@@ -11,10 +11,10 @@
     card.id = 'adcInicioClima';
     card.className = 'adc-weather';
     card.setAttribute('aria-labelledby', 'adcClimaTitle');
-    card.innerHTML = `<div class="adc-weather-head"><div><h2 id="adcClimaTitle"><span class="adc-weather-title-emoji" data-weather-title-emoji aria-hidden="true">⛅</span> El tiempo</h2><p class="adc-weather-caption">Actualización automática cada 60 minutos</p></div><span class="adc-weather-live">Pronóstico local</span></div>
+    card.innerHTML = `<div class="adc-weather-head"><div><h2 id="adcClimaTitle"><span class="adc-weather-title-emoji" data-weather-title-emoji aria-hidden="true">⛅</span><span>El tiempo</span><button type="button" class="adc-weather-refresh" data-weather-refresh aria-label="Actualizar el pronóstico" title="Actualizar el pronóstico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5"></path><path d="M20 12a8 8 0 1 1-2.34-5.66L20 9"></path></svg></button></h2><p class="adc-weather-caption">Actualización automática cada 60 minutos</p></div><span class="adc-weather-live">Pronóstico local</span>
+      <details data-weather-location><summary>📍 Elegir otra localidad</summary><div class="adc-weather-location-panel"><button type="button" class="adc-weather-device" data-weather-use-device>📡 Detectar ubicación del dispositivo</button><form data-weather-search><label for="adcClimaSearch">O elegí una localidad de Chaco</label><div class="adc-weather-search"><input id="adcClimaSearch" type="search" minlength="3" maxlength="80" required autocomplete="off" placeholder="Ej.: Villa Ángela"><button>Buscar</button></div></form><p data-weather-search-status role="status"></p><div data-weather-results></div></div></details></div>
       <p data-weather-place></p><div data-weather-current></div><p data-weather-status role="status" aria-live="polite"></p>
-      <details data-weather-location><summary>📍 Elegir otra localidad</summary><button type="button" class="adc-weather-device" data-weather-use-device>📡 Detectar ubicación del dispositivo</button><form data-weather-search><label for="adcClimaSearch">O elegí una localidad de Chaco</label><div class="adc-weather-search"><input id="adcClimaSearch" type="search" minlength="3" maxlength="80" required autocomplete="off" placeholder="Ej.: Villa Ángela"><button>Buscar</button></div></form><p data-weather-search-status role="status"></p><div data-weather-results></div></details>
-      <details data-weather-details><summary>🗓️ Ver próximas horas y 7 días</summary><h3>Próximas horas</h3><div class="adc-weather-hours" data-weather-hours></div><h3>Próximos días</h3><div data-weather-days></div></details>
+      <div data-weather-details hidden><h3>Pronóstico de los próximos días</h3><div data-weather-days></div><details data-weather-hours-details><summary>Próximas horas</summary><div class="adc-weather-hours" data-weather-hours></div></details></div>
       <footer><a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener noreferrer">Consultar alertas oficiales del SMN ↗</a><small>Pronóstico: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Las previsiones de lluvia no son alertas oficiales.</small></footer>`;
     (home.querySelector('[data-day-weather]')||home).append(card);
     const el = selector => card.querySelector(selector);
@@ -41,12 +41,6 @@
       if (code >= 95) return { label: 'Tormentas', emoji: '⛈️', scene: 'storm' };
       return { label: 'Sin descripción', emoji: '🌡️', scene: 'partly-cloudy' };
     };
-    const DEMO_SCENES = Object.freeze({
-      sunny: { emoji: '☀️', label: 'Sol radiante', scene: 'sunny' },
-      cloudy: { emoji: '☁️', label: 'Cielo nublado', scene: 'cloudy' },
-      rain: { emoji: '🌧️', label: 'Lluvia en movimiento', scene: 'rain' },
-      storm: { emoji: '⛈️', label: 'Tormenta eléctrica', scene: 'storm' }
-    });
     const dropsMarkup = Array.from({ length: 12 }, (_, idx) => {
       const x = 6 + ((idx * 8.1) % 88);
       const delay = ((idx * 0.17) % 1.1).toFixed(2);
@@ -113,31 +107,11 @@
       metricA.innerHTML = `🌡️ Sensación <strong>${number(c.apparent_temperature)} °C</strong> · 💨 Viento <strong>${number(c.wind_speed_10m)} km/h</strong>`;
       const metricB = document.createElement('p');
       metricB.className = 'adc-weather-metric';
-      metricB.innerHTML = `🔺 Máx. <strong>${number(d.temperature_2m_max[0])} °C</strong> · 🔻 Mín. <strong>${number(d.temperature_2m_min[0])} °C</strong> · ☔ Lluvia <strong>${number(d.precipitation_probability_max[0])} %</strong>`;
+      const todayIndex = Math.max(0, d.time.findIndex(day => day === c.time.slice(0, 10)));
+      metricB.innerHTML = `🔺 Máx. <strong>${number(d.temperature_2m_max[todayIndex])} °C</strong> · 🔻 Mín. <strong>${number(d.temperature_2m_min[todayIndex])} °C</strong> · ☔ Lluvia <strong>${number(d.precipitation_probability_max[todayIndex])} %</strong>`;
       metrics.append(metricA, metricB);
 
-      const scenesBar = document.createElement('div');
-      scenesBar.className = 'adc-weather-scenes';
-      scenesBar.setAttribute('role', 'group');
-      scenesBar.setAttribute('aria-label', 'Probar efectos del clima');
-      const chips = [
-        { id: 'live', label: '🎯 Actual' },
-        { id: 'sunny', label: '☀️ Sol' },
-        { id: 'cloudy', label: '☁️ Nubes' },
-        { id: 'rain', label: '🌧️ Lluvia' },
-        { id: 'storm', label: '⛈️ Tormenta' }
-      ];
-      for (const chip of chips) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'adc-weather-chip';
-        btn.dataset.weatherScenePick = chip.id;
-        btn.setAttribute('aria-pressed', chip.id === 'live' ? 'true' : 'false');
-        btn.textContent = chip.label;
-        scenesBar.append(btn);
-      }
-
-      current.append(stage, metrics, scenesBar);
+      current.append(stage, metrics);
 
       const orbBtn = stage.querySelector('[data-weather-orb]');
       const heroEmoji = stage.querySelector('[data-weather-hero-emoji]');
@@ -153,7 +127,7 @@
         gustTimer = setTimeout(() => stage.classList.remove('is-gust'), 900);
       };
 
-      const applyVisualScene = ({ emoji, label, scene, badge = '', pickId = null }) => {
+      const applyVisualScene = ({ emoji, label, scene, badge = '' }) => {
         card.dataset.weatherScene = scene;
         stage.dataset.stageScene = scene;
         heroEmoji.textContent = emoji;
@@ -166,9 +140,6 @@
           previewBadge.textContent = '';
           previewBadge.hidden = true;
         }
-        scenesBar.querySelectorAll('[data-weather-scene-pick]').forEach(btn => {
-          btn.setAttribute('aria-pressed', btn.dataset.weatherScenePick === pickId ? 'true' : 'false');
-        });
         triggerGust();
       };
 
@@ -188,20 +159,6 @@
           stage.style.setProperty('--wx-py', '0px');
         });
       }
-
-      scenesBar.addEventListener('click', event => {
-        const btn = event.target.closest('[data-weather-scene-pick]');
-        if (!btn) return;
-        const pickId = btn.dataset.weatherScenePick;
-        card.querySelectorAll('.adc-weather-hour-item.is-selected,.adc-weather-day-item.is-selected').forEach(node => node.classList.remove('is-selected'));
-        if (pickId === 'live') {
-          applyVisualScene({ ...liveInfo, badge: '', pickId: 'live' });
-          return;
-        }
-        const demo = DEMO_SCENES[pickId];
-        if (!demo) return;
-        applyVisualScene({ ...demo, badge: `Vista animada · ${demo.label}`, pickId });
-      });
 
       const date = new Date(fetched).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
       status.textContent=`${failed || Date.now()-fetched>=interval?'Datos desactualizados. ':''}${failed?'No se pudo actualizar. ':''}Última consulta: ${date}. Pronóstico válido a las ${c.time.slice(11,16)}.`;
@@ -227,7 +184,7 @@
         const activateHour = () => {
           card.querySelectorAll('.adc-weather-hour-item.is-selected,.adc-weather-day-item.is-selected').forEach(node => node.classList.remove('is-selected'));
           p.classList.add('is-selected');
-          applyVisualScene({ ...hInfo, badge: `🕒 ${hourTime} · ${number(temp)} °C`, pickId: null });
+          applyVisualScene({ ...hInfo, badge: `🕒 ${hourTime} · ${number(temp)} °C` });
         };
         p.addEventListener('click', activateHour);
         p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activateHour(); } });
@@ -239,17 +196,19 @@
         const minT = number(d.temperature_2m_min[i]);
         const maxT = number(d.temperature_2m_max[i]);
         const prob = number(d.precipitation_probability_max[i]);
-        const dayLabel = new Date(day+'T12:00:00-03:00').toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short',timeZone:'America/Argentina/Buenos_Aires'});
+        const today = c.time.slice(0, 10);
+        const dayLabel = day === today ? 'Hoy' : day < today ? 'Ayer' : new Date(day+'T12:00:00-03:00').toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short',timeZone:'America/Argentina/Buenos_Aires'});
         const p = document.createElement('p');
         p.className = 'adc-weather-day-item';
         p.tabIndex = 0;
         p.setAttribute('role', 'button');
         p.title = 'Tocá para previsualizar este día en el escenario animado';
-        p.innerHTML = `<span class="adc-day-date">📅 ${dayLabel}</span> · <span>${dInfo.emoji} ${dInfo.label}</span> · <strong>${minT} / ${maxT} °C</strong> · <span>${d.precipitation_probability_max[i] >= 50 ? '☔' : '💧'} Lluvia ${prob} %</span>`;
+        if (day < today) p.classList.add('is-past');
+        p.innerHTML = `<span class="adc-day-date">${dayLabel}</span><span class="adc-day-rain">${d.precipitation_probability_max[i] >= 50 ? '☔' : '💧'} ${prob} %</span><span class="adc-day-icon" aria-label="${dInfo.label}">${dInfo.emoji}</span><strong class="adc-day-temperatures">${maxT} / ${minT} °C</strong>`;
         const activateDay = () => {
           card.querySelectorAll('.adc-weather-hour-item.is-selected,.adc-weather-day-item.is-selected').forEach(node => node.classList.remove('is-selected'));
           p.classList.add('is-selected');
-          applyVisualScene({ ...dInfo, badge: `📅 ${dayLabel} · ${minT} / ${maxT} °C`, pickId: null });
+          applyVisualScene({ ...dInfo, badge: `📅 ${dayLabel} · ${maxT} / ${minT} °C` });
         };
         p.addEventListener('click', activateDay);
         p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activateDay(); } });
@@ -267,7 +226,7 @@
       const timer=setTimeout(()=>request.abort(),12000);
       try {
         const url=new URL('https://api.open-meteo.com/v1/forecast');
-        url.search=new URLSearchParams({latitude:place.latitude,longitude:place.longitude,current:'temperature_2m,apparent_temperature,weather_code,wind_speed_10m',hourly:'temperature_2m,precipitation_probability,weather_code',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',forecast_days:7,timezone:'America/Argentina/Buenos_Aires'});
+        url.search=new URLSearchParams({latitude:place.latitude,longitude:place.longitude,current:'temperature_2m,apparent_temperature,weather_code,wind_speed_10m',hourly:'temperature_2m,precipitation_probability,weather_code',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',forecast_days:7,past_days:1,timezone:'America/Argentina/Buenos_Aires'});
         const response=await fetch(url,{signal:request.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('weather');
         const data=await response.json();
         if(!Number.isFinite(data.current?.temperature_2m)||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(data.current?.time)||!data.daily?.time?.length||!Array.isArray(data.hourly?.time))throw Error('format');
@@ -278,6 +237,7 @@
       } catch {if(controller===request)render(saved,true);}
       finally {clearTimeout(timer);if(controller===request){controller=null;card.removeAttribute('aria-busy');}}
     }
+    el('[data-weather-refresh]').addEventListener('click',()=>load(true));
     el('[data-weather-search]').addEventListener('submit',async event=>{
       event.preventDefault();searchController?.abort();const request=searchController=new AbortController(), result=el('[data-weather-results]'), message=el('[data-weather-search-status]');result.replaceChildren();message.textContent='Buscando…';
       const timer=setTimeout(()=>request.abort(),12000);
