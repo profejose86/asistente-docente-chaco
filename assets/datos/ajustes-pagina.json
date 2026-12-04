@@ -402,6 +402,21 @@
           "level": 629
         },
         {
+          "kind": "studioLock",
+          "target": "project:#adcInicio > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(2)",
+          "locked": true
+        },
+        {
+          "kind": "studioLock",
+          "target": "project:#adcInicioTitle",
+          "locked": true
+        },
+        {
+          "kind": "studioLock",
+          "target": "project:#adcInicioGreeting",
+          "locked": true
+        },
+        {
           "kind": "front",
           "target": "project:#adcProfileBtn > span:nth-of-type(1)",
           "level": 566
@@ -591,19 +606,137 @@
           "level": 630
         },
         {
-          "kind": "studioLock",
-          "target": "project:#adcInicio > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(2)",
-          "locked": true
+          "kind": "front",
+          "target": "project:#adcInicioClima",
+          "level": 631
         },
         {
-          "kind": "studioLock",
-          "target": "project:#adcInicioTitle",
-          "locked": true
+          "kind": "front",
+          "target": "project:#adcInicioClima > div:nth-of-type(2) > div:nth-of-type(2) > p:nth-of-type(2)",
+          "level": 632
         },
         {
-          "kind": "studioLock",
-          "target": "project:#adcInicioGreeting",
-          "locked": true
+          "kind": "style",
+          "target": "project:#adcInicioClima > div:nth-of-type(2) > div:nth-of-type(2) > p:nth-of-type(2)",
+          "x": 0,
+          "y": -3.4734446130500762,
+          "width": 365.00000000000006,
+          "height": 24.473444613050077
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcInicioClima",
+          "level": 633
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcInicioClima",
+          "x": 0,
+          "y": 0,
+          "width": 411.28125,
+          "height": 529.5625
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcInicioClima",
+          "x": 0,
+          "y": 0,
+          "width": 411.28125,
+          "height": 400.5625
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcInicio > div:nth-of-type(1) > aside:nth-of-type(1) > section:nth-of-type(1)",
+          "level": 634
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcInicio > div:nth-of-type(1) > aside:nth-of-type(1) > section:nth-of-type(1)",
+          "x": -1253.1424663779346,
+          "y": -128.6014403110365
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcInicioClima",
+          "level": 635
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcInicioClima",
+          "x": 0,
+          "y": 0,
+          "width": 410.99999999999994,
+          "height": 538.9786628179123
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcInicioClima > div:nth-of-type(1)",
+          "level": 636
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcInicioClima > div:nth-of-type(1)",
+          "level": 637
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcInicioClima > div:nth-of-type(1) > div:nth-of-type(1)",
+          "level": 638
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcInicioClima > div:nth-of-type(1)",
+          "level": 639
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcInicioClima > div:nth-of-type(1)",
+          "level": 640
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcInicioClima > p:nth-of-type(2)",
+          "level": 641
+        },
+        {
+          "kind": "hideOriginal",
+          "target": "project:#adcInicioClima > p:nth-of-type(2)"
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcInicioClima",
+          "level": 642
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcInicioClima > p:nth-of-type(1)",
+          "level": 643
+        },
+        {
+          "kind": "hideOriginal",
+          "target": "project:#adcInicioClima > p:nth-of-type(1)"
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcInicio > div:nth-of-type(1) > aside:nth-of-type(1) > section:nth-of-type(1)",
+          "level": 644
+        },
+        {
+          "kind": "hideOriginal",
+          "target": "project:#adcInicio > div:nth-of-type(1) > aside:nth-of-type(1) > section:nth-of-type(1)"
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcInicio > div:nth-of-type(1) > section:nth-of-type(3)",
+          "level": 645
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcInicio > div:nth-of-type(1) > section:nth-of-type(3)",
+          "x": 0,
+          "y": 0,
+          "width": 1361,
+          "height": 193.19438707325963
         },
         {
           "kind": "front",
@@ -885,29 +1018,16 @@
           "tag": "button",
           "id": "tabP"
         },
-        "project:#adcInicio > div:nth-of-type(1) > div:nth-of-type(1)": {
-          "tag": "div"
+        "project:#adcInicio > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(2)": {
+          "tag": "p"
         },
-        "project:#adcInicio > div:nth-of-type(1) > section:nth-of-type(1)": {
-          "tag": "section"
+        "project:#adcInicioTitle": {
+          "tag": "h1",
+          "id": "adcInicioTitle"
         },
-        "project:#adcInicio > div:nth-of-type(1) > section:nth-of-type(2)": {
-          "tag": "section"
-        },
-        "project:#adcInicio > div:nth-of-type(1) > aside:nth-of-type(1) > section:nth-of-type(1)": {
-          "tag": "section"
-        },
-        "project:#adcInicio > div:nth-of-type(1) > section:nth-of-type(2) > h2:nth-of-type(1)": {
-          "tag": "h2"
-        },
-        "project:#adcInicio > div:nth-of-type(1) > section:nth-of-type(1) > h2:nth-of-type(1)": {
-          "tag": "h2"
-        },
-        "project:#adcInicio > div:nth-of-type(1) > aside:nth-of-type(1) > section:nth-of-type(2)": {
-          "tag": "section"
-        },
-        "project:#adcInicio > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)": {
-          "tag": "div"
+        "project:#adcInicioGreeting": {
+          "tag": "p",
+          "id": "adcInicioGreeting"
         },
         "project:#adcProfileBtn > span:nth-of-type(1)": {
           "tag": "span"
@@ -920,35 +1040,30 @@
         "project:#adcProfileBtn > span:nth-of-type(2)": {
           "tag": "span"
         },
-        "project:#adcInicio > div:nth-of-type(1) > section:nth-of-type(1) > div:nth-of-type(1) > article:nth-of-type(1) > h3:nth-of-type(1)": {
-          "tag": "h3"
-        },
-        "project:#adcInicio > div:nth-of-type(1) > section:nth-of-type(1) > div:nth-of-type(1) > article:nth-of-type(1) > button:nth-of-type(1)": {
-          "tag": "button"
-        },
-        "project:#adcInicio > div:nth-of-type(1) > aside:nth-of-type(1) > section:nth-of-type(2) > div:nth-of-type(1) > button:nth-of-type(1)": {
-          "tag": "button"
-        },
-        "project:#adcInicio > div:nth-of-type(1)": {
-          "tag": "div"
-        },
         "project:#adcInicioClima": {
           "tag": "section",
           "id": "adcInicioClima"
         },
-        "project:#adcInicio > div:nth-of-type(1) > section:nth-of-type(3)": {
-          "tag": "section"
-        },
-        "project:#adcInicioGreeting": {
-          "tag": "p",
-          "id": "adcInicioGreeting"
-        },
-        "project:#adcInicio > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(2)": {
+        "project:#adcInicioClima > div:nth-of-type(2) > div:nth-of-type(2) > p:nth-of-type(2)": {
           "tag": "p"
         },
-        "project:#adcInicioTitle": {
-          "tag": "h1",
-          "id": "adcInicioTitle"
+        "project:#adcInicio > div:nth-of-type(1) > aside:nth-of-type(1) > section:nth-of-type(1)": {
+          "tag": "section"
+        },
+        "project:#adcInicioClima > div:nth-of-type(1)": {
+          "tag": "div"
+        },
+        "project:#adcInicioClima > div:nth-of-type(1) > div:nth-of-type(1)": {
+          "tag": "div"
+        },
+        "project:#adcInicioClima > p:nth-of-type(2)": {
+          "tag": "p"
+        },
+        "project:#adcInicioClima > p:nth-of-type(1)": {
+          "tag": "p"
+        },
+        "project:#adcInicio > div:nth-of-type(1) > section:nth-of-type(3)": {
+          "tag": "section"
         },
         "project:#adcMT2DL01Region": {
           "tag": "div",
