@@ -32,6 +32,11 @@ html[data-theme=dark] .adc-long-secondary-choice{background:#1b314e;color:#dbeaf
 .adc-long-intake-dialog ul{padding-left:22px;line-height:1.55}
 .adc-long-intake-dialog .mt2-dialog-footer{align-items:center}
 .adc-long-intake-dialog .mt2-open{margin-left:auto}
+.adc-long-delivery-title{font-size:14px;font-weight:650}
+.adc-long-delivery-date{display:grid;grid-template-columns:auto minmax(100px,1fr) auto 155px;align-items:center;gap:8px;margin-top:6px}
+.adc-long-intake-dialog .adc-long-delivery-date label{margin:0;font-size:14px;font-weight:400}
+.adc-long-intake-dialog .adc-long-delivery-date input{box-sizing:border-box;width:100%;min-width:0;min-height:42px;margin:0;padding:8px 10px;border:1px solid var(--mt2-border,#cbd5e1);border-radius:8px;background:var(--mt2-card,#fff);color:var(--mt2-text,#17263c);font:inherit;font-size:14px}
+@media(max-width:650px){.adc-long-delivery-date{grid-template-columns:minmax(0,1fr) minmax(130px,1fr);gap:12px 8px}}
 .adc-long-saved-list{display:grid;gap:8px;margin-top:10px}
 .adc-long-saved-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--start-border,#dfe5ed);border-radius:10px;background:var(--mt2-soft,#f8fafd)}
 html[data-theme=dark] .adc-long-saved-row{background:#132338}

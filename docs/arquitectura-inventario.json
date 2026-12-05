@@ -784,8 +784,8 @@
     },
     {
       "file": "assets/css/editor/studio.css",
-      "bytes": 12146,
-      "lines": 96,
+      "bytes": 12802,
+      "lines": 105,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -829,8 +829,8 @@
     },
     {
       "file": "assets/css/interfaz/inicio-clima.css",
-      "bytes": 19195,
-      "lines": 152,
+      "bytes": 19384,
+      "lines": 154,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -838,8 +838,8 @@
     },
     {
       "file": "assets/css/interfaz/inicio-dia.css",
-      "bytes": 5137,
-      "lines": 48,
+      "bytes": 11805,
+      "lines": 128,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1081,8 +1081,8 @@
     },
     {
       "file": "assets/css/tramites/largo-tratamiento.css",
-      "bytes": 2754,
-      "lines": 34,
+      "bytes": 13676,
+      "lines": 154,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1099,8 +1099,8 @@
     },
     {
       "file": "assets/css/tramites/ol01.css",
-      "bytes": 924997,
-      "lines": 49,
+      "bytes": 925269,
+      "lines": 53,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1117,8 +1117,8 @@
     },
     {
       "file": "assets/datos/ajustes-pagina.json",
-      "bytes": 46559,
-      "lines": 1501,
+      "bytes": 26802,
+      "lines": 951,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1202,7 +1202,7 @@
     },
     {
       "file": "assets/js/acceso/editor.js",
-      "bytes": 57788,
+      "bytes": 57822,
       "lines": 962,
       "generated": false,
       "functions": [
@@ -1557,7 +1557,7 @@
     },
     {
       "file": "assets/js/editor/ajustes-proyecto-datos.js",
-      "bytes": 8009,
+      "bytes": 8187,
       "lines": 69,
       "generated": false,
       "functions": [
@@ -1649,7 +1649,7 @@
     },
     {
       "file": "assets/js/editor/editor.js",
-      "bytes": 67984,
+      "bytes": 68015,
       "lines": 1066,
       "generated": false,
       "functions": [
@@ -1757,8 +1757,8 @@
     },
     {
       "file": "assets/js/editor/studio-directo.js",
-      "bytes": 8267,
-      "lines": 98,
+      "bytes": 8554,
+      "lines": 101,
       "generated": false,
       "functions": [
         "attach",
@@ -1791,8 +1791,8 @@
     },
     {
       "file": "assets/js/editor/studio-operaciones.js",
-      "bytes": 8097,
-      "lines": 95,
+      "bytes": 8899,
+      "lines": 107,
       "generated": false,
       "functions": [
         "theme",
@@ -1835,8 +1835,8 @@
     },
     {
       "file": "assets/js/editor/studio.js",
-      "bytes": 31791,
-      "lines": 208,
+      "bytes": 33568,
+      "lines": 219,
       "generated": false,
       "functions": [
         "attach",
@@ -1852,7 +1852,7 @@
         "layer",
         "duplicateSelection",
         "updateBadge",
-        "setMeasure",
+        "applyMeasures",
         "preview"
       ],
       "globals": [
@@ -1864,14 +1864,15 @@
     },
     {
       "file": "assets/js/editor/tijera.js",
-      "bytes": 9296,
-      "lines": 202,
+      "bytes": 12182,
+      "lines": 241,
       "generated": false,
       "functions": [
         "uniqueChildId",
         "computeCutPlan",
         "cancelPending",
         "setActive",
+        "contentSide",
         "planFor",
         "draw",
         "attach"
@@ -1927,13 +1928,25 @@
     },
     {
       "file": "assets/js/interfaz/inicio-dia.js",
-      "bytes": 8018,
-      "lines": 59,
+      "bytes": 30062,
+      "lines": 407,
       "generated": false,
       "functions": [
         "nextClasses",
+        "normText",
+        "normalizeLocalityKey",
+        "getSchoolLookup",
+        "resolveSchoolLocality",
+        "formatSpanishDate",
+        "formatShortDate",
+        "levelLabel",
+        "extractNormRef",
+        "upcomingMilestones",
+        "createFlagSvg",
+        "createCalendarIconSvg",
         "missing",
         "openCalendar",
+        "renderHoliday",
         "refresh"
       ],
       "globals": [
@@ -1954,7 +1967,7 @@
     },
     {
       "file": "assets/js/interfaz/inicio.js",
-      "bytes": 13990,
+      "bytes": 14206,
       "lines": 122,
       "generated": false,
       "functions": [],
@@ -2010,8 +2023,8 @@
     },
     {
       "file": "assets/js/interfaz/tramites-navegacion.js",
-      "bytes": 9126,
-      "lines": 84,
+      "bytes": 9699,
+      "lines": 86,
       "generated": false,
       "functions": [
         "navigate",
@@ -2512,8 +2525,8 @@
     },
     {
       "file": "assets/js/tramites/dj01-casilleros.js",
-      "bytes": 94797,
-      "lines": 1934,
+      "bytes": 95409,
+      "lines": 1945,
       "generated": false,
       "functions": [
         "loadStore",
@@ -2569,7 +2582,8 @@
         "clearProfileFieldOverrides",
         "clearManualOverrides",
         "applyDraftField",
-        "applyDraftState"
+        "applyDraftState",
+        "applyManagementContext"
       ],
       "globals": [
         "confirm",
@@ -2911,7 +2925,7 @@
     },
     {
       "file": "assets/js/tramites/dl01-reglas.js",
-      "bytes": 9569,
+      "bytes": 9859,
       "lines": 109,
       "generated": false,
       "functions": [
@@ -3035,25 +3049,50 @@
     },
     {
       "file": "assets/js/tramites/largo-tratamiento.js",
-      "bytes": 19898,
-      "lines": 171,
+      "bytes": 83244,
+      "lines": 1578,
       "generated": false,
       "functions": [
+        "refSvgDataUri",
+        "profilePersonal",
+        "profileSchools",
+        "buildInitialPosts",
+        "buildInitialDocs",
+        "syncTasksFromDocs",
+        "ensureHydrated",
+        "validDateStr",
+        "fmtIso",
         "valid",
         "load",
         "update",
-        "newRecord",
-        "task",
-        "journeyStatus",
-        "setTask",
-        "source",
+        "ensureUpgradedCurrent",
+        "candidateOrigins",
+        "createManagement",
+        "detectProfileDiffs",
+        "computeDL01Issues",
+        "hoursForRange",
+        "effectiveDocState",
+        "syncBreadcrumbs",
         "show",
-        "returnToGuide",
-        "openForm",
-        "openTask",
-        "confirmTask",
-        "renderOutput",
-        "renderPosts",
+        "showChooser",
+        "openStep",
+        "setDocumentState",
+        "togglePrepared",
+        "renderExternalDocActions",
+        "renderSidebar",
+        "buildDL01SnapshotForPdf",
+        "paintDL01OfficialSheet",
+        "attachDL01Overlays",
+        "updateDL01Field",
+        "renderDL01Editor",
+        "buildNoteText",
+        "renderNoteWorkspace",
+        "renderExternalDocWorkspace",
+        "renderIntakeWizard",
+        "renderStep",
+        "renderCalendar",
+        "estimateUntil",
+        "renderChooser",
         "render",
         "deactivate"
       ],
@@ -3064,8 +3103,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 46904,
-      "lines": 617,
+      "bytes": 47130,
+      "lines": 620,
       "generated": false,
       "functions": [
         "getDL01IllnessDraft",
@@ -3199,8 +3238,8 @@
     },
     {
       "file": "assets/js/tramites/ol01.js",
-      "bytes": 2068189,
-      "lines": 612,
+      "bytes": 2069396,
+      "lines": 632,
       "generated": false,
       "functions": [
         "adcDocsData",
@@ -3239,6 +3278,7 @@
         "adcOLPaperVariant",
         "adcOLSyncTeacherProfile",
         "adcOLStart",
+        "adcOLStartFromManagement",
         "adcOLDraw",
         "put",
         "markSex",
@@ -3315,8 +3355,8 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 18779,
-      "lines": 412,
+      "bytes": 20226,
+      "lines": 431,
       "generated": false,
       "functions": [
         "genericRefSvg",
@@ -3474,8 +3514,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 47369,
-      "lines": 294,
+      "bytes": 49810,
+      "lines": 305,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -3762,8 +3802,8 @@
     },
     {
       "file": "docs/tra01-largo-tratamiento.md",
-      "bytes": 5666,
-      "lines": 42,
+      "bytes": 4430,
+      "lines": 31,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4361,12 +4401,14 @@
     },
     {
       "file": "tests/inicio-dia.test.cjs",
-      "bytes": 2678,
-      "lines": 17,
+      "bytes": 7559,
+      "lines": 69,
       "generated": false,
       "functions": [],
       "globals": [],
-      "storageKeys": []
+      "storageKeys": [
+        "adc.calendar.v1"
+      ]
     },
     {
       "file": "tests/inicio.test.cjs",
@@ -4404,16 +4446,18 @@
     },
     {
       "file": "tests/largo-tratamiento.test.cjs",
-      "bytes": 6885,
-      "lines": 43,
+      "bytes": 19086,
+      "lines": 304,
       "generated": false,
-      "functions": [],
+      "functions": [
+        "startRequest"
+      ],
       "globals": [
-        "originalLongStore",
+        "origLongStore",
         "adcUserStorage"
       ],
       "storageKeys": [
-        "adc_dj02_v1",
+        "adc_v08",
         "adc_tra01_largo_v1"
       ]
     },
@@ -4538,8 +4582,8 @@
     },
     {
       "file": "tests/motor01-tij01.test.cjs",
-      "bytes": 5920,
-      "lines": 36,
+      "bytes": 7544,
+      "lines": 46,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4772,8 +4816,8 @@
     },
     {
       "file": "tests/studio.test.cjs",
-      "bytes": 12857,
-      "lines": 78,
+      "bytes": 18199,
+      "lines": 112,
       "generated": false,
       "functions": [
         "withPage"
@@ -7737,6 +7781,18 @@
     {
       "from": "tests/studio.test.cjs",
       "to": "tests/support/demo-config.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/studio.test.cjs",
+      "to": "tests/support/ajustes.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/studio.test.cjs",
+      "to": "tests/support/ajustes.cjs",
       "kind": "literal-module",
       "exists": true
     },

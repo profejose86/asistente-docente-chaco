@@ -1889,7 +1889,18 @@
     return true;
   }
 
+  function applyManagementContext(management) {
+    const data = management?.dl01 || {};
+    const schools = typeof inst !== 'undefined' && Array.isArray(inst) ? inst : [];
+    const school = schools.find(item => String(item.id) === String(data.institutionId));
+    // Usar exclusivamente la localidad declarada de la escuela de esta gestión.
+    const locality = String(school?.localidad || school?.locality || '').trim();
+    applyDraftField('dj01-p2-lugar', locality ? formatLugarChaco(locality) : '');
+    if (data.presentacion) applyFechaIso(data.presentacion);
+  }
+
   window.adcDJ01Casilleros = Object.freeze({
+    applyManagementContext,
     mode: 'A',
     PAGE_W,
     PAGE_H,

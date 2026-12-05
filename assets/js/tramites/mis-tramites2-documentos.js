@@ -202,7 +202,7 @@
     if(owned?.mounted){const {actions,actionsAnchor,pages,workspace,printFrame,url}=owned.mounted;pages.replaceChildren();if(actionsAnchor)actionsAnchor.replaceWith(actions);else actions.remove();printFrame?.remove();if(url)URL.revokeObjectURL(url);workspace.hidden=true;if(workspace.parentElement?.id==='adcMT2DL01Region')workspace.parentElement.hidden=true;if(back){back.textContent='← Volver a Mis trámites';document.querySelector('body > .wrap').prepend(back);}}
     if(owned?.view==='official')adcOfficialForms.releaseViewer();owned=null;if(back)back.hidden=true;document.body.removeAttribute('data-adc-mt2-document');document.body.removeAttribute('data-adc-mt2-reason');
   }
-  function open(id,{reason=null,trigger=null,fromTra01=false}={}){
+  function open(id,{reason=null,trigger=null,fromTra01=false,management=null}={}){
     const record=records().find(item=>item.id===id);if(!record||record.status==='pending')return false;
     const definition=specialized.find(item=>item.id===id);
     // DL-01 siempre requiere motivo; no reutilizar silenciosamente una solicitud anterior.
@@ -210,8 +210,11 @@
     if(owned&&window.tab('tramites2')===false)return false;
     if(id==='dj01'&&!fromTra01)window.adcTra01Panel?.setActiveForm?.(null);
     const previous=owned;
-    const result=id==='incapacidad'&&window.adcMotor01Pilot?adcMotor01Pilot.abrir().estado==='abierto':definition?definition.open(reason)!==false:id==='bd02'?adcBD02Open()!==false:adcOfficialForms.open(id,{trigger,smartViewer:true});
+    const result=id==='ol01'&&fromTra01&&management?adcOLStartFromManagement(management,reason)!==false:id==='incapacidad'&&window.adcMotor01Pilot?adcMotor01Pilot.abrir().estado==='abierto':definition?definition.open(reason)!==false:id==='bd02'?adcBD02Open()!==false:adcOfficialForms.open(id,{trigger,smartViewer:true});
     if(!result)return false;
+    if(id==='dj01'&&fromTra01&&management){
+      window.adcDJ01Casilleros?.applyManagementContext?.(management);
+    }
     if(id==='dj02')document.getElementById('adcDJ02FromSelector').hidden=!reason;
     if(previous?.adapter)previous.adapter.disable();
     const adapter=definition?attach(definition):null;adapter?.enable();

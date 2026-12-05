@@ -46,3 +46,7 @@
 .adc-ol-actions{display:flex;flex-wrap:wrap;gap:12px;max-width:100%}
 .adc-ol-actions button{flex:1 1 180px;min-width:0}
 #adcOLPresentationNote{overflow-wrap:anywhere}
+
+/* El motivo ya fue confirmado en Tu trámite paso a paso. */
+#adcOL[data-tra01-context] :is(label[for="adcOLQuery"],#adcOLQuery,#adcOLSuggestions,#adcOLFamilyStage){display:none!important}
+#adcOL[data-tra01-context] label:has(#adcOLFamilyStage){display:none!important}

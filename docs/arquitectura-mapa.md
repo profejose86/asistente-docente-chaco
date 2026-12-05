@@ -235,23 +235,23 @@ Hojas de estilo en orden de carga:
 | `assets/js/editor/modo-local.js` | 3 | 0 |  |
 | `assets/js/editor/puente-local.js` | 31 | 2 | `adcLocalEditorBridge` |
 | `assets/js/editor/studio-alineacion.js` | 53 | 5 |  |
-| `assets/js/editor/studio-directo.js` | 98 | 5 | `adcStudioDirect` |
+| `assets/js/editor/studio-directo.js` | 101 | 5 | `adcStudioDirect` |
 | `assets/js/editor/studio-guias.js` | 97 | 5 | `adcStudioGuides` |
-| `assets/js/editor/studio-operaciones.js` | 95 | 3 | `adcStudioOperations` |
+| `assets/js/editor/studio-operaciones.js` | 107 | 3 | `adcStudioOperations` |
 | `assets/js/editor/studio-politicas.js` | 28 | 2 | `adcStudioPolicy` |
 | `assets/js/editor/studio-texto.js` | 74 | 3 | `adcStudioText` |
-| `assets/js/editor/studio.js` | 208 | 15 | `adcStudio` |
-| `assets/js/editor/tijera.js` | 202 | 7 | `adcEditorTijera` |
+| `assets/js/editor/studio.js` | 219 | 15 | `adcStudio` |
+| `assets/js/editor/tijera.js` | 241 | 8 | `adcEditorTijera` |
 | `assets/js/interfaz/cuenta.js` | 70 | 3 | `adcAccount` |
 | `assets/js/interfaz/espacio-trabajo.js` | 92 | 3 |  |
 | `assets/js/interfaz/inicio-clima.js` | 311 | 6 |  |
-| `assets/js/interfaz/inicio-dia.js` | 59 | 4 | `adcInicioDay` |
+| `assets/js/interfaz/inicio-dia.js` | 407 | 16 | `adcInicioDay` |
 | `assets/js/interfaz/inicio-local.js` | 19 | 0 | `adcUserStorage` |
 | `assets/js/interfaz/inicio.js` | 122 | 0 | `tab` |
 | `assets/js/interfaz/navegacion.js` | 70 | 6 | `tab`, `adcNavigation` |
 | `assets/js/interfaz/sesion.js` | 45 | 2 |  |
 | `assets/js/interfaz/sincronizacion.js` | 83 | 2 | `adcSyncUI` |
-| `assets/js/interfaz/tramites-navegacion.js` | 84 | 6 | `adcTramiteNavigation` |
+| `assets/js/interfaz/tramites-navegacion.js` | 86 | 6 | `adcTramiteNavigation` |
 | `assets/js/motor01/acc1-motor.js` | 354 | 12 | `adcMotor01Acc1` |
 | `assets/js/motor01/estado-borrador.js` | 76 | 6 | `adcMotor01Drafts` |
 | `assets/js/motor01/registro-experimental.js` | 54 | 1 | `adcMotor01Registry` |
@@ -276,7 +276,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/buscador.js` | 112 | 7 | `adcMBIT` |
 | `assets/js/tramites/busqueda-inteligente.js` | 56 | 3 | `adcMBITSearch` |
 | `assets/js/tramites/catalogo-datos.js` | 14 | 0 | `adcFormSearchMetadata` |
-| `assets/js/tramites/dj01-casilleros.js` | 1934 | 54 | `confirm`, `adcDJ01Casilleros` |
+| `assets/js/tramites/dj01-casilleros.js` | 1945 | 55 | `confirm`, `adcDJ01Casilleros` |
 | `assets/js/tramites/dj01-conflictos.js` | 205 | 9 | `adcDJ01Conflicts` |
 | `assets/js/tramites/dj01-distribucion.js` | 89 | 5 |  |
 | `assets/js/tramites/dj01-guia.js` | 186 | 6 |  |
@@ -293,15 +293,15 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/formularios-oficiales-datos.js` | 1327 | 0 | `adcOfficialFormsData` |
 | `assets/js/tramites/formularios-oficiales.js` | 1539 | 57 | `adcOfficialForms`, `tab`, `adcMotor01Pilot` |
 | `assets/js/tramites/interinos-revision.js` | 60 | 5 | `adcInterinosReview` |
-| `assets/js/tramites/largo-tratamiento.js` | 171 | 17 | `adcLongTreatment` |
-| `assets/js/tramites/mis-tramites2-documentos.js` | 617 | 33 | `tab`, `adcMT2Documents` |
+| `assets/js/tramites/largo-tratamiento.js` | 1578 | 42 | `adcLongTreatment` |
+| `assets/js/tramites/mis-tramites2-documentos.js` | 620 | 33 | `tab`, `adcMT2Documents` |
 | `assets/js/tramites/mis-tramites2-vista-previa.js` | 787 | 22 | `adcMT2Preview` |
 | `assets/js/tramites/mis-tramites2.js` | 517 | 30 | `adcMT2Tabs` |
 | `assets/js/tramites/mnc-adaptadores.js` | 49 | 1 |  |
-| `assets/js/tramites/ol01.js` | 612 | 41 | `adcOLDrafts` |
+| `assets/js/tramites/ol01.js` | 632 | 42 | `adcOLDrafts` |
 | `assets/js/tramites/sc01.js` | 757 | 26 | `adcSC01Open`, `adcSC01Drafts` |
 | `assets/js/tramites/solicitudes.js` | 120 | 7 |  |
-| `assets/js/tramites/tra01-recorrido.js` | 412 | 11 | `djRender`, `adcTra01Panel` |
+| `assets/js/tramites/tra01-recorrido.js` | 431 | 11 | `djRender`, `adcTra01Panel` |
 | `supabase/migrations/202611130001_adc_tester_profiles.sql` | 36 | 0 |  |
 | `supabase/migrations/202611140001_adc_user_records.sql` | 54 | 0 |  |
 | `supabase/migrations/202611140002_adc_sync_conflict_http.sql` | 22 | 0 |  |
@@ -342,10 +342,10 @@ Hojas de estilo en orden de carga:
 | `tests/incapacidad-pdf.test.cjs` | 373 | 0 | `incapacityDraws`, `savedIncapacityOpen`, `open`, `incapacityPrintRequested`, `adcPreparedPdfForms`, `originalIncapacityStore`, `adcUserStorage`, `incapacitySavingShown` |
 | `tests/ingreso.test.cjs` | 63 | 0 |  |
 | `tests/inicio-clima.test.cjs` | 64 | 0 | `setInterval`, `__adcWeatherInterval`, `__adcWeatherRefresh` |
-| `tests/inicio-dia.test.cjs` | 17 | 0 |  |
+| `tests/inicio-dia.test.cjs` | 69 | 0 |  |
 | `tests/inicio.test.cjs` | 69 | 0 | `inicioStore`, `adcUserStorage` |
 | `tests/interinos-pdf.test.cjs` | 67 | 0 | `draws`, `open`, `printCalled`, `realStore`, `adcUserStorage` |
-| `tests/largo-tratamiento.test.cjs` | 43 | 0 | `originalLongStore`, `adcUserStorage` |
+| `tests/largo-tratamiento.test.cjs` | 304 | 1 | `origLongStore`, `adcUserStorage` |
 | `tests/local-editor-bridge.test.cjs` | 40 | 0 |  |
 | `tests/local-editor-ui.test.cjs` | 45 | 0 |  |
 | `tests/mbit.test.cjs` | 145 | 0 | `testMBITOpened` |
@@ -356,7 +356,7 @@ Hojas de estilo en orden de carga:
 | `tests/mis-tramites2.test.cjs` | 103 | 0 |  |
 | `tests/motor01-acc1-fase2.test.cjs` | 151 | 0 | `__acc1BackupStore`, `adcUserStorage` |
 | `tests/motor01-piloto.test.cjs` | 116 | 0 | `originalPilotStore`, `adcUserStorage` |
-| `tests/motor01-tij01.test.cjs` | 36 | 0 |  |
+| `tests/motor01-tij01.test.cjs` | 46 | 0 |  |
 | `tests/motor01-vpi-fase1.test.cjs` | 388 | 0 | `adcConfig` |
 | `tests/mt2-enfermedad.test.cjs` | 283 | 0 | `mt2Navigation`, `tab` |
 | `tests/navegacion.test.cjs` | 179 | 1 |  |
@@ -376,7 +376,7 @@ Hojas de estilo en orden de carga:
 | `tests/studio-alineacion.test.cjs` | 12 | 0 |  |
 | `tests/studio-contrato.test.cjs` | 26 | 0 |  |
 | `tests/studio-inplace.test.cjs` | 54 | 2 | `evil`, `sameInput`, `originalInput` |
-| `tests/studio.test.cjs` | 78 | 1 |  |
+| `tests/studio.test.cjs` | 112 | 1 |  |
 | `tests/supabase-auth.test.cjs` | 92 | 0 | `adcConfig` |
 | `tests/supabase-config.test.cjs` | 13 | 0 |  |
 | `tests/supabase-management.test.cjs` | 21 | 0 |  |

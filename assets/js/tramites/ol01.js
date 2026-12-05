@@ -430,6 +430,7 @@ function adcOLSyncTeacherProfile(){
  adcOLPaperVariant();
 }
 function adcOLStart(contextual,requestedKey=null){
+ $('adcOL').removeAttribute('data-tra01-context');
  const key=requestedKey|| (contextual?JSON.stringify([selected,$('escuelaSelect').value,$('desde').value,$('hasta').value]):'standalone');
  if(adcOLDraftKey===key){adcOLSyncTeacherProfile();adcOLRefreshSchools();adcOLSyncRule();tab('ol01');$('adcOLTitle').focus();return}
  adcOLSaveDraft();adcOLGuided.cancel();
@@ -453,6 +454,25 @@ function adcOLStart(contextual,requestedKey=null){
  $('adcOLSource').textContent=contextual?'Datos tomados de la solicitud. Podés ajustarlos para este OL-01.':'Completá la solicitud con los datos de tu perfil docente.';
  adcOLRestoreDraft();adcOLSuggestSchool();adcOLPosts(fields.school.value,false,adcOLRestoreDraft.posts);adcOLSyncRule();
  tab('ol01');$('adcOLTitle').focus();
+}
+// Entrada desde la gestión: un borrador independiente por trámite conserva las correcciones.
+function adcOLStartFromManagement(management,reason){
+ const key='tra01:'+management.id;
+ const existing=adcOLDraftKey===key||(globalThis.adcUserStorage||localStorage).getItem('adc-ol01-draft-'+key)!==null;
+ adcOLStart(false,key);
+ const fields=adcOLFields,d=management.dl01||{};
+ if(!existing){
+  fields.school.value=String(d.institutionId||'');
+  fields.from.value=d.desde||'';fields.until.value=d.hasta||'';
+  fields.signDate.value=d.presentacion||'';
+  const posts=Object.values(management.posts||{}).filter(p=>p.included&&String(p.schoolId)===String(d.institutionId)).map(p=>String(p.uid));
+  adcOLPosts(fields.school.value,false,posts);
+ }
+ fields.catalogReason.value=reason;fields.reason.value=adcTramiteLabel(reason);adcOLQuery.value=adcTramiteLabel(reason);
+ adcOLSuggestions.hidden=true;
+ adcOLSyncRule();adcOLSaveDraft();adcOLInvalidate();
+ $('adcOL').dataset.tra01Context='true';
+ $('adcOLSource').textContent='Tu trámite paso a paso · '+adcTramiteLabel(reason)+'. Datos precargados desde Mi Perfil Docente y la gestión.';
 }
 window.adcOLDrafts=Object.freeze({
  open(key){

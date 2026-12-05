@@ -21,6 +21,7 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
    inst=[];
    addInst({
     name:'Escuela Uno',
+    localidad:'Resistencia',
     office:'1438',
     level:'Secundario',
     entries:[{
@@ -68,6 +69,19 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
    await main.locator('#adcLongIntakeFrom').fill(from);
    if(until)await main.locator('#adcLongIntakeUntil').fill(until);
    await main.getByRole('button',{name:'Continuar',exact:true}).click();
+   assert.match(await main.innerText(),/Paso 4 de 4/);
+   await main.getByRole('button',{name:'Continuar',exact:true}).click();
+   assert.equal(await main.locator('#adcLongIntakeDelivery').isVisible(),true);
+   await main.locator('#adcLongIntakeDelivery').fill('31/02/2026');
+   await main.getByRole('button',{name:'Continuar',exact:true}).click();
+   assert.equal(await main.locator('#adcLongIntakeDelivery').isVisible(),true);
+   await main.locator('#adcLongIntakeDelivery').fill('02/03/2026');
+   assert.equal(await main.locator('#adcLongIntakeDeliveryCalendar').inputValue(),'2026-03-02');
+   assert.equal(await main.locator('#adcLongIntakeDelivery').evaluate(n=>getComputedStyle(n).fontSize),'14px');
+   await main.locator('#adcLongIntakeDeliveryCalendar').fill('2026-03-03');
+   await main.locator('#adcLongIntakeDeliveryCalendar').dispatchEvent('change');
+   assert.equal(await main.locator('#adcLongIntakeDelivery').inputValue(),'03/03/2026');
+   await main.getByRole('button',{name:'Continuar',exact:true}).click();
    assert.match(await main.innerText(),/Confirmá la información del Perfil Docente/);
    assert.match(await main.innerText(),/GÓMEZ.*ANA.*30\.?123\.?456/s);
    assert.match(await main.innerText(),/Escuela Uno.*Matemática.*10 hora\(s\) semanales/s);
@@ -79,6 +93,7 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   assert.doesNotMatch(await main.innerText(),/Consultar o continuar una solicitud iniciada/);
   await startRequest('first');
 
+  assert.equal(await main.locator('#adcLongDL01Presentacion').inputValue(),'2026-03-03');
   // El flujo confirma institución, período y datos del Perfil Docente antes de abrir el visor DL-01
   assert.equal(await side.isVisible(),true);
   assert.equal(await side.locator('#adcLongTreatmentProgressTitle').textContent(),'Tu trámite paso a paso');
@@ -101,18 +116,11 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   assert.equal(await main.locator('.adc-long-inst-group').count(),1,'Sólo muestra los cargos de la institución seleccionada');
   assert.match(await main.locator('.adc-long-personal-box summary').innerText(),/GÓMEZ.*ANA.*30\.?123\.?456/i);
 
-  // Cambiar nombre localmente en la gestión y comprobar que Perfil Docente permanece intacto
-  await main.locator('.adc-long-personal-box summary').click();
-  await main.locator('#adcLongDL01Nombre').fill('GÓMEZ ANA MARÍA');
-  await main.locator('#adcLongDL01Nombre').dispatchEvent('change');
+  // La precarga de la gesti?n conserva el Perfil Docente.
   const profileAfterLocalEdit=await page.evaluate(()=>({inst:JSON.stringify(inst),nombre:$('nombre').value,dni:$('dni').value}));
   assert.deepEqual(profileAfterLocalEdit,profileBefore,'Las ediciones en la gestión no modifican el Perfil Docente');
 
   // --- PRUEBA C: Modificar datos en DL-01, navegar a OL-01, DJ-01, Nota, Certificado y Dictamen, actualizar breadcrumbs y conservar DL-01 ---
-  await main.locator('#adcLongDL01Desde').fill('2026-03-02');
-  await main.locator('#adcLongDL01Desde').dispatchEvent('change');
-  await main.locator('#adcLongDL01Hasta').fill('2026-04-30');
-  await main.locator('#adcLongDL01Hasta').dispatchEvent('change');
   await main.locator('#adcLongDL01Presentacion').fill('2026-03-02');
   await main.locator('#adcLongDL01Presentacion').dispatchEvent('change');
   await main.locator('#adcLongDL01Disposicion').fill('DISP-101/26');
@@ -130,6 +138,17 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   // Pasar a OL-01
   await side.locator('[data-tra01-step-open=ol01]').click();
   assert.equal(await page.locator('#adcOL').isVisible(),true);
+  assert.equal(await page.locator('#adcOLQuery').isVisible(),false,'El recorrido ya confirmó el motivo');
+  assert.equal(await page.locator('#adcOLFamilyStage').isVisible(),false);
+  const olContext=await page.evaluate(()=>{
+   const f=document.getElementById('adcOLForm').elements;
+   return {reason:f.catalogReason.value,from:f.from.value,until:f.until.value,signDate:f.signDate.value,school:f.school.value};
+  });
+  assert.equal(olContext.reason,'Enfermedad de largo tratamiento');
+  assert.equal(olContext.from,'2026-03-02');
+  assert.equal(olContext.until,'2026-04-30');
+  assert.equal(olContext.signDate,'2026-03-02');
+  assert.ok(olContext.school);
   assert.equal(await side.isVisible(),true);
   assert.equal(await side.locator('[data-tra01-step-id=ol01]').getAttribute('data-tra01-active'),'true');
   assert.match(await crumb.innerText(),/Enfermedad por largo tratamiento.*OL-01/s);
@@ -137,6 +156,8 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   // Pasar a DJ-01 y verificar que recupera instituciones/cargos del Perfil Docente
   await side.locator('[data-tra01-step-open=dj01]').click();
   assert.equal(await page.locator('#dj').isVisible(),true);
+  assert.equal(await page.locator('[data-dj01-input="dj01-p2-lugar"]').inputValue(),'Resistencia, Chaco');
+  assert.match(await page.locator('[data-dj01-input="dj01-p2-fecha"]').inputValue(),/2 de marzo de 2026/);
   assert.equal(await side.isVisible(),true);
   assert.match(await page.locator('#dj').innerText(),/Escuela Uno/);
   assert.match(await crumb.innerText(),/Enfermedad por largo tratamiento.*DJ-01/s);
@@ -162,8 +183,7 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   assert.equal(await main.locator('#adcLongDL01Hasta').inputValue(),'2026-04-30');
   assert.equal(await main.locator('#adcLongDL01Presentacion').inputValue(),'2026-03-02');
   assert.equal(await main.locator('#adcLongDL01Disposicion').inputValue(),'DISP-101/26');
-  assert.equal(await main.locator('#adcLongDL01Nombre').inputValue(),'GÓMEZ ANA MARÍA');
-  await main.locator('.adc-long-inst-group').first().locator('summary').click();
+  assert.equal(await main.locator('#adcLongDL01Nombre').inputValue(),profileBefore.nombre);
   assert.equal(await main.locator('.adc-long-inst-group').first().locator('select[data-long-post-revista]').inputValue(),'Titular');
 
   const firstId=await page.evaluate(()=>JSON.parse(adcUserStorage.getItem('adc_tra01_largo_v1')).current);

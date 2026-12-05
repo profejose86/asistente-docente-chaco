@@ -298,7 +298,7 @@
     hasta:intake?.hasta||'',
     days:intake?.days||'',
     pago:originHydrated?.dl01?.pago||'con',
-    presentacion:'',
+    presentacion:intake?.presentacion||'',
     disposicion:'',
     nombre:personal.nombre||originHydrated?.dl01?.nombre||'',
     apellidos:personal.apellidos||originHydrated?.dl01?.apellidos||'',
@@ -474,7 +474,7 @@
    if(docDef.formId==='ol01'||docDef.formId==='dj01'){
     opening=true;
     try{
-     const ok=window.adcMT2Documents.open(docDef.formId,{reason,trigger:document.activeElement,fromTra01:true});
+     const ok=window.adcMT2Documents.open(docDef.formId,{reason,trigger:document.activeElement,fromTra01:true,management:currentHydrated()});
      if(!ok){
       status.textContent='No se pudo abrir '+docDef.code+'. Verificá si hay cambios pendientes en el formulario activo.';
       return false;
@@ -899,6 +899,11 @@
    if(issueFor('hasta'))hastaWrap.append(el('small',issueFor('hasta'),'adc-long-field-alert'));
    grid.append(hastaWrap);
 
+   // Conservar IDs y valores históricos, sin repetir los datos ya confirmados en el recorrido.
+   schoolWrap.hidden=true;
+   desdeWrap.hidden=true;
+   hastaWrap.hidden=true;
+
    // Forma de pago / haberes
    const pagoWrap=el('div',undefined,'adc-long-field'+(issueFor('pago')||(s.kind==='extension'&&!d.pagoReviewedForExtension)?' is-attention':''));
    const pagoLbl=el('label','Haberes (encuadre)');pagoLbl.htmlFor='adcLongDL01Pago';
@@ -935,6 +940,7 @@
    // Datos personales precargados + corrección local sin mutar Perfil Docente
    const personalHasIssue=Boolean(issueFor('nombre')||issueFor('dni'));
    const personalDetails=el('details',undefined,'adc-long-personal-box'+(personalHasIssue?' is-attention':''));
+   personalDetails.hidden=true;
    if(personalHasIssue)personalDetails.open=true;
    const personalSum=el('summary');
    personalSum.textContent=`Docente: ${d.nombre||'Sin nombre'} · DNI ${d.dni||'sin cargar'}`+(personalHasIssue?' — Completar o corregir para esta gestión':' · Corregir sólo para esta gestión');
@@ -968,6 +974,7 @@
 
    // Agrupación compacta y desplegable de cargos por institución dentro del visor
    const cargosWrapper=el('div',undefined,'adc-long-inst-groups');
+   cargosWrapper.hidden=true;
    const groupedBySchool=new Map();
    for(const sc of schoolOptions)groupedBySchool.set(sc.id,{id:sc.id,name:sc.name,items:[]});
    for(const [k,p] of Object.entries(s.posts||{})){
@@ -1239,13 +1246,13 @@
    function renderStep(){
     dialog.replaceChildren();
     const header=el('div',undefined,'mt2-dialog-heading');
-    const titleText=intakeFlow.step===1?'¿Qué necesitás realizar?':intakeFlow.step===2?'¿En qué institución vas a presentar?':intakeFlow.step===3?'Días indicados':'Confirmá la información del Perfil Docente';
+    const titleText=intakeFlow.step===1?'¿Qué necesitás realizar?':intakeFlow.step===2?'¿En qué institución vas a presentar?':intakeFlow.step===3?'Días indicados':intakeFlow.step===4?'¿Qué día vas a entregar la documentación?':'Confirmá la información del Perfil Docente';
     const titleNode=el('h2',titleText);
     const closeButton=btn('×',closeDialog,'mt2-dialog-close');
     closeButton.setAttribute('aria-label','Cancelar recorrido');
     header.append(titleNode,closeButton);
     const body=el('div');
-    body.append(el('p',intakeFlow.step<4?`Paso ${intakeFlow.step} de 3`:'Revisión previa','mt2-muted'));
+    body.append(el('p',intakeFlow.step<=4?`Paso ${intakeFlow.step} de 4`:'Revisión previa','mt2-muted'));
 
     if(intakeFlow.step===1){
      body.append(el('p','Elegí cómo vas a iniciar el trámite.'));
@@ -1365,12 +1372,41 @@
      );
      dialog.append(header,body,footer);
      return;
+    }else if(intakeFlow.step===4){
+     body.append(el('p','Ingresá la fecha de entrega o elegila en el calendario.'));
+     const label=el('p','Fecha de entrega de documentación','adc-long-delivery-title');
+     const row=el('div',undefined,'adc-long-delivery-date');
+     const manual=el('input');manual.type='text';manual.id='adcLongIntakeDelivery';manual.placeholder='dd/mm/aaaa';manual.inputMode='numeric';manual.maxLength=10;manual.required=true;
+     manual.value=validDateStr(intakeFlow.presentacion)?fmtIso(intakeFlow.presentacion):'';
+     const manualLabel=el('label','Escribe directamente');manualLabel.htmlFor=manual.id;
+     const calendar=el('input');calendar.type='date';calendar.id='adcLongIntakeDeliveryCalendar';calendar.setAttribute('aria-label','Elegir fecha de entrega en el calendario');calendar.value=intakeFlow.presentacion||'';
+     const calendarLabel=el('label','O selecciona del calendario');calendarLabel.htmlFor=calendar.id;
+     const readDate=()=>{
+      const match=manual.value.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      const iso=match?`${match[3]}-${match[2]}-${match[1]}`:'';
+      return validDateStr(iso)?iso:'';
+     };
+     manual.addEventListener('input',()=>{manual.setCustomValidity('');calendar.value=readDate();intakeFlow.presentacion=calendar.value;});
+     calendar.addEventListener('change',()=>{manual.value=calendar.value?fmtIso(calendar.value):'';manual.setCustomValidity('');intakeFlow.presentacion=calendar.value;});
+     row.append(manualLabel,manual,calendarLabel,calendar);body.append(label,row);
+     const footer=el('div',undefined,'mt2-dialog-footer');
+     footer.append(
+      btn('Volver',()=>{intakeFlow.step=3;renderStep();},'mt2-secondary'),
+      btn('Continuar',()=>{
+       const iso=readDate();
+       manual.setCustomValidity(iso?'':'Ingresá una fecha válida con formato dd/mm/aaaa.');
+       if(!manual.reportValidity())return;
+       intakeFlow.presentacion=iso;intakeFlow.step=5;renderStep();
+      },'mt2-open')
+     );
+     dialog.append(header,body,footer);return;
     }else{
      const profile={personal:profilePersonal(),institutions:profileSchools()};
      const school=profile.institutions.find(s=>s.id===intakeFlow.institutionId);
      const personal=profile.personal,identity=el('dl');
      for(const [label,value] of [
       ['Apellido y nombres',[personal.apellidos,personal.nombres].filter(Boolean).join(', ')||personal.nombre||'Sin completar'],
+      ['Fecha de entrega',fmtIso(intakeFlow.presentacion)],
       ['DNI',personal.dni||'Sin completar'],
       ['Sexo',personal.sexo||'Sin completar']
      ]){
@@ -1395,9 +1431,9 @@
     const footer=el('div',undefined,'mt2-dialog-footer');
     if(intakeFlow.step===1){
      footer.append(btn('Cancelar',closeDialog,'mt2-secondary'));
-    }else if(intakeFlow.step===4){
+    }else if(intakeFlow.step===5){
      footer.append(
-      btn('Volver',()=>{intakeFlow.step=3;renderStep();},'mt2-secondary'),
+      btn('Volver',()=>{intakeFlow.step=4;renderStep();},'mt2-secondary'),
       btn('Confirmar y abrir DL-01',()=>{
        const selected=intakeFlow.reviewProfile?.institutions.find(s=>s.id===intakeFlow.institutionId);
        if(!selected?.entries.length){intakeFlow.step=2;renderStep();return;}
@@ -1410,7 +1446,7 @@
        createManagement(intakeFlow.kind,{
         originId:linked?.id||null,
         originPending:intakeFlow.kind==='extension'&&!linked,
-        intake:{institutionId:selected.id,days:intakeFlow.days,desde:intakeFlow.desde,hasta:intakeFlow.hasta},
+        intake:{institutionId:selected.id,days:intakeFlow.days,desde:intakeFlow.desde,hasta:intakeFlow.hasta,presentacion:intakeFlow.presentacion},
         profile:intakeFlow.reviewProfile
        });
       },'mt2-open')
