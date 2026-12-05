@@ -48,8 +48,10 @@
    const record=formRecord(),reasonData=tramites.find(item=>item[0]===reason);
    const list=[{key:'root',label:'Mis trámites',action:()=>navigate('new')},{key:section,label:sections[section],action:()=>navigate(section)}];
    if(['new','guided'].includes(section)&&(reasonData||context.category)){const category=reasonData?.[1]||context.category;list.push({key:'category:'+category,label:category,action:()=>navigate(section,{category})});}
-   if(reasonData&&section!=='drafts')list.push({key:'reason:'+reasonData[0],label:reasonData[3],action:()=>{if(!navigate(section,{category:reasonData[1]}))return;context.reason=reasonData[0];const dialog=root.querySelector('.mt2-dialog');if(dialog&&!dialog.open)dialog.showModal();schedule();}});
-   if(context.draft)list.push({key:'draft:'+context.draft.id,label:record?.displayCode||record?.code||context.draft.title,description:record?.officialName||record?.title});
+   if(reasonData&&section!=='drafts')list.push({key:'reason:'+reasonData[0],label:reasonData[0]==='Enfermedad de largo tratamiento'?'Enfermedad por largo tratamiento':reasonData[3],action:()=>{if(reasonData[0]==='Enfermedad de largo tratamiento'&&window.adcLongTreatment?.showChooser){window.adcLongTreatment.showChooser();return;}if(!navigate(section,{category:reasonData[1]}))return;context.reason=reasonData[0];const dialog=root.querySelector('.mt2-dialog');if(dialog&&!dialog.open)dialog.showModal();schedule();}});
+   const longDocCode=document.body.dataset.adcLongDocCode,longDocDesc=document.body.dataset.adcLongDocDesc;
+   if(longDocCode)list.push({key:'longdoc:'+longDocCode,label:longDocCode,description:longDocDesc||undefined});
+   else if(context.draft)list.push({key:'draft:'+context.draft.id,label:record?.displayCode||record?.code||context.draft.title,description:record?.officialName||record?.title});
    else if(record)list.push({key:'form:'+record.id,label:record.displayCode||record.code||record.title,description:record.officialName||record.title});
    return list;
   }
@@ -62,7 +64,7 @@
   }
   function render(){
    queued=false;const view=nav.current(),visible=view==='tramites2'||Boolean(document.body.dataset.adcMt2Document)||['official','dj','dj02','ol01','sc01','bd02','license'].includes(view);
-   const dialog=root.querySelector('dialog.mt2-dialog'),hasDocument=Boolean(document.body.dataset.adcMt2Document||window.adcMotor01Maestro?.getDiagnostics?.()?.activeId||['official','dj','dj02','ol01','sc01','bd02','license'].includes(view));
+   const dialog=root.querySelector('dialog.mt2-dialog'),hasDocument=Boolean(document.body.hasAttribute('data-adc-long-active')||document.body.dataset.adcMt2Document||window.adcMotor01Maestro?.getDiagnostics?.()?.activeId||['official','dj','dj02','ol01','sc01','bd02','license'].includes(view));
    if(hadDocument&&!hasDocument&&!dialog?.open){context.form=null;context.reason=null;context.draft=null;}hadDocument=hasDocument;
    document.body.toggleAttribute('data-adc-tramites-navigation',visible);
    menu.hidden=!visible;breadcrumb.hidden=!visible;const list=entries();
@@ -73,7 +75,7 @@
   function schedule(){if(!queued){queued=true;queueMicrotask(render);}}
   tabs.onChange(section=>{context={origin:section==='new'&&context.origin==='guided'?'guided':section,category:null,reason:null,form:null,draft:null};schedule();});
   nav.onNavigate(next=>{if(next!=='tramites2'&&!['official','dj','dj02','ol01','sc01','bd02','license'].includes(next))context={origin:root.dataset.mt2View||'new',category:null,reason:null,form:null,draft:null};schedule();});
-  new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['data-adc-mt2-document','data-adc-mt2-reason','data-adc-mt2-dl01-ready']});
+  new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['data-adc-mt2-document','data-adc-mt2-reason','data-adc-mt2-dl01-ready','data-adc-long-active','data-adc-long-doc-code','data-adc-long-doc-desc']});
   new MutationObserver(schedule).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['open','aria-pressed','data-adc-form-id']});
   root.querySelector('dialog.mt2-dialog')?.addEventListener('close',()=>{if(!document.body.dataset.adcMt2Document){context.reason=null;context.form=null;}schedule();});
   document.getElementById('adcOfficialForm')&&new MutationObserver(schedule).observe(document.getElementById('adcOfficialForm'),{attributes:true,attributeFilter:['data-adc-form-id']});

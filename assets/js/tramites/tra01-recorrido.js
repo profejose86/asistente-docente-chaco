@@ -255,6 +255,7 @@
           <span class="mt2-tra01-title-icon">${ICONS.clipboard}</span>
           <h3 id="${titleId}">Mi trámite paso a paso</h3>
         </div>
+        <p class="mt2-tra01-subtitle" data-tra01-subtitle hidden><em></em></p>
         <p class="mt2-tra01-management" data-tra01-management></p>
         <p class="mt2-tra01-sample-note" data-tra01-sample-note>Datos de prueba visuales (TRA-01): estructura inicial de referencia, no verifican requisitos oficiales.</p>
         <div class="mt2-tra01-status-row">
@@ -289,7 +290,13 @@
 
     mountedPanels.add(panel);
     panel._tra01Steps = steps;
-    if(workflow)panel.querySelector('[data-tra01-sample-note]').textContent=workflow.notice;
+    if(workflow){
+      panel.querySelector('[data-tra01-sample-note]').textContent=workflow.notice;
+      const headTitle=panel.querySelector('.mt2-tra01-head h3');
+      if(headTitle&&workflow.heading)headTitle.textContent=workflow.heading;
+      const sub=panel.querySelector('[data-tra01-subtitle]');
+      if(sub){if(workflow.subtitle){sub.hidden=false;sub.querySelector('em').textContent=workflow.subtitle;}else sub.hidden=true;}
+    }
 
     if (container) {
       if (panel.parentElement !== container) container.append(panel);
@@ -315,8 +322,9 @@
       managementEl.textContent = managementParts.join(' · ');
 
       const currentSteps = scopedSteps();
-      const total = currentSteps.length;
-      const completed = currentSteps.filter(item => item.done).length;
+      const applicable = workflow?.applicableSteps ? workflow.applicableSteps(currentSteps) : currentSteps.filter(item => item.state !== 'No corresponde');
+      const total = applicable.length;
+      const completed = applicable.filter(item => item.done).length;
       const percent = total ? Math.round((completed / total) * 100) : 0;
       const isComplete = total > 0 && completed === total;
 
@@ -329,9 +337,12 @@
         stateLabel = 'En preparación (requiere atención)';
         tone = 'attention';
       }
-      if(workflow)stateLabel=workflow.status();
+      if(workflow){
+        stateLabel=workflow.status();
+        if(workflow.tone)tone=workflow.tone(completed,total,currentSteps);
+      }
 
-      const legend = `${completed} de ${total} pasos completados`;
+      const legend = workflow?.countLabel ? workflow.countLabel(completed, total, currentSteps) : `${completed} de ${total} pasos completados`;
       stateEl.textContent = stateLabel;
       stateEl.dataset.tra01Tone = tone;
       percentEl.textContent = `${percent} %`;
@@ -344,36 +355,44 @@
       fillEl.style.width = `${percent}%`;
       fillEl.classList.toggle('is-complete', isComplete);
 
+      const activeStepId = typeof workflow?.activeId === 'function' ? workflow.activeId() : workflow?.activeId;
       listEl.replaceChildren();
       for (const item of currentSteps) {
         const li = document.createElement('li');
         li.className = 'mt2-tra01-step';
         li.dataset.tra01StepId = item.id;
         li.dataset.tra01Done = String(item.done);
+        if (item.state) li.dataset.tra01State = item.state;
+        if (activeStepId && item.id === activeStepId) li.dataset.tra01Active = 'true';
 
         const rowBtn = document.createElement('button');
         rowBtn.type = 'button';
         rowBtn.className = 'mt2-tra01-row-btn';
         rowBtn.dataset.tra01StepOpen = item.id;
-        const actionHint = workflow?'Revisar paso':item.formId ? 'Abrir formulario' : 'Ver referencia';
+        if (activeStepId && item.id === activeStepId) rowBtn.setAttribute('aria-current', 'step');
+        const actionHint = item.actionHint || (workflow?'Revisar paso':item.formId ? 'Abrir formulario' : 'Ver referencia');
         rowBtn.setAttribute('aria-label', `${item.label}. ${actionHint}`);
         rowBtn.innerHTML = `
           <span class="mt2-tra01-kind-icon">${iconForKind(item.kind)}</span>
           <span class="mt2-tra01-step-copy">
             <strong></strong>
+            ${item.state ? '<span class="mt2-tra01-state-pill"></span>' : ''}
             <small></small>
           </span>`;
         rowBtn.querySelector('strong').textContent = item.label;
-        rowBtn.querySelector('small').textContent = `${item.note} · ${actionHint}`;
+        const pill = rowBtn.querySelector('.mt2-tra01-state-pill');
+        if (pill) { pill.textContent = item.state; pill.dataset.tra01Pill = item.state; }
+        rowBtn.querySelector('small').textContent = item.note ? `${item.note} · ${actionHint}` : actionHint;
 
         const checkBtn = document.createElement('button');
         checkBtn.type = 'button';
         checkBtn.className = 'mt2-tra01-check-btn';
         checkBtn.dataset.tra01StepToggle = item.id;
+        checkBtn.disabled = Boolean(item.checkDisabled);
         checkBtn.setAttribute('role', 'checkbox');
         checkBtn.setAttribute('aria-checked', String(item.done));
-        checkBtn.setAttribute('aria-label', `${item.done ? 'Realizado' : 'Marcar como realizado'}: ${item.label}`);
-        checkBtn.title = item.done ? 'Marcar como pendiente' : 'Marcar como realizado';
+        checkBtn.setAttribute('aria-label', `${item.done ? 'Preparado' : 'Marcar como preparado'}: ${item.label}`);
+        checkBtn.title = item.done ? 'Marcar como pendiente' : 'Marcar como preparado';
         checkBtn.innerHTML = `<span class="mt2-tra01-check" aria-hidden="true">${item.done ? ICONS.check : ''}</span>`;
 
         li.append(rowBtn, checkBtn);

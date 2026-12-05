@@ -1,195 +1,1541 @@
-// TRA-01: exclusivamente largo tratamiento. Seguimiento declarado, sólo local por cuenta.
-// No contiene diagnósticos, certificados, archivos clínicos ni integración con SIE.
+// TRA-01: exclusivamente Enfermedad por largo tratamiento.
+// Abre directamente el visor editable oficial del DL-01 con panel lateral «Tu trámite paso a paso».
+// Almacenamiento local aislado por cuenta (adc_tra01_largo_v1); sin datos clínicos ni carga de archivos.
 (()=>{
  'use strict';
  const reason='Enfermedad de largo tratamiento',title='Enfermedad por largo tratamiento';
  const key='adc_tra01_largo_v1'; // adcUserStorage: sólo local; nunca syncable.
+ const STATES=['Pendiente','En preparación','Preparado','Requiere revisión','No corresponde'];
  const sources={
   manual:{label:'Instructivo Docente de Reconocimientos Médicos · págs. 4–8',url:'https://ele.chaco.gob.ar/pluginfile.php/1195572/mod_resource/content/2/Instructivo%20Docente%20Reconocimientos%20Medicos.pdf',note:'Consultado el 03/12/2026. Fecha de emisión y vigencia operativa por confirmar.'},
-  catalog:{label:'Catálogo real de ADC',note:'Verifica disponibilidad y denominación, no obligatoriedad para esta licencia.'}
+  nomenclador:{label:'Nomenclador de referencia en ADC (códigos 121–128 · arts. 309-B 2, 331-B, 340-B)',note:'Relevamiento interno pendiente de validación normativa integral.'},
+  catalog:{label:'Catálogo real de ADC',note:'Relevamiento sujeto a validación normativa integral.'}
  };
- const requirements=[
-  {id:'dl01',group:'A',formId:'dl01',workflowStep:true,label:'DL-01 · Licencias y permisos',rule:'Bloqueado · encuadre oficial pendiente de confirmar',source:'catalog',note:'Será el primer formulario del recorrido. La generación no está habilitada para Enfermedad de largo tratamiento hasta confirmar su motivo y código oficiales.'},
-  {id:'note',group:'A',label:'Nota de solicitud de licencia',rule:'Pendiente de verificación',source:'catalog',note:'Sin generador específico en ADC. Confirmá si corresponde y preparala externamente sólo si te la solicitan.'},
-  {id:'ol01',group:'A',formId:'ol01',label:'OL-01 · Solicitud de licencia',rule:'Pendiente de verificación',source:'catalog',note:'Confirmar exigencia en el circuito vigente.'},
-  {id:'dj01',group:'A',formId:'dj01',label:'DJ-01 · Declaración jurada de cargos',rule:'Pendiente de verificación',source:'catalog',note:'Incluye cargos y horarios. No se modifica la plantilla ni el perfil.'},
-  {id:'dj02',group:'A',formId:'dj02',label:'DJ-02 · Declaración jurada de licencias',rule:'Pendiente de verificación',source:'catalog',note:'Sólo antecedentes confirmados. Esta solicitud no se incorpora automáticamente.'},
-  {id:'sr01',group:'A',formId:'sr01',label:'SR-01 · Reconocimiento médico',rule:'Pendiente de verificación',source:'catalog',note:'Confirmar si corresponde formulario en papel frente al circuito digital.'},
-  {id:'certificate',group:'B',label:'Certificado médico actualizado',rule:'Obligatorio verificado en el instructivo consultado',source:'manual',note:'Página 8. Vigencia operativa por confirmar. Obtenelo y presentalo por el canal oficial; no lo adjuntes en ADC.',required:true},
-  {id:'support',group:'B',label:'Antecedentes y estudios médicos pertinentes',rule:'Condicional',source:'manual',note:'Página 8: documentación que respalde la licencia. La lista concreta depende del caso y del requerimiento oficial. No se exige aquí una historia clínica completa.'},
-  {id:'notify',group:'C',label:'Comunicar la necesidad a la institución',rule:'Procedimiento documentado',source:'manual',note:'Página 4: docente, por la vía institucional, en la primera hora de labor. Confirmar instrucciones vigentes.',required:true},
-  {id:'request',group:'C',label:'Escuela: iniciar solicitud de reconocimiento médico',rule:'Procedimiento documentado',source:'manual',note:'Página 4: dirección, vicedirección o secretaría inicia en SIE. Confirmá con tu institución que la solicitud fue creada.',required:true},
-  {id:'complete',group:'C',label:'Docente: completar y enviar su parte en SIE',rule:'Procedimiento documentado',source:'manual',note:'Página 5: verificar datos, domicilio y contacto; adjuntar documentación en SIE y enviar. ADC no realiza este envío.',required:true},
-  {id:'review',group:'C',label:'Autoridad médica: evaluación y dictamen',rule:'Condicional',source:'manual',note:'Páginas 6–7: URM evalúa, observa, emite dictamen o deriva a junta médica cuando corresponda. Revisá las novedades en el canal oficial.'}
+ const DOCUMENTS=[
+  {id:'dl01',code:'DL-01',shortTitle:'Disposición de Licencia',label:'DL-01 — Disposición de Licencia',formId:'dl01',kind:'form',source:'nomenclador',allowNotApplicable:false,
+   firstNote:'Formulario oficial integrado con precarga automática del Perfil Docente.',
+   extensionNote:'Nueva disposición para el período de prórroga; actualizá fechas y haberes.'},
+  {id:'ol01',code:'OL-01',shortTitle:'Solicitud de Licencia',label:'OL-01 — Solicitud de Licencia',formId:'ol01',kind:'form',source:'catalog',allowNotApplicable:false,
+   firstNote:'Solicitud de licencia en visor oficial de ADC (confirmar exigencia institucional).',
+   extensionNote:'Solicitud de continuidad o prórroga en visor oficial de ADC.'},
+  {id:'dj01',code:'DJ-01',shortTitle:'Declaración Jurada de Cargos y Horarios',label:'DJ-01 — Declaración Jurada de Cargos y Horarios',formId:'dj01',kind:'form',source:'catalog',allowNotApplicable:false,
+   firstNote:'Recupera automáticamente cargos y horarios del Perfil Docente.',
+   extensionNote:'Declaración jurada con cargos y horarios vigentes del Perfil Docente.'},
+  {id:'note',code:'Nota de solicitud de licencia',shortTitle:'Detalle de documentación presentada',label:'Nota de solicitud de licencia',formId:null,kind:'external-doc',source:'catalog',allowNotApplicable:false,
+   firstNote:'Detalla toda la documentación presentada ante la institución.',
+   extensionNote:'Detalla la documentación presentada para la prórroga y referencia la gestión previa.'},
+  {id:'certificate',code:'Certificado médico',shortTitle:'Constancia médica externa',label:'Certificado médico',formId:null,kind:'external-doc',source:'manual',allowNotApplicable:false,
+   firstNote:'Página 8 del instructivo. Se presenta por canal oficial; no se adjunta en ADC.',
+   extensionNote:'Certificado médico actualizado para continuidad. No se adjunta en ADC.',
+   refTitle:'Certificado médico · Ilustración genérica de referencia'},
+  {id:'dictamen',code:'Dictamen médico — SIE',shortTitle:'Evaluación médica oficial en SIE',label:'Dictamen médico — SIE',formId:null,kind:'external-step',source:'manual',allowNotApplicable:false,
+   firstNote:'Páginas 4–7: gestión en SIE y evaluación por URM / Junta Médica.',
+   extensionNote:'Páginas 4–7: gestión en SIE y dictamen médico para prórroga / continuidad.',
+   refTitle:'Dictamen médico en SIE · Ilustración genérica de referencia'}
  ];
- const kinds={first:'Solicitar la licencia por primera vez',extension:'Solicitar una prórroga o continuidad',continue:'Consultar o continuar una solicitud iniciada'};
+ const SIE_STEPS=[
+  {id:'notify',label:'Comunicar la necesidad de licencia a la institución (pág. 4)'},
+  {id:'request',label:'Confirmar que la escuela inició la solicitud de reconocimiento médico en SIE (pág. 4)'},
+  {id:'complete',label:'Completar datos administrativos y enviar la parte docente en SIE (pág. 5)'},
+  {id:'urm',label:'Consultar evaluación o dictamen emitido por URM / Junta Médica en SIE (págs. 6–7)'}
+ ];
+ const kinds={
+  first:'Solicitar licencia por primera vez',
+  extension:'Solicitar una prórroga o continuidad',
+  continue:'Consultar o continuar una solicitud iniciada'
+ };
+ function refSvgDataUri(heading,badge,lines){
+  const escXml=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const body=lines.map((l,i)=>`<text x="52" y="${170+i*32}" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#334155">${escXml(l)}</text>`).join('');
+  const raw=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380"><rect width="600" height="380" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><rect x="32" y="28" width="536" height="72" rx="10" fill="#144d9c"/><text x="52" y="56" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#bfdbfe">${escXml(badge)}</text><text x="52" y="82" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff">${escXml(heading)}</text><rect x="32" y="120" width="536" height="228" rx="10" fill="#ffffff" stroke="#e2e8f0"/>${body}<text x="52" y="326" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#d66824">Ilustración orientativa · No adjuntar documentación clínica en ADC</text></svg>`;
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(raw);
+ }
+ function profilePersonal(){
+  const val=id=>String(document.getElementById(id)?.value||'').trim();
+  const apellidos=val('perfilApellidos'),nombres=val('perfilNombres');
+  const full=val('nombre')||[apellidos,nombres].filter(Boolean).join(' ');
+  return {nombre:full,apellidos,nombres,dni:val('dni'),sexo:val('sexo')};
+ }
+ function profileSchools(){
+  const raw=typeof inst==='undefined'||!Array.isArray(inst)?[]:inst;
+  return raw.map(s=>({
+   id:String(s.id),
+   name:String(s.name||'').trim(),
+   cue:String(s.cue||'').trim(),
+   office:String(s.office||'').trim(),
+   level:String(s.level||'Secundario').trim(),
+   localidad:String(s.localidad||s.locality||'').trim(),
+   entries:(s.entries||[]).map((e,idx)=>{
+    const uid=String(e.djUid||idx);
+    const keyId=String(s.id)+':'+uid;
+    const schedule=Array.isArray(e.schedule)?e.schedule.map(n=>Number(n)||0):[0,0,0,0,0,0,0];
+    const weeklyHours=schedule.slice(0,5).reduce((a,b)=>a+b,0);
+    const firstPeriod=Array.isArray(e.djPeriods)&&e.djPeriods[0]?e.djPeriods[0]:null;
+    return {
+     keyId,
+     uid,
+     index:idx,
+     type:e.type==='cargo'?'cargo':'asignatura',
+     subject:String(e.subject||'').trim(),
+     cargoName:String(e.cargoName||'').trim(),
+     cargoCode:String(e.cargoCode||'').trim(),
+     course:String(e.course||'').trim(),
+     year:String(e.year||'').trim(),
+     division:String(e.division||'').trim(),
+     adcCourseParts:e.adcCourseParts?structuredClone(e.adcCourseParts):undefined,
+     revista:String(e.revista||'').trim(),
+     turno:typeof turnoNormalizado==='function'?turnoNormalizado(e.turno)||String(e.turno||''):String(e.turno||''),
+     schedule,
+     weeklyHours,
+     vigenciaDesde:String(firstPeriod?.desde||'').trim(),
+     vigenciaHasta:String(firstPeriod?.hasta||'').trim(),
+     vigenciaModo:String(firstPeriod?.modo||'').trim()
+    };
+   })
+  }));
+ }
+ function buildInitialPosts(schools,originPosts=null){
+  const out={};
+  for(const school of schools){
+   for(const entry of school.entries){
+    const prev=originPosts?.[entry.keyId];
+    out[entry.keyId]={
+     included:prev?Boolean(prev.included):true,
+     schoolId:school.id,
+     schoolName:school.name,
+     uid:entry.uid,
+     type:entry.type,
+     subject:entry.subject,
+     cargoName:entry.cargoName,
+     cargoCode:entry.cargoCode,
+     course:entry.course,
+     weeklyHours:entry.weeklyHours,
+     revista:prev?.revista||entry.revista||'',
+     turno:prev?.turno||(entry.turno&&entry.turno!=='Otro'?entry.turno:''),
+     vigenciaDesde:prev?.vigenciaDesde||entry.vigenciaDesde||'',
+     vigenciaHasta:prev?.vigenciaHasta||entry.vigenciaHasta||'',
+     vigenciaModo:prev?.vigenciaModo||entry.vigenciaModo||''
+    };
+   }
+  }
+  if(originPosts){
+   for(const [k,v] of Object.entries(originPosts)){
+    if(!out[k]&&v&&typeof v==='object')out[k]={...structuredClone(v)};
+   }
+  }
+  return out;
+ }
+ function buildInitialDocs(kind){
+  const now=new Date().toISOString(),docs={};
+  for(const d of DOCUMENTS){
+   let state='Pendiente';
+   if(d.id==='dl01')state=kind==='extension'?'Requiere revisión':'En preparación';
+   docs[d.id]={state,updatedAt:now,includedInNote:true,sieChecks:{}};
+  }
+  return docs;
+ }
+ function syncTasksFromDocs(record){
+  record.tasks=record.tasks&&typeof record.tasks==='object'&&!Array.isArray(record.tasks)?record.tasks:{};
+  for(const d of DOCUMENTS){
+   const doc=record.documents?.[d.id];
+   if(!doc)continue;
+   const prev=record.tasks[d.id]||{};
+   const isPrep=doc.state==='Preparado';
+   record.tasks[d.id]={...prev,included:doc.state!=='No corresponde',...(d.formId?{prepared:isPrep}:{done:isPrep}),state:doc.state};
+  }
+ }
+ function ensureHydrated(record){
+  if(!record||typeof record!=='object')return record;
+  const schools=profilePersonal();
+  const profList=profileSchools();
+  const dl01=record.dl01&&typeof record.dl01==='object'?record.dl01:{
+   institutionId:profList.find(s=>s.entries.length)?.id||profList[0]?.id||'',
+   desde:'',hasta:'',pago:'con',presentacion:'',disposicion:'',
+   nombre:schools.nombre,apellidos:schools.apellidos,nombres:schools.nombres,dni:schools.dni,sexo:schools.sexo||'F',
+   datesConfirmedForExtension:record.kind!=='extension'
+  };
+  let documents=record.documents&&typeof record.documents==='object'?record.documents:null;
+  if(!documents){
+   documents={};
+   for(const d of DOCUMENTS){
+    const legacyTask=record.tasks?.[d.id]||record.tasks?.[d.id==='dictamen'?'review':d.id];
+    const done=Boolean(d.formId?legacyTask?.prepared:legacyTask?.done);
+    documents[d.id]={state:done?'Preparado':d.id==='dl01'?'En preparación':'Pendiente',updatedAt:record.updatedAt||record.createdAt,includedInNote:true,sieChecks:{}};
+   }
+  }
+  return {...record,dl01,documents,activeStep:record.activeStep||'dl01'};
+ }
+ function validDateStr(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||'')))return false;
+  const [y,m,d]=s.split('-').map(Number),v=new Date(y,m-1,d,12);
+  return v.getFullYear()===y&&v.getMonth()===m-1&&v.getDate()===d;
+ }
+ function fmtIso(s){return validDateStr(s)?s.split('-').reverse().join('/'):'—';}
+
  document.addEventListener('DOMContentLoaded',()=>{
   const root=document.getElementById('adcTramites2'),wrap=document.querySelector('body > .wrap');
   if(!root||!window.adcTra01Panel)return;
-  let db=null,active=false,opening=false,locked=false,readError=false,scope=null,panel=null,currentForm=null,dl01WarningTrigger=null;
+  let db=null,active=false,opening=false,locked=false,readError=false,scope=null;
+  let screenMode='chooser';
+  let intakeFlow=null,intakeDismissed=false;
+  let currentExternalForm=null; // 'ol01' | 'dj01' | null
+  let panel=null,dl01RenderSeq=0,dl01BlobUrl=null;
+
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
-  const btn=(text,run)=>{const n=el('button',text);n.type='button';n.onclick=run;return n;};
+  const btn=(text,run,cls='')=>{const n=el('button',text,cls);n.type='button';n.onclick=run;return n;};
+
   const view=el('section',undefined,'adc-long-view');view.id='adcLongTreatment';view.hidden=true;
   const side=el('aside',undefined,'adc-long-side');side.id='adcLongTreatmentSide';side.hidden=true;
-  const recent=el('section',undefined,'mt2-dl01-sidebar');recent.append(el('h3','Trámites realizados recientemente'));
-  const recentList=el('div');recent.append(recentList);side.append(recent);
-  const output=el('section',undefined,'mt2-dl01-sidebar');output.hidden=true;
-  const dl01Warning=el('dialog',undefined,'adc-long-warning-dialog');
-  dl01Warning.setAttribute('role','alertdialog');
-  dl01Warning.setAttribute('aria-labelledby','adcLongDL01WarningTitle');
-  dl01Warning.setAttribute('aria-describedby','adcLongDL01WarningMessage');
-  const warningHeading=el('div',undefined,'mt2-dialog-heading');
-  const warningTitle=el('h2','DL-01 pendiente de verificación');warningTitle.id='adcLongDL01WarningTitle';
-  const warningClose=btn('×',()=>dl01Warning.close());warningClose.className='mt2-dialog-close';warningClose.setAttribute('aria-label','Cerrar aviso');
-  warningHeading.append(warningTitle,warningClose);
-  const warningBody=el('div',undefined,'mt2-question');
-  const warningMessage=el('p','El encuadre oficial de DL-01 para Enfermedad de largo tratamiento aún no está confirmado en ADC. Para evitar generar un documento con un motivo incorrecto, no se abrirá el generador. Verificá el motivo y el código vigentes con tu institución o Reconocimientos Médicos.');warningMessage.id='adcLongDL01WarningMessage';
-  warningBody.append(warningMessage);
-  const warningFooter=el('div',undefined,'mt2-dialog-footer');
-  const warningDismiss=btn('Entendido',()=>dl01Warning.close());warningDismiss.className='mt2-open';warningFooter.append(warningDismiss);
-  dl01Warning.append(warningHeading,warningBody,warningFooter);
-  dl01Warning.addEventListener('close',()=>{const trigger=dl01WarningTrigger;dl01WarningTrigger=null;trigger?.focus?.({preventScroll:true});});
+
+  const sideBody=el('div',undefined,'adc-long-side-body');
+  const sideContextActions=el('section',undefined,'mt2-dl01-sidebar adc-long-doc-actions');sideContextActions.hidden=true;
+  const sideSwitchBtn=btn('Cambiar o crear otra gestión',()=>showChooser(),'adc-long-switch-btn alt');
+  side.append(sideBody);
+
   const status=el('p',undefined,'adc-long-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-  const sideStatus=status.cloneNode();side.append(sideStatus);
-  new MutationObserver(()=>{sideStatus.textContent=status.textContent;}).observe(status,{childList:true,characterData:true,subtree:true});
   const heading=el('h2',title);heading.tabIndex=-1;
-  const intro=el('p','Vamos a ayudarte a organizar la documentación necesaria para solicitar esta licencia y realizar el seguimiento de tu trámite');
-  const content=el('div');view.append(heading,intro,status,content);root.append(view,dl01Warning);wrap.append(side);
+  const content=el('div',undefined,'adc-long-content');
+  const printFrame=el('iframe');printFrame.hidden=true;printFrame.title='Vista de impresión DL-01 · Largo tratamiento';
+  view.append(heading,status,content,printFrame);
+  root.append(view);
+  wrap.append(side);
+
   const storage=()=>window.adcUserStorage;
-  const current=()=>db?.items.find(item=>item.id===db.current);
+  const current=()=>db?.items.find(item=>item.id===db.current)||null;
+  const currentHydrated=()=>{const c=current();return c?ensureHydrated(c):null;};
+
   function valid(data){
-   return data?.version===1&&typeof data.current==='string'&&Array.isArray(data.items)&&data.items.length<=100&&data.items.every(s=>typeof s.id==='string'&&Object.hasOwn(kinds,s.kind)&&s.tasks&&typeof s.tasks==='object'&&!Array.isArray(s.tasks)&&s.posts&&typeof s.posts==='object'&&!Array.isArray(s.posts)&&typeof s.createdAt==='string'&&Object.values(s.tasks).every(t=>t&&typeof t==='object'&&!Array.isArray(t)));
+   return data?.version===1&&typeof data.current==='string'&&Array.isArray(data.items)&&data.items.length<=100&&data.items.every(s=>
+    typeof s.id==='string'&&Object.hasOwn(kinds,s.kind)&&s.tasks&&typeof s.tasks==='object'&&!Array.isArray(s.tasks)&&s.posts&&typeof s.posts==='object'&&!Array.isArray(s.posts)&&typeof s.createdAt==='string'&&Object.values(s.tasks).every(t=>t&&typeof t==='object'&&!Array.isArray(t))
+   );
   }
   function load(){
    if(locked)return false;
    if(db&&scope===storage()?.scope?.())return true;
    try{
     if(!storage()||storage().syncable(key))throw Error('El seguimiento requiere almacenamiento local aislado.');
-    scope=storage().scope?.();const raw=storage().getItem(key);db=raw===null?{version:1,current:'',items:[]}:JSON.parse(raw);
-    if(!valid(db)||db.current&&!current())throw Error('El recorrido guardado tiene un formato incompatible. No se reemplazó.');
+    scope=storage().scope?.();
+    const raw=storage().getItem(key);
+    db=raw===null?{version:1,current:'',items:[]}:JSON.parse(raw);
+    if(!valid(db)||(db.current&&!current()))throw Error('El recorrido guardado tiene un formato incompatible. No se reemplazó.');
     readError=false;return true;
-   }catch(error){db=null;readError=true;status.textContent='No se pudo leer el seguimiento. '+error.message;return false;}
+   }catch(error){
+    db=null;readError=true;status.textContent='No se pudo leer el seguimiento. '+error.message;return false;
+   }
   }
-  function update(change){
+  function update(change,{silentRender=false,statusMsg=''}={}){
    if(locked||readError||!load())return false;
    const before=structuredClone(db);
-   try{change();const raw=JSON.stringify(db);storage().setItem(key,raw);if(storage().getItem(key)!==raw)throw Error('No se confirmó la escritura.');status.textContent='Seguimiento guardado sólo en este dispositivo y cuenta. No acredita presentación ni otorgamiento.';render();return true;}
-   catch(error){db=before;status.textContent='No se pudo guardar. El estado anterior se conserva. '+error.message;render();return false;}
-  }
-  function newRecord(kind){
-   return update(()=>{if(db.items.length>=100)throw Error('Se alcanzó el límite local de recorridos conservados.');const id=crypto.randomUUID();db.items.push({id,kind,workflowVersion:2,createdAt:new Date().toISOString(),posts:{},tasks:{},submitted:false});db.current=id;});
-  }
-  function task(id){return current()?.tasks[id]||{};}
-  const included=r=>r.required||(r.workflowStep===true&&current()?.workflowVersion===2)||task(r.id).included===true;
-  const done=r=>r.formId?task(r.id).prepared===true:task(r.id).done===true;
-  const tasks=()=>requirements.filter(included);
-  const postsReady=()=>{
-   const schools=typeof inst==='undefined'?[]:inst;
-   const available=new Set(schools.flatMap(i=>(i.entries||[]).map((e,n)=>String(i.id)+':'+(e.djUid||n))));
-   const posts=Object.entries(current()?.posts||{}).filter(([,p])=>p.included);
-   return posts.length>0&&posts.every(([id,p])=>available.has(id)&&['Titular','Interino','Suplente'].includes(p.revista));
-  };
-  const prepared=()=>Boolean(current()&&postsReady()&&tasks().every(done));
-  function journeyStatus(){return current()?.submitted?'Pendiente de resolución (presentación declarada)':prepared()?'Preparación completada · sin presentación declarada':'En preparación';}
-  function setTask(id,field,value){return update(()=>{const s=current();s.tasks[id]={...s.tasks[id],[field]:value};if(!prepared())s.submitted=false;});}
-  function source(parent,id){const s=sources[id];const p=el('p',undefined,'adc-long-source');if(s.url){const a=el('a',s.label);a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';p.append(a);}else p.append(s.label);p.append(' · '+s.note);parent.append(p);}
-  function show(){
-   const v=window.adcNavigation.current();const inDocs=active&&currentForm&&['ol01','dj','dj02','official'].includes(v);
-   const inGuide=active&&v==='tramites2';
-   view.hidden=!inGuide;root.classList.toggle('adc-long-open',inGuide);side.hidden=!(inGuide||inDocs);
-   document.body.toggleAttribute('data-adc-long-active',inGuide||inDocs);output.hidden=!inDocs;
-  }
-  function returnToGuide(){if(window.adcNavigation.go('tramites2')===false)return false;currentForm=null;show();render();heading.focus();return true;}
-  function showDL01Warning(trigger=document.activeElement){
-   if(active&&currentForm){if(!returnToGuide())return;dl01WarningTrigger=heading;}
-   else dl01WarningTrigger=trigger;
-   if(!dl01Warning.open)dl01Warning.showModal();
-   warningDismiss.focus({preventScroll:true});
-  }
-  function openForm(r){
-   if(r.id==='dl01'){showDL01Warning();return;}
-   if(!included(r)){status.textContent='Confirmá primero si tu institución solicitó este documento. Su obligatoriedad sigue pendiente de verificación.';return;}
-   opening=true;
-   try{if(!window.adcMT2Documents.open(r.formId,{reason,trigger:document.activeElement})){status.textContent='No se pudo abrir el formulario. Revisá los avisos del documento activo.';return;}currentForm=r;active=true;show();renderOutput();}
-   finally{opening=false;}
-  }
-  function openTask(r){if(r.formId)openForm(r);else {if(returnToGuide())view.querySelector('[data-long-requirement="'+r.id+'"]')?.scrollIntoView({block:'center'});}}
-  function confirmTask(r){
-   if(r.id==='dl01'){showDL01Warning();return;}
-   if(!done(r)&&!confirm(r.formId?'¿Confirmás que preparaste este documento? No acredita descarga, impresión ni presentación.':'¿Confirmás que completaste este paso externo? ADC no verifica su realización.'))return;
-   setTask(r.id,r.formId?'prepared':'done',!done(r));
-  }
-  function renderOutput(){
-   output.replaceChildren();if(!currentForm)return;const r=currentForm;
-   output.append(el('h3',r.label),el('p','Las salidas pertenecen al formulario. La descarga o impresión no confirma entrega.'));
-   for(const [label,pattern] of [['Imprimir ahora',/^Imprimir/i],['Descargar PDF',/Descargar.*PDF|Descargar.*Completado|Descargar.*OL-01/i]]){
-    output.append(btn(label,()=>{const host={ol01:'#adcOL',dj01:'#dj',dj02:'#dj02',sr01:'#adcOfficialForm'}[r.id];const action=[...(document.querySelector(host)?.querySelectorAll('button,a')||[])].find(n=>pattern.test(n.textContent.trim())&&!n.disabled&&n.getClientRects().length);if(action)action.click();else statusOutput.textContent='Usá la vista previa y las acciones originales del formulario para generar esta salida. No se inició automáticamente.';}));
-   }
-   output.append(btn(done(r)?'Documento preparado ✓':'Confirmar documento preparado',()=>confirmTask(r)));
-   for(const [field,label] of [['download','Confirmar descarga iniciada'],['print','Confirmar impresión solicitada']])output.append(btn(task(r.id)[field]?label+' ✓':label,()=>{if(confirm(label+' por tu declaración. No acredita entrega ni resultado físico.'))setTask(r.id,field,!task(r.id)[field]);}));
-   output.append(btn('Continuar al siguiente documento',()=>{const next=tasks().find(x=>x.formId&&x.id!==r.id&&!done(x));if(next)openForm(next);else returnToGuide();}),btn('Volver al recorrido',returnToGuide));
-   const statusOutput=el('p');statusOutput.setAttribute('role','status');output.append(statusOutput,el('p','PDF unificado: no disponible en este recorrido.'));
-  }
-  function renderPosts(host){
-   const section=el('section');section.append(el('h3','2 · Revisá instituciones, cargos y situación de revista'),el('p','Se toma una copia de referencia del perfil. Los ajustes de esta gestión no modifican el perfil ni determinan derechos automáticamente.'));
-   const schools=typeof inst==='undefined'?[]:inst;
-   let count=0;
-   for(const school of schools)for(const [index,entry] of (school.entries||[]).entries()){
-    count++;const id=String(school.id)+':'+(entry.djUid||index),saved=current().posts[id];const row=el('div',undefined,'adc-long-post');
-    const label=el('label'),check=el('input');check.type='checkbox';check.checked=saved?.included===true;
-    label.append(check,' '+(school.name||'Institución sin nombre')+' · '+(entry.subject||entry.cargoName||'Cargo sin denominación')+' · '+(entry.course||''));
-    const select=el('select');select.setAttribute('aria-label','Situación de revista para '+(school.name||'institución')+' · '+(entry.subject||entry.cargoName||'cargo'));
-    select.append(new Option('A confirmar',''),...['Titular','Interino','Suplente'].map(x=>new Option(x,x)));select.value=saved?.revista??entry.revista??'';
-    const save=()=>update(()=>{
-     const s=current();s.posts[id]={included:check.checked,revista:select.value};s.submitted=false;
-     for(const r of requirements.filter(r=>r.formId))if(s.tasks[r.id])s.tasks[r.id].prepared=false;
-    });check.onchange=save;select.onchange=save;
-    row.append(label,select);section.append(row);
-   }
-   if(!count)section.append(el('p','Faltan instituciones o cargos en Mi perfil docente.'),btn('Completar Mi perfil docente',()=>window.adcNavigation.go('profile')));
-   section.append(el('p','Revisá todos los cargos. Una selección aquí no restringe por sí sola el alcance legal de una licencia por salud. Antigüedad y condiciones de designación requieren comprobación.'),el('p',postsReady()?'Cargos y revista revisados para esta gestión.':'Seleccioná al menos un cargo y confirmá su revista para completar la preparación.'));
-   host.append(section);
-  }
-  function render(){
-   content.replaceChildren();recentList.replaceChildren();
-   if(!db)return;
-   for(const item of [...db.items].reverse().slice(0,10))recentList.append(btn(kinds[item.kind]+' · '+new Date(item.createdAt).toLocaleDateString('es-AR')+(item.submitted?' · Pendiente de resolución':''),()=>{update(()=>{db.current=item.id;});active=true;returnToGuide();}));
-   if(!db.items.length)recentList.append(el('p','Sin recorridos guardados para este motivo.'));
-   const choose=el('section');choose.append(el('h3','1 · ¿Qué necesitás realizar?'));
-   for(const [kind,label] of Object.entries(kinds))choose.append(btn(label,()=>{if(kind==='continue'&&current()){returnToGuide();return;}if(current()&&!confirm('¿Crear otra gestión conservando la anterior?'))return;newRecord(kind);}));
-   choose.append(el('p','“Consultar o continuar” retoma el recorrido local seleccionado. Si no hay uno, permite registrar el seguimiento de una solicitud externa; ADC no la consulta.'));content.append(choose);
-   const s=current();if(!s){side.querySelector('[data-tra01-panel]')?.setAttribute('hidden','');return;}
-   if(s.kind==='extension')content.append(el('p','Continuidad no equivale automáticamente a prórroga del artículo 347. Confirmá el encuadre y la documentación aplicable con tu institución.'));
-   content.append(el('p','Gestión: '+kinds[s.kind]+' · '+journeyStatus()));renderPosts(content);
-   const docs=el('section');docs.append(el('h3','3 · Documentación y gestiones'),el('p','Los formularios candidatos no se presentan como obligatorios. Cada regla muestra su fuente y alcance. No subas documentación clínica a ADC.'));
-   for(const [group,label] of Object.entries({A:'A · Formularios disponibles en ADC y nota candidata',B:'B · Documentación que obtenés externamente',C:'C · Gestiones fuera de ADC'})){
-    const block=el('section');block.append(el('h4',label));
-    for(const r of requirements.filter(x=>x.group===group)){
-     const card=el('article',undefined,'adc-long-requirement');card.dataset.longRequirement=r.id;card.append(el('h4',r.label),el('strong',r.rule),el('p',r.note));source(card,r.source);
-     if(!r.required&&!r.workflowStep){const label=el('label'),check=el('input');check.type='checkbox';check.checked=included(r);label.append(check,' '+(r.formId||r.id==='note'?'Mi institución me lo solicitó · incluir en mi preparación':'Me lo solicitaron para este caso · incluir en seguimiento'));check.onchange=()=>setTask(r.id,'included',check.checked);card.append(label);}
-     if(r.id==='dl01')card.append(btn('Verificar encuadre oficial',()=>showDL01Warning()));
-     else if(included(r)){if(r.formId)card.append(btn('Abrir '+r.label.split(' · ')[0],()=>openForm(r)));card.append(btn(done(r)?'Completado por declaración ✓':'Confirmar '+(r.formId?'documento preparado':'paso externo realizado'),()=>confirmTask(r)));}
-     card.append(el('p',r.id==='dl01'?'Generación bloqueada hasta verificar el encuadre oficial':r.formId?[task(r.id).prepared?'Documento preparado':'Documento pendiente',task(r.id).download?'Descarga iniciada (declarada)':'',task(r.id).print?'Impresión solicitada (declarada)':''].filter(Boolean).join(' · '):done(r)?'Realizado por declaración':'Sin confirmación'));block.append(card);
+   try{
+    change();
+    const cur=current();
+    if(cur&&cur.workflowVersion===3){
+     cur.updatedAt=new Date().toISOString();
+     syncTasksFromDocs(cur);
     }
-    docs.append(block);
+    const raw=JSON.stringify(db);
+    storage().setItem(key,raw);
+    if(storage().getItem(key)!==raw)throw Error('No se confirmó la escritura.');
+    if(statusMsg)status.textContent=statusMsg;
+    else status.textContent='';
+    if(!silentRender)render();
+    else renderSidebar();
+    return true;
+   }catch(error){
+    db=before;
+    status.textContent='No se pudo guardar. El estado anterior se conserva. '+error.message;
+    if(!silentRender)render();
+    return false;
    }
-   content.append(docs);
-   const follow=el('section');follow.append(el('h3','4 · Presentación y seguimiento'),el('p','Preparación completa no significa presentación ni licencia otorgada. La evaluación y resolución corresponden a la autoridad competente.'));
-   const submit=btn(s.submitted?'Retirar declaración de presentación':'Declarar presentación y dejar pendiente de resolución',()=>{if(!s.submitted&&!confirm('¿Confirmás que presentaste la solicitud por el canal oficial? ADC sólo registra tu declaración; no verifica SIE ni el otorgamiento.'))return;update(()=>{current().submitted=!current().submitted;});});submit.disabled=!prepared()&&s.kind!=='continue'&&!s.submitted;follow.append(submit,el('p','NOT-01 y TRA-02: integración futura sin activar. No se registrará automáticamente esta solicitud como licencia confirmada en DJ-02.'),el('p','PDF unificado no disponible. “No corresponde” sólo se asignará cuando exista una justificación verificable; desmarcar un candidato no equivale a ese estado.'));content.append(follow);
-   panel=window.adcTra01Panel.ensure({container:side,context:{title,period:kinds[s.kind]},titleId:'adcLongTreatmentProgressTitle',workflow:{
-    notice:'Seguimiento declarado. Requisitos pendientes de verificación fuera del progreso hasta incluirlos. No acredita otorgamiento.',
-    steps:()=>postsReady()?tasks().map(r=>({...r,kind:r.formId?'form':r.group==='B'?'external-doc':'external-step',note:r.id==='dl01'?'Bloqueado · verificar encuadre oficial':done(r)?'Completado por declaración':'Pendiente',done:done(r)})):[],
-    status:journeyStatus,toggle:r=>{if(r.id==='posts'){returnToGuide();view.querySelector('.adc-long-post input')?.focus();}else confirmTask(r);},open:r=>{if(r.id==='posts'){returnToGuide();view.querySelector('.adc-long-post input')?.focus();}else openTask(r);}
-   }});panel.hidden=!postsReady();side.append(sideStatus,output);renderOutput();show();
   }
-  function deactivate(){active=false;currentForm=null;show();}
-  window.adcLongTreatment=Object.freeze({open(){
-   if(locked)return false;if(window.adcNavigation.go('tramites2')===false)return false;
-   active=true;currentForm=null;window.adcTramiteNavigation?.reason(reason);show();if(load())render();heading.focus({preventScroll:true});return true;
-  },deactivate});
-  window.adcNavigation.onNavigate(v=>{if(!opening&&v!=='tramites2'&&!currentForm)active=false;show();});
+
+  function ensureUpgradedCurrent(s){
+   if(s.workflowVersion===3)return s;
+   const h=ensureHydrated(s);
+   s.workflowVersion=3;
+   s.dl01=h.dl01;
+   s.documents=h.documents;
+   s.activeStep=h.activeStep;
+   s.originId=s.originId??null;
+   s.originPending=Boolean(s.originPending);
+   if(!s.profileSnapshot){
+    s.profileSnapshot={capturedAt:s.createdAt,personal:profilePersonal(),institutions:profileSchools()};
+   }
+   syncTasksFromDocs(s);
+   return s;
+  }
+
+  function candidateOrigins(){
+   if(!db?.items?.length)return [];
+   const myDni=String(profilePersonal().dni||'').replace(/\D/g,'');
+   return db.items.filter(it=>{
+    const itDni=String(it.dl01?.dni||it.profileSnapshot?.personal?.dni||'').replace(/\D/g,'');
+    if(myDni&&itDni&&myDni!==itDni)return false;
+    return true;
+   });
+  }
+
+  function createManagement(kind,{originId=null,originPending=false,intake=null,profile=null}={}){
+   const personal=profile?.personal||profilePersonal();
+   const schools=profile?.institutions||profileSchools();
+   const origin=originId?db?.items.find(x=>x.id===originId):null;
+   const originHydrated=origin?ensureHydrated(origin):null;
+   const selectedSchool=schools.find(s=>s.id===String(intake?.institutionId||''))||null;
+   const sourcePosts=originHydrated?.posts||null;
+   const matchingOriginPosts=selectedSchool&&sourcePosts
+    ?Object.fromEntries(Object.entries(sourcePosts).filter(([,post])=>post.schoolId===selectedSchool.id))
+    :sourcePosts;
+   const posts=buildInitialPosts(selectedSchool?[selectedSchool]:schools,matchingOriginPosts);
+   const defaultSchoolId=selectedSchool?.id||(
+    originHydrated?.dl01?.institutionId&&schools.some(s=>s.id===String(originHydrated.dl01.institutionId))
+    ?String(originHydrated.dl01.institutionId)
+    :(schools.find(s=>s.entries.length)?.id||schools[0]?.id||originHydrated?.dl01?.institutionId||''));
+   const now=new Date().toISOString();
+   const docs=buildInitialDocs(kind);
+   const dl01={
+    institutionId:defaultSchoolId,
+    desde:intake?.desde||'',
+    hasta:intake?.hasta||'',
+    days:intake?.days||'',
+    pago:originHydrated?.dl01?.pago||'con',
+    presentacion:'',
+    disposicion:'',
+    nombre:personal.nombre||originHydrated?.dl01?.nombre||'',
+    apellidos:personal.apellidos||originHydrated?.dl01?.apellidos||'',
+    nombres:personal.nombres||originHydrated?.dl01?.nombres||'',
+    dni:personal.dni||originHydrated?.dl01?.dni||'',
+    sexo:personal.sexo||originHydrated?.dl01?.sexo||'F',
+    originDesde:originHydrated?.dl01?.desde||'',
+    originHasta:originHydrated?.dl01?.hasta||'',
+    datesConfirmedForExtension:kind!=='extension'||Boolean(intake),
+    pagoReviewedForExtension:kind!=='extension'
+   };
+   const ok=update(()=>{
+    if(db.items.length>=100)throw Error('Se alcanzó el límite local de 100 gestiones conservadas.');
+    const id=crypto.randomUUID();
+    const record={
+     id,
+     kind,
+     workflowVersion:3,
+     originId:originId||null,
+     originPending:Boolean(originPending),
+     createdAt:now,
+     updatedAt:now,
+     activeStep:'dl01',
+     dl01,
+     posts,
+     documents:docs,
+     tasks:{},
+     submitted:false,
+     profileSnapshot:{capturedAt:now,personal,institutions:schools}
+    };
+    syncTasksFromDocs(record);
+    db.items.push(record);
+    db.current=id;
+   },{silentRender:true,statusMsg:'Gestión creada localmente en este dispositivo. Datos precargados desde tu Perfil Docente.'});
+   if(ok){
+    screenMode='workspace';
+    currentExternalForm=null;
+    openStep('dl01');
+   }
+  }
+
+  function detectProfileDiffs(record){
+   const diffs=[];
+   const liveSchools=profileSchools();
+   const liveEntries=new Map();
+   for(const s of liveSchools)for(const e of s.entries)liveEntries.set(e.keyId,{school:s,entry:e});
+   for(const [k,p] of Object.entries(record.posts||{})){
+    if(!p?.included)continue;
+    const live=liveEntries.get(k);
+    if(!live){
+     diffs.push(`El cargo «${p.subject||p.cargoName||'Cargo'}» (${p.schoolName||'Institución'}) ya no figura igual en el Perfil Docente actual.`);
+     continue;
+    }
+    if(live.entry.revista&&p.revista&&live.entry.revista!==p.revista){
+     diffs.push(`Cambio en Perfil Docente para «${live.entry.subject||live.entry.cargoName}»: revista en perfil es ${live.entry.revista} (en esta gestión: ${p.revista}).`);
+    }
+    if(live.entry.turno&&p.turno&&live.entry.turno!==p.turno){
+     diffs.push(`Cambio de turno en Perfil Docente para «${live.entry.subject||live.entry.cargoName}»: ${live.entry.turno} (en esta gestión: ${p.turno}).`);
+    }
+   }
+   for(const [k,{school,entry}] of liveEntries.entries()){
+    if(!record.posts?.[k]){
+     diffs.push(`Nuevo cargo detectado en Perfil Docente: «${entry.subject||entry.cargoName||'Cargo'}» en ${school.name||'Institución'}.`);
+    }
+   }
+   return diffs;
+  }
+
+  function computeDL01Issues(record){
+   const issues=[];
+   const d=record.dl01||{};
+   const dniDigits=String(d.dni||'').replace(/\D/g,'');
+   if(!String(d.nombre||'').trim())issues.push({field:'nombre',msg:'Falta apellido y nombre del docente.'});
+   if(dniDigits.length<7||dniDigits.length>8)issues.push({field:'dni',msg:'Ingresá un DNI válido (7 u 8 dígitos).'});
+   if(!validDateStr(d.desde))issues.push({field:'desde',msg:record.kind==='extension'?'Indicá la fecha de inicio de la prórroga.':'Indicá la fecha Desde de la licencia.'});
+   if(!validDateStr(d.hasta))issues.push({field:'hasta',msg:record.kind==='extension'?'Indicá la fecha de finalización de la prórroga.':'Indicá la fecha Hasta de la licencia.'});
+   else if(validDateStr(d.desde)&&d.hasta<d.desde)issues.push({field:'hasta',msg:'La fecha Hasta no puede ser anterior a Desde.'});
+   if(d.pago==='sin')issues.push({field:'pago',msg:'Sin goce de haberes no posee código asignado para largo tratamiento en el nomenclador de referencia (121–128 corresponden a 100% o 50%).'});
+   const activePosts=Object.entries(record.posts||{}).filter(([,p])=>p?.included);
+   if(!activePosts.length)issues.push({field:'posts',msg:'Seleccioná al menos un cargo o espacio curricular afectado.'});
+   for(const [k,p] of activePosts){
+    const label=(p.subject||p.cargoName||'Cargo')+' ('+(p.schoolName||'Institución')+')';
+    if(!['Titular','Interino','Suplente'].includes(p.revista))issues.push({field:'post:'+k+':revista',msg:`Falta situación de revista en ${label}.`});
+    if(p.type!=='cargo'&&(!p.turno||p.turno==='Otro'))issues.push({field:'post:'+k+':turno',msg:`Revisá el turno en ${label}.`});
+    if(validDateStr(p.vigenciaHasta)&&validDateStr(d.desde)&&p.vigenciaHasta<d.desde){
+     issues.push({field:'post:'+k+':vigencia',msg:`Vigencia registrada hasta ${fmtIso(p.vigenciaHasta)} anterior al inicio (${fmtIso(d.desde)}) en ${label}.`});
+    }
+   }
+   return issues;
+  }
+
+  function hoursForRange(schedule,from,until){
+   if(!validDateStr(from)||!validDateStr(until)||until<from)return null;
+   const [fy,fm,fd]=from.split('-').map(Number),[ty,tm,td]=until.split('-').map(Number);
+   const start=Date.UTC(fy,fm-1,fd),end=Date.UTC(ty,tm-1,td);
+   const days=Math.floor((end-start)/86400000)+1;
+   if(days<1)return null;
+   const weekCount=Math.floor(days/7),remaining=days%7;
+   let total=schedule.slice(0,5).reduce((sum,hours)=>sum+(Number(hours)||0),0)*weekCount;
+   const firstWeekday=(new Date(start).getUTCDay()+6)%7;
+   for(let offset=0;offset<remaining;offset++){
+    const weekday=(firstWeekday+offset)%7;
+    if(weekday<5)total+=Number(schedule[weekday])||0;
+   }
+   return total;
+  }
+
+  function effectiveDocState(record,docDef){
+   const stored=record.documents?.[docDef.id]?.state||'Pendiente';
+   if(stored==='No corresponde'&&docDef.allowNotApplicable)return 'No corresponde';
+   if(stored==='Preparado')return 'Preparado';
+   if(docDef.id==='dl01'){
+    const issues=computeDL01Issues(record);
+    if(record.kind==='extension'&&(!validDateStr(record.dl01?.desde)||!validDateStr(record.dl01?.hasta)))return 'Requiere revisión';
+    if(issues.some(x=>x.field==='nombre'||x.field==='dni'||x.field.startsWith('post:')))return 'Requiere revisión';
+   }
+   return STATES.includes(stored)&&stored!=='No corresponde'?stored:'Pendiente';
+  }
+
+  function syncBreadcrumbs(){
+   if(!active){
+    delete document.body.dataset.adcLongDocCode;
+    delete document.body.dataset.adcLongDocDesc;
+    return;
+   }
+   document.body.dataset.adcMt2Reason=reason;
+   if(screenMode==='workspace'){
+    const cur=currentHydrated();
+    const doc=DOCUMENTS.find(d=>d.id===(cur?.activeStep||'dl01'));
+    if(doc){
+     document.body.dataset.adcLongDocCode=doc.code;
+     document.body.dataset.adcLongDocDesc=doc.shortTitle;
+     return;
+    }
+   }
+   delete document.body.dataset.adcLongDocCode;
+   delete document.body.dataset.adcLongDocDesc;
+  }
+
+  function show(){
+   const v=window.adcNavigation.current();
+   const inExternalDoc=active&&screenMode==='workspace'&&currentExternalForm&&['ol01','dj'].includes(v);
+   const inInternal=active&&v==='tramites2';
+   const showSide=active&&screenMode==='workspace'&&(inInternal||inExternalDoc)&&Boolean(current());
+   view.hidden=!inInternal;
+   root.classList.toggle('adc-long-open',inInternal);
+   side.hidden=!showSide;
+   sideContextActions.hidden=!inExternalDoc;
+   document.body.toggleAttribute('data-adc-long-active',showSide);
+   document.body.toggleAttribute('data-adc-long-chooser',inInternal&&screenMode!=='workspace');
+   syncBreadcrumbs();
+  }
+
+  function showChooser(){
+   if(currentExternalForm){
+    if(window.adcNavigation.go('tramites2')===false)return false;
+    currentExternalForm=null;
+   }
+   screenMode='chooser';
+   intakeFlow={step:1,kind:'',institutionId:'',days:'',desde:'',hasta:''};
+   intakeDismissed=false;
+   active=true;
+   show();
+   render();
+   heading.focus({preventScroll:true});
+   return true;
+  }
+
+  function openStep(stepId){
+   const cur=current();
+   if(!cur)return showChooser();
+   const docDef=DOCUMENTS.find(d=>d.id===stepId)||DOCUMENTS[0];
+   if(docDef.formId==='ol01'||docDef.formId==='dj01'){
+    opening=true;
+    try{
+     const ok=window.adcMT2Documents.open(docDef.formId,{reason,trigger:document.activeElement,fromTra01:true});
+     if(!ok){
+      status.textContent='No se pudo abrir '+docDef.code+'. Verificá si hay cambios pendientes en el formulario activo.';
+      return false;
+     }
+     currentExternalForm=docDef.formId;
+     screenMode='workspace';
+     active=true;
+     update(()=>{
+      const s=ensureUpgradedCurrent(current());
+      s.activeStep=docDef.id;
+      if(!s.documents[docDef.id]||s.documents[docDef.id].state==='Pendiente'){
+       s.documents[docDef.id]={...(s.documents[docDef.id]||{}),state:'En preparación',updatedAt:new Date().toISOString()};
+      }
+     },{silentRender:true});
+     renderExternalDocActions(docDef);
+     renderSidebar();
+     show();
+     return true;
+    }finally{opening=false;}
+   }
+   if(currentExternalForm||window.adcNavigation.current()!=='tramites2'){
+    opening=true;
+    try{
+     if(window.adcNavigation.go('tramites2')===false)return false;
+    }finally{opening=false;}
+    currentExternalForm=null;
+   }
+   screenMode='workspace';
+   active=true;
+   update(()=>{
+    const s=ensureUpgradedCurrent(current());
+    s.activeStep=docDef.id;
+    if(docDef.id==='dl01'&&(!s.documents.dl01||s.documents.dl01.state==='Pendiente')){
+     s.documents.dl01={...(s.documents.dl01||{}),state:'En preparación',updatedAt:new Date().toISOString()};
+    }
+   },{silentRender:true});
+   show();
+   render();
+   return true;
+  }
+
+  function setDocumentState(docId,nextState){
+   const docDef=DOCUMENTS.find(d=>d.id===docId);
+   if(!docDef||!STATES.includes(nextState))return false;
+   if(nextState==='No corresponde'&&!docDef.allowNotApplicable){
+    status.textContent='«No corresponde» sólo se habilita cuando una regla normativa verificada admite esa excepción.';
+    return false;
+   }
+   return update(()=>{
+    const s=ensureUpgradedCurrent(current());
+    s.documents[docId]={...(s.documents[docId]||{}),state:nextState,updatedAt:new Date().toISOString()};
+    if(nextState!=='Preparado')s.submitted=false;
+   },{statusMsg:`Estado de ${docDef.code} actualizado a «${nextState}» (control local; no equivale a presentado ni aprobado).`});
+  }
+
+  function togglePrepared(step){
+   const s=currentHydrated();if(!s)return;
+   const docDef=DOCUMENTS.find(d=>d.id===step.id);if(!docDef)return;
+   const curState=effectiveDocState(s,docDef);
+   if(curState==='Preparado'){
+    setDocumentState(docDef.id,'En preparación');
+    return;
+   }
+   if(docDef.id==='dl01'){
+    const issues=computeDL01Issues(s);
+    if(issues.length){
+     openStep('dl01');
+     status.textContent='Completá o revisá los datos señalados en DL-01 antes de marcarlo como Preparado: '+issues[0].msg;
+     return;
+    }
+   }
+   setDocumentState(docDef.id,'Preparado');
+  }
+
+  function renderExternalDocActions(docDef){
+   sideContextActions.replaceChildren();
+   const s=currentHydrated();if(!s||!docDef)return;
+   const curState=effectiveDocState(s,docDef);
+   sideContextActions.append(
+    el('h4',docDef.code+' · Estado en la gestión'),
+    el('p','«Preparado» indica que revisaste el documento para tu legajo; no equivale a «Presentado» ni «Aprobado».')
+   );
+   const stateSelect=el('select');
+   stateSelect.setAttribute('aria-label','Estado del documento '+docDef.code);
+   for(const st of STATES.filter(x=>x!=='No corresponde'||docDef.allowNotApplicable)){
+    stateSelect.append(new Option(st,st));
+   }
+   stateSelect.value=curState;
+   stateSelect.onchange=()=>setDocumentState(docDef.id,stateSelect.value);
+   sideContextActions.append(stateSelect);
+   const backDl01=btn('Volver al visor DL-01',()=>openStep('dl01'),'alt');
+   sideContextActions.append(backDl01);
+  }
+
+  function renderSidebar(){
+   const s=currentHydrated();
+   if(!s){if(panel)panel.hidden=true;return;}
+   const origin=s.originId?db?.items.find(x=>x.id===s.originId):null;
+   const periodLabel=s.kind==='extension'
+    ?(origin?`Prórroga vinculada (${new Date(origin.createdAt).toLocaleDateString('es-AR')})`:s.originPending?'Prórroga · origen pendiente':'Prórroga')
+    :'Primera solicitud';
+   panel=window.adcTra01Panel.ensure({
+    container:sideBody,
+    context:{title:periodLabel,period:validDateStr(s.dl01?.desde)&&validDateStr(s.dl01?.hasta)?`${fmtIso(s.dl01.desde)} al ${fmtIso(s.dl01.hasta)}`:''},
+    titleId:'adcLongTreatmentProgressTitle',
+    workflow:{
+     heading:'Tu trámite paso a paso',
+     subtitle:'Enfermedad por largo tratamiento',
+     notice:'Relevamiento de ADC pendiente de validación normativa integral. «Preparado» no equivale a «Presentado» ni a «Aprobado».',
+     activeId:()=>currentExternalForm||(currentHydrated()?.activeStep||'dl01'),
+     steps:()=>{
+      const cur=currentHydrated();if(!cur)return [];
+      return DOCUMENTS.map(d=>{
+       const st=effectiveDocState(cur,d);
+       return {
+        id:d.id,
+        label:d.label,
+        formId:d.formId,
+        kind:d.kind,
+        state:st,
+        done:st==='Preparado',
+        note:cur.kind==='extension'?d.extensionNote:d.firstNote,
+        actionHint:d.formId?'Abrir visor':'Abrir detalle'
+       };
+      });
+     },
+     applicableSteps:steps=>steps.filter(x=>x.state!=='No corresponde'),
+     countLabel:(completed,total)=>`${completed} de ${total} documentos aplicables preparados`,
+     status:()=>{
+      const cur=currentHydrated();if(!cur)return 'En preparación';
+      if(cur.submitted)return 'Presentación declarada · pendiente de resolución';
+      const applicable=DOCUMENTS.map(d=>effectiveDocState(cur,d)).filter(st=>st!=='No corresponde');
+      if(applicable.length&&applicable.every(st=>st==='Preparado'))return 'Documentación preparada (sin presentar)';
+      if(applicable.some(st=>st==='Requiere revisión'))return 'Requiere revisión';
+      return 'En preparación';
+     },
+     tone:(completed,total)=>{
+      const cur=currentHydrated();
+      if(cur&&total>0&&completed===total)return 'complete';
+      return 'attention';
+     },
+     toggle:step=>togglePrepared(step),
+     open:step=>{
+      openStep(step.id);
+     }
+    }
+   });
+   panel.hidden=false;
+   if(sideContextActions.parentElement!==sideBody)sideBody.append(sideContextActions);
+   if(sideSwitchBtn.parentElement!==sideBody)sideBody.append(sideSwitchBtn);
+   if(currentExternalForm){
+    const docDef=DOCUMENTS.find(d=>d.formId===currentExternalForm);
+    if(docDef)renderExternalDocActions(docDef);
+   }
+  }
+
+  function buildDL01SnapshotForPdf(s){
+   const d=s.dl01||{};
+   const liveSchools=profileSchools();
+   const selectedSchoolId=String(d.institutionId||liveSchools[0]?.id||'');
+   const liveSchool=liveSchools.find(x=>x.id===selectedSchoolId);
+   const postsForSchool=Object.entries(s.posts||{}).filter(([k,p])=>p?.included&&(String(p.schoolId)===selectedSchoolId||(!liveSchool&&k.startsWith(selectedSchoolId+':'))));
+   const fallbackPosts=postsForSchool.length?postsForSchool:Object.entries(s.posts||{}).filter(([,p])=>p?.included);
+   const schoolObj=liveSchool||{
+    id:selectedSchoolId||'1',
+    name:fallbackPosts[0]?.[1]?.schoolName||'Institución educativa',
+    office:'',
+    level:'Secundario',
+    entries:[]
+   };
+   const hasValidRange=validDateStr(d.desde)&&validDateStr(d.hasta)&&d.hasta>=d.desde;
+   const rows=[];
+   for(const [k,p] of fallbackPosts){
+    const liveEntry=liveSchool?.entries.find(e=>e.keyId===k);
+    const schedule=liveEntry?.schedule||[0,0,0,0,0,0,0];
+    const syntheticEntry={
+     type:p.type||'asignatura',
+     subject:p.subject||liveEntry?.subject||'',
+     cargoName:p.cargoName||liveEntry?.cargoName||'',
+     cargoCode:p.cargoCode||liveEntry?.cargoCode||'',
+     course:p.course||liveEntry?.course||'',
+     year:liveEntry?.year||'',
+     division:liveEntry?.division||'',
+     adcCourseParts:liveEntry?.adcCourseParts,
+     revista:p.revista||liveEntry?.revista||'',
+     turno:p.turno||liveEntry?.turno||'',
+     schedule
+    };
+    let h=p.weeklyHours||liveEntry?.weeklyHours||'';
+    if(hasValidRange&&schedule.some(n=>n>0))h=hoursForRange(schedule,d.desde,d.hasta)??h;
+    rows.push({e:syntheticEntry,h:h||''});
+   }
+   const fields={
+    nombre:d.nombre||'',
+    dni:d.dni||'',
+    sexo:d.sexo||'F',
+    desde:validDateStr(d.desde)?d.desde:'',
+    hasta:validDateStr(d.hasta)?d.hasta:'',
+    pago:d.pago||'con',
+    presentacion:validDateStr(d.presentacion)?d.presentacion:'',
+    disposicion:d.disposicion||'',
+    justifica:''
+   };
+   return {fields,institution:schoolObj,rows,reason};
+  }
+
+  async function paintDL01OfficialSheet(s,pagesHost,sheetStatus,downloadLink,printBtn){
+   const seq=++dl01RenderSeq;
+   if(typeof adcDL01BuildPdf!=='function'||typeof window.adcDL01ShowPreview!=='function'||!window.PDFLib){
+    sheetStatus.textContent='No se pudo inicializar el motor PDF oficial del DL-01.';
+    return;
+   }
+   sheetStatus.textContent='Actualizando formulario oficial DL-01…';
+   try{
+    const snap=buildDL01SnapshotForPdf(s);
+    const result=await adcDL01BuildPdf(snap);
+    if(seq!==dl01RenderSeq||!pagesHost.isConnected)return;
+    if(dl01BlobUrl){URL.revokeObjectURL(dl01BlobUrl);dl01BlobUrl=null;}
+    dl01BlobUrl=URL.createObjectURL(new Blob([result.pdf],{type:'application/pdf'}));
+    downloadLink.href=dl01BlobUrl;
+    downloadLink.download=`DL-01-largo-tratamiento-${s.id.slice(0,8)}.pdf`;
+    downloadLink.hidden=false;
+    const ready=await window.adcDL01ShowPreview(printFrame,result.pdf,seq,printBtn,sheetStatus,{isCurrent:()=>seq===dl01RenderSeq&&pagesHost.isConnected});
+    if(seq!==dl01RenderSeq||!pagesHost.isConnected)return;
+    pagesHost.replaceChildren();
+    if(ready){
+     const canvases=[...printFrame.contentDocument.querySelectorAll('canvas')];
+     for(const [index,source] of canvases.entries()){
+      const pageWrap=el('div',undefined,'mt2-dl01-page adc-long-dl01-page');
+      pageWrap.dataset.pageIndex=String(index);
+      const canvas=document.createElement('canvas');
+      canvas.width=source.width;canvas.height=source.height;
+      canvas.style.width=source.style.width;canvas.style.height=source.style.height;
+      canvas.setAttribute('role','img');
+      canvas.setAttribute('aria-label',`DL-01 · página ${index+1} de ${result.pagesGenerated}`);
+      canvas.getContext('2d').drawImage(source,0,0);
+      pageWrap.append(canvas);
+      pagesHost.append(pageWrap);
+     }
+     attachDL01Overlays(s,snap,pagesHost);
+     const issues=computeDL01Issues(s);
+     sheetStatus.textContent=issues.length
+      ?'Vista del formulario oficial DL-01 actualizada. Completá los campos señalados arriba antes de presentar.'
+      :'DL-01 oficial listo con tus datos precargados. Revisá antes de descargar o imprimir.';
+    }
+   }catch(err){
+    if(seq===dl01RenderSeq)sheetStatus.textContent='No se pudo renderizar la vista previa del DL-01: '+err.message;
+   }
+  }
+
+  function attachDL01Overlays(s,snap,pagesHost){
+   const schools=profileSchools();
+   const addOverlay=(pageIndex,{left,top,width,label,type,value,options,onChange})=>{
+    const wrapper=pagesHost.querySelector(`[data-page-index="${pageIndex}"]`);
+    if(!wrapper)return;
+    const input=document.createElement(type==='select'?'select':'input');
+    input.className='mt2-dl01-editor-overlay adc-long-pdf-overlay';
+    input.setAttribute('aria-label',label+' (en hoja)');
+    input.style.left=`${left/612*100}%`;
+    input.style.top=`${top/1008.12*100}%`;
+    input.style.width=`${width/612*100}%`;
+    if(type==='select'){
+     for(const opt of options)input.add(new Option(opt.label,opt.value));
+     input.value=String(value||'');
+    }else{
+     input.type='date';input.lang='es-AR';input.value=value||'';
+    }
+    input.onchange=()=>onChange(input.value);
+    wrapper.append(input);
+   };
+   const totalRows=Math.max(1,snap.rows.length);
+   let pageIdx=0;
+   for(let start=0;start<totalRows;start+=5){
+    const batch=snap.rows.slice(start,start+5),two=batch.length>2;
+    if(schools.length>1){
+     addOverlay(pageIdx,{
+      left:two?143.8:129.1,top:two?238.2:243.8,width:two?212:167.8,
+      label:'Unidad Educativa',type:'select',value:s.dl01.institutionId,
+      options:schools.map(sc=>({value:sc.id,label:sc.name||'Institución sin nombre'})),
+      onChange:val=>updateDL01Field('institutionId',val)
+     });
+    }
+    const firstSlotY=two?292.5:295;
+    addOverlay(pageIdx,{
+     left:two?204.4:176.6,top:firstSlotY+(two?158.9:142.5),width:two?119.8:99,
+     label:'Desde',type:'date',value:s.dl01.desde,
+     onChange:val=>updateDL01Field('desde',val)
+    });
+    addOverlay(pageIdx,{
+     left:two?377.2:319.9,top:firstSlotY+(two?158.1:142.5),width:two?119.8:99,
+     label:'Hasta',type:'date',value:s.dl01.hasta,
+     onChange:val=>updateDL01Field('hasta',val)
+    });
+    const lastPageOfBatch=pageIdx+(two?1:0);
+    addOverlay(lastPageOfBatch,{
+     left:two?77.5:75.3,top:two?815.5:782.8,width:two?119.9:74.6,
+     label:'Fecha de presentación',type:'date',value:s.dl01.presentacion,
+     onChange:val=>updateDL01Field('presentacion',val)
+    });
+    pageIdx+=two?2:1;
+   }
+  }
+
+  function updateDL01Field(field,value){
+   update(()=>{
+    const s=ensureUpgradedCurrent(current());
+    s.dl01[field]=value;
+    if(field==='desde'||field==='hasta')s.dl01.datesConfirmedForExtension=Boolean(validDateStr(s.dl01.desde)&&validDateStr(s.dl01.hasta));
+    if(field==='pago')s.dl01.pagoReviewedForExtension=true;
+    if(s.documents.dl01?.state==='Pendiente'||s.documents.dl01?.state==='Requiere revisión'){
+     const rem=computeDL01Issues(s);
+     s.documents.dl01.state=rem.length?'En preparación':'En preparación';
+    }
+    if(s.documents.dl01?.state==='Preparado'&&computeDL01Issues(s).length){
+     s.documents.dl01.state='Requiere revisión';
+     s.submitted=false;
+    }
+   });
+  }
+
+  function renderDL01Editor(host,s){
+   const d=s.dl01||{};
+   const issues=computeDL01Issues(s);
+   const issueFor=f=>issues.find(x=>x.field===f)?.msg||'';
+   const curState=effectiveDocState(s,DOCUMENTS[0]);
+
+   const headBar=el('div',undefined,'adc-long-doc-head');
+   const titleWrap=el('div');
+   const docH3=el('h3','DL-01 — Disposición de Licencia');
+   const subtitleP=el('p',s.kind==='extension'?'Nueva versión de trabajo para prórroga o continuidad · Formulario oficial calibrado':'Formulario oficial calibrado · Datos precargados desde tu Perfil Docente','adc-long-doc-sub');
+   titleWrap.append(docH3,subtitleP);
+
+   const stateBox=el('div',undefined,'adc-long-state-control');
+   const stateLbl=el('label','Estado del documento');
+   const stateSel=el('select');stateSel.dataset.longDocStateSelect='dl01';
+   for(const st of STATES.filter(x=>x!=='No corresponde'))stateSel.append(new Option(st,st));
+   stateSel.value=curState;
+   stateSel.onchange=()=>{
+    if(stateSel.value==='Preparado'&&issues.length){
+     status.textContent='Antes de marcar DL-01 como Preparado, revisá: '+issues[0].msg;
+     stateSel.value=curState;
+     return;
+    }
+    setDocumentState('dl01',stateSel.value);
+   };
+   stateLbl.append(stateSel);
+   stateBox.append(stateLbl);
+   headBar.append(titleWrap,stateBox);
+   host.append(headBar);
+
+   if(s.kind==='extension'){
+    const origin=s.originId?db?.items.find(x=>x.id===s.originId):null;
+    const extBanner=el('div',undefined,'adc-long-extension-banner');
+    if(origin){
+     const oH=ensureHydrated(origin);
+     const prevRange=validDateStr(oH.dl01?.desde)&&validDateStr(oH.dl01?.hasta)?` (${fmtIso(oH.dl01.desde)} al ${fmtIso(oH.dl01.hasta)})`:'';
+     extBanner.append(el('strong',`Prórroga vinculada a gestión anterior del ${new Date(origin.createdAt).toLocaleDateString('es-AR')}${prevRange}. `));
+     extBanner.append('La solicitud anterior permanece intacta. Actualizá las nuevas fechas del período, fecha de presentación y verificá el porcentaje de haberes.');
+    }else{
+     extBanner.append(el('strong','Gestión de prórroga sin antecedente local vinculado (vinculación pendiente). '));
+     extBanner.append('Completá el nuevo período y revisá los cargos afectados.');
+    }
+    host.append(extBanner);
+   }
+
+   const profileDiffs=detectProfileDiffs(s);
+   if(profileDiffs.length){
+    const diffBox=el('div',undefined,'adc-long-diff-alert');
+    diffBox.append(el('strong','Cambios detectados respecto del Perfil Docente actual:'));
+    const ul=el('ul');
+    for(const msg of profileDiffs)ul.append(el('li',msg));
+    const syncBtn=btn('Actualizar cargos desde Perfil Docente para esta gestión',()=>{
+     update(()=>{
+      const cur=ensureUpgradedCurrent(current());
+      cur.posts=buildInitialPosts(profileSchools(),null);
+      if(cur.documents.dl01?.state==='Preparado')cur.documents.dl01.state='Requiere revisión';
+     },{statusMsg:'Cargos sincronizados desde el Perfil Docente actual para esta gestión.'});
+    },'alt');
+    diffBox.append(ul,syncBtn);
+    host.append(diffBox);
+   }
+
+   // Barra compacta de campos del DL-01
+   const controlsCard=el('section',undefined,'adc-long-dl01-controls');
+   const grid=el('div',undefined,'adc-long-fields-grid');
+   const postSchoolIds=new Set(Object.values(s.posts||{}).map(post=>String(post.schoolId||'')).filter(Boolean));
+   const schools=profileSchools().filter(school=>postSchoolIds.size!==1||postSchoolIds.has(school.id));
+   const schoolOptions=schools.length?schools.map(sc=>({id:sc.id,name:sc.name||'Institución sin nombre'})):[];
+   for(const [,p] of Object.entries(s.posts||{})){
+    if(p?.schoolId&&!schoolOptions.some(o=>o.id===String(p.schoolId))){
+     schoolOptions.push({id:String(p.schoolId),name:p.schoolName||'Institución de la gestión'});
+    }
+   }
+
+   // Unidad educativa
+   const schoolWrap=el('div',undefined,'adc-long-field');
+   const schoolLbl=el('label','Unidad Educativa');schoolLbl.htmlFor='adcLongDL01School';
+   const schoolSel=el('select');schoolSel.id='adcLongDL01School';schoolSel.dataset.longDl01Field='institutionId';
+   if(!schoolOptions.length)schoolSel.add(new Option('Sin instituciones cargadas',''));
+   for(const opt of schoolOptions)schoolSel.add(new Option(opt.name,opt.id));
+   if(d.institutionId)schoolSel.value=String(d.institutionId);
+   schoolSel.onchange=()=>updateDL01Field('institutionId',schoolSel.value);
+   schoolWrap.append(schoolLbl,schoolSel);
+   grid.append(schoolWrap);
+
+   // Desde
+   const needsDateHighlight=s.kind==='extension'&&(!validDateStr(d.desde)||!validDateStr(d.hasta));
+   const desdeWrap=el('div',undefined,'adc-long-field'+(issueFor('desde')||needsDateHighlight?' is-attention':''));
+   const desdeLbl=el('label','Desde (inicio del período)');desdeLbl.htmlFor='adcLongDL01Desde';
+   const desdeInp=el('input');desdeInp.type='date';desdeInp.id='adcLongDL01Desde';desdeInp.dataset.longDl01Field='desde';desdeInp.value=d.desde||'';
+   desdeInp.onchange=()=>updateDL01Field('desde',desdeInp.value);
+   desdeWrap.append(desdeLbl,desdeInp);
+   if(issueFor('desde'))desdeWrap.append(el('small',issueFor('desde'),'adc-long-field-alert'));
+   grid.append(desdeWrap);
+
+   // Hasta
+   const hastaWrap=el('div',undefined,'adc-long-field'+(issueFor('hasta')||needsDateHighlight?' is-attention':''));
+   const hastaLbl=el('label','Hasta (inclusive)');hastaLbl.htmlFor='adcLongDL01Hasta';
+   const hastaInp=el('input');hastaInp.type='date';hastaInp.id='adcLongDL01Hasta';hastaInp.dataset.longDl01Field='hasta';hastaInp.value=d.hasta||'';
+   hastaInp.onchange=()=>updateDL01Field('hasta',hastaInp.value);
+   hastaWrap.append(hastaLbl,hastaInp);
+   if(issueFor('hasta'))hastaWrap.append(el('small',issueFor('hasta'),'adc-long-field-alert'));
+   grid.append(hastaWrap);
+
+   // Forma de pago / haberes
+   const pagoWrap=el('div',undefined,'adc-long-field'+(issueFor('pago')||(s.kind==='extension'&&!d.pagoReviewedForExtension)?' is-attention':''));
+   const pagoLbl=el('label','Haberes (encuadre)');pagoLbl.htmlFor='adcLongDL01Pago';
+   const pagoSel=el('select');pagoSel.id='adcLongDL01Pago';pagoSel.dataset.longDl01Field='pago';
+   pagoSel.add(new Option('Con goce de haberes (100%)','con'));
+   pagoSel.add(new Option('Con 50% de haberes','medio'));
+   pagoSel.add(new Option('Sin goce de haberes','sin'));
+   pagoSel.value=d.pago||'con';
+   pagoSel.onchange=()=>updateDL01Field('pago',pagoSel.value);
+   pagoWrap.append(pagoLbl,pagoSel);
+   if(s.kind==='extension'&&!d.pagoReviewedForExtension)pagoWrap.append(el('small','Verificá si en esta prórroga corresponde 100% o 50% de haberes.','adc-long-field-hint'));
+   if(issueFor('pago'))pagoWrap.append(el('small',issueFor('pago'),'adc-long-field-alert'));
+   grid.append(pagoWrap);
+
+   // Fecha de presentación
+   const presWrap=el('div',undefined,'adc-long-field'+(s.kind==='extension'&&!validDateStr(d.presentacion)?' is-attention':''));
+   const presLbl=el('label','Fecha de presentación');presLbl.htmlFor='adcLongDL01Presentacion';
+   const presInp=el('input');presInp.type='date';presInp.id='adcLongDL01Presentacion';presInp.dataset.longDl01Field='presentacion';presInp.value=d.presentacion||'';
+   presInp.onchange=()=>updateDL01Field('presentacion',presInp.value);
+   presWrap.append(presLbl,presInp);
+   if(s.kind==='extension'&&!validDateStr(d.presentacion))presWrap.append(el('small','Actualizá la fecha de entrega para esta prórroga.','adc-long-field-hint'));
+   grid.append(presWrap);
+
+   // Disposición
+   const dispWrap=el('div',undefined,'adc-long-field');
+   const dispLbl=el('label','N.º de disposición (si consta)');dispLbl.htmlFor='adcLongDL01Disposicion';
+   const dispInp=el('input');dispInp.type='text';dispInp.id='adcLongDL01Disposicion';dispInp.dataset.longDl01Field='disposicion';dispInp.placeholder='Dejar en blanco si aún no fue asignado';dispInp.value=d.disposicion||'';
+   dispInp.onchange=()=>updateDL01Field('disposicion',dispInp.value.trim());
+   dispWrap.append(dispLbl,dispInp);
+   grid.append(dispWrap);
+
+   controlsCard.append(grid);
+
+   // Datos personales precargados + corrección local sin mutar Perfil Docente
+   const personalHasIssue=Boolean(issueFor('nombre')||issueFor('dni'));
+   const personalDetails=el('details',undefined,'adc-long-personal-box'+(personalHasIssue?' is-attention':''));
+   if(personalHasIssue)personalDetails.open=true;
+   const personalSum=el('summary');
+   personalSum.textContent=`Docente: ${d.nombre||'Sin nombre'} · DNI ${d.dni||'sin cargar'}`+(personalHasIssue?' — Completar o corregir para esta gestión':' · Corregir sólo para esta gestión');
+   const personalGrid=el('div',undefined,'adc-long-fields-grid');
+   const nameWrap=el('div',undefined,'adc-long-field');
+   const nameLbl=el('label','Apellido y nombres (en esta gestión)');nameLbl.htmlFor='adcLongDL01Nombre';
+   const nameInp=el('input');nameInp.type='text';nameInp.id='adcLongDL01Nombre';nameInp.dataset.longDl01Field='nombre';nameInp.value=d.nombre||'';
+   nameInp.onchange=()=>updateDL01Field('nombre',nameInp.value.trim());
+   nameWrap.append(nameLbl,nameInp);
+   if(issueFor('nombre'))nameWrap.append(el('small',issueFor('nombre'),'adc-long-field-alert'));
+
+   const dniWrap=el('div',undefined,'adc-long-field');
+   const dniLbl=el('label','DNI (en esta gestión)');dniLbl.htmlFor='adcLongDL01Dni';
+   const dniInp=el('input');dniInp.type='text';dniInp.inputMode='numeric';dniInp.id='adcLongDL01Dni';dniInp.dataset.longDl01Field='dni';dniInp.value=d.dni||'';
+   dniInp.onchange=()=>updateDL01Field('dni',dniInp.value.trim());
+   dniWrap.append(dniLbl,dniInp);
+   if(issueFor('dni'))dniWrap.append(el('small',issueFor('dni'),'adc-long-field-alert'));
+
+   const sexoWrap=el('div',undefined,'adc-long-field');
+   const sexoLbl=el('label','Sexo en formulario');sexoLbl.htmlFor='adcLongDL01Sexo';
+   const sexoSel=el('select');sexoSel.id='adcLongDL01Sexo';sexoSel.dataset.longDl01Field='sexo';
+   sexoSel.add(new Option('Femenino (F)','F'));sexoSel.add(new Option('Masculino (M)','M'));
+   sexoSel.value=d.sexo||'F';
+   sexoSel.onchange=()=>updateDL01Field('sexo',sexoSel.value);
+   sexoWrap.append(sexoLbl,sexoSel);
+
+   const personalNote=el('p','Los ajustes en este bloque se aplican únicamente a esta gestión y no modifican tu Perfil Docente.','adc-long-hint');
+   personalGrid.append(nameWrap,dniWrap,sexoWrap);
+   personalDetails.append(personalSum,personalGrid,personalNote);
+   controlsCard.append(personalDetails);
+
+   // Agrupación compacta y desplegable de cargos por institución dentro del visor
+   const cargosWrapper=el('div',undefined,'adc-long-inst-groups');
+   const groupedBySchool=new Map();
+   for(const sc of schoolOptions)groupedBySchool.set(sc.id,{id:sc.id,name:sc.name,items:[]});
+   for(const [k,p] of Object.entries(s.posts||{})){
+    const sid=String(p.schoolId||k.split(':')[0]||'');
+    if(!groupedBySchool.has(sid))groupedBySchool.set(sid,{id:sid,name:p.schoolName||'Institución',items:[]});
+    groupedBySchool.get(sid).items.push([k,p]);
+   }
+   if(!groupedBySchool.size||![...groupedBySchool.values()].some(g=>g.items.length)){
+    const emptyPosts=el('div',undefined,'adc-long-empty-posts');
+    emptyPosts.append(
+     el('p','No hay instituciones ni cargos registrados aún en tu Perfil Docente.'),
+     btn('Ir a Mi perfil docente',()=>window.adcNavigation.go('profile'),'alt')
+    );
+    cargosWrapper.append(emptyPosts);
+   }else{
+    for(const grp of groupedBySchool.values()){
+     const groupHasIssue=grp.items.some(([k])=>issues.some(iss=>iss.field.startsWith('post:'+k+':')));
+     const includedCount=grp.items.filter(([,p])=>p.included).length;
+     const details=el('details',undefined,'adc-long-inst-group'+(String(d.institutionId)===grp.id?' is-current-school':''));
+     if(groupHasIssue||!includedCount)details.open=true;
+     const sum=el('summary');
+     sum.append(
+      el('strong',grp.name||'Institución sin nombre'),
+      el('span',`${includedCount} de ${grp.items.length} cargo(s) afectado(s)`+(groupHasIssue?' · Requiere revisión':''),'adc-long-inst-badge')
+     );
+     details.append(sum);
+     const listDiv=el('div',undefined,'adc-long-inst-cargos');
+     for(const [k,p] of grp.items){
+      const row=el('div',undefined,'adc-long-post');
+      row.dataset.longPostKey=k;
+      const topRow=el('div',undefined,'adc-long-post-main');
+      const chkLabel=el('label',undefined,'adc-long-post-check');
+      const chk=el('input');chk.type='checkbox';chk.checked=Boolean(p.included);
+      chk.onchange=()=>update(()=>{
+       const cur=ensureUpgradedCurrent(current());
+       cur.posts[k].included=chk.checked;
+       if(cur.documents.dl01?.state==='Preparado')cur.documents.dl01.state='En preparación';
+      });
+      const titleParts=[
+       p.type==='cargo'?(p.cargoName||'Cargo sin denominación'):(p.subject||'Asignatura sin nombre'),
+       p.course?`Curso ${p.course}`:'',
+       p.type==='cargo'?'Cargo':(p.weeklyHours?`${p.weeklyHours} hs cátedra/sem.`:'')
+      ].filter(Boolean).join(' · ');
+      chkLabel.append(chk,el('span',titleParts));
+
+      const inlineControls=el('div',undefined,'adc-long-post-controls');
+      const revSel=el('select');
+      revSel.setAttribute('aria-label',`Situación de revista para ${p.subject||p.cargoName||'cargo'}`);
+      revSel.dataset.longPostRevista=k;
+      revSel.append(new Option('Revista pendiente',''),...['Titular','Interino','Suplente'].map(r=>new Option(r,r)));
+      revSel.value=p.revista||'';
+      revSel.onchange=()=>update(()=>{
+       const cur=ensureUpgradedCurrent(current());
+       cur.posts[k].revista=revSel.value;
+       if(cur.documents.dl01?.state==='Preparado')cur.documents.dl01.state='En preparación';
+      });
+
+      const turnoSel=el('select');
+      turnoSel.setAttribute('aria-label',`Turno para ${p.subject||p.cargoName||'cargo'}`);
+      turnoSel.dataset.longPostTurno=k;
+      turnoSel.append(new Option('Turno pendiente',''),...['Mañana','Tarde','Vespertino','Noche'].map(t=>new Option(t,t)));
+      turnoSel.value=['Mañana','Tarde','Vespertino','Noche'].includes(p.turno)?p.turno:'';
+      turnoSel.onchange=()=>update(()=>{
+       const cur=ensureUpgradedCurrent(current());
+       cur.posts[k].turno=turnoSel.value;
+      });
+
+      inlineControls.append(revSel,turnoSel);
+      topRow.append(chkLabel,inlineControls);
+      row.append(topRow);
+
+      if(p.vigenciaDesde||p.vigenciaHasta||p.vigenciaModo){
+       const vigTxt=`Designación / vigencia: ${p.vigenciaDesde?fmtIso(p.vigenciaDesde):'inicio s/d'} — ${p.vigenciaModo==='continua'?'Continua':p.vigenciaHasta?fmtIso(p.vigenciaHasta):'sin fecha tope'}`;
+       row.append(el('small',vigTxt,'adc-long-post-vigencia'));
+      }
+      for(const suffix of ['revista','turno','vigencia']){
+       const msg=issueFor('post:'+k+':'+suffix);
+       if(msg)row.append(el('small',msg,'adc-long-field-alert'));
+      }
+      listDiv.append(row);
+     }
+     details.append(listDiv);
+     cargosWrapper.append(details);
+    }
+   }
+   controlsCard.append(cargosWrapper);
+   host.append(controlsCard);
+
+   // Barra de acciones y lienzo oficial del DL-01
+   const viewerCard=el('section',undefined,'adc-long-viewer-card');
+   const actionRow=el('div',undefined,'adc-long-viewer-toolbar');
+   const downloadLink=el('a','Descargar DL-01 (PDF)','adc-long-download-btn');downloadLink.hidden=true;
+   const printBtn=btn('Imprimir DL-01',()=>{},'alt');printBtn.disabled=true;
+   const markReadyBtn=btn(curState==='Preparado'?'DL-01 marcado como Preparado ✓':'Marcar DL-01 como Preparado',()=>{
+    if(curState==='Preparado'){setDocumentState('dl01','En preparación');return;}
+    if(issues.length){status.textContent='Completá los datos pendientes antes de marcar DL-01 como Preparado: '+issues[0].msg;return;}
+    setDocumentState('dl01','Preparado');
+   },curState==='Preparado'?'is-prepared':'');
+   const nextOl01Btn=btn('Continuar a OL-01 →',()=>openStep('ol01'),'alt');
+   actionRow.append(downloadLink,printBtn,markReadyBtn,nextOl01Btn);
+
+   const sheetStatus=el('p',undefined,'adc-long-sheet-status');sheetStatus.setAttribute('role','status');
+   const pagesScroll=el('div',undefined,'adc-long-pages-scroll');
+   const pagesHost=el('div',undefined,'mt2-dl01-pages adc-long-dl01-pages');
+   pagesScroll.append(pagesHost);
+   const normFoot=el('p','Encuadre de referencia aplicado en hoja: Nomenclador ADC (códigos 121–128 · arts. 309-B 2, 331-B, 340-B). Sujeto a validación normativa integral; «Preparado» no equivale a presentado ni aprobado.','adc-long-source');
+   viewerCard.append(actionRow,sheetStatus,pagesScroll,normFoot);
+   host.append(viewerCard);
+
+   paintDL01OfficialSheet(s,pagesHost,sheetStatus,downloadLink,printBtn);
+  }
+
+  function buildNoteText(s){
+   const d=s.dl01||{};
+   const schools=profileSchools();
+   const schoolName=schools.find(x=>x.id===String(d.institutionId))?.name||Object.values(s.posts||{})[0]?.schoolName||'[Institución educativa]';
+   const includedDocs=DOCUMENTS.filter(doc=>doc.id!=='note'&&effectiveDocState(s,doc)!=='No corresponde'&&(s.documents?.[doc.id]?.includedInNote!==false));
+   const cargosLines=Object.values(s.posts||{}).filter(p=>p?.included&&(String(p.schoolId)===String(d.institutionId)||!d.institutionId))
+    .map(p=>`- ${p.type==='cargo'?(p.cargoName||'Cargo'):(p.subject||'Espacio curricular')}${p.course?' ('+p.course+')':''} — ${p.revista||'Revista a confirmar'}`);
+   return [
+    `Lugar y fecha: ${validDateStr(d.presentacion)?fmtIso(d.presentacion):'[Completar fecha]'}`,
+    `A la Dirección de ${schoolName}:`,
+    '',
+    `Quien suscribe, ${d.nombre||'[Apellido y Nombres]'}, DNI N.º ${d.dni||'[DNI]'}, se dirige a usted a fin de elevar la documentación correspondiente a la solicitud de ${s.kind==='extension'?'prórroga / continuidad de ':''}licencia por Enfermedad por largo tratamiento, por el período comprendido desde ${validDateStr(d.desde)?fmtIso(d.desde):'[Desde]'} hasta ${validDateStr(d.hasta)?fmtIso(d.hasta):'[Hasta]'} inclusive.`,
+    '',
+    'Cargos / espacios curriculares alcanzados:',
+    ...(cargosLines.length?cargosLines:['- [Verificar cargos afectados en DL-01]']),
+    '',
+    'Detalle de toda la documentación presentada:',
+    ...includedDocs.map(doc=>`- ${doc.label} (${effectiveDocState(s,doc)})`),
+    '',
+    'Sin otro particular, saludo atentamente.',
+    '',
+    `Firma y aclaración: ${d.nombre||''}`
+   ].join('\n');
+  }
+
+  function renderNoteWorkspace(host,s){
+   const docDef=DOCUMENTS.find(d=>d.id==='note');
+   const curState=effectiveDocState(s,docDef);
+   const card=el('section',undefined,'adc-long-external-card');
+   const headBar=el('div',undefined,'adc-long-doc-head');
+   const left=el('div');
+   left.append(el('h3',docDef.label),el('p','Guía administrativa para detallar toda la documentación presentada · Sin formulario oficial estandarizado en ADC','adc-long-doc-sub'));
+   const stateSel=el('select');stateSel.setAttribute('aria-label','Estado de Nota de solicitud de licencia');
+   for(const st of STATES.filter(x=>x!=='No corresponde'))stateSel.append(new Option(st,st));
+   stateSel.value=curState;stateSel.onchange=()=>setDocumentState('note',stateSel.value);
+   headBar.append(left,stateSel);
+   card.append(headBar);
+
+   card.append(el('p','ADC no posee un formulario oficial estandarizado para esta nota porque se redacta como nota administrativa de elevación. A continuación se arma automáticamente un modelo con tus datos precargados y el detalle de toda la documentación del trámite (sin datos clínicos) para que puedas copiarlo y adaptarlo en tu procesador de texto si tu institución la solicita.'));
+
+   const checklistBox=el('fieldset',undefined,'adc-long-note-checklist');
+   checklistBox.append(el('legend','Documentación a mencionar en el detalle de la nota'));
+   for(const item of DOCUMENTS.filter(x=>x.id!=='note')){
+    const lbl=el('label');
+    const chk=el('input');chk.type='checkbox';
+    chk.checked=s.documents?.[item.id]?.includedInNote!==false;
+    chk.onchange=()=>update(()=>{
+     const cur=ensureUpgradedCurrent(current());
+     cur.documents[item.id]={...(cur.documents[item.id]||{}),includedInNote:chk.checked};
+     if(cur.documents.note?.state==='Pendiente')cur.documents.note.state='En preparación';
+    });
+    lbl.append(chk,` ${item.label} (${effectiveDocState(s,item)})`);
+    checklistBox.append(lbl);
+   }
+   card.append(checklistBox);
+
+   const pre=el('pre',buildNoteText(s),'adc-long-note-preview');
+   pre.setAttribute('aria-label','Modelo de nota administrativa con detalle de documentación');
+   const actions=el('div',undefined,'adc-long-viewer-toolbar');
+   const copyBtn=btn('Copiar texto de la nota',async()=>{
+    try{
+     await navigator.clipboard.writeText(buildNoteText(s));
+     status.textContent='Texto de referencia copiado al portapapeles.';
+    }catch{
+     status.textContent='Seleccioná el cuadro de texto manualmente para copiarlo.';
+    }
+    if(effectiveDocState(s,docDef)==='Pendiente')setDocumentState('note','En preparación');
+   });
+   const prepBtn=btn(curState==='Preparado'?'Nota marcada como Preparada ✓':'Marcar Nota como Preparada',()=>setDocumentState('note',curState==='Preparado'?'En preparación':'Preparado'),curState==='Preparado'?'is-prepared':'');
+   const nextBtn=btn('Continuar a Certificado médico →',()=>openStep('certificate'),'alt');
+   actions.append(copyBtn,prepBtn,nextBtn);
+   card.append(pre,actions);
+   host.append(card);
+  }
+
+  function renderExternalDocWorkspace(host,s,docDef){
+   const curState=effectiveDocState(s,docDef);
+   const card=el('section',undefined,'adc-long-external-card');
+   const headBar=el('div',undefined,'adc-long-doc-head');
+   const left=el('div');
+   left.append(el('h3',docDef.label),el('p',docDef.id==='certificate'?'Documentación médica externa · No adjuntar ni transcribir diagnósticos en ADC':'Circuito externo en plataforma oficial SIE · Reconocimientos Médicos','adc-long-doc-sub'));
+   const stateSel=el('select');stateSel.setAttribute('aria-label','Estado de '+docDef.label);
+   for(const st of STATES.filter(x=>x!=='No corresponde'))stateSel.append(new Option(st,st));
+   stateSel.value=curState;stateSel.onchange=()=>setDocumentState(docDef.id,stateSel.value);
+   headBar.append(left,stateSel);
+   card.append(headBar);
+
+   if(docDef.id==='certificate'){
+    card.append(
+     el('p','Según el Instructivo Docente de Reconocimientos Médicos (página 8), el certificado médico actualizado se gestiona con tu profesional tratante y se presenta exclusivamente por el canal oficial (SIE / institución según corresponda).'),
+     el('p','Por resguardo de datos sensibles, ADC no solicita ni almacena archivos clínicos, estudios ni diagnósticos.','adc-long-privacy-note')
+    );
+   }else{
+    card.append(
+     el('p','El dictamen médico se tramita fuera de ADC a través del Sistema de Información Educativa (SIE) y la Unidad de Reconocimientos Médicos (URM) o Junta Médica (páginas 4 a 7 del Instructivo consultado). Podés llevar el control personal de cada instancia externa aquí:')
+    );
+    const sieBox=el('fieldset',undefined,'adc-long-note-checklist');
+    sieBox.append(el('legend','Seguimiento personal del circuito SIE / URM'));
+    const checks=s.documents?.dictamen?.sieChecks||{};
+    for(const st of SIE_STEPS){
+     const lbl=el('label');
+     const chk=el('input');chk.type='checkbox';chk.checked=Boolean(checks[st.id]);
+     chk.onchange=()=>update(()=>{
+      const cur=ensureUpgradedCurrent(current());
+      const prevChecks=cur.documents.dictamen?.sieChecks||{};
+      cur.documents.dictamen={...(cur.documents.dictamen||{}),sieChecks:{...prevChecks,[st.id]:chk.checked}};
+      if(cur.documents.dictamen.state==='Pendiente'&&chk.checked)cur.documents.dictamen.state='En preparación';
+     });
+     lbl.append(chk,' '+st.label);
+     sieBox.append(lbl);
+    }
+    card.append(sieBox);
+   }
+
+   const srcInfo=sources.manual;
+   const srcP=el('p',undefined,'adc-long-source');
+   const srcLink=el('a',srcInfo.label);srcLink.href=srcInfo.url;srcLink.target='_blank';srcLink.rel='noopener noreferrer';
+   srcP.append('Fuente: ',srcLink,' · '+srcInfo.note);
+   card.append(srcP);
+
+   const actions=el('div',undefined,'adc-long-viewer-toolbar');
+   const refBtn=btn('Ver ilustración orientativa',ev=>{
+    const uri=docDef.id==='certificate'
+     ?refSvgDataUri('Certificado médico actualizado','DOCUMENTO EXTERNO',[
+       '• Emitido por profesional tratante con fecha vigente.',
+       '• Se carga y presenta únicamente en el canal oficial (SIE / escuela).',
+       '• No adjuntar fotografías ni transcribir diagnósticos en ADC.'
+      ])
+     :refSvgDataUri('Dictamen médico — Circuito SIE','GESTIÓN OFICIAL EXTERNA',[
+       '1. Aviso a la institución educativa en la primera hora de labor.',
+       '2. Inicio de solicitud en SIE por dirección o secretaría.',
+       '3. Envío de parte docente en SIE y dictamen de URM / Junta Médica.'
+      ]);
+    window.adcTra01Panel?.openSimpleViewer?.({
+     label:docDef.label,
+     refTitle:docDef.refTitle||docDef.label,
+     note:'Ilustración orientativa de estado real externo; no equivale a formulario editable en ADC.',
+     refImage:uri
+    },ev.currentTarget);
+   },'alt');
+   const prepBtn=btn(curState==='Preparado'?'Marcado como Preparado ✓':'Marcar como Preparado',()=>setDocumentState(docDef.id,curState==='Preparado'?'En preparación':'Preparado'),curState==='Preparado'?'is-prepared':'');
+   const backDl01Btn=btn('Ir al visor DL-01',()=>openStep('dl01'),'alt');
+   actions.append(refBtn,prepBtn,backDl01Btn);
+   card.append(actions);
+   host.append(card);
+  }
+
+  function renderIntakeWizard(host){
+   const dialog=el('dialog',undefined,'mt2-dialog adc-long-intake-dialog');
+   const schools=profileSchools().filter(s=>s.entries.length);
+   host.append(dialog);
+   const closeDialog=()=>{
+    if(dialog.open)dialog.close();
+    intakeDismissed=true;
+    render();
+   };
+   function renderStep(){
+    dialog.replaceChildren();
+    const header=el('div',undefined,'mt2-dialog-heading');
+    const titleText=intakeFlow.step===1?'¿Qué necesitás realizar?':intakeFlow.step===2?'¿En qué institución vas a presentar?':intakeFlow.step===3?'Días indicados':'Confirmá la información del Perfil Docente';
+    const titleNode=el('h2',titleText);
+    const closeButton=btn('×',closeDialog,'mt2-dialog-close');
+    closeButton.setAttribute('aria-label','Cancelar recorrido');
+    header.append(titleNode,closeButton);
+    const body=el('div');
+    body.append(el('p',intakeFlow.step<4?`Paso ${intakeFlow.step} de 3`:'Revisión previa','mt2-muted'));
+
+    if(intakeFlow.step===1){
+     body.append(el('p','Elegí cómo vas a iniciar el trámite.'));
+     const choices=el('div',undefined,'adc-long-chooser-actions');
+     choices.append(
+      btn('Solicitar la licencia por Primera Vez',()=>{intakeFlow.kind='first';intakeFlow.step=2;renderStep();},'adc-long-primary-choice'),
+      btn('Solicitar una Prórroga o Continuidad',()=>{intakeFlow.kind='extension';intakeFlow.step=2;renderStep();},'adc-long-secondary-choice')
+     );
+     body.append(choices);
+    }else if(intakeFlow.step===2){
+     body.append(el('p','Seleccioná la institución cuyos cargos y horas se incluirán en la declaración.'));
+     const schoolSelect=el('select');schoolSelect.id='adcLongIntakeSchool';schoolSelect.required=true;
+     schoolSelect.append(new Option('Seleccioná una institución',''));
+     for(const school of schools)schoolSelect.append(new Option(`${school.name||'Institución sin nombre'} · ${school.entries.length} cargo(s) / espacio(s)`,school.id));
+     schoolSelect.value=intakeFlow.institutionId;
+     const label=el('label','Institución');label.htmlFor=schoolSelect.id;label.append(schoolSelect);
+     body.append(label);
+     if(!schools.length)body.append(el('p','No hay instituciones con cargos o espacios curriculares en Mi Perfil Docente. Revisá ese perfil antes de continuar.','adc-long-field-alert'));
+     const footer=el('div',undefined,'mt2-dialog-footer');
+     footer.append(
+      btn('Volver',()=>{intakeFlow.step=1;renderStep();},'mt2-secondary'),
+      btn('Continuar',()=>{
+       if(!schoolSelect.reportValidity())return;
+       intakeFlow.institutionId=schoolSelect.value;intakeFlow.step=3;renderStep();
+      },'mt2-open')
+     );
+     dialog.append(header,body,footer);
+     return;
+    }else if(intakeFlow.step===3){
+     const school=schools.find(s=>s.id===intakeFlow.institutionId);
+     const calendar=window.adcRequestCalendarView;
+     const rawSchool=typeof inst==='undefined'||!Array.isArray(inst)?null:inst.find(s=>String(s.id)===intakeFlow.institutionId);
+     body.append(el('p',`Indicá la duración y el período correspondiente a ${school?.name||'la institución seleccionada'}.`));
+     const daysLabel=el('label','Días indicados (opcional)');
+     const days=el('input');days.type='number';days.min='1';days.step='1';days.id='adcLongIntakeDays';days.value=intakeFlow.days||'';
+     daysLabel.htmlFor=days.id;daysLabel.append(days);
+     const dates=el('div',undefined,'mt2-license-dates');
+     const fromLabel=el('label','Desde'),untilLabel=el('label','Hasta');
+     const from=el('input');from.type='date';from.id='adcLongIntakeFrom';from.required=true;from.value=intakeFlow.desde||'';
+     const until=el('input');until.type='date';until.id='adcLongIntakeUntil';until.required=true;until.value=intakeFlow.hasta||'';
+     fromLabel.htmlFor=from.id;fromLabel.append(from);untilLabel.htmlFor=until.id;untilLabel.append(until);
+     dates.append(fromLabel,untilLabel);
+     const estimate=el('p',undefined,'mt2-muted');estimate.setAttribute('role','status');
+     body.append(daysLabel,dates,estimate);
+     if(calendar){
+      const toggle=btn('Ver en Mi Agenda Escolar','mt2-secondary');
+      const panel=el('dialog',undefined,'mt2-agenda-picker');panel.setAttribute('aria-label','Calendario de Agenda Escolar');
+      const calendarHead=el('div',undefined,'mt2-agenda-heading');
+      const year=el('input');year.type='number';year.min='1900';year.max='2100';year.value=String(Number((intakeFlow.desde||'').slice(0,4))||new Date().getFullYear());year.setAttribute('aria-label','Año del calendario');
+      calendarHead.append(el('strong','Calendario escolar'),year);
+      const targets=el('div',undefined,'mt2-agenda-targets'),pickFrom=btn('Marcar Desde','mt2-secondary'),pickUntil=btn('Marcar Hasta','mt2-secondary');
+      targets.append(pickFrom,pickUntil);
+      const hint=el('p',undefined,'mt2-muted'),months=el('div',undefined,'mt2-agenda-months');
+      const coverage=el('p',undefined,'mt2-muted'),legend=el('p',undefined,'mt2-agenda-legend');
+      legend.innerHTML='<span class="adc-holiday">Feriado</span> · <span class="adc-closure">Asueto / cierre</span> · <span class="adc-school-event">Evento escolar</span>';
+      const closeCalendar=btn('Cerrar calendario','mt2-secondary');
+      panel.append(calendarHead,targets,hint,months,coverage,legend,closeCalendar);
+      body.append(toggle,panel);
+      let month=null,target='from',manualUntil=Boolean(intakeFlow.hasta),lastEstimate='';
+      function renderCalendar(){
+       const y=Number(year.value);if(!year.checkValidity()||!y)return;
+       calendar.render(months,y,month,{from:from.value,until:until.value,selectedDay:target==='from'?from.value:until.value,pickEnd:false,years:Array.from({length:201},(_,i)=>1900+i),institution:rawSchool,scoped:true,schoolLink:false});
+       coverage.textContent=calendar.status(y,rawSchool);
+       hint.textContent=target==='from'?'Elegí Desde en el calendario.':'Elegí Hasta en el calendario.';
+       pickUntil.disabled=!from.value;
+      }
+      function estimateUntil(){
+       const dayCount=days.value?Number(days.value):0;
+       const suggested=dayCount>0&&dayCount<=366?calendar.estimateCorridos(from.value,dayCount)||'':'';
+       if(suggested&&(!manualUntil||until.value===lastEstimate)){until.value=suggested;lastEstimate=suggested;manualUntil=false;}
+       else if(!suggested&&!manualUntil&&until.value===lastEstimate){until.value='';lastEstimate='';}
+       until.min=from.value;
+       estimate.textContent=suggested?`Hasta estimado: ${fmtIso(suggested)} · ${days.value} día(s) corridos, contando Desde. Podés ajustarlo manualmente.`:dayCount>366?'Para duraciones mayores, indicá Desde y Hasta manualmente; la estimación del calendario compartido llega hasta 366 días.':'Ingresá los días indicados para estimar Hasta, o elegí ambas fechas manualmente.';
+       renderCalendar();
+      }
+      from.addEventListener('change',()=>{if(until.value&&until.value<from.value){until.value='';manualUntil=false;}estimateUntil();});
+      until.addEventListener('input',()=>{manualUntil=true;renderCalendar();});
+      days.addEventListener('input',estimateUntil);
+      from.addEventListener('focus',()=>{target='from';renderCalendar();});
+      until.addEventListener('focus',()=>{target='until';renderCalendar();});
+      pickFrom.onclick=()=>{target='from';renderCalendar();};
+      pickUntil.onclick=()=>{target='until';renderCalendar();};
+      toggle.onclick=()=>{month=null;if(from.value)year.value=from.value.slice(0,4);renderCalendar();if(!panel.open)panel.showModal();months.querySelector('button')?.focus();};
+      closeCalendar.onclick=()=>{panel.close();toggle.focus();};
+      year.onchange=()=>{month=null;renderCalendar();};
+      months.onclick=event=>{
+       const control=event.target.closest('button');if(!control)return;
+       const action=control.dataset.monthAction,iso=control.dataset.date;
+       if(action!==undefined){
+        if(action==='back')month=null;
+        else if(action==='prev'||action==='next'){const value=new Date(Date.UTC(Number(year.value),month+(action==='next'?1:-1),1));year.value=String(value.getUTCFullYear());month=value.getUTCMonth();}
+        else month=Number(action);
+        renderCalendar();return;
+       }
+       if(!iso)return;
+       if(target==='until'&&iso<from.value){hint.textContent='Hasta debe ser igual o posterior a Desde.';return;}
+       if(target==='from'){from.value=iso;if(until.value&&until.value<iso){until.value='';manualUntil=false;}estimateUntil();target='until';}
+       else{until.value=iso;manualUntil=true;renderCalendar();}
+      };
+      estimateUntil();
+     }else{
+      estimate.textContent='Ingresá días para estimar Hasta, o completá ambas fechas manualmente.';
+      from.addEventListener('change',()=>{until.min=from.value;});
+     }
+     const footer=el('div',undefined,'mt2-dialog-footer');
+     footer.append(
+      btn('Volver',()=>{intakeFlow.step=2;renderStep();},'mt2-secondary'),
+      btn('Continuar',()=>{
+       if(days.value&&!days.checkValidity()){days.reportValidity();return;}
+       if(!from.reportValidity()||!until.reportValidity())return;
+       if(!validDateStr(from.value)||!validDateStr(until.value)||until.value<from.value){
+        until.setCustomValidity('Hasta debe ser una fecha válida igual o posterior a Desde.');until.reportValidity();until.setCustomValidity('');return;
+       }
+       intakeFlow.days=days.value;intakeFlow.desde=from.value;intakeFlow.hasta=until.value;
+       intakeFlow.step=4;renderStep();
+      },'mt2-open')
+     );
+     dialog.append(header,body,footer);
+     return;
+    }else{
+     const profile={personal:profilePersonal(),institutions:profileSchools()};
+     const school=profile.institutions.find(s=>s.id===intakeFlow.institutionId);
+     const personal=profile.personal,identity=el('dl');
+     for(const [label,value] of [
+      ['Apellido y nombres',[personal.apellidos,personal.nombres].filter(Boolean).join(', ')||personal.nombre||'Sin completar'],
+      ['DNI',personal.dni||'Sin completar'],
+      ['Sexo',personal.sexo||'Sin completar']
+     ]){
+      const line=el('div'),dt=el('dt',label),dd=el('dd',value);line.append(dt,dd);identity.append(line);
+     }
+     body.append(identity,el('h3','Institución y cargos que se precargarán'));
+     if(school){
+      body.append(el('p',`${school.name}${school.office?` · Oficina ${school.office}`:''}${school.cue?` · CUE ${school.cue}`:''} · ${school.level}${school.localidad?` · ${school.localidad}`:''}`));
+      const entries=el('ul');
+      for(const entry of school.entries){
+       const role=entry.type==='cargo'?entry.cargoName||'Cargo':entry.subject||'Espacio curricular';
+       const details=[entry.course,entry.revista,entry.turno].filter(Boolean).join(' · ');
+       entries.append(el('li',[role,details,`${entry.weeklyHours} hora(s) semanales`].filter(Boolean).join(' — ')));
+      }
+      body.append(entries);
+     }else body.append(el('p','La institución seleccionada ya no figura en Mi Perfil Docente. Volvé a seleccionarla antes de continuar.','adc-long-field-alert'));
+     body.append(el('p','La gestión guardará esta información como referencia. Las ediciones posteriores del DL-01 no modificarán Mi Perfil Docente ni declaraciones anteriores.','adc-long-hint'));
+     if(intakeFlow.kind==='extension')body.append(el('p','La prórroga se vinculará automáticamente solo si hay una única gestión previa para esta institución; en otro caso, la referencia quedará pendiente de revisión.','adc-long-hint'));
+     intakeFlow.reviewProfile=profile;
+    }
+
+    const footer=el('div',undefined,'mt2-dialog-footer');
+    if(intakeFlow.step===1){
+     footer.append(btn('Cancelar',closeDialog,'mt2-secondary'));
+    }else if(intakeFlow.step===4){
+     footer.append(
+      btn('Volver',()=>{intakeFlow.step=3;renderStep();},'mt2-secondary'),
+      btn('Confirmar y abrir DL-01',()=>{
+       const selected=intakeFlow.reviewProfile?.institutions.find(s=>s.id===intakeFlow.institutionId);
+       if(!selected?.entries.length){intakeFlow.step=2;renderStep();return;}
+       const matches=intakeFlow.kind==='extension'?candidateOrigins().filter(item=>{
+        const origin=ensureHydrated(item);
+        return String(origin.dl01?.institutionId||'')===selected.id;
+       }):[];
+       const linked=matches.length===1?matches[0]:null;
+       dialog.close();intakeDismissed=true;
+       createManagement(intakeFlow.kind,{
+        originId:linked?.id||null,
+        originPending:intakeFlow.kind==='extension'&&!linked,
+        intake:{institutionId:selected.id,days:intakeFlow.days,desde:intakeFlow.desde,hasta:intakeFlow.hasta},
+        profile:intakeFlow.reviewProfile
+       });
+      },'mt2-open')
+     );
+    }
+    dialog.append(header,body,footer);
+   }
+   dialog.addEventListener('cancel',event=>{event.preventDefault();closeDialog();});
+   dialog.addEventListener('click',event=>{
+    if(event.target!==dialog)return;
+    const rect=dialog.getBoundingClientRect();
+    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)closeDialog();
+   });
+   renderStep();
+   dialog.showModal();
+  }
+
+  function renderChooser(host){
+   const chooseSec=el('section',undefined,'adc-long-chooser-card');
+   chooseSec.append(
+    el('h3','Antes de completar el DL-01'),
+    el('p','Indicá el tipo de solicitud, la institución y el período. Después podrás revisar los datos del Perfil Docente que se precargarán.')
+   );
+   chooseSec.append(btn('Iniciar solicitud',()=>{intakeDismissed=false;render();}));
+   host.append(chooseSec);
+
+   if(db?.items?.length){
+    const savedSec=el('section',undefined,'adc-long-saved-card');
+    savedSec.append(el('h3','Solicitudes guardadas en este dispositivo'));
+    const list=el('div',undefined,'adc-long-saved-list');
+    for(const item of [...db.items].reverse().slice(0,10)){
+     const h=ensureHydrated(item);
+     const range=validDateStr(h.dl01?.desde)&&validDateStr(h.dl01?.hasta)?`${fmtIso(h.dl01.desde)} al ${fmtIso(h.dl01.hasta)}`:'Período pendiente';
+     const prepCount=DOCUMENTS.filter(d=>effectiveDocState(h,d)==='Preparado').length;
+     const row=el('div',undefined,'adc-long-saved-row');
+     const desc=el('div');
+     const kindLabel=item.kind==='extension'?'Prórroga / continuidad':item.kind==='continue'?'Solicitud en curso':'Primera solicitud';
+     desc.append(
+      el('strong',`${kindLabel} · ${range}`),
+      el('small',`Actualizada ${new Date(item.updatedAt||item.createdAt).toLocaleDateString('es-AR')} · ${prepCount}/${DOCUMENTS.length} preparados`)
+     );
+     const resumeBtn=btn('Retomar gestión',()=>{
+      update(()=>{db.current=item.id;ensureUpgradedCurrent(item);},{silentRender:true});
+      screenMode='workspace';
+      openStep(h.activeStep||'dl01');
+     },'alt');
+     row.append(desc,resumeBtn);
+     list.append(row);
+    }
+    savedSec.append(list);
+    host.append(savedSec);
+   }
+
+   if(intakeDismissed)return;
+   intakeFlow=intakeFlow||{step:1,kind:'',institutionId:'',days:'',desde:'',hasta:''};
+   renderIntakeWizard(host);
+  }
+
+  function render(){
+   content.replaceChildren();
+   if(!db)return;
+   if(screenMode!=='workspace'||!current()){
+    renderChooser(content);
+    show();
+    return;
+   }
+   const s=currentHydrated();
+   const activeId=s.activeStep||'dl01';
+   const docDef=DOCUMENTS.find(d=>d.id===activeId)||DOCUMENTS[0];
+   if(docDef.id==='dl01')renderDL01Editor(content,s);
+   else if(docDef.id==='note')renderNoteWorkspace(content,s);
+   else if(!docDef.formId)renderExternalDocWorkspace(content,s,docDef);
+   renderSidebar();
+   show();
+  }
+
+  function deactivate(){
+   active=false;
+   currentExternalForm=null;
+   if(dl01BlobUrl){URL.revokeObjectURL(dl01BlobUrl);dl01BlobUrl=null;}
+   show();
+  }
+
+  window.adcLongTreatment=Object.freeze({
+   open(){
+    if(locked)return false;
+    if(window.adcNavigation.go('tramites2')===false)return false;
+    active=true;
+    currentExternalForm=null;
+    screenMode='chooser';
+    intakeFlow={step:1,kind:'',institutionId:'',days:'',desde:'',hasta:''};
+    intakeDismissed=false;
+    window.adcTramiteNavigation?.reason(reason);
+    if(load())render();
+    show();
+    heading.focus({preventScroll:true});
+    return true;
+   },
+   showChooser,
+   openStep,
+   deactivate
+  });
+
+  window.adcNavigation.onNavigate(v=>{
+   if(opening)return;
+   if(active&&currentExternalForm&&v==='tramites2'){
+    currentExternalForm=null;
+    if(current()){
+     const s=ensureHydrated(current());
+     if(s.activeStep==='ol01'||s.activeStep==='dj01'){
+      update(()=>{ensureUpgradedCurrent(current()).activeStep='dl01';},{silentRender:true});
+     }
+     screenMode='workspace';
+     render();
+    }
+    show();
+    return;
+   }
+   if(v!=='tramites2'&&!currentExternalForm)active=false;
+   show();
+  });
   window.adcMT2Tabs?.onChange(()=>{if(!opening)deactivate();});
   document.addEventListener('click',event=>{if(active&&event.target.closest('[data-adc-tramites-section]'))deactivate();});
-  window.addEventListener('adc:account-locked',()=>{locked=true;db=null;content.replaceChildren();recentList.replaceChildren();panel?.remove();deactivate();});
+  window.addEventListener('adc:account-locked',()=>{
+   locked=true;db=null;content.replaceChildren();panel?.remove();panel=null;deactivate();
+  });
  });
 })();

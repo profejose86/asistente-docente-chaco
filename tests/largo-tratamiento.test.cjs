@@ -1,66 +1,283 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),os=require('node:os');
 const {chromium}=require(path.join(os.homedir(),'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
-test('TRA-01 largo: motivo aislado, cargos mixtos, fuentes, persistencia, salida y seguimiento sin datos clínicos',{timeout:120000},async()=>{
- const server=require('../tools/motor01-preview.cjs').createMotor01Server();await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({channel:'chrome',headless:true});
+
+test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia aislada y regresiones',{timeout:150000},async()=>{
+ const server=require('../tools/motor01-preview.cjs').createMotor01Server();
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const browser=await chromium.launch({channel:'chrome',headless:true});
  try{
-  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());await page.route(/^https:\/\//,r=>r.abort());
+  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('dialog',d=>d.accept());
+  await page.route(/^https:\/\//,r=>r.abort());
   await page.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1`);
-  await page.evaluate(()=>{addInst({name:'Escuela Uno',entries:[{subject:'Matemática',revista:'Titular',course:'1 1'}]});addInst({name:'Escuela Dos',entries:[{subject:'Historia',revista:'Suplente',course:'2 1'}]});});
-  const before=await page.evaluate(()=>JSON.stringify(inst));
-  const dj02Before=await page.evaluate(()=>adcUserStorage.getItem('adc_dj02_v1'));
-  await page.locator('#adcTabTramites2').click();await page.locator('[data-mt2-reason-category]').first().click();await page.locator('[data-mt2-reason="Enfermedad de largo tratamiento"]').click();
-  const main=page.locator('#adcLongTreatment'),side=page.locator('#adcLongTreatmentSide');assert.equal(await main.isVisible(),true);
-  await main.getByRole('button',{name:'Solicitar la licencia por primera vez',exact:true}).click();assert.equal(await side.locator('[role=progressbar]').getAttribute('aria-valuenow'),'0');
-  assert.equal(await side.locator('[data-tra01-panel]').isVisible(),false);
+
+  // Precargar Perfil Docente con instituciones, espacios curriculares, revista, horarios y vigencia
+  await page.evaluate(()=>{
+   adcSetSharedField('perfilApellidos','GÓMEZ');
+   adcSetSharedField('perfilNombres','ANA');
+   adcSetSharedField('dni','30123456');
+   $('sexo').value='F';
+   inst=[];
+   addInst({
+    name:'Escuela Uno',
+    office:'1438',
+    level:'Secundario',
+    entries:[{
+     type:'asignatura',
+     subject:'Matemática',
+     course:'1 1',
+     revista:'Titular',
+     turno:'Mañana',
+     schedule:[2,2,2,2,2,0,0],
+     djPeriods:[{id:'p1',desde:'2024-03-01',hasta:'',modo:'continua'}],
+     djIntervals:[{day:0,start:'08:00',end:'09:20'}]
+    }]
+   });
+   addInst({
+    name:'Escuela Dos',
+    office:'1502',
+    level:'Secundario',
+    entries:[{
+     type:'asignatura',
+     subject:'Historia',
+     course:'2 1',
+     revista:'Suplente',
+     turno:'Tarde',
+     schedule:[0,3,0,3,0,0,0],
+     djPeriods:[{id:'p2',desde:'2026-03-01',hasta:'2026-12-15',modo:'fecha'}]
+    }]
+   });
+   adcUserStorage.setItem('adc_v08',JSON.stringify(data()));
+  });
+  const profileBefore=await page.evaluate(()=>({inst:JSON.stringify(inst),nombre:$('nombre').value,dni:$('dni').value}));
+
+  // --- PRUEBA A: Primera solicitud (paso directo al visor DL-01 con panel lateral izquierdo) ---
+  await page.locator('#adcTabTramites2').click();
+  await page.locator('[data-mt2-reason-category="Licencias por razones de salud"]').click();
+  await page.locator('[data-mt2-reason="Enfermedad de largo tratamiento"]').click();
+
+  const main=page.locator('#adcLongTreatment'),side=page.locator('#adcLongTreatmentSide');
+  const crumb=page.locator('body > .wrap > .adc-tramites-breadcrumbs');
+  async function startRequest(kind,{schoolIndex=1,from='2026-03-02',until='',days='60'}={}){
+   const choice=kind==='extension'?'Solicitar una Prórroga o Continuidad':'Solicitar la licencia por Primera Vez';
+   await main.getByRole('button',{name:choice,exact:true}).click();
+   await main.locator('#adcLongIntakeSchool').selectOption({index:schoolIndex});
+   await main.getByRole('button',{name:'Continuar',exact:true}).click();
+   if(days)await main.locator('#adcLongIntakeDays').fill(days);
+   await main.locator('#adcLongIntakeFrom').fill(from);
+   if(until)await main.locator('#adcLongIntakeUntil').fill(until);
+   await main.getByRole('button',{name:'Continuar',exact:true}).click();
+   assert.match(await main.innerText(),/Confirmá la información del Perfil Docente/);
+   assert.match(await main.innerText(),/GÓMEZ.*ANA.*30\.?123\.?456/s);
+   assert.match(await main.innerText(),/Escuela Uno.*Matemática.*10 hora\(s\) semanales/s);
+   await main.getByRole('button',{name:'Confirmar y abrir DL-01',exact:true}).click();
+  }
+  assert.equal(await main.isVisible(),true);
+  assert.equal(await side.isVisible(),false,'El panel lateral recién aparece al abrir DL-01');
+  assert.match(await main.innerText(),/¿Qué necesitás realizar\?/);
+  assert.doesNotMatch(await main.innerText(),/Consultar o continuar una solicitud iniciada/);
+  await startRequest('first');
+
+  // El flujo confirma institución, período y datos del Perfil Docente antes de abrir el visor DL-01
+  assert.equal(await side.isVisible(),true);
+  assert.equal(await side.locator('#adcLongTreatmentProgressTitle').textContent(),'Tu trámite paso a paso');
+  assert.equal(await side.locator('[data-tra01-subtitle]').textContent(),'Enfermedad por largo tratamiento');
+  assert.match(await main.locator('h3').first().textContent(),/DL-01 — Disposición de Licencia/);
+  assert.doesNotMatch(await main.innerText(),/2 · Revisá instituciones, cargos y situación de revista/);
   assert.equal(await main.locator('input[type=file],textarea').count(),0);
-  const dl01=main.locator('[data-long-requirement=dl01]');
-  assert.equal(await main.locator('.adc-long-requirement').first().getAttribute('data-long-requirement'),'dl01');
-  assert.match(await dl01.innerText(),/encuadre oficial pendiente|Generación bloqueada/);
-  assert.equal(await dl01.locator('input').count(),0);
-  await dl01.getByRole('button',{name:'Verificar encuadre oficial'}).click();
-  const dl01Warning=page.locator('#adcTramites2 .adc-long-warning-dialog');
-  assert.equal(await dl01Warning.isVisible(),true);
-  assert.match(await dl01Warning.innerText(),/no se abrirá el generador/);
-  assert.equal(await page.evaluate(()=>document.body.dataset.adcMt2Document||''),'');
-  await dl01Warning.getByRole('button',{name:'Entendido'}).click();
-  assert.match(await main.locator('[data-long-requirement=certificate]').innerText(),/Obligatorio verificado.*vigencia|Obligatorio verificado.*Vigencia/s);
-  assert.match(await main.locator('[data-long-requirement=ol01]').innerText(),/Pendiente de verificación/);
+
+  // Orden exacto de los 6 documentos en el panel lateral
+  const stepIds=await side.locator('[data-tra01-step-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.tra01StepId));
+  assert.deepEqual(stepIds,['dl01','ol01','dj01','note','certificate','dictamen']);
+  assert.equal(await side.locator('[data-tra01-step-id=dl01]').getAttribute('data-tra01-active'),'true');
+
+  // Esperar renderizado real del canvas oficial del DL-01
+  await page.waitForFunction(()=>document.querySelectorAll('#adcLongTreatment .adc-long-dl01-page canvas').length>=1);
+  assert.equal(await main.locator('.adc-long-pdf-overlay').count()>=3,true,'Overlays editables sobre la hoja oficial DL-01');
+
+  // --- PRUEBA D: Precarga automática desde Perfil Docente sin mutarlo al editar en la gestión ---
+  assert.equal(await main.locator('#adcLongDL01School option').count(),1,'La gestión queda acotada a la institución elegida');
+  assert.equal(await main.locator('.adc-long-inst-group').count(),1,'Sólo muestra los cargos de la institución seleccionada');
+  assert.match(await main.locator('.adc-long-personal-box summary').innerText(),/GÓMEZ.*ANA.*30\.?123\.?456/i);
+
+  // Cambiar nombre localmente en la gestión y comprobar que Perfil Docente permanece intacto
+  await main.locator('.adc-long-personal-box summary').click();
+  await main.locator('#adcLongDL01Nombre').fill('GÓMEZ ANA MARÍA');
+  await main.locator('#adcLongDL01Nombre').dispatchEvent('change');
+  const profileAfterLocalEdit=await page.evaluate(()=>({inst:JSON.stringify(inst),nombre:$('nombre').value,dni:$('dni').value}));
+  assert.deepEqual(profileAfterLocalEdit,profileBefore,'Las ediciones en la gestión no modifican el Perfil Docente');
+
+  // --- PRUEBA C: Modificar datos en DL-01, navegar a OL-01, DJ-01, Nota, Certificado y Dictamen, actualizar breadcrumbs y conservar DL-01 ---
+  await main.locator('#adcLongDL01Desde').fill('2026-03-02');
+  await main.locator('#adcLongDL01Desde').dispatchEvent('change');
+  await main.locator('#adcLongDL01Hasta').fill('2026-04-30');
+  await main.locator('#adcLongDL01Hasta').dispatchEvent('change');
+  await main.locator('#adcLongDL01Presentacion').fill('2026-03-02');
+  await main.locator('#adcLongDL01Presentacion').dispatchEvent('change');
+  await main.locator('#adcLongDL01Disposicion').fill('DISP-101/26');
+  await main.locator('#adcLongDL01Disposicion').dispatchEvent('change');
+  await page.waitForFunction(()=>document.querySelectorAll('#adcLongTreatment .adc-long-dl01-page canvas').length>=1);
+
+  assert.match(await crumb.innerText(),/Mis trámites.*Trámite Nuevo.*Enfermedad por largo tratamiento.*DL-01/s);
+
+  // Marcar DL-01 como Preparado y verificar indicador de avance
+  await side.locator('[data-tra01-step-toggle=dl01]').click();
+  assert.equal(await side.locator('[data-tra01-step-id=dl01]').getAttribute('data-tra01-state'),'Preparado');
+  assert.equal(await side.locator('[role=progressbar]').getAttribute('aria-valuenow'),'1');
+  assert.equal(await page.evaluate(()=>JSON.parse(adcUserStorage.getItem('adc_tra01_largo_v1')).items[0].submitted),false,'Preparado no equivale a Presentado');
+
+  // Pasar a OL-01
+  await side.locator('[data-tra01-step-open=ol01]').click();
+  assert.equal(await page.locator('#adcOL').isVisible(),true);
+  assert.equal(await side.isVisible(),true);
+  assert.equal(await side.locator('[data-tra01-step-id=ol01]').getAttribute('data-tra01-active'),'true');
+  assert.match(await crumb.innerText(),/Enfermedad por largo tratamiento.*OL-01/s);
+
+  // Pasar a DJ-01 y verificar que recupera instituciones/cargos del Perfil Docente
+  await side.locator('[data-tra01-step-open=dj01]').click();
+  assert.equal(await page.locator('#dj').isVisible(),true);
+  assert.equal(await side.isVisible(),true);
+  assert.match(await page.locator('#dj').innerText(),/Escuela Uno/);
+  assert.match(await crumb.innerText(),/Enfermedad por largo tratamiento.*DJ-01/s);
+
+  // Pasar a Nota de solicitud de licencia, Certificado médico y Dictamen médico — SIE
+  await side.locator('[data-tra01-step-open=note]').click();
+  assert.equal(await main.isVisible(),true);
+  assert.match(await main.locator('.adc-long-note-preview').innerText(),/DL-01 — Disposición de Licencia.*OL-01 — Solicitud de Licencia.*DJ-01/s);
+  assert.match(await crumb.innerText(),/Nota de solicitud de licencia/);
+
+  await side.locator('[data-tra01-step-open=certificate]').click();
+  assert.match(await main.innerText(),/no solicita ni almacena archivos clínicos/i);
+  assert.equal(await main.locator('input[type=file]').count(),0);
+  assert.match(await crumb.innerText(),/Certificado médico/);
+
+  await side.locator('[data-tra01-step-open=dictamen]').click();
+  assert.match(await main.innerText(),/Sistema de Información Educativa \(SIE\)/);
+  assert.match(await crumb.innerText(),/Dictamen médico — SIE/);
+
+  // Regresar al DL-01 y comprobar que todos los cambios se conservaron
+  await side.locator('[data-tra01-step-open=dl01]').click();
+  assert.equal(await main.locator('#adcLongDL01Desde').inputValue(),'2026-03-02');
+  assert.equal(await main.locator('#adcLongDL01Hasta').inputValue(),'2026-04-30');
+  assert.equal(await main.locator('#adcLongDL01Presentacion').inputValue(),'2026-03-02');
+  assert.equal(await main.locator('#adcLongDL01Disposicion').inputValue(),'DISP-101/26');
+  assert.equal(await main.locator('#adcLongDL01Nombre').inputValue(),'GÓMEZ ANA MARÍA');
+  await main.locator('.adc-long-inst-group').first().locator('summary').click();
+  assert.equal(await main.locator('.adc-long-inst-group').first().locator('select[data-long-post-revista]').inputValue(),'Titular');
+
+  const firstId=await page.evaluate(()=>JSON.parse(adcUserStorage.getItem('adc_tra01_largo_v1')).current);
+
+  // --- PRUEBA B: Prórroga o continuidad (vinculación, preservación de origen, cambios en perfil y múltiples orígenes) ---
+  await crumb.getByRole('button',{name:'Enfermedad por largo tratamiento',exact:true}).click();
+  assert.equal(await side.isVisible(),false);
+  assert.match(await main.innerText(),/¿Qué necesitás realizar\?/);
+
+  // Simular un cambio posterior en el Perfil Docente antes de pedir la prórroga
+  await page.evaluate(()=>{inst[0].entries[0].revista='Interino';});
+  await startRequest('extension',{from:'2026-05-01'});
+
+  // Con 1 gestión previa, vincula automáticamente y abre el nuevo DL-01 sin sobrescribir la primera
+  assert.equal(await side.isVisible(),true);
+  assert.match(await main.locator('.adc-long-extension-banner').innerText(),/Prórroga vinculada a gestión anterior.*02\/03\/2026 al 30\/04\/2026/);
+  assert.equal(await side.locator('[data-tra01-step-id=dl01]').getAttribute('data-tra01-state'),'Requiere revisión');
+  assert.equal(await main.locator('#adcLongDL01Desde').evaluate(n=>n.closest('.adc-long-field').classList.contains('is-attention')),false,'Las fechas elegidas en el paso previo quedan confirmadas');
+  assert.match(await main.locator('.adc-long-diff-alert').innerText(),/Cambio en Perfil Docente.*Matemática/);
+
+  const dbAfterExt=await page.evaluate(()=>JSON.parse(adcUserStorage.getItem('adc_tra01_largo_v1')));
+  assert.equal(dbAfterExt.items.length,2);
+  const originItem=dbAfterExt.items.find(x=>x.id===firstId);
+  const extItem=dbAfterExt.items.find(x=>x.id!==firstId);
+  assert.equal(originItem.dl01.desde,'2026-03-02','La solicitud anterior permanece intacta');
+  assert.equal(originItem.dl01.disposicion,'DISP-101/26');
+  assert.equal(extItem.kind,'extension');
+  assert.equal(extItem.originId,firstId);
+  assert.ok(extItem.profileSnapshot?.capturedAt,'Guarda snapshot de referencia del perfil');
+  assert.ok(extItem.updatedAt,'Guarda fecha de actualización');
+
+  // Con más de una gestión para la institución, no se vincula un origen arbitrario.
+  await side.getByRole('button',{name:'Cambiar o crear otra gestión',exact:true}).click();
+  await startRequest('extension',{from:'2026-07-01',until:'2027-08-04',days:'400'});
+  const ambiguousExt=await page.evaluate(()=>JSON.parse(adcUserStorage.getItem('adc_tra01_largo_v1')).items.at(-1));
+  assert.equal(ambiguousExt.originId,null);
+  assert.equal(ambiguousExt.originPending,true);
+  assert.equal(ambiguousExt.dl01.days,'400','El recorrido no impone el máximo de 366 días del flujo de enfermedad común');
+  assert.equal(ambiguousExt.dl01.hasta,'2027-08-04','Los períodos largos pueden especificarse manualmente');
+  await page.waitForFunction(()=>document.querySelectorAll('#adcLongTreatment .adc-long-dl01-page canvas').length>=1);
+  assert.match(await main.locator('.adc-long-sheet-status').innerText(),/DL-01 oficial listo/,'El DL-01 se renderiza también para períodos mayores a 366 días');
+
+  // Las gestiones guardadas siguen disponibles, sin ofrecer la opción de iniciar por «continuar».
+  await side.getByRole('button',{name:'Cambiar o crear otra gestión',exact:true}).click();
+  await main.getByRole('button',{name:'Cancelar recorrido'}).click();
+  await main.getByRole('button',{name:'Retomar gestión',exact:true}).first().click();
+  assert.equal(await side.isVisible(),true);
+
+  // --- PRUEBA E: Light Mode, Dark Mode, escritorio (2 columnas) y móvil (panel compacto sin desborde) ---
+  await page.setViewportSize({width:1440,height:1000});
+  const [sideRect,mainRect]=await Promise.all([side.boundingBox(),main.boundingBox()]);
+  assert.ok(sideRect.x+sideRect.width<=mainRect.x+2,'En escritorio el panel lateral va a la izquierda del visor');
+
+  for(const width of [390,768,1440]){
+   await page.setViewportSize({width,height:950});
+   for(const theme of ['light','dark']){
+    await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`Sin desborde horizontal en ${width}px (${theme})`);
+    if(width===390){
+     assert.equal(await side.locator('.mt2-tra01-panel').isVisible(),true,'En móvil el box de seguimiento permanece visible como en Enfermedad común');
+     const [mobileSideRect,mobileMainRect]=await Promise.all([side.boundingBox(),main.boundingBox()]);
+     assert.ok(mobileSideRect.y+mobileSideRect.height<=mobileMainRect.y+1,'En móvil el box aparece antes del formulario');
+    }
+   }
+  }
+  await page.setViewportSize({width:1440,height:1000});
+
+  // Verificación de aislamiento, cuota simulada, prórroga sin origen, otros motivos y bloqueo de cuenta
   assert.equal(await page.evaluate(()=>adcUserStorage.syncable('adc_tra01_largo_v1')),false);
-  const rows=main.locator('.adc-long-post');assert.equal(await rows.count(),2);
-  await rows.nth(0).locator('input').check();await rows.nth(1).locator('input').check();await rows.nth(1).locator('select').selectOption('Interino');
-  assert.equal(await rows.nth(0).locator('select').inputValue(),'Titular');assert.equal(await rows.nth(1).locator('select').inputValue(),'Interino');assert.equal(await page.evaluate(()=>JSON.stringify(inst)),before);
-  assert.equal(await side.locator('[data-tra01-panel]').isVisible(),true);
-  assert.equal(await side.locator('[data-tra01-step-id]').first().getAttribute('data-tra01-step-id'),'dl01');
-  const dl01Step=side.locator('[data-tra01-step-id=dl01]');
-  await dl01Step.locator('[data-tra01-step-toggle]').click();
-  assert.equal(await dl01Step.locator('[data-tra01-step-toggle]').getAttribute('aria-checked'),'false');
-  assert.equal(await dl01Warning.isVisible(),true);
-  await dl01Warning.getByRole('button',{name:'Entendido'}).click();
-  const ol=main.locator('[data-long-requirement=ol01]');await ol.locator('input').check();await ol.getByRole('button',{name:'Abrir OL-01',exact:true}).click();assert.equal(await page.locator('#adcOL').isVisible(),true);assert.equal(await side.isVisible(),true);
-  await side.getByRole('button',{name:'Confirmar documento preparado',exact:true}).click();
-  let data=await page.evaluate(()=>JSON.parse(adcUserStorage.getItem('adc_tra01_largo_v1')));assert.equal(data.items[0].tasks.ol01.prepared,true);assert.equal(data.items[0].tasks.ol01.download,undefined);assert.equal(data.items[0].submitted,false);
-  await side.getByRole('button',{name:'Continuar al siguiente documento',exact:true}).click();
-  assert.equal(await dl01Warning.isVisible(),true);
-  assert.equal(await main.isVisible(),true);
-  await dl01Warning.getByRole('button',{name:'Entendido'}).click();
-  assert.equal(await main.isVisible(),true);
-  for(const id of ['certificate','notify','request','complete'])await main.locator(`[data-long-requirement=${id}]`).getByRole('button',{name:'Confirmar paso externo realizado',exact:true}).click();
-  assert.match(await side.innerText(),/En preparaci/);
-  assert.equal(await main.getByRole('button',{name:/Declarar presentaci/}).isDisabled(),true);
-  const saved=await page.evaluate(()=>adcUserStorage.getItem('adc_tra01_largo_v1'));assert.equal(JSON.parse(saved).items[0].submitted,false);
-  assert.equal(await page.evaluate(()=>adcUserStorage.getItem('adc_dj02_v1')),dj02Before);
-  for(const width of [390,768,1440]){await page.setViewportSize({width,height:1000});for(const theme of ['light','dark']){await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);if(width!==768)await page.screenshot({path:path.join(os.tmpdir(),`adc-largo-${width}-${theme}.png`),fullPage:true});}}
-  await page.evaluate(()=>{window.originalLongStore=adcUserStorage;window.adcUserStorage={...adcUserStorage,setItem(){throw Error('Cuota simulada');}};});
-  await main.locator('[data-long-requirement=certificate]').getByRole('button',{name:/Completado por declaraci/}).click();assert.match(await main.locator('[role=status]').innerText(),/No se pudo guardar/);
-  await page.evaluate(()=>window.adcUserStorage=originalLongStore);assert.equal(await page.evaluate(()=>adcUserStorage.getItem('adc_tra01_largo_v1')),saved);
-  await page.reload();await page.evaluate(()=>adcLongTreatment.open());await main.getByRole('button',{name:'Consultar o continuar una solicitud iniciada',exact:true}).click();assert.equal(await main.isVisible(),true);assert.equal(await page.evaluate(()=>JSON.parse(adcUserStorage.getItem('adc_tra01_largo_v1')).items[0].tasks.ol01.prepared),true);
-  await page.locator('[data-adc-tramites-section=new]').click();assert.equal(await main.isVisible(),false);
-  await page.locator('[data-mt2-reason-category]').first().click();await page.locator('[data-mt2-reason="Tareas pasivas"]').click();assert.equal(await page.getByRole('dialog',{name:'Asistente de trámites'}).isVisible(),true);assert.equal(await side.isVisible(),false);
-  await page.keyboard.press('Escape');await page.evaluate(()=>{window.dispatchEvent(new Event('adc:account-locked'));});assert.equal(await side.isVisible(),false);assert.equal(await main.locator('.adc-long-post').count(),0);
-  await page.reload();await page.evaluate(()=>adcUserStorage.setItem('adc_tra01_largo_v1','copia incompatible'));await page.reload();await page.evaluate(()=>adcLongTreatment.open());assert.match(await main.locator('[role=status]').innerText(),/No se pudo leer/);assert.equal(await page.evaluate(()=>adcUserStorage.getItem('adc_tra01_largo_v1')),'copia incompatible');
-  await page.evaluate(()=>adcUserStorage.setItem('adc_tra01_largo_v1',JSON.stringify({version:1,current:'',items:[]})));await page.reload();await page.evaluate(()=>adcLongTreatment.open());await main.getByRole('button',{name:'Consultar o continuar una solicitud iniciada',exact:true}).click();await main.getByRole('button',{name:'Declarar presentación y dejar pendiente de resolución',exact:true}).click();assert.match(await side.innerText(),/Pendiente de resolución/);assert.equal(await side.locator('[role=progressbar]').getAttribute('aria-valuenow'),'0');
-  await page.evaluate(()=>{const item={id:'legacy',kind:'first',createdAt:new Date().toISOString(),posts:{},tasks:{},submitted:true};adcUserStorage.setItem('adc_tra01_largo_v1',JSON.stringify({version:1,current:'legacy',items:[item]}));});
-  await page.reload();await page.evaluate(()=>adcLongTreatment.open());await main.getByRole('button',{name:'Consultar o continuar una solicitud iniciada',exact:true}).click();assert.match(await main.innerText(),/Pendiente de resolución \(presentación declarada\)/);assert.equal(await page.evaluate(()=>JSON.parse(adcUserStorage.getItem('adc_tra01_largo_v1')).items[0].workflowVersion),undefined);assert.equal(await page.evaluate(()=>JSON.parse(adcUserStorage.getItem('adc_tra01_largo_v1')).items[0].tasks.dl01),undefined);
+  const savedRaw=await page.evaluate(()=>adcUserStorage.getItem('adc_tra01_largo_v1'));
+  await page.evaluate(()=>{window.origLongStore=adcUserStorage;window.adcUserStorage={...adcUserStorage,setItem(){throw Error('Cuota simulada');}};});
+  await side.locator('[data-tra01-step-open=certificate]').click();
+  assert.match(await main.locator('.adc-long-status').innerText(),/No se pudo guardar/);
+  await page.evaluate(()=>window.adcUserStorage=origLongStore);
+  assert.equal(await page.evaluate(()=>adcUserStorage.getItem('adc_tra01_largo_v1')),savedRaw);
+
+  // Prórroga cuando no existe gestión previa
+  await page.evaluate(()=>adcUserStorage.setItem('adc_tra01_largo_v1',JSON.stringify({version:1,current:'',items:[]})));
+  await page.reload();
+  await page.evaluate(()=>adcLongTreatment.open());
+  await startRequest('extension');
+  assert.equal(await side.isVisible(),true);
+  assert.equal(await page.evaluate(()=>JSON.parse(adcUserStorage.getItem('adc_tra01_largo_v1')).items[0].originPending),true);
+
+  // Otros motivos no se ven afectados
+  await page.locator('[data-adc-tramites-section=new]').click();
+  assert.equal(await side.isVisible(),false);
+  await page.locator('[data-mt2-reason-category="Licencias por razones de salud"]').click();
+  await page.locator('[data-mt2-reason="Tareas pasivas"]').click();
+  assert.equal(await page.getByRole('dialog',{name:'Asistente de trámites'}).isVisible(),true);
+  assert.equal(await side.isVisible(),false);
+  await page.keyboard.press('Escape');
+
+  // Bloqueo de cuenta limpia estado y vistas
+  await page.evaluate(()=>{window.dispatchEvent(new Event('adc:account-locked'));});
+  assert.equal(await side.isVisible(),false);
+  assert.equal(await main.isVisible(),false);
+
+  // Compatibilidad con registro histórico v1
+  await page.reload();
+  await page.evaluate(()=>{
+   const legacy={id:'legacy-1',kind:'first',createdAt:'2026-01-15T10:00:00.000Z',posts:{},tasks:{certificate:{done:true}},submitted:false};
+   adcUserStorage.setItem('adc_tra01_largo_v1',JSON.stringify({version:1,current:'legacy-1',items:[legacy]}));
+   adcLongTreatment.open();
+  });
+  await main.getByRole('button',{name:'Cancelar recorrido'}).click();
+  await main.getByRole('button',{name:'Retomar gestión',exact:true}).click();
+  assert.equal(await side.isVisible(),true);
+  assert.equal(await side.locator('[data-tra01-step-id=certificate]').getAttribute('data-tra01-state'),'Preparado');
+
   assert.deepEqual(errors,[]);
- }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
+ }finally{
+  await browser.close();
+  server.closeAllConnections();
+  await new Promise(r=>server.close(r));
+ }
 });

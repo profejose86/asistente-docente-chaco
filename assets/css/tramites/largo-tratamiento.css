@@ -1,37 +1,148 @@
-/* Exclusivo del recorrido TRA-01 de largo tratamiento. No cambia las hojas PDF. */
-.adc-long-open>:not(#adcLongTreatment):not(.adc-long-warning-dialog){display:none!important}
-#adcTramites2 .adc-long-warning-dialog{width:min(590px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 40px);overflow:auto;margin:auto;padding:28px;border:2px solid var(--mt2-orange);border-radius:18px;background:var(--mt2-card)!important;color:var(--mt2-text);box-shadow:0 24px 80px #0005}
-#adcTramites2 .adc-long-warning-dialog::backdrop{background:#07122080}
-html[data-theme] #adcTramites2 dialog.adc-long-warning-dialog{border:2px solid var(--mt2-orange)!important;background:var(--mt2-card)!important;color:var(--mt2-text)}
-.adc-long-view{color:var(--start-text,#17263c);overflow-wrap:anywhere}
-.adc-long-view h2{font-size:1.7rem}
-.adc-long-view h3{font-size:1.15rem}
-.adc-long-view h4{font-size:1rem}
-.adc-long-view p{line-height:1.55}
-.adc-long-view section,.adc-long-requirement{background:var(--start-card,#fff);border:1px solid var(--start-border,#dfe5ed);border-radius:14px;padding:18px;margin-block:14px;min-width:0}
-.adc-long-view button,.adc-long-side button{white-space:normal;min-height:44px}
-.adc-long-view input[type=checkbox]{width:20px;height:20px;flex:none;vertical-align:middle;margin:0 8px 0 0}
-.adc-long-view label{display:block;margin-block:12px;font-size:1rem;line-height:1.5}
-.adc-long-view select{width:100%;max-width:100%;min-height:44px}
-.adc-long-post{padding-block:8px;border-bottom:1px solid var(--start-border,#dfe5ed)}
-.adc-long-status:not(:empty){padding:12px;border-left:4px solid #d66824;background:var(--start-card,#fff)}
-.adc-long-source{font-size:.875rem;color:var(--start-muted,#566579)}
-.adc-long-side{min-width:0;display:flex;flex-direction:column;gap:16px;align-self:start}
-.adc-long-side>section{padding:16px;background:var(--start-card,#fff);border:1px solid var(--start-border,#dfe5ed);border-radius:14px}
-.adc-long-side p{font-size:.9rem;line-height:1.5}
+/* Exclusivo del recorrido Enfermedad por largo tratamiento. Conserva identidad visual ADC y Light/Dark. */
+.adc-long-open>:not(#adcLongTreatment){display:none!important}
+.adc-long-view{color:var(--start-text,#17263c);overflow-wrap:anywhere;min-width:0}
+.adc-long-view h2{margin:0 0 8px;font-size:1.55rem;color:#144d9c}
+html[data-theme=dark] .adc-long-view h2{color:#b9d5ff}
+.adc-long-view h3{margin:0 0 6px;font-size:1.15rem;color:var(--start-text,#17263c)}
+.adc-long-view p{line-height:1.5;margin:6px 0}
+.adc-long-status:not(:empty){padding:10px 14px;margin:8px 0 12px;border-left:4px solid #d66824;border-radius:8px;background:var(--start-card,#fff);font-size:.9rem}
 .adc-long-side[hidden],#adcLongTreatment[hidden]{display:none!important}
-@media screen{
- body[data-adc-long-active]>.wrap{display:grid!important;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:16px;max-width:1550px!important;width:100%!important}
+
+/* Pantalla inicial (Paso 1: ¿Qué necesitás realizar?) */
+.adc-long-chooser-card,.adc-long-origin-card,.adc-long-saved-card,.adc-long-dl01-controls,.adc-long-viewer-card,.adc-long-external-card{
+ background:var(--start-card,#fff);
+ border:1px solid var(--start-border,#dfe5ed);
+ border-radius:14px;
+ padding:18px;
+ margin-block:0 14px;
+ min-width:0;
+}
+.adc-long-chooser-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.adc-long-chooser-actions button{margin:0;min-height:48px;text-align:left;padding:12px 16px;border-radius:11px;font-weight:650}
+.adc-long-primary-choice{background:#144d9c;color:#fff}
+.adc-long-secondary-choice{background:#edf4ff;color:#144d9c;border:1px solid #c5daf8}
+html[data-theme=dark] .adc-long-secondary-choice{background:#1b314e;color:#dbeafe;border-color:#335580}
+.adc-long-intake-dialog{width:min(680px,calc(100vw - 32px))!important}
+.adc-long-intake-dialog label{display:block;margin:12px 0;font-size:.9rem;font-weight:650}
+.adc-long-intake-dialog label :is(input,select){display:block;box-sizing:border-box;width:100%;min-height:42px;margin-top:6px;padding:8px 10px;border:1px solid var(--mt2-border,#cbd5e1);border-radius:8px;background:var(--mt2-card,#fff);color:var(--mt2-text,#17263c);font:inherit}
+.adc-long-intake-dialog dl{display:grid;grid-template-columns:minmax(125px,auto) 1fr;gap:6px 12px;margin:12px 0}
+.adc-long-intake-dialog dl>div{display:contents}
+.adc-long-intake-dialog dt{font-weight:650}
+.adc-long-intake-dialog dd{margin:0;overflow-wrap:anywhere}
+.adc-long-intake-dialog ul{padding-left:22px;line-height:1.55}
+.adc-long-intake-dialog .mt2-dialog-footer{align-items:center}
+.adc-long-intake-dialog .mt2-open{margin-left:auto}
+.adc-long-saved-list{display:grid;gap:8px;margin-top:10px}
+.adc-long-saved-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--start-border,#dfe5ed);border-radius:10px;background:var(--mt2-soft,#f8fafd)}
+html[data-theme=dark] .adc-long-saved-row{background:#132338}
+.adc-long-saved-row strong{display:block;font-size:.94rem}
+.adc-long-saved-row small{display:block;color:var(--start-muted,#566579);font-size:.82rem}
+.adc-long-saved-row button{margin:0;min-height:38px}
+
+/* Panel lateral izquierdo «Tu trámite paso a paso» */
+.adc-long-side{min-width:0;display:flex;flex-direction:column;gap:10px;align-self:start}
+.adc-long-side-body{display:flex;flex-direction:column;gap:12px;min-width:0}
+#adcLongTreatmentSide .mt2-tra01-subtitle{margin:-2px 0 8px;font-size:13px;color:var(--start-muted,#566579)}
+#adcLongTreatmentSide .mt2-tra01-step[data-tra01-active=true]{border-color:#d66824!important;background:#fff6ed;box-shadow:0 0 0 1px #d6682440}
+html[data-theme=dark] #adcLongTreatmentSide .mt2-tra01-step[data-tra01-active=true]{background:#332012;border-color:#f08c42!important}
+#adcLongTreatmentSide .mt2-tra01-step[data-tra01-active=true] .mt2-tra01-kind-icon{color:#d66824}
+html[data-theme=dark] #adcLongTreatmentSide .mt2-tra01-step[data-tra01-active=true] .mt2-tra01-kind-icon{color:#ffb37a}
+#adcLongTreatmentSide .mt2-tra01-state-pill{display:inline-block;justify-self:start;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#eef2f7;color:#334155}
+#adcLongTreatmentSide .mt2-tra01-state-pill[data-tra01-pill="En preparación"]{background:#e8f1ff;color:#144d9c}
+#adcLongTreatmentSide .mt2-tra01-state-pill[data-tra01-pill="Preparado"]{background:#e6f7ed;color:#157347}
+#adcLongTreatmentSide .mt2-tra01-state-pill[data-tra01-pill="Requiere revisión"]{background:#fff3e6;color:#b85014}
+html[data-theme=dark] #adcLongTreatmentSide .mt2-tra01-state-pill{background:#1e2f47;color:#cbd5e1}
+html[data-theme=dark] #adcLongTreatmentSide .mt2-tra01-state-pill[data-tra01-pill="En preparación"]{background:#1d3961;color:#bae6fd}
+html[data-theme=dark] #adcLongTreatmentSide .mt2-tra01-state-pill[data-tra01-pill="Preparado"]{background:#143c29;color:#86efac}
+html[data-theme=dark] #adcLongTreatmentSide .mt2-tra01-state-pill[data-tra01-pill="Requiere revisión"]{background:#3d2412;color:#fdba74}
+.adc-long-doc-actions{padding:14px;background:var(--start-card,#fff);border:1px solid var(--start-border,#dfe5ed);border-radius:14px}
+.adc-long-doc-actions h4{margin:0 0 6px;font-size:.95rem;color:#144d9c}
+html[data-theme=dark] .adc-long-doc-actions h4{color:#b9d5ff}
+.adc-long-doc-actions select,.adc-long-doc-actions button{width:100%;margin:6px 0 0;min-height:40px}
+.adc-long-switch-btn{width:100%;margin:0;min-height:40px}
+
+/* Visor editable DL-01 y secciones compactas */
+.adc-long-doc-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.adc-long-doc-sub{margin:2px 0 0!important;font-size:.88rem;color:var(--start-muted,#566579)}
+.adc-long-state-control label{font-size:.8rem;font-weight:650;color:var(--start-muted,#566579)}
+.adc-long-state-control select{margin-top:3px;min-height:38px;padding:6px 10px}
+.adc-long-extension-banner,.adc-long-diff-alert{padding:12px 14px;margin-bottom:12px;border-radius:10px;border:1px solid #f0b27a;background:#fff8f1;color:#6e3209;font-size:.9rem}
+html[data-theme=dark] .adc-long-extension-banner,html[data-theme=dark] .adc-long-diff-alert{background:#301f11;border-color:#9a5522;color:#fed7aa}
+.adc-long-diff-alert ul{margin:6px 0 8px;padding-left:20px}
+.adc-long-fields-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;align-items:start}
+.adc-long-field label{font-size:.82rem;font-weight:650;margin:0}
+.adc-long-field input,.adc-long-field select{min-height:38px;padding:7px 9px;margin-top:4px;width:100%}
+.adc-long-field.is-attention input,.adc-long-field.is-attention select{border-color:#d66824;box-shadow:0 0 0 2px #d6682426}
+.adc-long-field-alert{display:block;margin-top:4px;font-size:.78rem;font-weight:600;color:#b8470b}
+html[data-theme=dark] .adc-long-field-alert{color:#fdba74}
+.adc-long-field-hint{display:block;margin-top:4px;font-size:.77rem;color:var(--start-muted,#566579)}
+
+.adc-long-personal-box{margin-top:12px;padding:8px 12px;border:1px solid var(--start-border,#dfe5ed);border-radius:10px;background:var(--mt2-soft,#f8fafd)}
+html[data-theme=dark] .adc-long-personal-box{background:#132236}
+.adc-long-personal-box.is-attention{border-color:#d66824}
+.adc-long-personal-box summary{cursor:pointer;font-size:.86rem;font-weight:650}
+.adc-long-personal-box .adc-long-fields-grid{margin-top:10px}
+.adc-long-hint{font-size:.8rem;color:var(--start-muted,#566579);margin:8px 0 0!important}
+
+.adc-long-inst-groups{display:grid;gap:8px;margin-top:12px}
+.adc-long-inst-group{border:1px solid var(--start-border,#dfe5ed);border-radius:10px;padding:8px 12px;background:var(--start-card,#fff)}
+.adc-long-inst-group.is-current-school{border-left:4px solid #144d9c}
+.adc-long-inst-group summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:.9rem}
+.adc-long-inst-badge{font-size:.78rem;padding:2px 8px;border-radius:999px;background:#edf4ff;color:#144d9c;font-weight:600}
+html[data-theme=dark] .adc-long-inst-badge{background:#1d3557;color:#bfdbfe}
+.adc-long-inst-cargos{display:grid;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--start-border,#dfe5ed)}
+.adc-long-post{padding:8px;border-radius:8px;background:var(--mt2-soft,#f8fafd)}
+html[data-theme=dark] .adc-long-post{background:#122033}
+.adc-long-post-main{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.adc-long-post-check{display:flex;align-items:center;gap:8px;margin:0;font-size:.88rem;font-weight:600;flex:1 1 220px;min-width:0}
+.adc-long-post-check input[type=checkbox]{width:18px;height:18px;margin:0;flex:none}
+.adc-long-post-controls{display:flex;flex-wrap:wrap;gap:6px;flex:0 1 auto;max-width:100%}
+.adc-long-post-controls select{width:auto;min-width:132px;max-width:100%;min-height:34px;padding:4px 8px;margin:0;font-size:.82rem}
+.adc-long-post-vigencia{display:block;margin-top:4px;font-size:.78rem;color:var(--start-muted,#566579)}
+
+.adc-long-viewer-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.adc-long-viewer-toolbar button,.adc-long-download-btn{margin:0;min-height:40px;padding:8px 14px;border-radius:9px;font-size:.88rem;font-weight:650;text-decoration:none;display:inline-flex;align-items:center}
+.adc-long-download-btn{background:#144d9c;color:#fff}
+.adc-long-viewer-toolbar button.is-prepared{background:#157347;color:#fff}
+.adc-long-sheet-status{font-size:.85rem;color:var(--start-muted,#566579);margin:4px 0 10px!important}
+.adc-long-pages-scroll{width:100%;overflow-x:auto;padding:12px;border-radius:10px;background:#e8edf3;box-sizing:border-box}
+html[data-theme=dark] .adc-long-pages-scroll{background:#0d1826}
+.adc-long-dl01-pages{margin-inline:auto;width:max-content;max-width:100%}
+.adc-long-dl01-page{position:relative;width:max-content;max-width:100%;margin-inline:auto;line-height:0}
+.adc-long-dl01-page canvas{display:block;max-width:100%;height:auto!important;margin:0 auto 14px;background:#fff;box-shadow:0 4px 18px #0002}
+.adc-long-pdf-overlay{position:absolute;z-index:2;box-sizing:border-box;height:1.7%;min-height:16px;margin:0;padding:0 3px;border:1px solid #d66824a0;border-radius:3px;background:#fffaf3d9;color:#0f172a;font-size:11px}
+
+/* Vistas de Nota, Certificado y Dictamen SIE */
+.adc-long-note-checklist{border:1px solid var(--start-border,#dfe5ed);border-radius:10px;padding:10px 14px;margin:10px 0}
+.adc-long-note-checklist label{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:500}
+.adc-long-note-checklist input[type=checkbox]{width:18px;height:18px;margin:0;flex:none}
+.adc-long-note-preview{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border-radius:10px;border:1px solid var(--start-border,#dfe5ed);background:var(--mt2-soft,#f8fafd);font-family:inherit;font-size:.88rem;line-height:1.5;margin:10px 0}
+html[data-theme=dark] .adc-long-note-preview{background:#112033;color:#e2e8f0}
+.adc-long-privacy-note{padding:10px 12px;border-left:4px solid #144d9c;border-radius:8px;background:#edf4ff;font-size:.88rem}
+html[data-theme=dark] .adc-long-privacy-note{background:#182c46;border-left-color:#7dd3fc}
+.adc-long-source{font-size:.82rem;color:var(--start-muted,#566579);margin-top:10px!important}
+
+/* Distribución compartida: panel completo visible junto al formulario también en móvil */
+@media screen and (min-width:901px){
+ body[data-adc-long-active]>.wrap{display:grid!important;grid-template-columns:minmax(255px,305px) minmax(0,1fr);gap:18px;max-width:1560px!important;width:100%!important;align-items:start}
  body[data-adc-long-active]>.wrap>:is(#adcTramitesNavMenu,.adc-tramites-breadcrumbs,.adc-mt2-document-back){grid-column:1/-1}
  body[data-adc-long-active]>.wrap>#adcTramitesNavMenu{grid-row:1}
  body[data-adc-long-active]>.wrap>.adc-tramites-breadcrumbs{grid-row:2}
  body[data-adc-long-active]>.wrap>.adc-mt2-document-back{grid-row:3}
- body[data-adc-long-active]>.wrap>#adcLongTreatmentSide{grid-column:1;grid-row:4}
+ body[data-adc-long-active]>.wrap>#adcLongTreatmentSide{grid-column:1;grid-row:4;position:sticky;top:14px;max-height:calc(100dvh - 28px);overflow-y:auto}
  body[data-adc-long-active]>.wrap>:is(#adcTramites2,#adcOL,#dj,#dj02,#adcOfficialForm):not(.hide){grid-column:2;grid-row:4;min-width:0}
  body[data-adc-long-active]>.wrap>footer{grid-column:1/-1;grid-row:5}
  body[data-adc-long-active] #djTra01Mount{display:none!important}
 }
-@media(max-width:900px){body[data-adc-long-active]>.wrap{display:flex!important;flex-direction:column}.adc-long-side{width:100%;order:3}body[data-adc-long-active]>.wrap>:is(#adcTramites2,#adcOL,#dj,#dj02,#adcOfficialForm){order:4}}
-@media(max-width:760px){#adcTramites2 .adc-long-warning-dialog{padding:22px}}
-@media(max-width:900px){body[data-adc-long-active]>.wrap>footer{order:5}}
+@media screen and (max-width:900px){
+ body[data-adc-long-active]>.wrap{display:flex!important;flex-direction:column;gap:12px}
+ body[data-adc-long-active]>.wrap>#adcTramitesNavMenu{order:1}
+ body[data-adc-long-active]>.wrap>.adc-tramites-breadcrumbs{order:2}
+ body[data-adc-long-active]>.wrap>.adc-mt2-document-back{order:3}
+ .adc-long-side{width:100%;order:4}
+ body[data-adc-long-active]>.wrap>:is(#adcTramites2,#adcOL,#dj,#dj02,#adcOfficialForm){order:5;min-width:0}
+ body[data-adc-long-active]>.wrap>footer{order:6}
+ body[data-adc-long-active] #djTra01Mount{display:none!important}
+ .adc-long-dl01-controls,.adc-long-viewer-card,.adc-long-external-card,.adc-long-chooser-card{padding:14px}
+}
 @media print{#adcLongTreatmentSide,#adcLongTreatment{display:none!important}}
