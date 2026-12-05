@@ -1258,7 +1258,7 @@ html[data-theme="dark"] .dj-diff-row {
   transform: rotate(180deg);
 }
 
-#dj[data-dj-tra01="true"] .dj-presented-box[data-compact-open="false"] :is(.dj-inst-heading, .dj-inst-help, #djCargoList) {
+#dj[data-dj-tra01="true"] .dj-presented-box[data-compact-open="false"] :is(.dj-presented-label, .dj-inst-help, #djCargoList) {
   display: none !important;
 }
 
@@ -1266,6 +1266,10 @@ html[data-theme="dark"] .dj-diff-row {
   margin: 4px 0 2px;
   font-size: 14.5px;
 }
+
+#dj[data-dj-tra01="true"] .dj-presented-head{align-items:center;flex-wrap:wrap}
+#dj[data-dj-tra01="true"] .dj-presented-head .dj-inst-heading{flex:1;min-width:0;margin:0;font-size:14.5px}
+#dj[data-dj-tra01="true"] .dj-presented-head .dj-presented-label{order:2;flex-basis:100%}
 
 #dj[data-dj-tra01="true"] .dj-presented-box[data-compact-open="true"] .dj-inst-help {
   margin: 0 0 6px;

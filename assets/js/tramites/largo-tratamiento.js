@@ -44,12 +44,6 @@
   extension:'Solicitar una prórroga o continuidad',
   continue:'Consultar o continuar una solicitud iniciada'
  };
- function refSvgDataUri(heading,badge,lines){
-  const escXml=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const body=lines.map((l,i)=>`<text x="52" y="${170+i*32}" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#334155">${escXml(l)}</text>`).join('');
-  const raw=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380"><rect width="600" height="380" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><rect x="32" y="28" width="536" height="72" rx="10" fill="#144d9c"/><text x="52" y="56" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#bfdbfe">${escXml(badge)}</text><text x="52" y="82" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#ffffff">${escXml(heading)}</text><rect x="32" y="120" width="536" height="228" rx="10" fill="#ffffff" stroke="#e2e8f0"/>${body}<text x="52" y="326" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#d66824">Ilustración orientativa · No adjuntar documentación clínica en ADC</text></svg>`;
-  return 'data:image/svg+xml;utf8,'+encodeURIComponent(raw);
- }
  function profilePersonal(){
   const val=id=>String(document.getElementById(id)?.value||'').trim();
   const apellidos=val('perfilApellidos'),nombres=val('perfilNombres');
@@ -180,6 +174,7 @@
   let intakeFlow=null,intakeDismissed=false;
   let currentExternalForm=null; // 'ol01' | 'dj01' | null
   let panel=null,dl01RenderSeq=0,dl01BlobUrl=null;
+  let noteRenderSeq=0,noteBlobUrl=null;
 
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
   const btn=(text,run,cls='')=>{const n=el('button',text,cls);n.type='button';n.onclick=run;return n;};
@@ -448,6 +443,14 @@
    side.hidden=!showSide;
    sideContextActions.hidden=!inExternalDoc;
    document.body.toggleAttribute('data-adc-long-active',showSide);
+   const inDJ=showSide&&inExternalDoc&&currentExternalForm==='dj01';
+   document.body.toggleAttribute('data-adc-long-dj',inDJ);
+   if(typeof djSyncTra01SideMode==='function')djSyncTra01SideMode();
+   const djMount=document.getElementById('djTra01Mount');
+   if(inDJ&&djMount){
+    djMount.querySelectorAll(':scope > .mt2-tra01-panel').forEach(node=>node.remove());
+    djMount.append(side);
+   }else if(side.parentElement!==wrap)wrap.append(side);
    document.body.toggleAttribute('data-adc-long-chooser',inInternal&&screenMode!=='workspace');
    syncBreadcrumbs();
   }
@@ -1118,30 +1121,14 @@
    const card=el('section',undefined,'adc-long-external-card');
    const headBar=el('div',undefined,'adc-long-doc-head');
    const left=el('div');
-   left.append(el('h3',docDef.label),el('p','Guía administrativa para detallar toda la documentación presentada · Sin formulario oficial estandarizado en ADC','adc-long-doc-sub'));
+   left.append(el('h3',docDef.label),el('p','Nota con la plantilla aportada · Datos precargados del perfil y de esta gestión','adc-long-doc-sub'));
    const stateSel=el('select');stateSel.setAttribute('aria-label','Estado de Nota de solicitud de licencia');
    for(const st of STATES.filter(x=>x!=='No corresponde'))stateSel.append(new Option(st,st));
    stateSel.value=curState;stateSel.onchange=()=>setDocumentState('note',stateSel.value);
    headBar.append(left,stateSel);
    card.append(headBar);
 
-   card.append(el('p','ADC no posee un formulario oficial estandarizado para esta nota porque se redacta como nota administrativa de elevación. A continuación se arma automáticamente un modelo con tus datos precargados y el detalle de toda la documentación del trámite (sin datos clínicos) para que puedas copiarlo y adaptarlo en tu procesador de texto si tu institución la solicita.'));
-
-   const checklistBox=el('fieldset',undefined,'adc-long-note-checklist');
-   checklistBox.append(el('legend','Documentación a mencionar en el detalle de la nota'));
-   for(const item of DOCUMENTS.filter(x=>x.id!=='note')){
-    const lbl=el('label');
-    const chk=el('input');chk.type='checkbox';
-    chk.checked=s.documents?.[item.id]?.includedInNote!==false;
-    chk.onchange=()=>update(()=>{
-     const cur=ensureUpgradedCurrent(current());
-     cur.documents[item.id]={...(cur.documents[item.id]||{}),includedInNote:chk.checked};
-     if(cur.documents.note?.state==='Pendiente')cur.documents.note.state='En preparación';
-    });
-    lbl.append(chk,` ${item.label} (${effectiveDocState(s,item)})`);
-    checklistBox.append(lbl);
-   }
-   card.append(checklistBox);
+   card.append(el('p','Revisá las cajas sobre la nota. Podés corregirlas para esta gestión antes de descargar o imprimir. La firma se realiza en papel.'));
 
    const pre=el('pre',buildNoteText(s),'adc-long-note-preview');
    pre.setAttribute('aria-label','Modelo de nota administrativa con detalle de documentación');
@@ -1158,8 +1145,85 @@
    const prepBtn=btn(curState==='Preparado'?'Nota marcada como Preparada ✓':'Marcar Nota como Preparada',()=>setDocumentState('note',curState==='Preparado'?'En preparación':'Preparado'),curState==='Preparado'?'is-prepared':'');
    const nextBtn=btn('Continuar a Certificado médico →',()=>openStep('certificate'),'alt');
    actions.append(copyBtn,prepBtn,nextBtn);
-   card.append(pre,actions);
+   const textReference=el('details');textReference.append(el('summary','Ver referencia de texto de la gestión'),pre);
+   card.append(actions);
+   const download=el('a','Descargar nota (PDF)','adc-long-download-btn');download.hidden=true;
+   const print=btn('Imprimir nota',()=>{},'alt');print.disabled=true;
+   actions.prepend(download,print);
+   const noteStatus=el('p',undefined,'adc-long-note-status');noteStatus.setAttribute('role','status');
+   const viewport=el('div',undefined,'adc-long-note-viewport');
+   const paper=el('div',undefined,'adc-long-note-paper');viewport.append(paper);
+   const frame=el('iframe');frame.hidden=true;frame.title='Impresión de nota de largo tratamiento';
+   card.append(noteStatus,viewport,frame,textReference);
    host.append(card);
+   paintNote(s,paper,frame,noteStatus,download,print);
+  }
+
+  function noteFields(s){
+   const d=s.dl01||{},school=profileSchools().find(x=>x.id===String(d.institutionId));
+   const posts=Object.values(s.posts||{}).filter(p=>p.included&&String(p.schoolId)===String(d.institutionId));
+   const rev=[...new Set(posts.map(p=>p.revista).filter(Boolean))];
+   const articles=[...new Set(posts.map(p=>typeof mapping==='function'?mapping(p,reason,d.pago)[1]:'').filter(Boolean))];
+   const parts=iso=>validDateStr(iso)?iso.split('-'):['','',''];
+   const [fy,fm,fd]=parts(d.desde),[ty,tm,td]=parts(d.hasta);
+   const month=n=>n?new Date(2000,Number(n)-1,1).toLocaleDateString('es-AR',{month:'long'}):'';
+   const longDate=iso=>validDateStr(iso)?`${iso.slice(8)} de ${month(iso.slice(5,7))} de ${iso.slice(0,4)}`:'';
+   const defaults={lugar:school?.localidad||'',fecha:longDate(d.presentacion),destinatario:school?.name||'',profesional:'',nombre:d.nombre||'',dni:d.dni||'',articulo:articles.join(' / '),revista:rev.join(' / '),desdeDia:fd?String(Number(fd)):'',desdeMes:month(fm),hastaDia:td?String(Number(td)):'',hastaMes:month(tm),anio:fy===ty?fy:[fy,ty].filter(Boolean).join(' / '),aclaracion:d.nombre||'',firmaDni:d.dni||''};
+   const boxes=[
+    ['lugar','Lugar',280,98,125],['fecha','Fecha de entrega',417,98,106],
+    ['destinatario','Institución destinataria',190,138.6,330],['profesional','Nombre del directivo (si consta)',126,168,153],
+    ['nombre','Apellido y nombres',388,242,132],['dni','DNI',110,263,64],
+    ['articulo','Artículo según el encuadre del trámite',132,304,36],['revista','Situación de revista',445,304,54],
+    ['desdeDia','Día de inicio',246,325,24],['desdeMes','Mes de inicio',288,325,63],
+    ['hastaDia','Día de finalización',370,325,23],['hastaMes','Mes de finalización',413,325,60],
+    ['anio','Año del período',85,346,38],['aclaracion','Aclaración de firma',374-30*72/25.4,671,147+30*72/25.4],['firmaDni','DNI de firma',455,687,67]
+   ];
+   return boxes.map(([path,label,x,top,width])=>{
+    let value=Object.hasOwn(s.documents?.note?.values||{},path)?String(s.documents.note.values[path]):defaults[path];
+    if(path==='fecha'&&/^\d{2}\/\d{2}\/\d{4}$/.test(value))value=longDate(value.split('/').reverse().join('-'))||value;
+    if(path==='destinatario'&&value===`Dirección de ${school?.name}`)value=school.name;
+    return {path,label,x,top,width,height:14,textAlign:['lugar','aclaracion'].includes(path)?'right':'left',value};
+   });
+  }
+
+  async function paintNote(s,paper,frame,noteStatus,download,print){
+   const seq=++noteRenderSeq;
+   noteStatus.textContent='Preparando nota con tus datos…';
+   try{
+    const fields=noteFields(s),{PDFDocument,StandardFonts,rgb}=window.PDFLib;
+    const response=await fetch('assets/formularios/Nota-Largo-Tratamiento.pdf');
+    if(!response.ok)throw Error('No se pudo cargar la plantilla de la nota.');
+    const pdf=await PDFDocument.load(await response.arrayBuffer());
+    const font=await pdf.embedFont(StandardFonts.Helvetica),page=pdf.getPage(0);
+    const school=profileSchools().find(x=>x.id===String(s.dl01?.institutionId));
+    const higher=/superior|terciario/i.test(school?.level||'');
+    const heading=higher?'Al Sr/a Rector/a de':/secundario/i.test(school?.level||'')?'Al Sr/a Dir./a de':'Al Sr/a';
+    page.drawRectangle({x:84, y:842.04-136-18,width:438,height:18,color:rgb(1,1,1)});
+    page.drawText(heading,{x:84.984,y:693.58,size:12,font,color:rgb(0,0,0)});
+    const layout=window.adcPdfOverlay.layout({template:{pages:[{width:595.56,height:842.04}],typography:{fontSize:11,minFontSize:7},fields:Object.fromEntries(fields.map(f=>[f.path,f]))},fields,values:Object.fromEntries(fields.map(f=>[f.path,f.value])),marked:new Set(),presented:(_,value)=>value,font});
+    for(const f of fields)page.drawRectangle({x:f.x,y:842.04-f.top-f.height,width:f.width,height:f.height,color:rgb(1,1,1)});
+    for(const command of layout.pages[0])if(command.kind==='text')page.drawText(command.text,{x:command.x,y:command.y,size:command.size,font,color:rgb(0,0,0)});
+    const bytes=await pdf.save();
+    const currentNote=()=>seq===noteRenderSeq&&paper.isConnected&&active&&current()?.id===s.id&&current()?.activeStep==='note';
+    if(!currentNote())return;
+    if(noteBlobUrl)URL.revokeObjectURL(noteBlobUrl);
+    noteBlobUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+    download.href=noteBlobUrl;download.download='Nota-largo-tratamiento.pdf';download.hidden=false;
+    const ready=await window.adcDL01ShowPreview(frame,bytes,seq,print,noteStatus,{isCurrent:currentNote});
+    if(!currentNote()||!ready)return;
+    const source=frame.contentDocument.querySelector('canvas');
+    const canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;canvas.getContext('2d').drawImage(source,0,0);canvas.setAttribute('aria-label','Nota de solicitud de licencia completada');
+    paper.replaceChildren(canvas);
+    for(const f of layout.fields){
+     const field=fields.find(x=>x.path===f.field.path),input=el('input');input.type='text';input.value=field.value;
+     input.dataset.noteField=field.path;input.setAttribute('aria-label',field.label+' (en nota)');
+     Object.assign(input.style,{left:`${field.x/595.56*100}%`,top:`${field.top/842.04*100}%`,width:`${field.width/595.56*100}%`,height:`${field.height/842.04*100}%`,fontSize:`${f.size/595.56*100}cqw`,textAlign:field.textAlign});
+     input.onchange=()=>update(()=>{const cur=ensureUpgradedCurrent(current());cur.documents.note.values={...(cur.documents.note.values||{}),[field.path]:input.value};cur.documents.note.state='En preparación';});
+     paper.append(input);
+    }
+    if(layout.errors.length){print.disabled=true;download.hidden=true;noteStatus.textContent=layout.errors.join(' ');}
+    else noteStatus.textContent='Nota lista para revisar, descargar e imprimir. Completá el nombre del directivo si corresponde y firmá en papel.';
+   }catch(error){if(seq===noteRenderSeq&&paper.isConnected)noteStatus.textContent='No se pudo preparar la nota: '+error.message;}
   }
 
   function renderExternalDocWorkspace(host,s,docDef){
@@ -1201,6 +1265,17 @@
     card.append(sieBox);
    }
 
+   if(docDef.id==='certificate'){
+    const illustration=el('figure',undefined,'adc-long-certificate-example');
+    illustration.append(el('figcaption','Certificado médico actualizado · Ilustración orientativa'));
+    const image=el('img');
+    image.src='assets/formularios/Certificado-Medico-Ejemplo.jpg';
+    image.alt='Ejemplo ilustrativo de certificado médico actualizado con datos ficticios.';
+    image.decoding='async';
+    illustration.append(image);
+    card.append(illustration);
+   }
+
    const srcInfo=sources.manual;
    const srcP=el('p',undefined,'adc-long-source');
    const srcLink=el('a',srcInfo.label);srcLink.href=srcInfo.url;srcLink.target='_blank';srcLink.rel='noopener noreferrer';
@@ -1208,30 +1283,34 @@
    card.append(srcP);
 
    const actions=el('div',undefined,'adc-long-viewer-toolbar');
-   const refBtn=btn('Ver ilustración orientativa',ev=>{
-    const uri=docDef.id==='certificate'
-     ?refSvgDataUri('Certificado médico actualizado','DOCUMENTO EXTERNO',[
-       '• Emitido por profesional tratante con fecha vigente.',
-       '• Se carga y presenta únicamente en el canal oficial (SIE / escuela).',
-       '• No adjuntar fotografías ni transcribir diagnósticos en ADC.'
-      ])
-     :refSvgDataUri('Dictamen médico — Circuito SIE','GESTIÓN OFICIAL EXTERNA',[
-       '1. Aviso a la institución educativa en la primera hora de labor.',
-       '2. Inicio de solicitud en SIE por dirección o secretaría.',
-       '3. Envío de parte docente en SIE y dictamen de URM / Junta Médica.'
-      ]);
-    window.adcTra01Panel?.openSimpleViewer?.({
-     label:docDef.label,
-     refTitle:docDef.refTitle||docDef.label,
-     note:'Ilustración orientativa de estado real externo; no equivale a formulario editable en ADC.',
-     refImage:uri
-    },ev.currentTarget);
-   },'alt');
    const prepBtn=btn(curState==='Preparado'?'Marcado como Preparado ✓':'Marcar como Preparado',()=>setDocumentState(docDef.id,curState==='Preparado'?'En preparación':'Preparado'),curState==='Preparado'?'is-prepared':'');
    const backDl01Btn=btn('Ir al visor DL-01',()=>openStep('dl01'),'alt');
-   actions.append(refBtn,prepBtn,backDl01Btn);
+   actions.append(prepBtn,backDl01Btn);
    card.append(actions);
    host.append(card);
+   if(docDef.id==='dictamen'){
+    const example=el('figure',undefined,'adc-long-dictamen-example');
+    const caption=el('figcaption','Dictamen médico — SIE · Ejemplo anonimizado');
+    const frame=el('iframe');frame.title='Ejemplo anonimizado de dictamen médico — SIE';
+    const message=el('p',undefined,'adc-long-dictamen-status');message.setAttribute('role','status');
+    const unusedPrint=btn('Imprimir ejemplo',()=>{});unusedPrint.hidden=true;
+    example.append(caption,message,frame);
+    srcP.before(example);
+    (async()=>{
+     try{
+      const response=await fetch('assets/formularios/SR-01-Ejemplo-ADC-Anonimizado.pdf');
+      if(!response.ok)throw Error('No se pudo cargar el PDF de ejemplo.');
+      const bytes=new Uint8Array(await response.arrayBuffer());
+      const isCurrent=()=>frame.isConnected&&active&&current()?.id===s.id&&current()?.activeStep==='dictamen';
+      if(!isCurrent())return;
+      const ready=await window.adcDL01ShowPreview(frame,bytes,1,unusedPrint,message,{isCurrent});
+      if(!ready||!isCurrent())return;
+      frame.contentDocument.title=frame.title;
+      frame.contentDocument.querySelectorAll('canvas').forEach((canvas,index)=>canvas.setAttribute('aria-label',`Dictamen médico de ejemplo · página ${index+1}`));
+      message.textContent='Ejemplo ilustrativo anonimizado. No corresponde al dictamen de esta gestión.';
+     }catch(error){if(frame.isConnected)message.textContent='No se pudo mostrar el ejemplo: '+error.message;}
+    })();
+   }
   }
 
   function renderIntakeWizard(host){
@@ -1527,6 +1606,8 @@
    active=false;
    currentExternalForm=null;
    if(dl01BlobUrl){URL.revokeObjectURL(dl01BlobUrl);dl01BlobUrl=null;}
+   noteRenderSeq++;
+   if(noteBlobUrl){URL.revokeObjectURL(noteBlobUrl);noteBlobUrl=null;}
    show();
   }
 

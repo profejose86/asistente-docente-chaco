@@ -86,6 +86,7 @@
     "assets/formularios/BD-02.pdf",
     "assets/formularios/BD-07-pagina-1.png",
     "assets/formularios/BD-07.pdf",
+    "assets/formularios/Certificado-Medico-Ejemplo.jpg",
     "assets/formularios/CF-01-pagina-1.png",
     "assets/formularios/CF-01.pdf",
     "assets/formularios/Descuento-por-Seguro-pagina-1.png",
@@ -122,10 +123,12 @@
     "assets/formularios/miniaturas/ol01.png",
     "assets/formularios/miniaturas/si01.png",
     "assets/formularios/miniaturas/tp01.png",
+    "assets/formularios/Nota-Largo-Tratamiento.pdf",
     "assets/formularios/Reubicacion-pagina-1.png",
     "assets/formularios/Reubicacion.pdf",
     "assets/formularios/SC-01-plantilla.png",
     "assets/formularios/SC-01.pdf",
+    "assets/formularios/SR-01-Ejemplo-ADC-Anonimizado.pdf",
     "assets/formularios/SR-01-pagina-1.png",
     "assets/formularios/SR-01.pdf",
     "assets/formularios/Traslado-Transitorio-pagina-1.png",
@@ -1000,8 +1003,8 @@
     },
     {
       "file": "assets/css/tramites/dj01-casilleros.css",
-      "bytes": 29540,
-      "lines": 1372,
+      "bytes": 29826,
+      "lines": 1376,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1081,8 +1084,8 @@
     },
     {
       "file": "assets/css/tramites/largo-tratamiento.css",
-      "bytes": 13676,
-      "lines": 154,
+      "bytes": 15246,
+      "lines": 168,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2676,8 +2679,8 @@
     },
     {
       "file": "assets/js/tramites/dj01.js",
-      "bytes": 479647,
-      "lines": 1043,
+      "bytes": 479790,
+      "lines": 1044,
       "generated": false,
       "functions": [
         "djUid",
@@ -3049,11 +3052,10 @@
     },
     {
       "file": "assets/js/tramites/largo-tratamiento.js",
-      "bytes": 83244,
-      "lines": 1578,
+      "bytes": 89410,
+      "lines": 1659,
       "generated": false,
       "functions": [
-        "refSvgDataUri",
         "profilePersonal",
         "profileSchools",
         "buildInitialPosts",
@@ -3087,6 +3089,8 @@
         "renderDL01Editor",
         "buildNoteText",
         "renderNoteWorkspace",
+        "noteFields",
+        "paintNote",
         "renderExternalDocWorkspace",
         "renderIntakeWizard",
         "renderStep",
@@ -3514,8 +3518,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 49810,
-      "lines": 305,
+      "bytes": 50668,
+      "lines": 307,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4446,8 +4450,8 @@
     },
     {
       "file": "tests/largo-tratamiento.test.cjs",
-      "bytes": 19086,
-      "lines": 304,
+      "bytes": 26064,
+      "lines": 387,
       "generated": false,
       "functions": [
         "startRequest"
@@ -4925,8 +4929,8 @@
     },
     {
       "file": "tests/tra01-paso-a-paso.test.cjs",
-      "bytes": 14018,
-      "lines": 225,
+      "bytes": 14553,
+      "lines": 230,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5874,6 +5878,24 @@
       "from": "assets/js/tramites/dl01-interfaz.js",
       "to": "assets/vendor/pdfjs/pdf.min.mjs",
       "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "assets/js/tramites/largo-tratamiento.js",
+      "to": "assets/formularios/Nota-Largo-Tratamiento.pdf",
+      "kind": "web-asset",
+      "exists": true
+    },
+    {
+      "from": "assets/js/tramites/largo-tratamiento.js",
+      "to": "assets/formularios/Certificado-Medico-Ejemplo.jpg",
+      "kind": "web-asset",
+      "exists": true
+    },
+    {
+      "from": "assets/js/tramites/largo-tratamiento.js",
+      "to": "assets/formularios/SR-01-Ejemplo-ADC-Anonimizado.pdf",
+      "kind": "web-asset",
       "exists": true
     },
     {
@@ -13680,7 +13702,7 @@
     ]
   },
   "summary": {
-    "files": 422,
+    "files": 425,
     "ownTextModules": 321,
     "ownJavaScript": 204,
     "vendorFiles": 35,

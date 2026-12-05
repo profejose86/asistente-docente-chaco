@@ -1,5 +1,7 @@
 # Estructura y ejecución
 
+En Enfermedad por largo tratamiento, la Nota de solicitud de licencia usa `assets/formularios/Nota-Largo-Tratamiento.pdf`, copia visual limpia de la plantilla aportada por el propietario. Se eliminó el texto de ejemplo oculto del original conservando su aspecto. `tramites/largo-tratamiento.js` completa los espacios mediante `adcPdfOverlay`, reutiliza la vista/impresión PDF existente y guarda las correcciones en `documents.note.values` dentro del registro local de la gestión. La localidad corresponde a la escuela seleccionada; artículo y revista proceden del encuadre existente. El nombre del directivo queda editable si no consta. El listado y la referencia legal impresos se conservan como contenido de la plantilla, sin añadir requisitos. Verificación con datos ficticios locales; no equivale a validación normativa ni a una prueba online.
+
 Agenda permite elegir uno o varios calendarios oficiales de Inicial, Primario, Secundario y Superior. Conserva las notas personales y ofrece por separado el calendario institucional anterior. Ver [fuentes, rectificaciones, persistencia y límites](calendario-niveles.md).
 
 La [fachada de Inicio y Mis trámites 2 basada en el prototipo del propietario](inicio-fachada.md) se activa por defecto en el entorno autenticado con Supabase (`adc-inicio=0` restablece la cabecera clásica) y con `adc-inicio=1` en el modo demo de pruebas. Conserva el acceso habitual y añade Inicio y Mis trámites 2. El HTML original está preservado como referencia; sus guardados y datos simulados no se incorporan a ADC.

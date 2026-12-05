@@ -282,7 +282,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/dj01-guia.js` | 186 | 6 |  |
 | `assets/js/tramites/dj01-traslados.js` | 71 | 6 |  |
 | `assets/js/tramites/dj01-zoom.js` | 31 | 3 |  |
-| `assets/js/tramites/dj01.js` | 1043 | 84 | `adcDJ01Drafts`, `adcDJ01Validation` |
+| `assets/js/tramites/dj01.js` | 1044 | 84 | `adcDJ01Drafts`, `adcDJ01Validation` |
 | `assets/js/tramites/dj02-base.js` | 188 | 24 |  |
 | `assets/js/tramites/dj02-formulario.js` | 52 | 3 | `dj02Preview` |
 | `assets/js/tramites/dj02-plantilla.js` | 48 | 7 |  |
@@ -293,7 +293,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/formularios-oficiales-datos.js` | 1327 | 0 | `adcOfficialFormsData` |
 | `assets/js/tramites/formularios-oficiales.js` | 1539 | 57 | `adcOfficialForms`, `tab`, `adcMotor01Pilot` |
 | `assets/js/tramites/interinos-revision.js` | 60 | 5 | `adcInterinosReview` |
-| `assets/js/tramites/largo-tratamiento.js` | 1578 | 42 | `adcLongTreatment` |
+| `assets/js/tramites/largo-tratamiento.js` | 1659 | 43 | `adcLongTreatment` |
 | `assets/js/tramites/mis-tramites2-documentos.js` | 620 | 33 | `tab`, `adcMT2Documents` |
 | `assets/js/tramites/mis-tramites2-vista-previa.js` | 787 | 22 | `adcMT2Preview` |
 | `assets/js/tramites/mis-tramites2.js` | 517 | 30 | `adcMT2Tabs` |
@@ -345,7 +345,7 @@ Hojas de estilo en orden de carga:
 | `tests/inicio-dia.test.cjs` | 69 | 0 |  |
 | `tests/inicio.test.cjs` | 69 | 0 | `inicioStore`, `adcUserStorage` |
 | `tests/interinos-pdf.test.cjs` | 67 | 0 | `draws`, `open`, `printCalled`, `realStore`, `adcUserStorage` |
-| `tests/largo-tratamiento.test.cjs` | 304 | 1 | `origLongStore`, `adcUserStorage` |
+| `tests/largo-tratamiento.test.cjs` | 387 | 1 | `origLongStore`, `adcUserStorage` |
 | `tests/local-editor-bridge.test.cjs` | 40 | 0 |  |
 | `tests/local-editor-ui.test.cjs` | 45 | 0 |  |
 | `tests/mbit.test.cjs` | 145 | 0 | `testMBITOpened` |
@@ -386,7 +386,7 @@ Hojas de estilo en orden de carga:
 | `tests/support/md01-server.cjs` | 11 | 1 |  |
 | `tests/sync-sandbox.test.cjs` | 55 | 1 |  |
 | `tests/sync-staging.test.cjs` | 22 | 0 |  |
-| `tests/tra01-paso-a-paso.test.cjs` | 225 | 0 |  |
+| `tests/tra01-paso-a-paso.test.cjs` | 230 | 0 |  |
 | `tests/tramites-navegacion.test.cjs` | 54 | 0 | `rejectTrail`, `navOriginalStore`, `adcUserStorage` |
 | `tests/traslado-pdf.test.cjs` | 50 | 0 |  |
 | `tools/ajustes-store.cjs` | 39 | 5 |  |
@@ -477,6 +477,7 @@ Hojas de estilo en orden de carga:
 | `assets/formularios/BD-02.pdf` | `assets/js/motor01/registro-experimental.js`, `assets/js/tramites/bd02.js` |
 | `assets/formularios/BD-07-pagina-1.png` | `assets/datos/formularios-pdf.js` |
 | `assets/formularios/BD-07.pdf` | `assets/datos/formularios-pdf.js`, `assets/js/motor01/registro-experimental.js` |
+| `assets/formularios/Certificado-Medico-Ejemplo.jpg` | `assets/js/tramites/largo-tratamiento.js` |
 | `assets/formularios/CF-01-pagina-1.png` | `assets/datos/formularios-pdf.js` |
 | `assets/formularios/CF-01.pdf` | `assets/datos/formularios-pdf.js`, `assets/js/motor01/registro-experimental.js` |
 | `assets/formularios/Descuento-por-Seguro-pagina-1.png` | `assets/datos/formularios-pdf.js` |
@@ -513,10 +514,12 @@ Hojas de estilo en orden de carga:
 | `assets/formularios/miniaturas/ol01.png` | `assets/js/tramites/mis-tramites2-vista-previa.js` |
 | `assets/formularios/miniaturas/si01.png` | `assets/js/tramites/mis-tramites2-vista-previa.js` |
 | `assets/formularios/miniaturas/tp01.png` | `assets/js/tramites/mis-tramites2-vista-previa.js` |
+| `assets/formularios/Nota-Largo-Tratamiento.pdf` | `assets/js/tramites/largo-tratamiento.js` |
 | `assets/formularios/Reubicacion-pagina-1.png` | `assets/datos/formularios-pdf.js` |
 | `assets/formularios/Reubicacion.pdf` | `assets/datos/formularios-pdf.js`, `assets/js/motor01/registro-experimental.js` |
 | `assets/formularios/SC-01-plantilla.png` | `assets/js/tramites/mis-tramites2-vista-previa.js`, `assets/js/tramites/sc01.js` |
 | `assets/formularios/SC-01.pdf` | `assets/js/motor01/registro-experimental.js`, `assets/js/tramites/sc01.js` |
+| `assets/formularios/SR-01-Ejemplo-ADC-Anonimizado.pdf` | `assets/js/tramites/largo-tratamiento.js` |
 | `assets/formularios/SR-01-pagina-1.png` | `assets/datos/formularios-pdf.js` |
 | `assets/formularios/SR-01.pdf` | `assets/datos/formularios-pdf.js`, `assets/js/motor01/registro-experimental.js` |
 | `assets/formularios/Traslado-Transitorio.pdf` | `assets/datos/formularios-pdf.js`, `assets/js/motor01/registro-experimental.js` |

@@ -191,10 +191,15 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     const presentedBox = page.locator('#djPresentedBox');
     const compactToggle = page.locator('#djPresentedCompactToggle');
     const traDjPanel = page.locator('#djTra01Mount [data-tra01-panel]');
+    const hasConflicts = await page.evaluate(() => Boolean(adcDJ01Conflicts.getActive().length));
+    assert.equal(await presentedBox.getAttribute('data-compact-open'), String(hasConflicts), 'Se abre si hay horarios pendientes de revisión');
+    if(hasConflicts)await compactToggle.click();
     assert.equal(await presentedBox.getAttribute('data-compact-open'), 'false', 'Presentada ante inicia compactado en modo TRA-01');
     assert.equal(await compactToggle.isVisible(), true);
     assert.equal(await compactToggle.getAttribute('aria-expanded'), 'false');
     assert.equal(await page.locator('#djCargoList').isVisible(), false, 'Lista de instituciones oculta mientras Presentada ante está compactada');
+    assert.equal(await page.locator('.dj-inst-heading').isVisible(), true, 'Conserva el título Mis instituciones y cargos');
+    assert.equal(await page.locator('#djPresentedAt').isVisible(), false, 'La caja cerrada ocupa sólo una línea');
     assert.equal(await traDjPanel.isVisible(), true, 'TRA-01 abierto en el lateral de DJ-01');
     const [presRect, traDjRect] = await Promise.all([presentedBox.boundingBox(), traDjPanel.boundingBox()]);
     assert.ok(traDjRect.y >= presRect.y + presRect.height - 1, 'TRA-01 se ubica debajo de la caja compacta Presentada ante');

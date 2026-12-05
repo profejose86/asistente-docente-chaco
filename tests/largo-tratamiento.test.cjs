@@ -160,21 +160,104 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   assert.match(await page.locator('[data-dj01-input="dj01-p2-fecha"]').inputValue(),/2 de marzo de 2026/);
   assert.equal(await side.isVisible(),true);
   assert.match(await page.locator('#dj').innerText(),/Escuela Uno/);
+  assert.equal(await side.evaluate(node=>node.parentElement.id),'djTra01Mount');
+  const compactToggle=page.locator('#djPresentedCompactToggle');
+  if(await compactToggle.getAttribute('aria-expanded')==='true')await compactToggle.click();
+  assert.equal(await page.locator('#djCargoList').isVisible(),false);
+  assert.equal(await page.locator('#djPresentedAt').isVisible(),false);
+  assert.equal(await page.locator('.dj-inst-heading').isVisible(),true);
+  const compactRect=await page.locator('#djPresentedBox').boundingBox(),workflowRect=await side.boundingBox();
+  assert.ok(workflowRect.y>=compactRect.y+compactRect.height-1,'Seguimiento debajo de la fila compacta');
+  await compactToggle.click();
+  assert.equal(await page.locator('#djCargoList').isVisible(),true);
+  await compactToggle.click();
   assert.match(await crumb.innerText(),/Enfermedad por largo tratamiento.*DJ-01/s);
 
   // Pasar a Nota de solicitud de licencia, Certificado médico y Dictamen médico — SIE
   await side.locator('[data-tra01-step-open=note]').click();
   assert.equal(await main.isVisible(),true);
-  assert.match(await main.locator('.adc-long-note-preview').innerText(),/DL-01 — Disposición de Licencia.*OL-01 — Solicitud de Licencia.*DJ-01/s);
+  assert.match(await main.locator('.adc-long-note-preview').textContent(),/DL-01 — Disposición de Licencia.*OL-01 — Solicitud de Licencia.*DJ-01/s);
+  await main.locator('[data-note-field="nombre"]').waitFor();
+  assert.equal(await main.locator('[data-note-field="nombre"]').inputValue(),profileBefore.nombre);
+  assert.equal(await main.locator('[data-note-field="fecha"]').inputValue(),'02 de marzo de 2026');
+  assert.equal(await main.locator('[data-note-field="lugar"]').evaluate(n=>getComputedStyle(n).textAlign),'right');
+  assert.equal(await main.locator('[data-note-field="fecha"]').evaluate(n=>getComputedStyle(n).textAlign),'left');
+  assert.equal(await main.locator('[data-note-field="lugar"]').inputValue(),'Resistencia');
+  assert.equal(await main.getByRole('button',{name:'Imprimir nota',exact:true}).isEnabled(),true);
+  await main.locator('[data-note-field="profesional"]').fill('María López');
+  await main.locator('[data-note-field="profesional"]').dispatchEvent('change');
+  await page.waitForFunction(()=>document.querySelector('.adc-long-note-status')?.textContent.startsWith('Nota lista'));
+  assert.equal(await main.locator('[data-note-field="profesional"]').inputValue(),'María López');
+  const noteOutput=await page.evaluate(async()=>{
+   const pdfjs=await import(new URL('assets/vendor/pdfjs/'+'pdf.min.mjs',location.href).href);
+   pdfjs.GlobalWorkerOptions.workerSrc=new URL('assets/vendor/pdfjs/'+'pdf.worker.min.mjs',location.href).href;
+   const link=[...document.querySelectorAll('a')].find(a=>a.download==='Nota-largo-tratamiento.pdf');
+   const bytes=new Uint8Array(await(await fetch(link.href)).arrayBuffer());
+   const pdf=await pdfjs.getDocument({data:bytes.slice()}).promise;
+   const pg=await pdf.getPage(1),canvas=document.createElement('canvas'),viewport=pg.getViewport({scale:1.5});
+   canvas.width=viewport.width;canvas.height=viewport.height;
+   await pg.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+   return {text:(await pg.getTextContent()).items.map(item=>item.str).join(' '),png:canvas.toDataURL('image/png').split(',')[1],pdf:Array.from(bytes)};
+  });
+  assert.match(noteOutput.text,/María López/);
+  assert.match(noteOutput.text,/Al Sr\/a Dir\.\/a de/);
+  assert.match(noteOutput.text,/02 de marzo de 2026/);
+  assert.match(noteOutput.text,/30.?123.?456/);
+  assert.doesNotMatch(noteOutput.text,/32\.938\.226|José Miguel/);
+  require('fs').mkdirSync('output/pdf',{recursive:true});
+  require('fs').writeFileSync('output/nota-largo-tratamiento-completada.png',Buffer.from(noteOutput.png,'base64'));
+  require('fs').writeFileSync('output/pdf/nota-largo-tratamiento-ejemplo.pdf',Buffer.from(noteOutput.pdf));
   assert.match(await crumb.innerText(),/Nota de solicitud de licencia/);
+
+  await page.evaluate(()=>{inst[0].level='Superior';adcLongTreatment.openStep('note');});
+  await main.locator('[data-note-field="fecha"]').waitFor();
+  await main.locator('[data-note-field="fecha"]').fill('07 de diciembre de 2026');
+  await main.locator('[data-note-field="fecha"]').dispatchEvent('change');
+  await page.waitForFunction(()=>document.querySelector('.adc-long-note-status')?.textContent.startsWith('Nota lista'));
+  const higherNote=await page.evaluate(async()=>{
+   const pdfjs=await import(new URL('assets/vendor/pdfjs/'+'pdf.min.mjs',location.href).href);
+   const link=[...document.querySelectorAll('a')].find(a=>a.download==='Nota-largo-tratamiento.pdf');
+   const pdf=await pdfjs.getDocument({data:new Uint8Array(await(await fetch(link.href)).arrayBuffer())}).promise;
+   const pg=await pdf.getPage(1),canvas=document.createElement('canvas'),viewport=pg.getViewport({scale:1.5});
+   canvas.width=viewport.width;canvas.height=viewport.height;await pg.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+   return {text:(await pg.getTextContent()).items.map(x=>x.str).join(' '),png:canvas.toDataURL('image/png').split(',')[1]};
+  });
+  assert.match(higherNote.text,/Al Sr\/a Rector\/a de/);
+  assert.match(higherNote.text,/07 de diciembre de 2026/);
+  require('fs').writeFileSync('output/nota-largo-tratamiento-superior.png',Buffer.from(higherNote.png,'base64'));
+  await page.evaluate(()=>{inst[0].level='Secundario';});
+
+  await side.locator('[data-tra01-step-open=certificate]').click();
+  await side.locator('[data-tra01-step-open=note]').click();
+  await main.locator('[data-note-field="profesional"]').waitFor();
+  assert.equal(await main.locator('[data-note-field="profesional"]').inputValue(),'María López','Conserva las correcciones al volver a la nota');
 
   await side.locator('[data-tra01-step-open=certificate]').click();
   assert.match(await main.innerText(),/no solicita ni almacena archivos clínicos/i);
+  const certificateImage=main.locator('.adc-long-certificate-example img');
+  await certificateImage.waitFor();
+  await certificateImage.evaluate(img=>img.decode());
+  assert.equal(await certificateImage.isVisible(),true);
+  assert.equal(await main.getByRole('button',{name:'Ver ilustración orientativa',exact:true}).count(),0);
+  assert.equal(await main.evaluate(root=>{
+   const notice=root.querySelector('.adc-long-privacy-note'),figure=root.querySelector('.adc-long-certificate-example'),source=root.querySelector('.adc-long-source');
+   return Boolean(notice.compareDocumentPosition(figure)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(figure.compareDocumentPosition(source)&Node.DOCUMENT_POSITION_FOLLOWING);
+  }),true,'El ejemplo aparece entre privacidad y fuente');
   assert.equal(await main.locator('input[type=file]').count(),0);
   assert.match(await crumb.innerText(),/Certificado médico/);
 
   await side.locator('[data-tra01-step-open=dictamen]').click();
   assert.match(await main.innerText(),/Sistema de Información Educativa \(SIE\)/);
+  const dictamenFrame=main.locator('.adc-long-dictamen-example iframe');
+  await page.waitForFunction(()=>document.querySelector('.adc-long-dictamen-example iframe')?.dataset.adcPreviewState==='ready');
+  assert.equal(await dictamenFrame.isVisible(),true);
+  assert.equal(await main.getByRole('button',{name:'Ver ilustración orientativa',exact:true}).count(),0);
+  assert.equal(await main.evaluate(root=>{
+   const checklist=root.querySelector('.adc-long-note-checklist'),example=root.querySelector('.adc-long-dictamen-example'),source=root.querySelector('.adc-long-source');
+   return Boolean(checklist.compareDocumentPosition(example)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(example.compareDocumentPosition(source)&Node.DOCUMENT_POSITION_FOLLOWING);
+  }),true,'El PDF se ubica entre los casilleros SIE y la fuente');
+  const dictamenPng=await dictamenFrame.evaluate(frame=>frame.contentDocument.querySelector('canvas').toDataURL('image/png').split(',')[1]);
+  require('fs').writeFileSync('output/dictamen-sie-ejemplo.png',Buffer.from(dictamenPng,'base64'));
   assert.match(await crumb.innerText(),/Dictamen médico — SIE/);
 
   // Regresar al DL-01 y comprobar que todos los cambios se conservaron

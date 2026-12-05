@@ -444,8 +444,9 @@ function djScrollToSheet(sheetId){
 function djSyncTra01SideMode(){
  const root=$('dj');
  if(!root)return;
- const tra01Active=Boolean(window.adcTra01Panel?.isActiveForForm?.('dj01'));
- if(tra01Active&&!djLastTra01Active)djCompactInstitutionsOpen=false;
+ const longActive=document.body.hasAttribute('data-adc-long-dj');
+ const tra01Active=longActive||Boolean(window.adcTra01Panel?.isActiveForForm?.('dj01'));
+ if(tra01Active&&!djLastTra01Active)djCompactInstitutionsOpen=Boolean(window.adcDJ01Conflicts?.getActive?.().length);
  djLastTra01Active=tra01Active;
  if(tra01Active)root.dataset.djTra01='true';
  else delete root.dataset.djTra01;
@@ -460,7 +461,7 @@ function djSyncTra01SideMode(){
  const mount=$('djTra01Mount');
  if(mount){
   mount.hidden=!tra01Active;
-  if(tra01Active)window.adcTra01Panel?.ensure?.({container:mount,titleId:'adcTra01TitleDj'});
+  if(tra01Active&&!longActive)window.adcTra01Panel?.ensure?.({container:mount,titleId:'adcTra01TitleDj'});
  }
 }
 
@@ -561,7 +562,7 @@ function djEnsureExtraDom(){
   toggle.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   toggle.onclick=()=>{djCompactInstitutionsOpen=!djCompactInstitutionsOpen;djSyncTra01SideMode();};
   head.append(toggle);
-  if(instHeading)box.append(instHeading);
+  if(instHeading)head.prepend(instHeading);
   if(instHelp)box.append(instHelp);
   box.append(head);
   if(cargoList)box.append(cargoList);
