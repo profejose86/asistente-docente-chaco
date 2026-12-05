@@ -520,6 +520,12 @@
   }
 
   function setDocumentState(docId,nextState){
+   const was=allPrepared(currentHydrated());
+   const ok=setDocumentStateCore(docId,nextState);
+   if(ok&&!was&&nextState==='Preparado'&&allPrepared(currentHydrated()))openFinal(document.activeElement);
+   return ok;
+  }
+  function setDocumentStateCore(docId,nextState){
    const docDef=DOCUMENTS.find(d=>d.id===docId);
    if(!docDef||!STATES.includes(nextState))return false;
    if(nextState==='No corresponde'&&!docDef.allowNotApplicable){
@@ -626,6 +632,8 @@
     }
    });
    panel.hidden=false;
+   if(finalSection.previousElementSibling!==panel)panel.after(finalSection);
+   finalSection.hidden=!allPrepared(s);
    if(sideContextActions.parentElement!==sideBody)sideBody.append(sideContextActions);
    if(sideSwitchBtn.parentElement!==sideBody)sideBody.append(sideSwitchBtn);
    if(currentExternalForm){
@@ -634,10 +642,10 @@
    }
   }
 
-  function buildDL01SnapshotForPdf(s){
+  function buildDL01SnapshotForPdf(s,schoolIdOverride){
    const d=s.dl01||{};
    const liveSchools=profileSchools();
-   const selectedSchoolId=String(d.institutionId||liveSchools[0]?.id||'');
+   const selectedSchoolId=String(schoolIdOverride??(d.institutionId||liveSchools[0]?.id||''));
    const liveSchool=liveSchools.find(x=>x.id===selectedSchoolId);
    const postsForSchool=Object.entries(s.posts||{}).filter(([k,p])=>p?.included&&(String(p.schoolId)===selectedSchoolId||(!liveSchool&&k.startsWith(selectedSchoolId+':'))));
    const fallbackPosts=postsForSchool.length?postsForSchool:Object.entries(s.posts||{}).filter(([,p])=>p?.included);
@@ -1602,6 +1610,225 @@
    show();
   }
 
+  // ===== Entrega final: ventana con los formularios para descargar o imprimir, y ZIP =====
+  const SVG_ATTR='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
+  const SVG_DL=`<svg ${SVG_ATTR}><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>`;
+  const SVG_PR=`<svg ${SVG_ATTR}><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6Z"/></svg>`;
+  const finalDialog=el('dialog',undefined,'adc-long-final-dialog');
+  finalDialog.setAttribute('aria-labelledby','adcLongFinalTitle');
+  const finalBody=el('div',undefined,'adc-long-final-body');
+  finalDialog.append(finalBody);document.body.append(finalDialog);
+  let finalBusy=false,finalTrigger=null,suppressNextClose=false;
+  finalDialog.addEventListener('close',()=>{if(suppressNextClose){suppressNextClose=false;return;}const t=finalTrigger;finalTrigger=null;t?.focus?.({preventScroll:true});});
+  const finalSection=el('section',undefined,'mt2-dl01-sidebar adc-long-final-launch');finalSection.hidden=true;
+  const finalLaunchBtn=btn('Descargar o imprimir formularios',()=>openFinal(finalLaunchBtn));
+  finalSection.append(el('h4','Entrega final'),el('p','Toda la documentación aplicable está preparada. Descargá o imprimí cada formulario, o bajalos juntos en un ZIP.'),finalLaunchBtn);
+  function allPrepared(s){
+   if(!s)return false;
+   const applicable=DOCUMENTS.map(d=>effectiveDocState(s,d)).filter(st=>st!=='No corresponde');
+   return applicable.length>0&&applicable.every(st=>st==='Preparado');
+  }
+  const slug=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)||'documento';
+  function finalItems(s){
+   const items=[],bySchool=new Map();
+   for(const p of Object.values(s.posts||{})){if(p?.included){const id=String(p.schoolId||'');if(!bySchool.has(id))bySchool.set(id,p.schoolName||'');}}
+   if(!bySchool.size)bySchool.set(String(s.dl01?.institutionId||''),'');
+   for(const [schoolId,name] of bySchool)items.push({id:'dl01:'+schoolId,kind:'dl01',schoolId,label:'DL-01 — Disposición de Licencia'+(name?' · '+name:''),file:'DL-01_'+slug(name||'licencia')+'.pdf',note:'Formulario oficial con tus datos precargados.'});
+   const stateOf=id=>effectiveDocState(s,DOCUMENTS.find(d=>d.id===id));
+   if(stateOf('ol01')!=='No corresponde')items.push({id:'ol01',kind:'ol01',label:'OL-01 — Solicitud de Licencia',file:'OL-01_solicitud-de-licencia.pdf',note:'Se genera desde el formulario OL-01 completado en ADC.'});
+   if(stateOf('dj01')!=='No corresponde')items.push({id:'dj01',kind:'dj01',label:'DJ-01 — Declaración Jurada de Cargos y Horarios',file:'DJ-01_cargos-y-horarios.pdf',note:'Se genera desde el DJ-01 con los cargos y horarios del Perfil Docente.'});
+   if(stateOf('note')!=='No corresponde')items.push({id:'note',kind:'note',label:'Nota de solicitud de licencia',file:'Nota-solicitud-de-licencia.pdf',note:'Modelo administrativo con el detalle de la documentación presentada.'});
+   if(stateOf('certificate')!=='No corresponde')items.push({id:'certificate',external:true,label:'Certificado médico',note:'Lo gestionás con tu médico y se presenta por el canal oficial. ADC no genera ni almacena este archivo.'});
+   if(stateOf('dictamen')!=='No corresponde')items.push({id:'dictamen',external:true,label:'Dictamen médico — SIE',note:'Se tramita en SIE / URM. ADC no genera ni almacena este archivo.'});
+   return items;
+  }
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  async function poll(get,timeout=9000){const t=Date.now();for(;;){const v=get();if(v)return v;if(Date.now()-t>timeout)return null;await wait(150);}}
+  async function buildNotePdf(s){
+   const {PDFDocument,StandardFonts,rgb}=window.PDFLib;
+   try{
+    const fields=noteFields(s);
+    const response=await fetch('assets/formularios/Nota-Largo-Tratamiento.pdf');
+    if(response.ok&&window.adcPdfOverlay?.layout){
+     const pdf=await PDFDocument.load(await response.arrayBuffer());
+     const font=await pdf.embedFont(StandardFonts.Helvetica),page=pdf.getPage(0);
+     const school=profileSchools().find(x=>x.id===String(s.dl01?.institutionId));
+     const higher=/superior|terciario/i.test(school?.level||'');
+     const heading=higher?'Al Sr/a Rector/a de':/secundario/i.test(school?.level||'')?'Al Sr/a Dir./a de':'Al Sr/a';
+     page.drawRectangle({x:84,y:842.04-136-18,width:438,height:18,color:rgb(1,1,1)});
+     page.drawText(heading,{x:84.984,y:693.58,size:12,font,color:rgb(0,0,0)});
+     const layout=window.adcPdfOverlay.layout({template:{pages:[{width:595.56,height:842.04}],typography:{fontSize:11,minFontSize:7},fields:Object.fromEntries(fields.map(f=>[f.path,f]))},fields,values:Object.fromEntries(fields.map(f=>[f.path,f.value])),marked:new Set(),presented:(_,value)=>value,font});
+     for(const f of fields)page.drawRectangle({x:f.x,y:842.04-f.top-f.height,width:f.width,height:f.height,color:rgb(1,1,1)});
+     for(const command of layout.pages[0])if(command.kind==='text')page.drawText(command.text,{x:command.x,y:command.y,size:command.size,font,color:rgb(0,0,0)});
+     return pdf.save();
+    }
+   }catch{}
+   const pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold);
+   const W=595.28,H=841.89,margin=56,size=11,lead=16,maxWidth=W-margin*2;
+   const clean=t=>String(t).replace(/[^\x20-\x7E\xA0-\xFF]/g,'');
+   let page=pdf.addPage([W,H]),y=H-margin;
+   page.drawText('Nota de solicitud de licencia',{x:margin,y,size:14,font:bold,color:rgb(0.08,0.3,0.61)});y-=lead*2;
+   for(const raw of buildNoteText(s).split('\n')){
+    const words=clean(raw).split(/\s+/).filter(Boolean);let line='';const lines=[];
+    for(const w of words){const test=line?line+' '+w:w;if(font.widthOfTextAtSize(test,size)>maxWidth&&line){lines.push(line);line=w;}else line=test;}
+    lines.push(line);
+    for(const l of lines){if(y<margin){page=pdf.addPage([W,H]);y=H-margin;}if(l)page.drawText(l,{x:margin,y,size,font,color:rgb(0,0,0)});y-=lead;}
+   }
+   return pdf.save();
+  }
+  async function captureFormPdf(formId,s){
+   const docDef=DOCUMENTS.find(d=>d.formId===formId);
+   opening=true;
+   try{
+    if(!window.adcMT2Documents.open(formId,{reason,trigger:null,fromTra01:true,management:s}))throw Error('no se pudo abrir '+docDef.code+' (hay cambios pendientes en el formulario activo).');
+    currentExternalForm=formId;
+    let href;
+    if(formId==='ol01'){
+     const sel='#adcOLPreview a[download]',before=document.querySelector(sel)?.href||'',statusEl=document.getElementById('adcOLStatus'),beforeMsg=statusEl?.textContent||'',trigger=document.querySelector('#adcOL button[data-ol-action=preview]');
+     if(!trigger)throw Error('OL-01 no está disponible.');
+     trigger.click();
+     const outcome=await poll(()=>{
+      const a=document.querySelector(sel);
+      if(a&&a.href&&a.href!==before)return {ok:true,href:a.href};
+      const guided=document.querySelector('#adcOL .adc-blocking-guide:not([hidden]),#adcOL [data-guided-blocking]:not([hidden])');
+      if(guided)return {ok:false,msg:'OL-01 tiene campos obligatorios pendientes en su visor.'};
+      const curMsg=(statusEl?.textContent||'').trim();
+      if(curMsg&&curMsg!==beforeMsg&&!/preparando|lista/i.test(curMsg))return {ok:false,msg:curMsg};
+      return null;
+     },6000);
+     if(!outcome?.ok)throw Error(outcome?.msg||'OL-01 requiere datos pendientes. Revisá el formulario.');
+     href=outcome.href;
+    }else{
+     const sel='#djPdfPreview iframe',before=document.querySelector(sel)?.src||'',trigger=document.querySelector('#dj [data-dj01-acc1-action=preview]');
+     if(!trigger)throw Error('DJ-01 no está disponible.');
+     trigger.click();
+     const outcome=await poll(()=>{
+      const f=document.querySelector(sel);
+      if(f&&f.src.startsWith('blob:')&&f.src!==before)return {ok:true,href:f.src};
+      const backdrop=document.querySelector('.dj01-validation-backdrop:not([hidden])');
+      if(backdrop){
+       const detail=(backdrop.querySelector('.dj01-validation-list li')?.textContent||'').trim();
+       backdrop.querySelector('[data-dj-validation-cancel]')?.click();
+       return {ok:false,msg:'DJ-01 requiere completar datos en el formulario'+(detail?': '+detail:'.')};
+      }
+      return null;
+     },6000);
+     if(!outcome?.ok)throw Error(outcome?.msg||'DJ-01 requiere datos pendientes. Revisá el formulario.');
+     href=outcome.href;
+    }
+    return new Uint8Array(await (await fetch(href)).arrayBuffer());
+   }finally{
+    document.querySelector('.dj01-validation-backdrop:not([hidden]) [data-dj-validation-cancel]')?.click();
+    opening=false;
+   }
+  }
+  async function pdfBytesFor(item,s){
+   if(item.kind==='dl01'){const result=await adcDL01BuildPdf(buildDL01SnapshotForPdf(s,item.schoolId));return result.pdf;}
+   if(item.kind==='note')return buildNotePdf(s);
+   return captureFormPdf(item.kind,s);
+  }
+  async function restoreWorkspace(){
+   opening=true;
+   try{if(window.adcNavigation.current()!=='tramites2')window.adcNavigation.go('tramites2');}finally{opening=false;}
+   currentExternalForm=null;screenMode='workspace';active=true;
+   const s=current();
+   if(s&&['ol01','dj01'].includes(s.activeStep))update(()=>{ensureUpgradedCurrent(current()).activeStep='dl01';},{silentRender:true});
+   render();show();
+  }
+  async function withViewsFree(fn){
+   const reopen=finalDialog.open;
+   if(reopen){suppressNextClose=true;finalDialog.close();}
+   try{return await fn();}
+   finally{await restoreWorkspace();if(reopen&&!finalDialog.open)finalDialog.showModal();}
+  }
+  function triggerDownload(bytes,name,type='application/pdf'){
+   const url=URL.createObjectURL(new Blob([bytes],{type})),a=document.createElement('a');
+   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+  async function printBytes(bytes){
+   const frame=el('iframe');
+   frame.className='adc-long-print-frame';frame.title='Impresión de documento';frame.setAttribute('aria-hidden','true');
+   document.body.append(frame);
+   const dummyBtn=el('button'),dummyStatus=el('p'),token={};
+   try{
+    if(typeof window.adcDL01ShowPreview==='function'){
+     const ok=await window.adcDL01ShowPreview(frame,bytes,token,dummyBtn,dummyStatus,{isCurrent:()=>frame.isConnected});
+     if(!ok)throw Error(dummyStatus.textContent||'No se pudo preparar la vista de impresión.');
+     dummyBtn.click();
+     if(/No se pudo iniciar/i.test(dummyStatus.textContent||''))throw Error(dummyStatus.textContent);
+    }else{
+     const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+     await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('Tiempo agotado al cargar el PDF.')),8000);
+      frame.onload=()=>{clearTimeout(timer);try{frame.contentWindow.focus();frame.contentWindow.print();resolve();}catch(e){reject(e);}};
+      frame.src=url;
+     });
+     setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }
+   }finally{
+    setTimeout(()=>frame.remove(),60000);
+   }
+  }
+  function setFinalDisabled(value){for(const b of finalDialog.querySelectorAll('[data-final-action],[data-final-zip]'))b.disabled=value;}
+  async function runItemAction(item,action,rowStatus){
+   if(finalBusy)return;
+   finalBusy=true;setFinalDisabled(true);rowStatus.textContent=action==='print'?'Preparando impresión…':'Preparando archivo…';
+   try{
+    const s=currentHydrated(),run=()=>pdfBytesFor(item,s);
+    const bytes=item.kind==='ol01'||item.kind==='dj01'?await withViewsFree(run):await run();
+    if(action==='download'){triggerDownload(bytes,item.file);rowStatus.textContent='Descarga iniciada · '+item.file;}
+    else{await printBytes(bytes);rowStatus.textContent='Diálogo de impresión solicitado.';}
+   }catch(error){rowStatus.textContent='No se pudo '+(action==='print'?'imprimir':'descargar')+': '+error.message;}
+   finally{finalBusy=false;setFinalDisabled(false);}
+  }
+  async function runZip(zipStatus){
+   if(finalBusy)return;
+   finalBusy=true;setFinalDisabled(true);
+   const s=currentHydrated(),items=finalItems(s).filter(i=>!i.external),files=[],omitted=[];
+   try{
+    for(const it of items.filter(i=>i.kind==='dl01'||i.kind==='note')){zipStatus.textContent='Preparando '+it.file+'…';try{files.push({name:it.file,data:await pdfBytesFor(it,s)});}catch(error){omitted.push(it.label+' ('+error.message+')');}}
+    const forms=items.filter(i=>i.kind==='ol01'||i.kind==='dj01');
+    if(forms.length){
+     zipStatus.textContent='Recopilando OL-01 y DJ-01 desde sus formularios…';
+     await withViewsFree(async()=>{for(const it of forms){try{files.push({name:it.file,data:await pdfBytesFor(it,s)});}catch(error){omitted.push(it.label+': '+error.message);}}});
+    }
+    if(!files.length)throw Error('no se pudo generar ningún archivo.');
+    const order=items.map(i=>i.file);files.sort((a,b)=>order.indexOf(a.name)-order.indexOf(b.name));
+    triggerDownload(window.adcZipStore.build(files),'Licencia-largo-tratamiento_'+new Date().toISOString().slice(0,10)+'.zip','application/zip');
+    zipStatus.textContent='ZIP generado con '+files.length+' de '+items.length+' archivos.'+(omitted.length?' No incluidos: '+omitted.join(' · '):'');
+   }catch(error){zipStatus.textContent='No se pudo generar el ZIP: '+error.message;}
+   finally{finalBusy=false;setFinalDisabled(false);}
+  }
+  function openFinal(trigger=document.activeElement){
+   const s=currentHydrated();if(!s)return false;
+   finalTrigger=trigger;finalBody.replaceChildren();
+   const head=el('div',undefined,'adc-long-final-head'),titleBox=el('div'),h=el('h2','Tu documentación está lista');h.id='adcLongFinalTitle';
+   titleBox.append(h,el('p','Descargá o imprimí cada formulario, uno a uno, o bajalos todos juntos en un ZIP. «Preparado» no equivale a presentado ni aprobado.'));
+   const close=btn('×',()=>finalDialog.close(),'adc-long-final-close');close.setAttribute('aria-label','Cerrar ventana');
+   head.append(titleBox,close);
+   const list=el('ul',undefined,'adc-long-final-list');
+   for(const item of finalItems(s)){
+    const li=el('li',undefined,'adc-long-final-row'),info=el('div',undefined,'adc-long-final-info'),rowStatus=el('small',undefined,'adc-long-final-row-status');
+    li.dataset.finalItem=item.id;rowStatus.setAttribute('role','status');
+    info.append(el('strong',item.label),el('small',item.note),rowStatus);li.append(info);
+    if(item.external){li.dataset.external='true';li.append(el('span','Gestión externa','adc-long-final-tag'));}
+    else{
+     const actions=el('div',undefined,'adc-long-final-actions');
+     for(const [action,svg,label] of [['download',SVG_DL,'Descargar'],['print',SVG_PR,'Imprimir']]){
+      const b=el('button');b.type='button';b.innerHTML=svg;b.dataset.finalAction=action;b.dataset.finalFor=item.id;b.title=label;b.setAttribute('aria-label',label+' '+item.label);
+      b.onclick=()=>runItemAction(item,action,rowStatus);actions.append(b);
+     }
+     li.append(actions);
+    }
+    list.append(li);
+   }
+   const zipStatus=el('p',undefined,'adc-long-final-zip-status');zipStatus.setAttribute('role','status');zipStatus.setAttribute('aria-live','polite');
+   const zipBtn=btn('Descargar todo como ZIP',()=>runZip(zipStatus),'adc-long-final-zip');zipBtn.dataset.finalZip='';
+   const foot=el('div',undefined,'adc-long-final-foot');foot.append(zipBtn,zipStatus);
+   finalBody.append(head,list,foot);
+   if(!finalDialog.open)finalDialog.showModal();
+   return true;
+  }
   function deactivate(){
    active=false;
    currentExternalForm=null;
@@ -1652,6 +1879,8 @@
   window.adcMT2Tabs?.onChange(()=>{if(!opening)deactivate();});
   document.addEventListener('click',event=>{if(active&&event.target.closest('[data-adc-tramites-section]'))deactivate();});
   window.addEventListener('adc:account-locked',()=>{
+   if(finalDialog.open){suppressNextClose=true;finalDialog.close();}
+   finalSection.hidden=true;
    locked=true;db=null;content.replaceChildren();panel?.remove();panel=null;deactivate();
   });
  });

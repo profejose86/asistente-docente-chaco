@@ -384,3 +384,125 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   await new Promise(r=>server.close(r));
  }
 });
+
+test('Largo tratamiento: ventana final con formularios para descargar o imprimir y ZIP',{timeout:240000},async()=>{
+ const fs=require('node:fs'),zlib=require('node:zlib');
+ const server=require('../tools/motor01-preview.cjs').createMotor01Server();
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{
+  const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('dialog',d=>d.accept());
+  await page.route(/^https:\/\//,r=>r.abort());
+  await page.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1`);
+  await page.evaluate(()=>{
+   adcSetSharedField('perfilApellidos','GÓMEZ');adcSetSharedField('perfilNombres','ANA');adcSetSharedField('dni','30123456');$('sexo').value='F';
+   if($('perfilDomicilio'))$('perfilDomicilio').value='Av. Alberdi 120';
+   if($('perfilLocalidad'))$('perfilLocalidad').value='Resistencia';
+   inst=[];
+   addInst({name:'Escuela Uno',localidad:'Resistencia',office:'1438',level:'Secundario',entries:[{type:'asignatura',subject:'Matemática',course:'1 1',revista:'Titular',turno:'Mañana',schedule:[2,2,2,2,2,0,0],djIntervals:[{day:0,start:'08:00',end:'09:20'}]}]});
+   addInst({name:'Escuela Dos',localidad:'Resistencia',office:'1502',level:'Secundario',entries:[{type:'asignatura',subject:'Historia',course:'2 1',revista:'Suplente',turno:'Tarde',schedule:[0,3,0,3,0,0,0],djIntervals:[{day:1,start:'14:00',end:'16:00'}]}]});
+   adcUserStorage.setItem('adc_v08',JSON.stringify(data()));
+  });
+  await page.locator('#adcTabTramites2').click();
+  await page.locator('[data-mt2-reason-category="Licencias por razones de salud"]').click();
+  await page.locator('[data-mt2-reason="Enfermedad de largo tratamiento"]').click();
+  const main=page.locator('#adcLongTreatment'),side=page.locator('#adcLongTreatmentSide'),dialog=page.locator('dialog.adc-long-final-dialog');
+
+  // Completar asistente inicial de 4 pasos + confirmación
+  await main.getByRole('button',{name:'Solicitar la licencia por Primera Vez',exact:true}).click();
+  await main.locator('#adcLongIntakeSchool').selectOption({index:1});
+  await main.getByRole('button',{name:'Continuar',exact:true}).click();
+  await main.locator('#adcLongIntakeDays').fill('60');
+  await main.locator('#adcLongIntakeFrom').fill('2026-03-02');
+  await main.getByRole('button',{name:'Continuar',exact:true}).click();
+  await main.locator('#adcLongIntakeDelivery').fill('02/03/2026');
+  await main.getByRole('button',{name:'Continuar',exact:true}).click();
+  await main.getByRole('button',{name:'Confirmar y abrir DL-01',exact:true}).click();
+
+  await page.waitForFunction(()=>document.querySelectorAll('#adcLongTreatment .adc-long-dl01-page canvas').length>=1);
+  assert.equal(await dialog.isVisible(),false,'La ventana final no aparece hasta completar el recorrido');
+  assert.equal(await side.locator('.adc-long-final-launch').isVisible(),false);
+
+  // Marcar todo el recorrido: al completar el último paso se abre la ventana final
+  for(const id of ['dl01','ol01','dj01','note','certificate']){
+   await side.locator(`[data-tra01-step-toggle=${id}]`).click();
+   assert.equal(await dialog.isVisible(),false,'Todavía faltan documentos: '+id);
+  }
+  await side.locator('[data-tra01-step-toggle=dictamen]').click();
+  assert.equal(await dialog.isVisible(),true,'Se abre la ventana final al completar el recorrido');
+  assert.match(await dialog.innerText(),/Tu documentación está lista/);
+
+  // Lista de formularios con los iconos alineados a la derecha y botón ZIP abajo
+  const rows=dialog.locator('.adc-long-final-row');
+  assert.equal(await rows.count(),6,'DL-01 de la institución seleccionada, OL-01, DJ-01, nota, certificado y dictamen');
+  assert.equal(await dialog.locator('.adc-long-final-row[data-external=true]').count(),2);
+  assert.equal(await dialog.locator('[data-final-action=download]').count(),4);
+  assert.equal(await dialog.locator('[data-final-action=print]').count(),4);
+  const firstRow=rows.first(),rowBox=await firstRow.boundingBox(),actionsBox=await firstRow.locator('.adc-long-final-actions').boundingBox();
+  assert.ok(actionsBox.x>rowBox.x+rowBox.width/2,'Los iconos quedan en el lateral derecho');
+  assert.ok(actionsBox.x+actionsBox.width<=rowBox.x+rowBox.width+1);
+  const zipBtn=dialog.locator('[data-final-zip]'),zipBox=await zipBtn.boundingBox(),lastRowBox=await rows.last().boundingBox();
+  assert.ok(zipBox.y>=lastRowBox.y+lastRowBox.height-1,'El ZIP queda debajo de toda la lista');
+  assert.equal(await zipBtn.innerText(),'Descargar todo como ZIP');
+
+  // Descarga individual de DL-01 y de la Nota (con plantilla oficial Nota-Largo-Tratamiento.pdf)
+  const saveDownload=async download=>{const file=path.join(os.tmpdir(),'adc-final-'+Date.now()+'-'+download.suggestedFilename());await download.saveAs(file);return {name:download.suggestedFilename(),bytes:fs.readFileSync(file)};};
+  let [download]=await Promise.all([page.waitForEvent('download'),dialog.locator('[data-final-for^="dl01:"][data-final-action=download]').first().click()]);
+  let saved=await saveDownload(download);
+  assert.equal(saved.name,'DL-01_Escuela-Uno.pdf');assert.equal(saved.bytes.subarray(0,4).toString(),'%PDF');
+  [download]=await Promise.all([page.waitForEvent('download'),dialog.locator('[data-final-for=note][data-final-action=download]').click()]);
+  saved=await saveDownload(download);
+  assert.equal(saved.name,'Nota-solicitud-de-licencia.pdf');assert.equal(saved.bytes.subarray(0,4).toString(),'%PDF');
+
+  // Imprimir uno a uno: prepara el PDF en un marco oculto y solicita la impresión
+  await dialog.locator('[data-final-for=note][data-final-action=print]').click();
+  await page.waitForFunction(()=>/Diálogo de impresión solicitado|No se pudo imprimir/.test(document.querySelector('[data-final-item=note] .adc-long-final-row-status')?.textContent||''));
+  assert.match(await dialog.locator('[data-final-item=note] .adc-long-final-row-status').innerText(),/Diálogo de impresión solicitado/);
+
+  // ZIP con todos los archivos generables
+  [download]=await Promise.all([page.waitForEvent('download',{timeout:90000}),zipBtn.click()]);
+  saved=await saveDownload(download);
+  assert.match(saved.name,/^Licencia-largo-tratamiento_\d{4}-\d{2}-\d{2}\.zip$/);
+  const zip=saved.bytes,view=new DataView(zip.buffer,zip.byteOffset,zip.byteLength);
+  assert.equal(view.getUint32(zip.length-22,true),0x06054b50,'Fin de directorio ZIP válido');
+  const total=view.getUint16(zip.length-22+10,true);let pos=view.getUint32(zip.length-22+16,true);const entries={};
+  for(let i=0;i<total;i++){
+   assert.equal(view.getUint32(pos,true),0x02014b50);
+   const crc=view.getUint32(pos+16,true),size=view.getUint32(pos+24,true),nameLen=view.getUint16(pos+28,true),extra=view.getUint16(pos+30,true),comment=view.getUint16(pos+32,true),local=view.getUint32(pos+42,true);
+   const name=zip.subarray(pos+46,pos+46+nameLen).toString();
+   const dataStart=local+30+view.getUint16(local+26,true)+view.getUint16(local+28,true),data=zip.subarray(dataStart,dataStart+size);
+   assert.equal(zlib.crc32(data),crc,'CRC de '+name);assert.equal(data.subarray(0,4).toString(),'%PDF',name);
+   entries[name]=size;pos+=46+nameLen+extra+comment;
+  }
+  for(const name of ['DL-01_Escuela-Uno.pdf','Nota-solicitud-de-licencia.pdf'])assert.ok(entries[name]>500,'El ZIP incluye '+name);
+  assert.ok(total>=2&&total<=4);
+  const zipText=await dialog.locator('.adc-long-final-zip-status').innerText();
+  assert.match(zipText,new RegExp('ZIP generado con '+total+' de 4 archivos'));
+  if(total<4)assert.match(zipText,/No incluidos/,'Informa qué formularios no pudieron incluirse');
+  assert.equal(await dialog.isVisible(),true,'La ventana se restituye después de recopilar los formularios');
+  assert.equal(await page.evaluate(()=>adcNavigation.current()),'tramites2');
+
+  // Responsive y temas
+  for(const width of [390,1440])for(const theme of ['light','dark']){
+   await page.setViewportSize({width,height:900});await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+   const box=await dialog.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width+1,`Ventana dentro de ${width}px`);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   const r=await rows.first().boundingBox(),a=await rows.first().locator('.adc-long-final-actions').boundingBox();
+   assert.ok(a.x+a.width<=r.x+r.width+1);
+  }
+  await page.setViewportSize({width:1440,height:1000});
+
+  // Reabrir desde el panel; si se desmarca un paso, deja de ofrecerse
+  await dialog.getByRole('button',{name:'Cerrar ventana'}).click();
+  assert.equal(await dialog.isVisible(),false);
+  await side.locator('.adc-long-final-launch').getByRole('button',{name:'Descargar o imprimir formularios'}).click();
+  assert.equal(await dialog.isVisible(),true);
+  await dialog.getByRole('button',{name:'Cerrar ventana'}).click();
+  await side.locator('[data-tra01-step-toggle=certificate]').click();
+  assert.equal(await side.locator('.adc-long-final-launch').isVisible(),false);
+  assert.deepEqual(errors,[]);
+ }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
+});

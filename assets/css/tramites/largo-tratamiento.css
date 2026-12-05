@@ -165,3 +165,43 @@ body[data-adc-long-dj] #djTra01Mount #adcLongTreatmentSide{position:static;max-h
 .adc-long-dictamen-example{margin:18px 0;min-width:0}
 .adc-long-dictamen-example figcaption{font-size:14px;font-weight:650}
 .adc-long-dictamen-example iframe{display:block;box-sizing:border-box;width:100%;height:80vh;min-height:420px;border:1px solid var(--start-border,#dfe5ed);border-radius:8px;background:#e8edf3}
+
+/* Ventana final: formularios para descargar o imprimir, con iconos a la derecha, y ZIP */
+.adc-long-final-launch{padding:14px;background:var(--start-card,#fff);border:1px solid var(--start-border,#dfe5ed);border-top:3px solid #d66824;border-radius:14px}
+.adc-long-final-launch h4{margin:0 0 6px;font-size:.95rem;color:#144d9c}
+html[data-theme=dark] .adc-long-final-launch h4{color:#b9d5ff}
+.adc-long-final-launch p{font-size:.86rem;line-height:1.45;margin:0 0 8px}
+.adc-long-final-launch button{width:100%;margin:0;min-height:42px;background:#d66824;color:#fff;border-radius:10px;font-weight:700}
+dialog.adc-long-final-dialog{width:min(660px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:0;border:2px solid #144d9c!important;border-radius:18px;background:var(--start-card,#fff)!important;color:var(--start-text,#17263c);box-shadow:0 24px 80px #0006}
+dialog.adc-long-final-dialog::backdrop{background:#07122099}
+html[data-theme=dark] dialog.adc-long-final-dialog{border-color:#4d86d6!important;background:#10223a!important;color:#e5edf8}
+.adc-long-final-body{padding:22px}
+.adc-long-final-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.adc-long-final-head h2{margin:0 0 4px;font-size:1.35rem;color:#144d9c}
+html[data-theme=dark] .adc-long-final-head h2{color:#b9d5ff}
+.adc-long-final-head p{margin:0;font-size:.88rem;line-height:1.45;color:var(--start-muted,#566579)}
+.adc-long-final-close{flex:none;width:40px;height:40px;min-width:40px;margin:0;padding:0;border:1px solid var(--start-border,#dfe5ed);border-radius:10px;background:transparent;color:inherit;font-size:1.4rem;line-height:1}
+.adc-long-final-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.adc-long-final-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--start-border,#dfe5ed);border-radius:12px;background:var(--mt2-soft,#f8fafd)}
+html[data-theme=dark] .adc-long-final-row{background:#132338;border-color:#2a4568}
+.adc-long-final-info{min-width:0;display:grid;gap:2px}
+.adc-long-final-info strong{font-size:.93rem;overflow-wrap:anywhere}
+.adc-long-final-info small{font-size:.8rem;line-height:1.35;color:var(--start-muted,#566579)}
+html[data-theme=dark] .adc-long-final-info small{color:#a9b9cf}
+.adc-long-final-row-status:not(:empty){color:#144d9c!important;font-weight:600}
+html[data-theme=dark] .adc-long-final-row-status:not(:empty){color:#9fc6ff!important}
+.adc-long-final-actions{display:flex;gap:8px;margin-left:auto;flex:none}
+.adc-long-final-actions button{display:grid;place-items:center;width:42px;height:42px;min-height:42px;margin:0;padding:0;border-radius:10px;background:#144d9c;color:#fff;border:0}
+.adc-long-final-actions button:nth-child(2){background:#edf4ff;color:#144d9c;border:1px solid #c5daf8}
+html[data-theme=dark] .adc-long-final-actions button:nth-child(2){background:#1b314e;color:#dbeafe;border-color:#335580}
+.adc-long-final-actions button svg{width:20px;height:20px}
+.adc-long-final-actions button:disabled,.adc-long-final-zip:disabled{opacity:.55;cursor:progress}
+.adc-long-final-tag{flex:none;margin-left:auto;padding:3px 9px;border-radius:999px;font-size:.75rem;font-weight:700;background:#eef2f7;color:#475569}
+html[data-theme=dark] .adc-long-final-tag{background:#1e2f47;color:#cbd5e1}
+.adc-long-final-foot{margin-top:16px;padding-top:14px;border-top:1px solid var(--start-border,#dfe5ed)}
+.adc-long-final-zip{width:100%;min-height:48px;margin:0;border-radius:11px;background:#d66824;color:#fff;font-weight:700;font-size:1rem}
+.adc-long-final-zip-status{margin:8px 0 0;font-size:.85rem;line-height:1.45;color:var(--start-muted,#566579)}
+.adc-long-print-frame{position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+@media(max-width:520px){.adc-long-final-body{padding:16px}.adc-long-final-row{gap:8px}}
+@media(prefers-reduced-motion:reduce){dialog.adc-long-final-dialog{transition:none}}
+@media print{dialog.adc-long-final-dialog,.adc-long-final-launch{display:none!important}}

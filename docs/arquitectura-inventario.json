@@ -157,6 +157,7 @@
     "assets/js/documentos/pdf-utilidades.js",
     "assets/js/documentos/plantillas-dl01.js",
     "assets/js/documentos/visor-pdf.js",
+    "assets/js/documentos/zip-store.js",
     "assets/js/editor/acceso-ajustes.js",
     "assets/js/editor/ajustes-proyecto-datos.js",
     "assets/js/editor/ajustes-proyecto.js",
@@ -578,6 +579,7 @@
         "assets/js/interfaz/tramites-navegacion.js",
         "assets/js/interfaz/inicio-dia.js",
         "assets/js/interfaz/inicio-clima.js",
+        "assets/js/documentos/zip-store.js",
         "assets/js/tramites/largo-tratamiento.js"
       ],
       "styles": [
@@ -1084,8 +1086,8 @@
     },
     {
       "file": "assets/css/tramites/largo-tratamiento.css",
-      "bytes": 15246,
-      "lines": 168,
+      "bytes": 19353,
+      "lines": 208,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1540,6 +1542,21 @@
       ],
       "globals": [
         "adcPdfViewer"
+      ],
+      "storageKeys": []
+    },
+    {
+      "file": "assets/js/documentos/zip-store.js",
+      "bytes": 2869,
+      "lines": 30,
+      "generated": false,
+      "functions": [
+        "crc32",
+        "stamp",
+        "build"
+      ],
+      "globals": [
+        "adcZipStore"
       ],
       "storageKeys": []
     },
@@ -3052,8 +3069,8 @@
     },
     {
       "file": "assets/js/tramites/largo-tratamiento.js",
-      "bytes": 89410,
-      "lines": 1659,
+      "bytes": 103682,
+      "lines": 1849,
       "generated": false,
       "functions": [
         "profilePersonal",
@@ -3079,6 +3096,7 @@
         "showChooser",
         "openStep",
         "setDocumentState",
+        "setDocumentStateCore",
         "togglePrepared",
         "renderExternalDocActions",
         "renderSidebar",
@@ -3098,6 +3116,20 @@
         "estimateUntil",
         "renderChooser",
         "render",
+        "allPrepared",
+        "finalItems",
+        "poll",
+        "buildNotePdf",
+        "captureFormPdf",
+        "pdfBytesFor",
+        "restoreWorkspace",
+        "withViewsFree",
+        "triggerDownload",
+        "printBytes",
+        "setFinalDisabled",
+        "runItemAction",
+        "runZip",
+        "openFinal",
         "deactivate"
       ],
       "globals": [
@@ -3833,7 +3865,7 @@
     },
     {
       "file": "index.html",
-      "bytes": 48059,
+      "bytes": 48116,
       "lines": 170,
       "generated": false,
       "functions": [],
@@ -4450,8 +4482,8 @@
     },
     {
       "file": "tests/largo-tratamiento.test.cjs",
-      "bytes": 26064,
-      "lines": 387,
+      "bytes": 35367,
+      "lines": 509,
       "generated": false,
       "functions": [
         "startRequest"
@@ -5899,6 +5931,12 @@
       "exists": true
     },
     {
+      "from": "assets/js/tramites/largo-tratamiento.js",
+      "to": "assets/formularios/Nota-Largo-Tratamiento.pdf",
+      "kind": "web-asset",
+      "exists": true
+    },
+    {
       "from": "assets/js/tramites/mis-tramites2-vista-previa.js",
       "to": "assets/formularios/miniaturas/dj01.png",
       "kind": "web-asset",
@@ -6860,6 +6898,12 @@
     },
     {
       "from": "index.html",
+      "to": "assets/js/documentos/zip-store.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
+      "from": "index.html",
       "to": "assets/js/tramites/largo-tratamiento.js",
       "kind": "script",
       "exists": true
@@ -7431,6 +7475,12 @@
     {
       "from": "tests/interinos-pdf.test.cjs",
       "to": "assets/js/editor/ajustes-proyecto-datos.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/largo-tratamiento.test.cjs",
+      "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
       "exists": true
     },
@@ -13702,9 +13752,9 @@
     ]
   },
   "summary": {
-    "files": 425,
-    "ownTextModules": 321,
-    "ownJavaScript": 204,
+    "files": 426,
+    "ownTextModules": 322,
+    "ownJavaScript": 205,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

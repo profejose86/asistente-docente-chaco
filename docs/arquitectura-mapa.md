@@ -145,6 +145,7 @@ Scripts en orden de carga:
 - `assets/js/interfaz/tramites-navegacion.js`
 - `assets/js/interfaz/inicio-dia.js`
 - `assets/js/interfaz/inicio-clima.js`
+- `assets/js/documentos/zip-store.js`
 - `assets/js/tramites/largo-tratamiento.js`
 
 Hojas de estilo en orden de carga:
@@ -224,6 +225,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/documentos/pdf-utilidades.js` | 28 | 6 |  |
 | `assets/js/documentos/plantillas-dl01.js` | 3 | 0 |  |
 | `assets/js/documentos/visor-pdf.js` | 266 | 13 | `adcPdfViewer` |
+| `assets/js/documentos/zip-store.js` | 30 | 3 | `adcZipStore` |
 | `assets/js/editor/acceso-ajustes.js` | 67 | 3 | `adcEditorAccess` |
 | `assets/js/editor/ajustes-proyecto-datos.js` | 69 | 3 |  |
 | `assets/js/editor/ajustes-proyecto.js` | 258 | 4 | `adcProjectLayout` |
@@ -293,7 +295,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/formularios-oficiales-datos.js` | 1327 | 0 | `adcOfficialFormsData` |
 | `assets/js/tramites/formularios-oficiales.js` | 1539 | 57 | `adcOfficialForms`, `tab`, `adcMotor01Pilot` |
 | `assets/js/tramites/interinos-revision.js` | 60 | 5 | `adcInterinosReview` |
-| `assets/js/tramites/largo-tratamiento.js` | 1659 | 43 | `adcLongTreatment` |
+| `assets/js/tramites/largo-tratamiento.js` | 1849 | 58 | `adcLongTreatment` |
 | `assets/js/tramites/mis-tramites2-documentos.js` | 620 | 33 | `tab`, `adcMT2Documents` |
 | `assets/js/tramites/mis-tramites2-vista-previa.js` | 787 | 22 | `adcMT2Preview` |
 | `assets/js/tramites/mis-tramites2.js` | 517 | 30 | `adcMT2Tabs` |
@@ -345,7 +347,7 @@ Hojas de estilo en orden de carga:
 | `tests/inicio-dia.test.cjs` | 69 | 0 |  |
 | `tests/inicio.test.cjs` | 69 | 0 | `inicioStore`, `adcUserStorage` |
 | `tests/interinos-pdf.test.cjs` | 67 | 0 | `draws`, `open`, `printCalled`, `realStore`, `adcUserStorage` |
-| `tests/largo-tratamiento.test.cjs` | 387 | 1 | `origLongStore`, `adcUserStorage` |
+| `tests/largo-tratamiento.test.cjs` | 509 | 1 | `origLongStore`, `adcUserStorage` |
 | `tests/local-editor-bridge.test.cjs` | 40 | 0 |  |
 | `tests/local-editor-ui.test.cjs` | 45 | 0 |  |
 | `tests/mbit.test.cjs` | 145 | 0 | `testMBITOpened` |
@@ -546,6 +548,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/documentos/pdf-utilidades.js` | `index.html` |
 | `assets/js/documentos/plantillas-dl01.js` | `index.html` |
 | `assets/js/documentos/visor-pdf.js` | `index.html` |
+| `assets/js/documentos/zip-store.js` | `index.html` |
 | `assets/js/editor/acceso-ajustes.js` | `ADC_Ingreso_Editable.html`, `index.html` |
 | `assets/js/editor/ajustes-proyecto-datos.js` | `ADC_Ingreso_Editable.html`, `index.html`, `tests/admin-github-studio.test.cjs`, `tests/ajustes-proyecto.test.cjs`, `tests/bd02-estandares.test.cjs`, `tests/bd07-pdf.test.cjs`, `tests/calendario-niveles.test.cjs`, `tests/cf01-pdf.test.cjs`, `tests/descuento-seguro-pdf.test.cjs`, `tests/dj01-casilleros.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/dl02-pdf.test.cjs`, `tests/documento-fondo.test.cjs`, `tests/dp01-experiencia.test.cjs`, `tests/editor-elementos.test.cjs`, `tests/editor-herramientas.test.cjs`, `tests/form3-pdf.test.cjs`, `tests/form6-pdf.test.cjs`, `tests/incapacidad-pdf.test.cjs`, `tests/inicio.test.cjs`, `tests/interinos-pdf.test.cjs`, `tests/local-editor-bridge.test.cjs`, `tests/local-editor-ui.test.cjs`, `tests/md01-mnc.test.cjs`, `tests/md01-vpi.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/navegacion.test.cjs`, `tests/notificaciones-campana.test.cjs`, `tests/reubicacion-pdf.test.cjs`, `tests/sr01-pdf.test.cjs`, `tests/studio-contrato.test.cjs`, `tests/studio-inplace.test.cjs`, `tests/studio.test.cjs`, `tests/tra01-paso-a-paso.test.cjs`, `tests/traslado-pdf.test.cjs`, `tools/ajustes-store.cjs`, `tools/importar-ajustes.cjs` |
 | `assets/js/editor/ajustes-proyecto.js` | `ADC_Ingreso_Editable.html`, `index.html` |
