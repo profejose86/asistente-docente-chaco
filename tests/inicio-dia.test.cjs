@@ -49,7 +49,7 @@ test('Inicio nuevo: cálculo, coincidencias, vigencia, cierres, noticias, navega
  assert.equal(milestones.nacional?.flag,'argentina');
  assert.equal(milestones.provincial?.flag,'chaco');
  assert.equal(milestones.bulletin?.flag,'chaco');
- assert.equal(await page.locator('.adc-day-holiday .adc-holiday-cal-icon svg').count(),1);
+ assert.equal(await page.locator('.adc-day-holiday:not(.adc-day-pay) .adc-holiday-cal-icon svg').count(),1);
  assert.equal(await page.locator('[data-day-holiday] svg.adc-holiday-flag').count(),1);
  const firstDate=await page.locator('[data-day-holiday] .adc-holiday-date').innerText();
  assert.ok(firstDate.length>4);
@@ -58,11 +58,33 @@ test('Inicio nuevo: cálculo, coincidencias, vigencia, cierres, noticias, navega
   const secondCounter=await page.locator('[data-day-holiday-nav] span').innerText();
   assert.ok(secondCounter.startsWith('2/'));
  }
+ assert.equal(await page.getByText('Para tu próxima clase').count(),0,'Se reemplazó Para tu próxima clase por Próximo cobro');
+ assert.equal(await page.locator('[data-day-pay-title]').innerText(),'Próximo cobro');
+ assert.equal(await page.locator('.adc-day-pay [data-day-pay-icon] svg').count(),1);
+ assert.equal(await page.locator('[data-day-pay] svg.adc-holiday-flag').count(),1);
+ const paySchedule=await page.evaluate(()=>adcInicioDay.upcomingPayments(new Date('2026-12-08T12:00:00Z')));
+ assert.ok(paySchedule.some(p=>p.kind==='bonificacion'&&/100\.000/.test(p.headline)),'Incluye refuerzo de $100.000');
+ assert.ok(paySchedule.some(p=>p.kind==='bonificacion'&&/Refrigerio/i.test(p.typeLine)),'Incluye Refrigerio Tuya Recargable');
+ assert.ok(paySchedule.some(p=>p.kind==='aguinaldo'),'Incluye Aguinaldo (SAC)');
+ assert.ok(paySchedule.some(p=>p.kind==='salario'),'Incluye Salario / Haberes');
+ const futureSchedule=await page.evaluate(()=>adcInicioDay.upcomingPayments(new Date('2027-06-05T12:00:00Z')));
+ assert.ok(futureSchedule.some(p=>p.kind==='bonificacion')&&futureSchedule.some(p=>p.kind==='aguinaldo')&&futureSchedule.some(p=>p.kind==='salario'),'Respaldo mensual automático para salario, bonificación y aguinaldo');
+ if(await page.locator('[data-day-pay-nav] button').count()>=2){
+  await page.locator('[data-day-pay-nav] button').nth(1).click();
+  assert.ok((await page.locator('[data-day-pay-nav] span').innerText()).startsWith('2/'));
+ }
  await page.locator('[data-day-drafts]').click();assert.equal(await page.locator('#adcMT2ViewDrafts').isVisible(),true);await page.locator('#adcTabInicio').click();
  await page.evaluate(()=>adcInicioDay.setNews([{title:'Prueba',source:'Fuente',date:'2026-12-03',url:'https://example.com/noticia'},{title:'Duplicada',url:'https://example.com/noticia'},{title:'Insegura',url:'javascript:alert(1)'}]));assert.equal(await page.locator('[data-day-news] article').count(),1);
- for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:1000});for(const theme of ['light','dark']){await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}}
+ await page.evaluate(()=>{
+  if(typeof inst!=='undefined'&&Array.isArray(inst)){
+   inst.splice(0,inst.length,{id:1,name:'IES "San Fernando Rey"',localidad:'Resistencia',level:'Superior',entries:[{subject:'Sociolingüística II',course:'5° 1.ª',djIntervals:[0,1,2,3,4,5,6].map(day=>({day,start:'23:00',end:'23:50'})),djPeriods:[]}]});
+   window.dispatchEvent(new Event('adc:user-storage'));
+  }
+ });
+ assert.match(await page.locator('[data-day-next]').innerText(),/IES "San Fernando Rey"/);
+ for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:1000});for(const theme of ['light','dark']){await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.equal(await page.locator('.adc-day-next').evaluate(el=>el.scrollHeight>el.clientHeight+1),false,`Tu próxima clase sin scrollbar en ${width}px ${theme}`);}}
 
- for(const [width,height] of [[1366,768],[1440,900],[1920,1080]]){await page.setViewportSize({width,height});for(const theme of ['light','dark']){await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);await page.waitForTimeout(80);const layout=await page.evaluate(()=>{const selector='.adc-start-welcome,.adc-day-next,.adc-day-shortcuts,.adc-day-news,.adc-day-sidebar>.adc-day-panel,.adc-day-sidebar>[data-day-weather]';const boxes=[...document.querySelectorAll('#adcInicio '+selector.split(',').join(',#adcInicio '))].map(n=>({name:n.className,rect:n.getBoundingClientRect().toJSON()}));return {grid:document.querySelector('.adc-day-grid').getBoundingClientRect().toJSON(),boxes,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight,quick:[...document.querySelectorAll('.adc-day-links>*')].map(n=>n.getBoundingClientRect().toJSON()),quickBox:document.querySelector('.adc-day-shortcuts').getBoundingClientRect().toJSON()};});assert.ok(Math.abs(layout.grid.width-Math.min(width-32,36*96/2.54))<1,'Ancho de 36 cm adaptable');assert.ok(Math.abs(layout.grid.left-(width-layout.grid.width)/2)<1,'Inicio centrado');assert.ok(layout.grid.height<=20*96/2.54+1,'Alto maximo de 20 cm');if(height===1080)assert.ok(Math.abs(layout.grid.height-20*96/2.54)<1,'Alto de 20 cm');assert.ok(layout.sw<=width,width+' horizontal');assert.ok(layout.sh<=height+1,width+' vertical');for(const a of layout.boxes){assert.ok(a.rect.left>=0&&a.rect.right<=width&&a.rect.bottom<=height,a.name);for(const b of layout.boxes)if(a!==b)assert.ok(!(a.rect.left<b.rect.right-1&&a.rect.right>b.rect.left+1&&a.rect.top<b.rect.bottom-1&&a.rect.bottom>b.rect.top+1),a.name+' overlaps '+b.name);}for(const r of layout.quick)assert.ok(r.bottom<=layout.quickBox.bottom+1,'Accesos visibles');}}
+ for(const [width,height] of [[1366,768],[1440,900],[1920,1080]]){await page.setViewportSize({width,height});for(const theme of ['light','dark']){await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);await page.waitForTimeout(80);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const layout=await page.evaluate(()=>{const selector='.adc-start-welcome,.adc-day-next,.adc-day-shortcuts,.adc-day-news,.adc-day-sidebar>.adc-day-panel,.adc-day-sidebar>[data-day-weather]';const boxes=[...document.querySelectorAll('#adcInicio '+selector.split(',').join(',#adcInicio '))].map(n=>({name:n.className,rect:n.getBoundingClientRect().toJSON()}));const nextEl=document.querySelector('.adc-day-next');const nextBtn=nextEl.querySelector('article button');return {grid:document.querySelector('.adc-day-grid').getBoundingClientRect().toJSON(),boxes,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight,quick:[...document.querySelectorAll('.adc-day-links>*')].map(n=>n.getBoundingClientRect().toJSON()),quickBox:document.querySelector('.adc-day-shortcuts').getBoundingClientRect().toJSON(),nextScroll:nextEl.scrollHeight-nextEl.clientHeight,nextBtnFits:nextBtn?nextBtn.getBoundingClientRect().bottom<=nextEl.getBoundingClientRect().bottom+1:true};});assert.ok(Math.abs(layout.grid.width-Math.min(width-32,36*96/2.54))<1,'Ancho de 36 cm adaptable');assert.ok(Math.abs(layout.grid.left-(width-layout.grid.width)/2)<1,'Inicio centrado');assert.ok(layout.grid.height<=20*96/2.54+1,'Alto maximo de 20 cm');if(height===1080)assert.ok(Math.abs(layout.grid.height-20*96/2.54)<1,'Alto de 20 cm');assert.ok(layout.sw<=width,width+' horizontal');assert.ok(layout.sh<=height+1,width+' vertical');assert.ok(layout.nextScroll<=1,`Tu próxima clase sin scroll interno en ${width}x${height}`);assert.equal(layout.nextBtnFits,true,`Botón Ver detalle de la clase visible en ${width}x${height}`);for(const a of layout.boxes){assert.ok(a.rect.left>=0&&a.rect.right<=width&&a.rect.bottom<=height,a.name);for(const b of layout.boxes)if(a!==b)assert.ok(!(a.rect.left<b.rect.right-1&&a.rect.right>b.rect.left+1&&a.rect.top<b.rect.bottom-1&&a.rect.bottom>b.rect.top+1),a.name+' overlaps '+b.name);}for(const r of layout.quick)assert.ok(r.bottom<=layout.quickBox.bottom+1,'Accesos visibles');}}
  assert.deepEqual(errors,[]);
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 });

@@ -340,7 +340,76 @@ function createCalendarIconSvg(){
  }
  return svg;
 }
-window.adcInicioDay={nextClasses,upcomingMilestones,resolveSchoolLocality};
+function createPayIconSvg(){
+ const ns='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('viewBox','0 0 24 24');
+ svg.setAttribute('fill','none');
+ svg.setAttribute('stroke','currentColor');
+ svg.setAttribute('stroke-width','2.2');
+ svg.setAttribute('stroke-linecap','round');
+ svg.setAttribute('stroke-linejoin','round');
+ for(const d of ['M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5Z','M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z','M6 9h.01','M18 15h.01']){
+  const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p);
+ }
+ return svg;
+}
+const CHACO_GOB_URL='https://www.chaco.gob.ar/';
+const NBCH_URL='https://www.nbch.com.ar/';
+const KNOWN_CHACO_PAYMENTS=[
+ {id:'bono-fin-2026',kind:'bonificacion',start:'2026-12-21',end:'2026-12-21',confirmed:true,priority:1,headline:'Lunes 21 de diciembre · $100.000',typeLine:'Bonificación · Refuerzo extraordinario (docentes activos)',detail:'Confirmado Gob. del Chaco (no remunerativo; pasivos $80.000) · Acreditación NBCH',source:CHACO_GOB_URL,sourceLabel:'Fuente oficial'},
+ {id:'refrigerio-2026-12',kind:'bonificacion',start:'2026-12-18',end:'2026-12-30',confirmed:false,priority:2,calendarDate:'',headline:'2.ª quincena de diciembre · Refrigerio',typeLine:'Bonificación · Refrigerio mensual (Tarjeta Tuya Recargable)',detail:'Docentes activos (+20 % vigente desde nov.) · Acreditación vespertina NBCH (día a confirmar)',source:NBCH_URL,sourceLabel:'NBCH'},
+ {id:'sac-2026-2',kind:'aguinaldo',start:'2026-12-18',end:'2026-12-23',confirmed:false,priority:3,calendarDate:'2026-12-18',headline:'Diciembre 2026 · Medio Aguinaldo (SAC)',typeLine:'Aguinaldo · 2.ª cuota Sueldo Anual Complementario',detail:'Docentes y activos provinciales · Ref. legal 18/12 (cronograma Ministerio de Hacienda)',source:CHACO_GOB_URL,sourceLabel:'Fuente oficial'},
+ {id:'haberes-2026-12',kind:'salario',start:'2027-01-03',end:'2027-01-04',confirmed:true,priority:4,headline:'Domingo 3 de enero · Haberes',typeLine:'Salario · Sueldo docente de diciembre 2026',detail:'Activos desde las 21:00 h en cajeros NBCH (pasivos: sábado 2 de enero)',source:CHACO_GOB_URL,sourceLabel:'Fuente oficial'}
+];
+let customPayments=null;
+function upcomingPayments(now=new Date()){
+ const today=clock.format(now).slice(0,10);
+ const limit=plus(today,180);
+ const items=[];
+ const base=Array.isArray(customPayments)&&customPayments.length?customPayments:KNOWN_CHACO_PAYMENTS;
+ for(const p of base){
+  if(!p||!p.start)continue;
+  const end=p.end||p.start;
+  if(end<today||p.start>limit)continue;
+  items.push({...p,end,calendarDate:p.calendarDate===undefined?(p.confirmed?p.start:''):p.calendarDate,flag:'chaco'});
+ }
+ let storedCalEvents=[];
+ try{storedCalEvents=JSON.parse(window.adcUserStorage?.getItem?.('adc.calendar.v1')||'{}')?.events||[];}catch{}
+ for(const e of Array.isArray(storedCalEvents)?storedCalEvents:[]){
+  const day=String(e?.date||'').trim();
+  if(!day||day<today||day>limit)continue;
+  const txt=(e.type||'')+' '+(e.label||'');
+  if(!/cobro|sueldo|haberes|salario|aguinaldo|\bsac\b|refrigerio|bonificaci[oó]n|bono/i.test(txt))continue;
+  const kind=/aguinaldo|\bsac\b/i.test(txt)?'aguinaldo':/refrigerio|bonificaci[oó]n|bono/i.test(txt)?'bonificacion':'salario';
+  const kindTitle=kind==='aguinaldo'?'Aguinaldo':kind==='bonificacion'?'Bonificación':'Salario';
+  items.push({id:'cal-'+day+'-'+normText(e.label),kind,start:day,end:day,confirmed:true,priority:0,calendarDate:day,headline:formatSpanishDate(day),typeLine:kindTitle+' · '+(e.label||'Cronograma docente'),detail:(e.scope||'Provincia del Chaco')+' · Agenda docente',source:e.source||CHACO_GOB_URL,sourceLabel:'Fuente oficial',flag:'chaco'});
+ }
+ if(!items.length){
+  const [yStr,mStr]=today.split('-');
+  const y=Number(yStr),m=Number(mStr);
+  const monthName=MONTHS[m-1]||'mes en curso';
+  const nextMonth=m===12?1:m+1,nextYear=m===12?y+1:y;
+  const nextMonthStart=`${nextYear}-${String(nextMonth).padStart(2,'0')}-03`;
+  const refEnd=`${yStr}-${mStr}-28`;
+  if(today<=refEnd){
+   items.push({id:'auto-ref-'+yStr+mStr,kind:'bonificacion',start:`${yStr}-${mStr}-18`,end:refEnd,confirmed:false,priority:2,calendarDate:'',headline:'2.ª quincena de '+monthName+' · Refrigerio',typeLine:'Bonificación · Refrigerio mensual (Tarjeta Tuya Recargable)',detail:'Docentes activos · Acreditación vespertina NBCH (fecha según Ministerio de Hacienda)',source:NBCH_URL,sourceLabel:'NBCH',flag:'chaco'});
+  }
+  if((m===6||m===12)&&today<=`${yStr}-${mStr}-24`){
+   items.push({id:'auto-sac-'+yStr+mStr,kind:'aguinaldo',start:`${yStr}-${mStr}-18`,end:`${yStr}-${mStr}-24`,confirmed:false,priority:3,calendarDate:`${yStr}-${mStr}-18`,headline:(m===6?'Junio ':'Diciembre ')+yStr+' · Medio Aguinaldo (SAC)',typeLine:'Aguinaldo · Sueldo Anual Complementario',detail:'Docentes y activos provinciales · Fecha oficial según Ministerio de Hacienda',source:CHACO_GOB_URL,sourceLabel:'Fuente oficial',flag:'chaco'});
+  }
+  items.push({id:'auto-sal-'+yStr+mStr,kind:'salario',start:nextMonthStart,end:plus(nextMonthStart,4),confirmed:false,priority:4,calendarDate:'',headline:'Primeros días hábiles de '+MONTHS[nextMonth-1],typeLine:'Salario · Haberes docentes de '+monthName,detail:'Cajeros NBCH desde las 21:00 h · Fecha exacta según Ministerio de Hacienda',source:CHACO_GOB_URL,sourceLabel:'Fuente oficial',flag:'chaco'});
+ }
+ items.sort((a,b)=>{
+  const sameMonth=a.start.slice(0,7)===b.start.slice(0,7);
+  if(sameMonth&&Boolean(a.confirmed)!==Boolean(b.confirmed))return a.confirmed?-1:1;
+  const d=a.start.localeCompare(b.start);
+  if(d!==0)return d;
+  return (a.priority??5)-(b.priority??5);
+ });
+ return items;
+}
+window.adcInicioDay={nextClasses,upcomingMilestones,upcomingPayments,resolveSchoolLocality};
 document.addEventListener('DOMContentLoaded',()=>{
  const home=document.getElementById('adcInicio');if(!home)return;
  const header=document.querySelector('header.adc-start-header');
@@ -348,14 +417,47 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(header)new ResizeObserver(fitHome).observe(header);window.addEventListener('resize',fitHome);fitHome();
  const gear=document.getElementById('adcDesignGear');if(gear){gear.setAttribute('aria-label','Ajustes');document.querySelector('.adc-start-tools').append(gear);}
  const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
- let current=[],pendingField,milestones=[],holidayIndex=0,lastToday='';
+ let current=[],pendingField,milestones=[],holidayIndex=0,payments=[],payIndex=0,lastToday='';
  const profile=document.getElementById('profile');
  const guide=window.adcGuidedValidation.createBlocking({root:profile,collect:()=>pendingField&&!pendingField.value.trim()?[{key:'inicio',message:'Completá este dato para personalizar Inicio.',controls:[pendingField],reveal:()=>{window.tab('profile');for(let p=pendingField.parentElement;p;p=p.parentElement){if(p.hidden)p.hidden=false;if(p.tagName==='DETAILS')p.open=true;}}}]:[]});
  function missing(field){pendingField=field;if(window.tab('profile')===false)return;guide.check();}
  function openCalendar(date,school){if(window.tab('calendar')===false)return;window.adcCalendarSelect?.(date);const detail=node('p',school.name+' · '+date);detail.id='adcInicioCalendarContext';document.getElementById(detail.id)?.remove();document.getElementById('adcCalendar').prepend(detail);}
- const calIconHost=home.querySelector('.adc-holiday-cal-icon');if(calIconHost&&!calIconHost.hasChildNodes())calIconHost.append(createCalendarIconSvg());
+ const calIconHost=home.querySelector('.adc-day-holiday:not(.adc-day-pay) .adc-holiday-cal-icon');if(calIconHost&&!calIconHost.hasChildNodes())calIconHost.append(createCalendarIconSvg());
+ const payIconHost=home.querySelector('[data-day-pay-icon]');if(payIconHost&&!payIconHost.hasChildNodes())payIconHost.append(createPayIconSvg());
  const titleText=home.querySelector('[data-day-holiday-title] span:last-child');
  const navHost=home.querySelector('[data-day-holiday-nav]');
+ const payTitleText=home.querySelector('[data-day-pay-title] span:last-child');
+ const payNavHost=home.querySelector('[data-day-pay-nav]');
+ function renderPay(){
+  const target=home.querySelector('[data-day-pay]');if(!target)return;
+  target.replaceChildren();
+  const item=payments[payIndex];
+  if(payTitleText)payTitleText.textContent='Próximo cobro';
+  if(payNavHost){
+   payNavHost.replaceChildren();
+   if(payments.length>1){
+    payNavHost.hidden=false;
+    const prev=node('button','‹');prev.type='button';prev.setAttribute('aria-label','Cobro anterior');prev.onclick=()=>{payIndex=(payIndex-1+payments.length)%payments.length;renderPay();};
+    const count=node('span',(payIndex+1)+'/'+payments.length);
+    const next=node('button','›');next.type='button';next.setAttribute('aria-label','Siguiente cobro');next.onclick=()=>{payIndex=(payIndex+1)%payments.length;renderPay();};
+    payNavHost.append(prev,count,next);
+   }else payNavHost.hidden=true;
+  }
+  if(!item){target.append(node('p','Sin próximos cobros informados en el cronograma vigente.'));return;}
+  const dateEl=node('p',item.headline||formatSpanishDate(item.start));dateEl.className='adc-holiday-date';
+  const typeEl=node('p',item.typeLine||'Cobro docente');typeEl.className='adc-holiday-type';
+  const detailEl=node('p',item.detail||'');detailEl.className='adc-holiday-detail';
+  target.append(dateEl,typeEl);
+  if(item.detail)target.append(detailEl);
+  if(item.calendarDate){
+   const b=node('button','Ver en calendario');b.type='button';b.className='adc-holiday-btn';b.onclick=()=>openCalendar(item.calendarDate,{name:item.typeLine||'Cronograma docente Chaco'});
+   target.append(b);
+  }
+  const link=node('a',item.sourceLabel||'Fuente oficial');link.className='adc-holiday-link';
+  try{const url=new URL(item.source||CHACO_GOB_URL);if(url.protocol==='https:')link.href=url.href;}catch{}
+  link.target='_blank';link.rel='noopener noreferrer';
+  target.append(link,createFlagSvg('chaco'));
+ }
  function renderHoliday(){
   const target=home.querySelector('[data-day-holiday]');target.replaceChildren();
   const item=milestones[holidayIndex];
@@ -386,21 +488,25 @@ document.addEventListener('DOMContentLoaded',()=>{
   const schools=typeof inst==='undefined'?[]:inst;current=nextClasses(schools);const area=home.querySelector('[data-day-next]');area.replaceChildren();
   if(!current.length){area.append(node('p',schools.some(i=>(i.entries||[]).some(e=>e.djIntervals?.length))?'No hay una próxima clase dentro del calendario disponible (2026).':'Cargá tus horarios para ver tu próxima clase'));const b=node('button','Completar horarios');b.type='button';b.onclick=()=>missing(document.querySelector('[data-horarios-panel] select:not([disabled]),[data-horarios-panel] input:not([type=hidden]):not([disabled])')||document.querySelector('#instituciones input')||document.getElementById('perfilNombres'));area.append(b);}
   if(current.length>1)area.append(node('strong','Coincidencia de horarios · '+current.length+' clases'));
-  for(const c of current){const article=node('article','');article.append(node('h3',c.school.name||'Institución sin nombre'),node('p',c.entry.subject||c.entry.cargoName||'Cargo sin indicar'),node('p',typeof djCourseOrdinal==='function'?djCourseOrdinal(c.entry.course)||'':c.entry.course||''),node('strong',(c.inProgress?'En curso · ':'')+c.date+' · '+c.start+' a '+c.end));if(!c.covered)article.append(node('p','Aplicación del calendario institucional a confirmar.'));const b=node('button','Ver detalle de la clase');b.onclick=()=>openCalendar(c.date,c.school);article.append(b);area.append(article);}
+  for(const c of current){const article=node('article','');const courseTxt=typeof djCourseOrdinal==='function'?djCourseOrdinal(c.entry.course)||'':c.entry.course||'';article.append(node('h3',c.school.name||'Institución sin nombre'),node('p',c.entry.subject||c.entry.cargoName||'Cargo sin indicar'));if(courseTxt)article.append(node('p',courseTxt));article.append(node('strong',(c.inProgress?'En curso · ':'')+c.date+' · '+c.start+' a '+c.end));if(!c.covered)article.append(node('p','Aplicación del calendario institucional a confirmar.'));const b=node('button','Ver detalle de la clase');b.type='button';b.onclick=()=>openCalendar(c.date,c.school);article.append(b);area.append(article);}
   window.adcInicioDay.current=current;window.dispatchEvent(new CustomEvent('adc:inicio-class',{detail:current[0]||null}));
   const now=new Date(),today=clock.format(now).slice(0,10);
   milestones=upcomingMilestones(schools,now);
+  payments=upcomingPayments(now);
   if(today!==lastToday||holidayIndex>=milestones.length)holidayIndex=0;
-  lastToday=today;window.adcInicioDay.milestones=milestones;
+  if(today!==lastToday||payIndex>=payments.length)payIndex=0;
+  lastToday=today;window.adcInicioDay.milestones=milestones;window.adcInicioDay.payments=payments;
   renderHoliday();
+  renderPay();
  }
  home.querySelectorAll('[data-adc-start-target=tramites2]')[1].addEventListener('click',()=>document.querySelector('[data-mt2-view=catalog]')?.click());
  home.querySelector('[data-day-drafts]').onclick=()=>{if(window.tab('tramites2')!==false)document.querySelector('[data-mt2-view="drafts"]')?.click();};
  for(const direction of ['prev','next'])home.querySelector('[data-news-'+direction+']').onclick=()=>home.querySelector('[data-day-news]').scrollBy({left:(direction==='prev'?-1:1)*340,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
  // Fuente futura: setNews([{title,source,date,description,url}]). Sólo enlaces https y sin duplicados.
  window.adcInicioDay.setNews=items=>{const track=home.querySelector('[data-day-news]'),seen=new Set();track.replaceChildren();for(const item of items){let url;try{url=new URL(item.url);if(url.protocol!=='https:'||seen.has(url.href))continue;}catch{continue;}seen.add(url.href);const a=node('article',''),link=node('a',item.title);link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';a.append(link,node('p',item.source+' · '+item.date),node('p',item.description||''));track.append(a);}if(!track.children.length)track.append(node('p','Todavía no hay publicaciones.'));};
+ window.adcInicioDay.setPayments=items=>{customPayments=Array.isArray(items)?items.filter(x=>x&&typeof x.start==='string'):null;payIndex=0;payments=upcomingPayments(new Date());window.adcInicioDay.payments=payments;renderPay();};
  document.addEventListener('input',()=>queueMicrotask(()=>{guide.refresh();}));
  window.adcNavigation?.onNavigate(view=>{if(view==='inicio')refresh();else guide.cancel();});
- window.addEventListener('adc:user-storage',refresh);window.addEventListener('adc:account-locked',()=>{current=[];milestones=[];holidayIndex=0;window.adcInicioDay.current=[];window.adcInicioDay.milestones=[];home.querySelector('[data-day-next]').replaceChildren(node('p','Ingresá a tu cuenta para ver tus clases.'));home.querySelector('[data-day-holiday]').replaceChildren();if(navHost)navHost.hidden=true;guide.cancel();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!home.classList.contains('hide'))refresh();},60000);refresh();
+ window.addEventListener('adc:user-storage',refresh);window.addEventListener('adc:account-locked',()=>{current=[];milestones=[];holidayIndex=0;payments=upcomingPayments(new Date());payIndex=0;window.adcInicioDay.current=[];window.adcInicioDay.milestones=[];window.adcInicioDay.payments=payments;home.querySelector('[data-day-next]').replaceChildren(node('p','Ingresá a tu cuenta para ver tus clases.'));home.querySelector('[data-day-holiday]').replaceChildren();if(navHost)navHost.hidden=true;renderPay();guide.cancel();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!home.classList.contains('hide'))refresh();},60000);refresh();
 },{once:true});
 })();
