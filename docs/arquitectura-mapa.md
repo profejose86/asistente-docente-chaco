@@ -303,7 +303,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/ol01.js` | 632 | 42 | `adcOLDrafts` |
 | `assets/js/tramites/sc01.js` | 757 | 26 | `adcSC01Open`, `adcSC01Drafts` |
 | `assets/js/tramites/solicitudes.js` | 120 | 7 |  |
-| `assets/js/tramites/tra01-recorrido.js` | 437 | 12 | `djRender`, `adcTra01Panel` |
+| `assets/js/tramites/tra01-recorrido.js` | 371 | 11 | `djRender`, `adcTra01Panel` |
 | `supabase/migrations/202611130001_adc_tester_profiles.sql` | 36 | 0 |  |
 | `supabase/migrations/202611140001_adc_user_records.sql` | 54 | 0 |  |
 | `supabase/migrations/202611140002_adc_sync_conflict_http.sql` | 22 | 0 |  |
@@ -388,7 +388,7 @@ Hojas de estilo en orden de carga:
 | `tests/support/md01-server.cjs` | 11 | 1 |  |
 | `tests/sync-sandbox.test.cjs` | 55 | 1 |  |
 | `tests/sync-staging.test.cjs` | 22 | 0 |  |
-| `tests/tra01-paso-a-paso.test.cjs` | 237 | 0 |  |
+| `tests/tra01-paso-a-paso.test.cjs` | 249 | 0 |  |
 | `tests/tramites-navegacion.test.cjs` | 54 | 0 | `rejectTrail`, `navOriginalStore`, `adcUserStorage` |
 | `tests/traslado-pdf.test.cjs` | 50 | 0 |  |
 | `tools/ajustes-store.cjs` | 39 | 5 |  |
@@ -521,7 +521,7 @@ Hojas de estilo en orden de carga:
 | `assets/formularios/Reubicacion.pdf` | `assets/datos/formularios-pdf.js`, `assets/js/motor01/registro-experimental.js` |
 | `assets/formularios/SC-01-plantilla.png` | `assets/js/tramites/mis-tramites2-vista-previa.js`, `assets/js/tramites/sc01.js` |
 | `assets/formularios/SC-01.pdf` | `assets/js/motor01/registro-experimental.js`, `assets/js/tramites/sc01.js` |
-| `assets/formularios/SR-01-Ejemplo-ADC-Anonimizado.pdf` | `assets/js/tramites/largo-tratamiento.js` |
+| `assets/formularios/SR-01-Ejemplo-ADC-Anonimizado.pdf` | `assets/js/tramites/largo-tratamiento.js`, `assets/js/tramites/tra01-recorrido.js` |
 | `assets/formularios/SR-01-pagina-1.png` | `assets/datos/formularios-pdf.js` |
 | `assets/formularios/SR-01.pdf` | `assets/datos/formularios-pdf.js`, `assets/js/motor01/registro-experimental.js` |
 | `assets/formularios/Traslado-Transitorio.pdf` | `assets/datos/formularios-pdf.js`, `assets/js/motor01/registro-experimental.js` |
@@ -529,6 +529,7 @@ Hojas de estilo en orden de carga:
 | `assets/img/acceso/fondo-escolar-light.png` | `assets/css/acceso/ingreso.css`, `assets/css/interfaz/fondo.css` |
 | `assets/img/acceso/image-gen-3.png` | `assets/js/interfaz/inicio.js` |
 | `assets/img/acceso/logo-adc.png` | `ADC_Ingreso_Editable.html`, `assets/js/interfaz/inicio.js` |
+| `assets/img/ADC_certificado_medico_muestra.jpg` | `assets/js/tramites/tra01-recorrido.js` |
 | `assets/js/acceso/autenticacion.js` | `ADC_Ingreso_Editable.html` |
 | `assets/js/acceso/editor.js` | `ADC_Ingreso_Editable.html` |
 | `assets/js/acceso/efectos.js` | `ADC_Ingreso_Editable.html` |

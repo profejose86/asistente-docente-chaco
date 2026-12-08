@@ -10,29 +10,6 @@
     check: svg('<path d="M20 6 9 17l-5-5"/>')
   });
 
-  function genericRefSvg({ badge, heading, lines, stamp }) {
-    const lineMarkup = lines.map((text, index) => {
-      const y = 215 + index * 58;
-      return `<rect x="76" y="${y - 24}" width="448" height="42" rx="6" fill="#f5f8fc" stroke="#cfd9e6"/>
-        <text x="92" y="${y + 2}" font-family="system-ui,Segoe UI,sans-serif" font-size="16" font-weight="600" fill="#223652">${text}</text>`;
-    }).join('');
-    const markup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" width="600" height="760">
-      <rect width="600" height="760" rx="18" fill="#ffffff" stroke="#b9c8db" stroke-width="3"/>
-      <rect x="34" y="34" width="532" height="692" rx="12" fill="none" stroke="#dce5f0" stroke-width="2" stroke-dasharray="6 6"/>
-      <rect x="64" y="64" width="472" height="38" rx="19" fill="#fff3e6" stroke="#d66824"/>
-      <text x="300" y="89" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="15" font-weight="700" fill="#9c430d">${badge}</text>
-      <text x="300" y="144" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="24" font-weight="800" fill="#144d9c">${heading}</text>
-      <line x1="76" y1="168" x2="524" y2="168" stroke="#144d9c" stroke-width="3"/>
-      ${lineMarkup}
-      <rect x="76" y="556" width="220" height="122" rx="10" fill="#f9fbfe" stroke="#b8c7d9" stroke-dasharray="5 4"/>
-      <text x="186" y="622" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="15" font-weight="600" fill="#566579">${stamp}</text>
-      <line x1="336" y1="646" x2="516" y2="646" stroke="#475c78" stroke-width="2"/>
-      <text x="426" y="670" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="14" fill="#566579">Firma / Sello interviniente</text>
-      <text x="300" y="712" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="13" fill="#566579">Imagen genérica de referencia visual · No válida como documento oficial</text>
-    </svg>`;
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
-  }
-
   function initialSampleSteps() {
     return [
       { id: 'sample-dl01', kind: 'form', formId: 'dl01', label: 'DL-01 · Solicitud de licencia', note: 'Ejemplo de formulario ADC', done: false },
@@ -50,43 +27,11 @@
       {
         id: 'sample-rec',
         kind: 'external-step',
-        label: 'Solicitud ante Reconocimiento Médico',
-        note: 'Ejemplo de gestión externa',
-        refTitle: 'Comprobante de Reconocimiento Médico · Imagen de referencia',
-        refCaption: 'Imagen genérica ilustrativo de referencia visual. ADC no gestiona ni verifica turnos oficiales.',
-        refImage: genericRefSvg({
-          badge: 'MODELO GENÉRICO DE REFERENCIA',
-          heading: 'Gestión Externa · Reconocimiento Médico',
-          lines: [
-            '1. Código o constancia de solicitud / turno',
-            '2. Fecha y horario asignados',
-            '3. Modalidad de atención / sede indicada',
-            '4. Documentación solicitada para presentar',
-            '5. Resguardo del comprobante para el docente'
-          ],
-          stamp: 'Constancia / Código externo'
-        }),
-        done: false
-      },
-      {
-        id: 'sample-inst',
-        kind: 'external-step',
-        label: 'Presentación en la institución',
-        note: 'Ejemplo de gestión externa',
-        refTitle: 'Presentación en la institución · Imagen de referencia',
-        refCaption: 'Imagen genérica ilustrativa de referencia visual para recordar el acuse de recibo institucional.',
-        refImage: genericRefSvg({
-          badge: 'MODELO GENÉRICO DE REFERENCIA',
-          heading: 'Constancia de Entrega Institucional',
-          lines: [
-            '1. Establecimiento / Mesa de entradas',
-            '2. Formularios ADC y documentación adjunta',
-            '3. Fecha y hora de recepción en escuela',
-            '4. Firma de autoridad / receptor interviniente',
-            '5. Copia recibida para archivo personal docente'
-          ],
-          stamp: 'Sello de entrada institucional'
-        }),
+        label: 'Dictamen realizado por SIE',
+        note: 'Este documento está disponible en el SIE una vez que el Médico audita tu gestión',
+        refTitle: 'Dictamen realizado por SIE · Ejemplo anonimizado',
+        refCaption: 'Ejemplo ilustrativo anonimizado. No corresponde al dictamen de esta gestión.',
+        refPdf: 'assets/formularios/SR-01-Ejemplo-ADC-Anonimizado.pdf',
         done: false
       }
     ];

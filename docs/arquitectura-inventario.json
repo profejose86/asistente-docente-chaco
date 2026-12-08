@@ -138,6 +138,7 @@
     "assets/img/acceso/fondo-escolar-light.png",
     "assets/img/acceso/image-gen-3.png",
     "assets/img/acceso/logo-adc.png",
+    "assets/img/ADC_certificado_medico_muestra.jpg",
     "assets/js/acceso/autenticacion.js",
     "assets/js/acceso/editor.js",
     "assets/js/acceso/efectos.js",
@@ -3392,11 +3393,10 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 20336,
-      "lines": 437,
+      "bytes": 16453,
+      "lines": 371,
       "generated": false,
       "functions": [
-        "genericRefSvg",
         "initialSampleSteps",
         "iconForKind",
         "openSimpleViewer",
@@ -4963,8 +4963,8 @@
     },
     {
       "file": "tests/tra01-paso-a-paso.test.cjs",
-      "bytes": 15337,
-      "lines": 237,
+      "bytes": 16106,
+      "lines": 249,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -6055,6 +6055,18 @@
     {
       "from": "assets/js/tramites/sc01.js",
       "to": "assets/formularios/SC-01.pdf",
+      "kind": "web-asset",
+      "exists": true
+    },
+    {
+      "from": "assets/js/tramites/tra01-recorrido.js",
+      "to": "assets/img/ADC_certificado_medico_muestra.jpg",
+      "kind": "web-asset",
+      "exists": true
+    },
+    {
+      "from": "assets/js/tramites/tra01-recorrido.js",
+      "to": "assets/formularios/SR-01-Ejemplo-ADC-Anonimizado.pdf",
       "kind": "web-asset",
       "exists": true
     },
@@ -13754,7 +13766,7 @@
     ]
   },
   "summary": {
-    "files": 426,
+    "files": 427,
     "ownTextModules": 322,
     "ownJavaScript": 205,
     "vendorFiles": 35,

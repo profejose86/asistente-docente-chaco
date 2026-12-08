@@ -79,7 +79,7 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     assert.equal(await tra01Panel.locator('#adcTra01Title').textContent(), 'Mi trámite paso a paso');
     assert.match(await tra01Panel.locator('[data-tra01-management]').textContent(), /Enfermedad o lesión común.*IES Elegida/);
     assert.match(await tra01Panel.locator('[data-tra01-sample-note]').textContent(), /Datos de prueba visuales/i);
-    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '0 de 5 pasos completados');
+    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '0 de 4 pasos completados');
     assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '0 %');
     assert.equal(await tra01Panel.locator('[data-tra01-state]').getAttribute('data-tra01-tone'), 'attention');
     assert.equal(await tra01Panel.locator('[data-tra01-step-toggle][aria-checked="true"]').count(), 0, 'Ningún paso aparece pre-tildado al abrir el formulario');
@@ -107,9 +107,9 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     assert.equal(await firstCheckBtn.getAttribute('role'), 'checkbox');
     await firstCheckBtn.click();
     assert.equal(await firstCheckBtn.getAttribute('aria-checked'), 'true');
-    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '1 de 5 pasos completados');
-    assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '20 %');
-    assert.equal(await fill.evaluate(el => el.style.width), '20%');
+    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '1 de 4 pasos completados');
+    assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '25 %');
+    assert.equal(await fill.evaluate(el => el.style.width), '25%');
     assert.equal(
       await firstCheckBtn.locator('.mt2-tra01-check').evaluate(el => getComputedStyle(el).backgroundColor),
       'rgb(30, 166, 73)',
@@ -137,21 +137,33 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     await page.keyboard.press('Escape');
     assert.equal(await refDialog.isVisible(), false, 'Escape cierra el visor simple');
 
+    const sieStep = tra01Panel.locator('[data-tra01-step-open="sample-rec"]');
+    assert.match(await sieStep.innerText(), /Dictamen realizado por SIE/);
+    assert.equal(await tra01Panel.locator('[data-tra01-step-open="sample-inst"]').count(), 0);
+    await sieStep.click();
+    const pdf = refDialog.locator('.mt2-tra01-ref-pdf');
+    assert.equal(await pdf.isVisible(), true);
+    assert.equal(await pdf.getAttribute('src'), 'assets/formularios/SR-01-Ejemplo-ADC-Anonimizado.pdf#view=Fit');
+    const response = await page.request.get(new URL(await pdf.getAttribute('src'), page.url()).href);
+    assert.equal(response.ok(), true, 'PDF disponible bajo el prefijo /adc/');
+    assert.equal((await response.body()).subarray(0, 5).toString(), '%PDF-');
+    await page.keyboard.press('Escape');
+
     // Marcar todos los pasos hasta 100 % y verificar detención de animación + estado completo
     const pendingToggles = tra01Panel.locator('[data-tra01-step-toggle][aria-checked="false"]');
     while (await pendingToggles.count()) {
       await pendingToggles.first().click();
     }
-    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '5 de 5 pasos completados');
+    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '4 de 4 pasos completados');
     assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '100 %');
     assert.equal(await fill.evaluate(el => el.style.width), '100%');
     assert.equal(await tra01Panel.locator('[data-tra01-state]').getAttribute('data-tra01-tone'), 'complete');
     assert.equal(await sheen.evaluate(el => getComputedStyle(el).animationName), 'none', 'Animación detenida al llegar al 100 %');
 
-    // Revertir un paso baja de 100 % a 80 % y reactiva tono naranja de atención
+    // Revertir un paso baja de 100 % a 75 % y reactiva tono naranja de atención
     await tra01Panel.locator('[data-tra01-step-toggle]').first().click();
-    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '4 de 5 pasos completados');
-    assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '80 %');
+    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '3 de 4 pasos completados');
+    assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '75 %');
     assert.equal(await tra01Panel.locator('[data-tra01-state]').getAttribute('data-tra01-tone'), 'attention');
 
     // Tema oscuro + prefers-reduced-motion
