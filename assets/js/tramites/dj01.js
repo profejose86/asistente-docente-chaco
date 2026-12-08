@@ -916,7 +916,7 @@ window.adcDJ01Drafts=Object.freeze({
 window.addEventListener('DOMContentLoaded',()=>{djEnsureExtraDom();djSyncOfflineUi();djUpdateDraftsTabBadge();});
 window.addEventListener('offline',djHandleOfflineEvent);
 window.addEventListener('online',djHandleOnlineEvent);
-let djValidationAction=null,djValidationCallback=null,djValidationDialog=null;
+let djValidationAction=null,djValidationCallback=null,djValidationDialog=null,djValidationResolve=null;
 
 function djValidationField(id){
  return document.querySelector(`#djSheet2 [data-dj01-input="${id}"]`);
@@ -924,6 +924,7 @@ function djValidationField(id){
 
 function djReviewPending(){
  const pending=[];
+ if(!djSnapshotRows().length)pending.push({key:'cargos',message:'Cargos y horas — No hay cargos seleccionados.',controls:[$('djCargoList')].filter(Boolean),reveal:()=>{djCompactInstitutionsOpen=true;djRender();}});
  const add=(key,label,controls,message,reveal)=>{
   if(!controls?.length)return;
   pending.push({key,label,message:message||`${label} — Falta completar.`,controls,reveal});
@@ -968,17 +969,34 @@ function djEnsureValidationDialog(){
  backdrop.setAttribute('role','dialog');
  backdrop.setAttribute('aria-modal','true');
  backdrop.setAttribute('aria-labelledby','dj01ValidationTitle');
- backdrop.innerHTML='<section class="dj01-validation-card"><h3 id="dj01ValidationTitle">Verificá esta información antes de continuar</h3><p>Encontramos algunos datos que necesitan revisión en tu declaración jurada. Corregilos para continuar.</p><ul class="dj01-validation-list"></ul><div class="dj01-validation-actions"><button type="button" class="alt" data-dj-validation-cancel>Cancelar</button></div></section>';
+ backdrop.innerHTML='<section class="dj01-validation-card"><h3 id="dj01ValidationTitle">Verificá esta información antes de continuar</h3><p>Encontramos datos que necesitan revisión en tu declaración jurada. Podés ir a corregirlos o continuar con los datos actuales.</p><ul class="dj01-validation-list"></ul><div class="dj01-validation-actions"><button type="button" class="alt" data-dj-validation-correct>Ir a corregir</button><button type="button" data-dj-validation-continue>Continuar</button><button type="button" class="alt" data-dj-validation-cancel>Cancelar</button></div></section>';
  document.body.append(backdrop);
  backdrop.querySelector('[data-dj-validation-cancel]').addEventListener('click',()=>djCancelValidation());
+ backdrop.querySelector('[data-dj-validation-continue]').addEventListener('click',()=>{
+  const callback=djValidationCallback;
+  djCancelValidation(true);
+  if(typeof callback==='function')Promise.resolve(callback()).catch(err=>djToast(err?.message||'No se pudo continuar.'));
+ });
+ backdrop.querySelector('[data-dj-validation-correct]').addEventListener('click',()=>backdrop.querySelector('.dj01-validation-list button')?.click());
+ backdrop.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();djCancelValidation();}
+  if(event.key==='Tab'){
+   const buttons=[...backdrop.querySelectorAll('button')];
+   const first=buttons[0],last=buttons.at(-1);
+   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+  }
+ });
  backdrop.addEventListener('click',event=>{if(event.target===backdrop)djCancelValidation();});
  djValidationDialog=backdrop;
  return backdrop;
 }
 
-function djCancelValidation(){
+function djCancelValidation(continued=false){
+ const resolve=djValidationResolve;djValidationResolve=null;
  djValidationAction=null;djValidationCallback=null;
  if(djValidationDialog)djValidationDialog.hidden=true;
+ resolve?.(continued);
 }
 
 function djRefreshValidation(){
@@ -987,6 +1005,7 @@ function djRefreshValidation(){
  const pending=djReviewPending();
  list.replaceChildren();
  if(!pending.length){
+  const resolve=djValidationResolve;djValidationResolve=null;resolve?.(true);
   dialog.hidden=true;
   const callback=djValidationCallback;
   djValidationAction=null;djValidationCallback=null;
@@ -1002,7 +1021,7 @@ function djRefreshValidation(){
   button.type='button';
   button.textContent='Corregir';
   button.addEventListener('click',()=>{
-   dialog.hidden=true;
+   djCancelValidation('correct');
    item.reveal?.();
    const input=item.controls?.find(node=>node&&!node.disabled);
    if(!input)return;
@@ -1021,6 +1040,7 @@ async function djValidateAction(action,callback){
  djValidationAction=action;
  djValidationCallback=callback;
  if(djRefreshValidation())return true;
+ djValidationDialog.querySelector('[data-dj-validation-correct]')?.focus();
  return false;
 }
 
@@ -1032,7 +1052,9 @@ async function djPrint(){
  });
 }
 
-window.adcDJ01Validation=Object.freeze({run:djValidateAction,collect:djReviewPending});
+window.adcDJ01Validation=Object.freeze({run:djValidateAction,collect:djReviewPending,confirm:action=>new Promise(resolve=>{
+ djCancelValidation();djValidationResolve=resolve;djValidateAction(action,null);
+})});
 window.addEventListener('DOMContentLoaded',()=>{
  djEnsureValidationDialog();
  const root=$('dj');

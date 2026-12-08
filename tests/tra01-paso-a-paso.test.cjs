@@ -122,6 +122,7 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     assert.equal(await refDialog.isVisible(), true, 'Visor de referencia abierto al tocar la fila externa');
     const refImg = refDialog.locator('.mt2-tra01-ref-img');
     await refImg.waitFor({ state: 'visible' });
+    await refImg.evaluate(img => img.decode());
     const imgMetrics = await refImg.evaluate(el => {
       const img = el.getBoundingClientRect();
       const stage = el.parentElement.getBoundingClientRect();
@@ -191,6 +192,8 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     await page.setViewportSize({ width: 1440, height: 1000 });
     await tra01Panel.locator('[data-tra01-step-open="sample-dj01"]').click();
     await page.waitForSelector('#dj:not(.hide)');
+    assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-presentada"]').inputValue(), 'IES Elegida', 'La institución del recorrido se precarga en DJ-01');
+    assert.equal(await page.evaluate(() => djSnapshotRows()[0].institution), 'IES Elegida');
     assert.equal(await page.locator('body').getAttribute('data-adc-mt2-document'), 'dj01');
     assert.equal(await page.evaluate(() => adcMotor01Drafts.has('dl01-mt2')), true, 'El borrador de DL-01 se conserva al ir a DJ-01');
     assert.equal(await page.locator('#dj').getAttribute('data-dj-tra01'), 'true', 'DJ-01 activa el modo contextual TRA-01');

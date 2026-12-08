@@ -1676,6 +1676,7 @@
    }
    return pdf.save();
   }
+  let correctingDJ01=false;
   async function captureFormPdf(formId,s){
    const docDef=DOCUMENTS.find(d=>d.formId===formId);
    opening=true;
@@ -1699,22 +1700,10 @@
      if(!outcome?.ok)throw Error(outcome?.msg||'OL-01 requiere datos pendientes. Revisá el formulario.');
      href=outcome.href;
     }else{
-     const sel='#djPdfPreview iframe',before=document.querySelector(sel)?.src||'',trigger=document.querySelector('#dj [data-dj01-acc1-action=preview]');
-     if(!trigger)throw Error('DJ-01 no está disponible.');
-     trigger.click();
-     const outcome=await poll(()=>{
-      const f=document.querySelector(sel);
-      if(f&&f.src.startsWith('blob:')&&f.src!==before)return {ok:true,href:f.src};
-      const backdrop=document.querySelector('.dj01-validation-backdrop:not([hidden])');
-      if(backdrop){
-       const detail=(backdrop.querySelector('.dj01-validation-list li')?.textContent||'').trim();
-       backdrop.querySelector('[data-dj-validation-cancel]')?.click();
-       return {ok:false,msg:'DJ-01 requiere completar datos en el formulario'+(detail?': '+detail:'.')};
-      }
-      return null;
-     },6000);
-     if(!outcome?.ok)throw Error(outcome?.msg||'DJ-01 requiere datos pendientes. Revisá el formulario.');
-     href=outcome.href;
+     const decision=await window.adcDJ01Validation.confirm('download');
+     correctingDJ01=decision==='correct';
+     if(decision!==true)throw Error('Se canceló la salida de DJ-01 para revisar el formulario.');
+     return await window.adcDJ01Casilleros.buildPdf();
     }
     return new Uint8Array(await (await fetch(href)).arrayBuffer());
    }finally{
@@ -1736,10 +1725,11 @@
    render();show();
   }
   async function withViewsFree(fn){
+   correctingDJ01=false;
    const reopen=finalDialog.open;
    if(reopen){suppressNextClose=true;finalDialog.close();}
    try{return await fn();}
-   finally{await restoreWorkspace();if(reopen&&!finalDialog.open)finalDialog.showModal();}
+   finally{if(!correctingDJ01){await restoreWorkspace();if(reopen&&!finalDialog.open)finalDialog.showModal();}}
   }
   function triggerDownload(bytes,name,type='application/pdf'){
    const url=URL.createObjectURL(new Blob([bytes],{type})),a=document.createElement('a');

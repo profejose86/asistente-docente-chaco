@@ -463,7 +463,15 @@ test('Largo tratamiento: ventana final con formularios para descargar o imprimir
   assert.match(await dialog.locator('[data-final-item=note] .adc-long-final-row-status').innerText(),/Diálogo de impresión solicitado/);
 
   // ZIP con todos los archivos generables
-  [download]=await Promise.all([page.waitForEvent('download',{timeout:90000}),zipBtn.click()]);
+  [download]=await Promise.all([
+   page.waitForEvent('download',{timeout:90000}),
+   zipBtn.click(),
+   (async()=>{
+    const review=page.locator('.dj01-validation-backdrop:not([hidden])');
+    await review.waitFor({state:'visible',timeout:90000});
+    await review.locator('[data-dj-validation-continue]').click();
+   })()
+  ]);
   saved=await saveDownload(download);
   assert.match(saved.name,/^Licencia-largo-tratamiento_\d{4}-\d{2}-\d{2}\.zip$/);
   const zip=saved.bytes,view=new DataView(zip.buffer,zip.byteOffset,zip.byteLength);

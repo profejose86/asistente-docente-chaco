@@ -1889,10 +1889,31 @@
     return true;
   }
 
+  let appliedManagementContext = null;
   function applyManagementContext(management) {
     const data = management?.dl01 || {};
     const schools = typeof inst !== 'undefined' && Array.isArray(inst) ? inst : [];
     const school = schools.find(item => String(item.id) === String(data.institutionId));
+    if (!school) return;
+    const contextKey = JSON.stringify([window.adcUserStorage?.scope?.(), management.id, data.institutionId]);
+    if (appliedManagementContext === contextKey) return;
+    appliedManagementContext = contextKey;
+    // Las correcciones de las filas viajan con el cargo al cambiar su posición.
+    const before = djSnapshotRows();
+    const order = djInstitutionGroups().map(group => String(group.i.id));
+    djInstitutionOrder = [String(school.id), ...order.filter(id => id !== String(school.id))];
+    const after = djSnapshotRows();
+    const positions = new Map(after.map((row, index) => [`${row.institutionId}:${row.profilePosition}`, index + 1]));
+    const values = {};
+    for (const [id, value] of Object.entries(persisted.values)) {
+      const match = /^dj01-p1-r(\d+)-(.+)$/.exec(id);
+      const row = match && before[Number(match[1]) - 1];
+      const position = row && positions.get(`${row.institutionId}:${row.profilePosition}`);
+      values[position ? `dj01-p1-r${position}-${match[2]}` : id] = value;
+    }
+    persisted.values = values;
+    applyDraftField('dj01-p2-presentada', school.name);
+    djPersist('');
     // Usar exclusivamente la localidad declarada de la escuela de esta gestión.
     const locality = String(school?.localidad || school?.locality || '').trim();
     applyDraftField('dj01-p2-lugar', locality ? formatLugarChaco(locality) : '');

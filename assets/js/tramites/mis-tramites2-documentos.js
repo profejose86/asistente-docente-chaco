@@ -321,6 +321,7 @@
     const {sidebar,main}=ensureDL01WorkspaceLayout(workspace,{
       title:'Enfermedad o lesión común · DL-01',
       institutionName:snapshot.institution.name,
+      management:{id:`illness:${snapshot.institution.id}:${from}:${until}`,dl01:{institutionId:snapshot.institution.id}},
       period:`${fmt(from)} al ${fmt(until)}`
     });
     const pages=workspace.querySelector('.mt2-dl01-pages');pages.replaceChildren();workspace.hidden=false;

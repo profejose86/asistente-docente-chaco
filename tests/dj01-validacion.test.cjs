@@ -14,7 +14,8 @@ test('DJ-01 valida los datos obligatorios y conserva la acción originada', () =
   const djSource = fs.readFileSync(path.resolve(__dirname, '../assets/js/tramites/dj01.js'), 'utf8');
   const casillerosSource = fs.readFileSync(path.resolve(__dirname, '../assets/js/tramites/dj01-casilleros.js'), 'utf8');
   assert.match(djSource, /Verificá esta información antes de continuar/);
-  assert.match(djSource, /Encontramos algunos datos que necesitan revisión en tu declaración jurada\. Corregilos para continuar\./);
+  assert.match(djSource, /Podés ir a corregirlos o continuar con los datos actuales/);
+  assert.match(djSource, /data-dj-validation-continue/);
   assert.match(djSource, /textContent\s*=\s*'Corregir'/);
   assert.match(djSource, /djValidationCallback/);
   assert.match(djSource, /DNI — Falta completar o verificar/);

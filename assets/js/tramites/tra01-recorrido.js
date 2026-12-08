@@ -152,7 +152,7 @@
       openingFromTra01 = true;
       activeFormId = step.formId;
       try {
-        if (window.adcMT2Documents?.open?.(step.formId, { trigger, fromTra01: true })) {
+        if (window.adcMT2Documents?.open?.(step.formId, { trigger, fromTra01: true, management: lastContext.management })) {
           if (step.formId === 'dj01' && typeof window.djRender === 'function') window.djRender();
           return;
         }
@@ -173,6 +173,7 @@
 
     if (!workflow && context && (context.title || context.institutionName || context.period)) {
       lastContext = {
+        management: context.management ?? lastContext.management,
         title: context.title || lastContext.title || 'Enfermedad o lesión común · DL-01',
         institutionName: context.institutionName ?? lastContext.institutionName ?? '',
         period: context.period ?? lastContext.period ?? ''
