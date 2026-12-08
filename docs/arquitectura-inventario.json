@@ -3069,8 +3069,8 @@
     },
     {
       "file": "assets/js/tramites/largo-tratamiento.js",
-      "bytes": 103682,
-      "lines": 1849,
+      "bytes": 105455,
+      "lines": 1888,
       "generated": false,
       "functions": [
         "profilePersonal",
@@ -3133,14 +3133,15 @@
         "deactivate"
       ],
       "globals": [
+        "adcDL01ShowPreview",
         "adcLongTreatment"
       ],
       "storageKeys": []
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 47130,
-      "lines": 620,
+      "bytes": 47173,
+      "lines": 621,
       "generated": false,
       "functions": [
         "getDL01IllnessDraft",
@@ -3219,7 +3220,7 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2.js",
-      "bytes": 49866,
+      "bytes": 49932,
       "lines": 517,
       "generated": false,
       "functions": [
@@ -3391,8 +3392,8 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 20226,
-      "lines": 431,
+      "bytes": 20336,
+      "lines": 437,
       "generated": false,
       "functions": [
         "genericRefSvg",
@@ -3400,6 +3401,7 @@
         "iconForKind",
         "openSimpleViewer",
         "getSharedSteps",
+        "resetSteps",
         "renderPanel",
         "syncAllPanels",
         "openStepTarget",
@@ -3838,8 +3840,8 @@
     },
     {
       "file": "docs/tra01-largo-tratamiento.md",
-      "bytes": 4430,
-      "lines": 31,
+      "bytes": 5121,
+      "lines": 33,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4482,7 +4484,7 @@
     },
     {
       "file": "tests/largo-tratamiento.test.cjs",
-      "bytes": 35367,
+      "bytes": 35411,
       "lines": 509,
       "generated": false,
       "functions": [
@@ -4961,8 +4963,8 @@
     },
     {
       "file": "tests/tra01-paso-a-paso.test.cjs",
-      "bytes": 14553,
-      "lines": 230,
+      "bytes": 15337,
+      "lines": 237,
       "generated": false,
       "functions": [],
       "globals": [],

@@ -405,7 +405,7 @@
                 institutionId:school.value,from:from.value,until:until.value,
                 presentation:manualDate.value||presentationDate.dataset.date||'',
                 presentationMode:manualDate.value?'manual':'automatic',
-                onStart:()=>dialog.close(),
+                onStart:()=>{if(!resumeState?.snapshot)window.adcTra01Panel?.resetSteps?.();dialog.close();},
                 onBackToStep3:(savedSnapshot,savedMode)=>startIllness(record,trigger,{snapshot:savedSnapshot,presentationMode:savedMode})
               });
               chosenForm=formById('dl01');renderCatalog();

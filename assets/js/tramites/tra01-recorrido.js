@@ -35,7 +35,7 @@
 
   function initialSampleSteps() {
     return [
-      { id: 'sample-dl01', kind: 'form', formId: 'dl01', label: 'DL-01 · Solicitud de licencia', note: 'Ejemplo de formulario ADC', done: true },
+      { id: 'sample-dl01', kind: 'form', formId: 'dl01', label: 'DL-01 · Solicitud de licencia', note: 'Ejemplo de formulario ADC', done: false },
       { id: 'sample-dj01', kind: 'form', formId: 'dj01', label: 'DJ-01 · Declaración jurada de cargos', note: 'Ejemplo de formulario ADC', done: false },
       {
         id: 'sample-doc',
@@ -44,19 +44,8 @@
         note: 'Ejemplo de documentación externa',
         refTitle: 'Certificado o constancia externa · Imagen de referencia',
         refCaption: 'Modelo genérico ilustrativo de referencia visual. Verificá siempre los requisitos reales con tu institución.',
-        refImage: genericRefSvg({
-          badge: 'MODELO GENÉRICO DE REFERENCIA',
-          heading: 'Certificado / Constancia Externa',
-          lines: [
-            '1. Datos identificatorios del agente',
-            '2. Fecha de emisión y organismo / profesional',
-            '3. Período o días indicados (según corresponda)',
-            '4. Lugar, firma y sello aclaratorio',
-            '5. Adjuntar original / copia según trámite'
-          ],
-          stamp: 'Espacio de sello / matrícula'
-        }),
-        done: true
+        refImage: 'assets/img/ADC_certificado_medico_muestra.jpg',
+        done: false
       },
       {
         id: 'sample-rec',
@@ -179,6 +168,11 @@
   function getSharedSteps() {
     if (!sharedSteps) sharedSteps = initialSampleSteps();
     return sharedSteps;
+  }
+
+  function resetSteps() {
+    sharedSteps = initialSampleSteps();
+    syncAllPanels();
   }
 
   function renderPanel(panel) {
@@ -422,6 +416,7 @@
 
   window.adcTra01Panel = Object.freeze({
     ensure,
+    resetSteps,
     openSimpleViewer,
     isActiveForForm: formId => activeFormId === formId,
     setActiveForm: formId => { activeFormId = formId || null; },

@@ -295,15 +295,15 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/formularios-oficiales-datos.js` | 1327 | 0 | `adcOfficialFormsData` |
 | `assets/js/tramites/formularios-oficiales.js` | 1539 | 57 | `adcOfficialForms`, `tab`, `adcMotor01Pilot` |
 | `assets/js/tramites/interinos-revision.js` | 60 | 5 | `adcInterinosReview` |
-| `assets/js/tramites/largo-tratamiento.js` | 1849 | 58 | `adcLongTreatment` |
-| `assets/js/tramites/mis-tramites2-documentos.js` | 620 | 33 | `tab`, `adcMT2Documents` |
+| `assets/js/tramites/largo-tratamiento.js` | 1888 | 58 | `adcDL01ShowPreview`, `adcLongTreatment` |
+| `assets/js/tramites/mis-tramites2-documentos.js` | 621 | 33 | `tab`, `adcMT2Documents` |
 | `assets/js/tramites/mis-tramites2-vista-previa.js` | 787 | 22 | `adcMT2Preview` |
 | `assets/js/tramites/mis-tramites2.js` | 517 | 30 | `adcMT2Tabs` |
 | `assets/js/tramites/mnc-adaptadores.js` | 49 | 1 |  |
 | `assets/js/tramites/ol01.js` | 632 | 42 | `adcOLDrafts` |
 | `assets/js/tramites/sc01.js` | 757 | 26 | `adcSC01Open`, `adcSC01Drafts` |
 | `assets/js/tramites/solicitudes.js` | 120 | 7 |  |
-| `assets/js/tramites/tra01-recorrido.js` | 431 | 11 | `djRender`, `adcTra01Panel` |
+| `assets/js/tramites/tra01-recorrido.js` | 437 | 12 | `djRender`, `adcTra01Panel` |
 | `supabase/migrations/202611130001_adc_tester_profiles.sql` | 36 | 0 |  |
 | `supabase/migrations/202611140001_adc_user_records.sql` | 54 | 0 |  |
 | `supabase/migrations/202611140002_adc_sync_conflict_http.sql` | 22 | 0 |  |
@@ -388,7 +388,7 @@ Hojas de estilo en orden de carga:
 | `tests/support/md01-server.cjs` | 11 | 1 |  |
 | `tests/sync-sandbox.test.cjs` | 55 | 1 |  |
 | `tests/sync-staging.test.cjs` | 22 | 0 |  |
-| `tests/tra01-paso-a-paso.test.cjs` | 230 | 0 |  |
+| `tests/tra01-paso-a-paso.test.cjs` | 237 | 0 |  |
 | `tests/tramites-navegacion.test.cjs` | 54 | 0 | `rejectTrail`, `navOriginalStore`, `adcUserStorage` |
 | `tests/traslado-pdf.test.cjs` | 50 | 0 |  |
 | `tools/ajustes-store.cjs` | 39 | 5 |  |

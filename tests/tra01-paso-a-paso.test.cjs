@@ -75,34 +75,41 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     assert.ok(Math.abs(traBox.x - recentBox.x) <= 4, 'TRA-01 alineado en la misma columna izquierda');
     assert.ok(traBox.x + traBox.width <= wsBox.x + 2, 'TRA-01 no invade ni superpone el visor/ACC1');
 
-    // Contenido inicial + datos de prueba claramente identificados
+    // Contenido inicial: todos los pasos sin tildar para que el docente los marque a medida que avanza
     assert.equal(await tra01Panel.locator('#adcTra01Title').textContent(), 'Mi trámite paso a paso');
     assert.match(await tra01Panel.locator('[data-tra01-management]').textContent(), /Enfermedad o lesión común.*IES Elegida/);
     assert.match(await tra01Panel.locator('[data-tra01-sample-note]').textContent(), /Datos de prueba visuales/i);
-    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '2 de 5 pasos completados');
-    assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '40 %');
+    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '0 de 5 pasos completados');
+    assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '0 %');
     assert.equal(await tra01Panel.locator('[data-tra01-state]').getAttribute('data-tra01-tone'), 'attention');
+    assert.equal(await tra01Panel.locator('[data-tra01-step-toggle][aria-checked="true"]').count(), 0, 'Ningún paso aparece pre-tildado al abrir el formulario');
+    assert.equal(await tra01Panel.locator('[data-tra01-step-toggle="sample-dl01"]').getAttribute('aria-checked'), 'false');
+    assert.equal(await tra01Panel.locator('[data-tra01-step-toggle="sample-doc"]').getAttribute('aria-checked'), 'false');
 
-    // Barra verde brillante estilo Vista: degradado, bordes redondeados y reflejo animado cuando < 100 %
+    // Barra verde brillante estilo Vista: inicia en 0 % y avanza cuando el docente marca pasos
     const fill = tra01Panel.locator('[data-tra01-fill]');
     const sheen = tra01Panel.locator('.mt2-tra01-progress-sheen');
-    const barStyle = await fill.evaluate(el => {
+    const initialBarStyle = await fill.evaluate(el => {
       const cs = getComputedStyle(el);
       const bar = getComputedStyle(el.parentElement);
       return { bg: cs.backgroundImage, radius: bar.borderRadius, width: el.style.width };
     });
-    assert.match(barStyle.bg, /gradient/i, 'Barra verde con degradado vertical');
-    assert.notEqual(barStyle.radius, '0px', 'Bordes redondeados');
-    assert.equal(barStyle.width, '40%');
+    assert.match(initialBarStyle.bg, /gradient/i, 'Barra verde con degradado vertical');
+    assert.notEqual(initialBarStyle.radius, '0px', 'Bordes redondeados');
+    assert.equal(initialBarStyle.width, '0%');
     assert.notEqual(await sheen.evaluate(el => getComputedStyle(el).animationName), 'none', 'Reflejo animado mientras hay pasos pendientes');
 
-    // Casillero alineado al lado derecho de la fila y en verde al marcarse realizado
+    // Casillero alineado al lado derecho de la fila y en verde recién cuando el docente lo marca realizado
     const firstRowBtn = tra01Panel.locator('[data-tra01-step-open="sample-dl01"]');
     const firstCheckBtn = tra01Panel.locator('[data-tra01-step-toggle="sample-dl01"]');
     const [rowBtnBox, checkBtnBox] = await Promise.all([firstRowBtn.boundingBox(), firstCheckBtn.boundingBox()]);
     assert.ok(checkBtnBox.x >= rowBtnBox.x + rowBtnBox.width - 2, 'El casillero está alineado a la derecha de la fila');
     assert.equal(await firstCheckBtn.getAttribute('role'), 'checkbox');
+    await firstCheckBtn.click();
     assert.equal(await firstCheckBtn.getAttribute('aria-checked'), 'true');
+    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '1 de 5 pasos completados');
+    assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '20 %');
+    assert.equal(await fill.evaluate(el => el.style.width), '20%');
     assert.equal(
       await firstCheckBtn.locator('.mt2-tra01-check').evaluate(el => getComputedStyle(el).backgroundColor),
       'rgb(30, 166, 73)',

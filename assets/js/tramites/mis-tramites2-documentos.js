@@ -498,6 +498,7 @@
     return saveDL01IllnessDraft(state.snapshot,'draft',state.presentationMode||'automatic');
   }
   function dismissPendingIllness(){
+    window.adcTra01Panel?.resetSteps?.();
     return clearDL01IllnessDraft();
   }
   function openPendingIllness({onBackToStep3=()=>{}}={}){
