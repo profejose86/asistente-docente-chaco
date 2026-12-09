@@ -85,6 +85,10 @@ function djMoveInstitution(id,dir){
  [ids[n],ids[m]]=[ids[m],ids[n]];djInstitutionOrder=ids;djPersist('Se guardó el orden de las instituciones.');djRender();
 }
 function djSetPresentedAt(id){
+ if(window.adcDJ01Casilleros?.requestPresentedAtValue){
+  const school=inst.find(item=>String(item.id)===String(id));
+  window.adcDJ01Casilleros.requestPresentedAtValue(school?.name||'',String(id||''));return;
+ }
  djPresentedAt=String(id||'');
  djPersist('Se guardó la institución donde se presenta la DJ-01.');djRender();
 }

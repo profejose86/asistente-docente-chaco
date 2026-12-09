@@ -846,6 +846,17 @@
     });
   }
 
+  function requestPresentedAtValue(nextVal, instId, boxEl, root, previous = null) {
+    const old = previous || {name:currentPresentedAtText(), lugar:djP2.lugar, institutionId:djPresentedAt};
+    const restore = () => {
+      applyDraftField('dj01-p2-presentada', old.name);
+      djPresentedAt=old.institutionId;
+      applyDraftField('dj01-p2-lugar',old.lugar);
+      djPersist('');
+    };
+    return window.adcTra01Panel.changeInstitution({name:String(nextVal||''),restore,apply:()=>applyPresentedAtValue(nextVal,instId)});
+  }
+
   function applyPresentedAtValue(nextVal, instId, boxEl, root) {
     const clean = String(nextVal || '');
     const targetBox = boxEl || document.querySelector('#djSheet2 [data-dj01-box="dj01-p2-presentada"]');
@@ -1084,6 +1095,19 @@
       input.addEventListener('input', () => {
         syncInputEdit(boxId, input.value, boxEl, root);
       });
+      if(boxId==='dj01-p2-presentada'){
+        let previous;
+        input.addEventListener('focus',()=>{previous={name:input.value,lugar:djP2.lugar,institutionId:djPresentedAt};});
+        input.addEventListener('change',()=>{
+          const next=input.value;
+          if(previous&&next!==previous.name){
+            const old=previous;previous=null;
+            applyDraftField('dj01-p2-presentada',old.name);
+            applyDraftField('dj01-p2-lugar',old.lugar);
+            requestPresentedAtValue(next,'',null,null,old);
+          }
+        });
+      }
 
       if (boxId === 'dj01-p2-fecha') {
         const fechaBtn = boxEl.querySelector('[data-dj01-fecha-btn]');
@@ -1141,7 +1165,7 @@
             event.stopPropagation();
             const nextName = optBtn.dataset.instName || '';
             const instId = optBtn.dataset.dj01PresentadaOption || '';
-            if (nextName) applyPresentedAtValue(nextName, instId, boxEl, root);
+            if (nextName) requestPresentedAtValue(nextName, instId, boxEl, root);
             setPresentadaMenuOpen(boxEl, false);
             input.focus({ preventScroll: true });
           });
@@ -1726,12 +1750,13 @@
       syncValueBox();
 
       const selectEl = card.querySelector('[data-dj01-confirm-select]');
-      selectEl.addEventListener('change', () => {
+      selectEl.addEventListener('change', async () => {
         const opt = selectEl.selectedOptions?.[0];
         const nextName = opt?.dataset?.instName || '';
         if (!nextName) return;
         current = nextName;
-        applyPresentedAtValue(nextName, selectEl.value);
+        await requestPresentedAtValue(nextName, selectEl.value);
+        current=currentPresentedAtText();
         syncValueBox();
       });
 
@@ -1921,6 +1946,7 @@
   }
 
   window.adcDJ01Casilleros = Object.freeze({
+    requestPresentedAtValue,
     applyManagementContext,
     mode: 'A',
     PAGE_W,

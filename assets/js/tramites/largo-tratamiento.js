@@ -593,6 +593,29 @@
      heading:'Tu trámite paso a paso',
      subtitle:'Enfermedad por largo tratamiento',
      notice:'Relevamiento de ADC pendiente de validación normativa integral. «Preparado» no equivale a «Presentado» ni a «Aprobado».',
+     institution:{
+      key:()=>current()?.id,
+      name:()=>profileSchools().find(school=>school.id===String(currentHydrated()?.dl01?.institutionId))?.name||'Sin institución',
+      documents:['DL-01','OL-01','DJ-01','Nota de solicitud de licencia'],
+      mismatch:()=>currentHydrated()?.documents?.dj01?.institutionMismatch||'',
+      note:name=>{if(!update(()=>{current().documents.dj01.institutionMismatch=name;},{silentRender:true}))throw Error('No se pudo guardar la elección.');renderSidebar();},
+      change:async id=>{
+       const school=profileSchools().find(school=>school.id===String(id)&&school.entries.length);
+       if(!school)throw Error('Elegí una institución con cargos en Mi perfil docente.');
+       const ok=update(()=>{
+        const cur=ensureUpgradedCurrent(current());cur.dl01.institutionId=id;cur.submitted=false;
+        const posts=buildInitialPosts([school]);
+        for(const post of Object.values(cur.posts))if(String(post.schoolId)!==String(id))post.included=false;
+        for(const [key,post] of Object.entries(posts))if(!cur.posts[key])cur.posts[key]=post;
+        for(const docId of ['dl01','ol01','dj01','note'])if(cur.documents[docId]&&cur.documents[docId].state!=='No corresponde')cur.documents[docId].state='Requiere revisión';
+        cur.documents.dj01.institutionMismatch='';
+       },{silentRender:true});
+       if(!ok)throw Error('No se pudo guardar la nueva institución.');
+       window.adcDJ01Casilleros?.applyManagementContext?.(currentHydrated());
+       renderSidebar();
+       if(!currentExternalForm)render();
+      }
+     },
      activeId:()=>currentExternalForm||(currentHydrated()?.activeStep||'dl01'),
      steps:()=>{
       const cur=currentHydrated();if(!cur)return [];

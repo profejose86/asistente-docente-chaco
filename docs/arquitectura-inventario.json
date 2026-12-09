@@ -374,6 +374,7 @@
     "tests/inicio-dia.test.cjs",
     "tests/inicio.test.cjs",
     "tests/interinos-pdf.test.cjs",
+    "tests/largo-tratamiento-institucion.test.cjs",
     "tests/largo-tratamiento.test.cjs",
     "tests/local-editor-bridge.test.cjs",
     "tests/local-editor-ui.test.cjs",
@@ -415,6 +416,7 @@
     "tests/support/md01-server.cjs",
     "tests/sync-sandbox.test.cjs",
     "tests/sync-staging.test.cjs",
+    "tests/tra01-institucion.test.cjs",
     "tests/tra01-paso-a-paso.test.cjs",
     "tests/tramites-navegacion.test.cjs",
     "tests/traslado-pdf.test.cjs",
@@ -845,8 +847,8 @@
     },
     {
       "file": "assets/css/interfaz/inicio-dia.css",
-      "bytes": 11932,
-      "lines": 128,
+      "bytes": 13537,
+      "lines": 144,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1097,8 +1099,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 52221,
-      "lines": 418,
+      "bytes": 52957,
+      "lines": 426,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1950,8 +1952,8 @@
     },
     {
       "file": "assets/js/interfaz/inicio-dia.js",
-      "bytes": 30468,
-      "lines": 407,
+      "bytes": 39061,
+      "lines": 513,
       "generated": false,
       "functions": [
         "nextClasses",
@@ -1966,8 +1968,11 @@
         "upcomingMilestones",
         "createFlagSvg",
         "createCalendarIconSvg",
+        "createPayIconSvg",
+        "upcomingPayments",
         "missing",
         "openCalendar",
+        "renderPay",
         "renderHoliday",
         "refresh"
       ],
@@ -1989,7 +1994,7 @@
     },
     {
       "file": "assets/js/interfaz/inicio.js",
-      "bytes": 14206,
+      "bytes": 14405,
       "lines": 122,
       "generated": false,
       "functions": [],
@@ -2547,8 +2552,8 @@
     },
     {
       "file": "assets/js/tramites/dj01-casilleros.js",
-      "bytes": 96624,
-      "lines": 1966,
+      "bytes": 97832,
+      "lines": 1992,
       "generated": false,
       "functions": [
         "loadStore",
@@ -2579,6 +2584,7 @@
         "syncInputEdit",
         "setPresentadaMenuOpen",
         "closeAllPresentadaMenus",
+        "requestPresentedAtValue",
         "applyPresentedAtValue",
         "applyFechaIso",
         "boxPctRect",
@@ -2698,8 +2704,8 @@
     },
     {
       "file": "assets/js/tramites/dj01.js",
-      "bytes": 481499,
-      "lines": 1066,
+      "bytes": 481716,
+      "lines": 1070,
       "generated": false,
       "functions": [
         "djUid",
@@ -3071,8 +3077,8 @@
     },
     {
       "file": "assets/js/tramites/largo-tratamiento.js",
-      "bytes": 104846,
-      "lines": 1878,
+      "bytes": 106439,
+      "lines": 1901,
       "generated": false,
       "functions": [
         "profilePersonal",
@@ -3142,8 +3148,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 47296,
-      "lines": 622,
+      "bytes": 48692,
+      "lines": 642,
       "generated": false,
       "functions": [
         "getDL01IllnessDraft",
@@ -3394,13 +3400,17 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 16555,
-      "lines": 372,
+      "bytes": 22070,
+      "lines": 454,
       "generated": false,
       "functions": [
         "initialSampleSteps",
         "iconForKind",
         "openSimpleViewer",
+        "institutionAdapter",
+        "changeInstitution",
+        "refresh",
+        "close",
         "getSharedSteps",
         "resetSteps",
         "renderPanel",
@@ -3553,8 +3563,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 51313,
-      "lines": 309,
+      "bytes": 52171,
+      "lines": 311,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4144,7 +4154,7 @@
     },
     {
       "file": "tests/dj01-continuar-contexto.test.cjs",
-      "bytes": 3530,
+      "bytes": 3584,
       "lines": 55,
       "generated": false,
       "functions": [],
@@ -4452,8 +4462,8 @@
     },
     {
       "file": "tests/inicio-dia.test.cjs",
-      "bytes": 7627,
-      "lines": 69,
+      "bytes": 10333,
+      "lines": 91,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4496,8 +4506,19 @@
       ]
     },
     {
+      "file": "tests/largo-tratamiento-institucion.test.cjs",
+      "bytes": 3944,
+      "lines": 83,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": [
+        "adc_v08"
+      ]
+    },
+    {
       "file": "tests/largo-tratamiento.test.cjs",
-      "bytes": 35646,
+      "bytes": 36162,
       "lines": 517,
       "generated": false,
       "functions": [
@@ -4975,8 +4996,17 @@
       "storageKeys": []
     },
     {
+      "file": "tests/tra01-institucion.test.cjs",
+      "bytes": 5317,
+      "lines": 95,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "tests/tra01-paso-a-paso.test.cjs",
-      "bytes": 16445,
+      "bytes": 16696,
       "lines": 252,
       "generated": false,
       "functions": [],
@@ -7518,6 +7548,12 @@
       "exists": true
     },
     {
+      "from": "tests/largo-tratamiento-institucion.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
       "from": "tests/largo-tratamiento.test.cjs",
       "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
@@ -7982,6 +8018,18 @@
     {
       "from": "tests/sync-staging.test.cjs",
       "to": "tools/sync-staging.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/tra01-institucion.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/tra01-institucion.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
       "kind": "literal-module",
       "exists": true
     },
@@ -13791,9 +13839,9 @@
     ]
   },
   "summary": {
-    "files": 428,
-    "ownTextModules": 323,
-    "ownJavaScript": 206,
+    "files": 430,
+    "ownTextModules": 325,
+    "ownJavaScript": 208,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

@@ -213,7 +213,9 @@
     const result=id==='ol01'&&fromTra01&&management?adcOLStartFromManagement(management,reason)!==false:id==='incapacidad'&&window.adcMotor01Pilot?adcMotor01Pilot.abrir().estado==='abierto':definition?definition.open(reason)!==false:id==='bd02'?adcBD02Open()!==false:adcOfficialForms.open(id,{trigger,smartViewer:true});
     if(!result)return false;
     if(id==='dj01'&&fromTra01&&management){
-      window.adcDJ01Casilleros?.applyManagementContext?.(management);
+      const mismatch=management.documents?.dj01?.institutionMismatch || (String(management.id||'').startsWith('illness:')?getDL01IllnessDraft()?.snapshot?.dj01InstitutionName:'');
+      if(mismatch)window.adcDJ01Casilleros?.applyDraftField?.('dj01-p2-presentada',mismatch);
+      else window.adcDJ01Casilleros?.applyManagementContext?.(management);
     }
     if(id==='dj02')document.getElementById('adcDJ02FromSelector').hidden=!reason;
     if(previous?.adapter)previous.adapter.disable();
@@ -321,6 +323,24 @@
     const {sidebar,main}=ensureDL01WorkspaceLayout(workspace,{
       title:'Enfermedad o lesión común · DL-01',
       institutionName:snapshot.institution.name,
+      institution:{
+        key:()=>`illness:${from}:${until}`,
+        name:()=>snapshot.institution.name,
+        documents:['DL-01 · Solicitud de licencia','DJ-01 · Declaración jurada'],
+        mismatch:()=>snapshot.dj01InstitutionName||'',
+        note:name=>{const previous=snapshot.dj01InstitutionName;snapshot.dj01InstitutionName=name;const saved=saveDL01IllnessDraft(snapshot,'in-progress',presentationMode);if(!saved.ok){snapshot.dj01InstitutionName=previous;throw Error(saved.error||'No se pudo guardar el cambio.');}},
+        change:async id=>{
+          const next=dl01SnapshotForInstitution(snapshot,id);
+          next.dj01InstitutionName='';
+          const inDJ=document.body.dataset.adcMt2Document==='dj01';
+          await openIllness({savedSnapshot:next,presentationMode,onBackToStep3});
+          window.adcTra01Panel?.resetSteps?.();
+          if(inDJ){
+            open('dj01',{fromTra01:true,management:{id:`illness:${id}:${from}:${until}`,dl01:{institutionId:id}}});
+            window.adcTra01Panel?.setActiveForm?.('dj01');djRender();
+          }
+        }
+      },
       management:{id:`illness:${snapshot.institution.id}:${from}:${until}`,dl01:{institutionId:snapshot.institution.id}},
       period:`${fmt(from)} al ${fmt(until)}`
     });

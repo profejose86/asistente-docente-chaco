@@ -109,6 +109,75 @@
   let activeFormId = null;
   let openingFromTra01 = false;
   const mountedPanels = new Set();
+  function institutionAdapter() {
+    return [...mountedPanels].find(panel => panel.isConnected && !panel.closest('[hidden], .hide') && panel._tra01Institution)?._tra01Institution;
+  }
+
+  async function changeInstitution({name = '', apply = () => {}, restore = () => {}, adapter = institutionAdapter(), choose = false} = {}) {
+    if (!adapter) { apply(); return; }
+    if (!choose && name.trim() === adapter.name()) {apply();adapter.note('');syncAllPanels();return;}
+    if (document.getElementById('adcTra01InstitutionDialog')) return;
+    const origin = document.activeElement;
+    const scope = window.adcUserStorage?.scope?.();
+    const key = adapter.key();
+    const dialog = document.createElement('dialog');
+    dialog.id = 'adcTra01InstitutionDialog';
+    dialog.className = 'mt2-dialog';
+    dialog.setAttribute('aria-labelledby', 'adcTra01InstitutionTitle');
+    dialog.innerHTML = '<h3 id="adcTra01InstitutionTitle">Cambiar institución</h3><p data-institution-copy></p><label>Nueva institución<select data-institution-select></select></label><p data-institution-docs></p><p>Revisá cargos, horas y datos institucionales. Las copias ya descargadas o impresas conservan los datos anteriores.</p><p role="status" data-institution-status></p><div class="toolbar"><button type="button" data-institution-all>Cambiar la institución del trámite</button><button type="button" class="alt" data-institution-only>Cambiar solo esta DJ-01</button><button type="button" class="alt" data-institution-cancel>Cancelar el cambio</button></div>';
+    const select = dialog.querySelector('select');
+    const schools = typeof inst !== 'undefined' ? inst : [];
+    if (!choose) select.add(new Option(name, ''));
+    for (const school of schools) select.add(new Option(school.name, String(school.id)));
+    const match = schools.find(school => school.name.trim() === name.trim());
+    select.value = choose ? String(schools.find(school => school.name !== adapter.name())?.id || '') : String(match?.id || '');
+    select.hidden = !choose;
+    select.parentElement.hidden = !choose;
+    const all = dialog.querySelector('[data-institution-all]');
+    const only = dialog.querySelector('[data-institution-only]');
+    only.hidden = choose;
+    function refresh() {
+      const target = choose ? select.selectedOptions[0]?.textContent || '' : name;
+      dialog.querySelector('[data-institution-copy]').textContent = `El trámite se inició para «${adapter.name()}». ${choose ? 'Nueva institución' : 'Esta DJ-01 ahora indica'}: «${target}». ¿Cómo querés continuar?`;
+      dialog.querySelector('[data-institution-docs]').textContent = `Se actualizarán para revisión: ${adapter.documents.join(', ')}.`;
+      all.disabled = !(choose ? select.value : match) || target === adapter.name();
+    }
+    refresh();select.onchange = refresh;
+    let finished = false;
+    let busy = false;
+    let resolveFinished;
+    const finishedPromise=new Promise(resolve=>{resolveFinished=resolve;});
+    function close(cancel = false) {
+      if (finished) return;
+      finished = true;
+      if (cancel && scope === window.adcUserStorage?.scope?.()) restore();
+      dialog.close();dialog.remove();origin?.focus?.({preventScroll:true});
+      resolveFinished();
+    }
+    const valid = () => scope === window.adcUserStorage?.scope?.() && key === adapter.key();
+    const cancel=dialog.querySelector('[data-institution-cancel]');
+    cancel.onclick = () => {if(!busy)close(true);};
+    dialog.addEventListener('cancel', event => {event.preventDefault();if(!busy)close(true);});
+    only.onclick = () => {
+      if (!valid()) return close();
+      try {apply();adapter.note(name);syncAllPanels();close();}
+      catch(error){restore();dialog.querySelector('[data-institution-status]').textContent=error.message;}
+    };
+    all.onclick = async () => {
+      if (!valid()) return close();
+      busy=true;all.disabled = true;only.disabled = true;cancel.disabled=true;
+      try {
+        await adapter.change(choose ? select.value : String(match.id));
+        if (!valid()) return close();
+        syncAllPanels();close();
+      } catch(error) {
+        dialog.querySelector('[data-institution-status]').textContent = error.message;
+        busy=false;all.disabled = false;only.disabled = false;cancel.disabled=false;
+      }
+    };
+    document.body.append(dialog);dialog.showModal();dialog.querySelector('[data-institution-cancel]').focus();
+    return finishedPromise;
+  }
 
   function getSharedSteps() {
     if (!sharedSteps) sharedSteps = initialSampleSteps();
@@ -174,6 +243,7 @@
     if (!workflow && context && (context.title || context.institutionName || context.period)) {
       lastContext = {
         management: context.management ?? lastContext.management,
+        institution: context.institution ?? lastContext.institution,
         title: context.title || lastContext.title || 'Enfermedad o lesión común · DL-01',
         institutionName: context.institutionName ?? lastContext.institutionName ?? '',
         period: context.period ?? lastContext.period ?? ''
@@ -254,12 +324,23 @@
 
     function render() {
       const panelContext=workflow?context:lastContext;
+      const institution = workflow?.institution || panelContext.institution;
+      panel._tra01Institution = institution || null;
       const managementParts = [
         panelContext.title || 'Enfermedad o lesión común · DL-01',
         panelContext.institutionName || '',
         panelContext.period || ''
       ].filter(Boolean);
       managementEl.textContent = managementParts.join(' · ');
+      if (institution) {
+        const label = document.createElement('span');label.className='mt2-tra01-institution';
+        label.textContent = `Institución del trámite: ${institution.name()}`;
+        const button = document.createElement('button');button.type='button';button.className='alt';button.textContent='Cambiar';
+        button.onclick=()=>changeInstitution({adapter:institution,choose:true});
+        label.append(' ',button);managementEl.append(label);
+        const mismatch=institution.mismatch?.();
+        if(mismatch){const warning=document.createElement('span');warning.className='mt2-tra01-institution';warning.setAttribute('role','status');warning.textContent=`Atención: esta DJ-01 está dirigida a «${mismatch}»; el trámite corresponde a «${institution.name()}».`;managementEl.append(warning);}
+      }
 
       const currentSteps = scopedSteps();
       const applicable = workflow?.applicableSteps ? workflow.applicableSteps(currentSteps) : currentSteps.filter(item => item.state !== 'No corresponde');
@@ -361,6 +442,7 @@
   document.addEventListener('DOMContentLoaded', bindNavigationReset, { once: true });
 
   window.adcTra01Panel = Object.freeze({
+    changeInstitution,
     ensure,
     resetSteps,
     openSimpleViewer,
