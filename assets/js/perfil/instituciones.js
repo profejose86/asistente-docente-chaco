@@ -6,10 +6,10 @@ function adcSchoolDefaults(name){
 }
 function addInst(d={}){const nuevoId=nextId;perfilInstitucionesAbiertas.add(nuevoId);inst.push({id:nextId++,name:d.name||'',...Object.fromEntries(['cue','direccion','telefono','correo','localidad','contactoFuente','contactoFecha','contactoNombre','contactoVerificar'].map(key=>[key,String(d[key]||'')])),office:d.office||'',level:d.level??'Secundario',...adcSchoolDefaults(d.name),entries:(d.entries||[]).map(e=>({...e,turno:turnoNormalizado(e.turno)||'Otro',schedule:Array.isArray(e.schedule)?e.schedule:[0,0,0,0,0,0,0],djUid:e.djUid||djUid(),djIntervals:Array.isArray(e.djIntervals)?e.djIntervals:[],djPeriods:Array.isArray(e.djPeriods)?e.djPeriods:[]}))});render()}
 function delInst(id){if(confirm('¿Eliminar institución y sus cursos?')){inst=inst.filter(x=>x.id!==id);render()}}
-function addEntry(id){let i=inst.find(x=>x.id===id);let turnoPrevio=i.entries.length?turnoNormalizado(i.entries[i.entries.length-1].turno):'';const nuevoUid=djUid();perfilInstitucionesAbiertas.add(id);perfilCargosAbiertos.add(nuevoUid);i.entries.push({type:'asignatura',course:'',subject:'',cargoName:'',cargoCode:'',revista:'Interino',turno:turnoPrevio||'Otro',schedule:[0,0,0,0,0,0,0],djUid:nuevoUid,djIntervals:[],djPeriods:[]});render()}
+function addEntry(id){let i=inst.find(x=>x.id===id);let turnoPrevio=i.entries.length?turnoNormalizado(i.entries[i.entries.length-1].turno):'';const nuevoUid=djUid();perfilInstitucionesAbiertas.add(id);perfilCargosAbiertos.add(nuevoUid);perfilHorariosAbiertos.add(nuevoUid);i.entries.push({type:'asignatura',course:'',subject:'',cargoName:'',cargoCode:'',revista:'Interino',turno:turnoPrevio||'Otro',schedule:[0,0,0,0,0,0,0],djUid:nuevoUid,djIntervals:[],djPeriods:[]});render()}
 function delEntry(id,n){let i=inst.find(x=>x.id===id);i.entries.splice(n,1);render()}
 function updI(id,key,v){let i=inst.find(x=>x.id===id);i[key]=v;if(key==='name')updateSelect();if(key==='level')render()}
-function updE(id,n,key,v){let e=inst.find(x=>x.id===id).entries[n];e[key]=key==='turno'?(turnoNormalizado(v)||'Otro'):v;if(key==='type')render()}
+function updE(id,n,key,v){let e=inst.find(x=>x.id===id).entries[n];e[key]=key==='turno'?(turnoNormalizado(v)||'Otro'):v;if(key==='type'){perfilHorariosAbiertos.add(e.djUid);render();}}
 function adcCourseSuffix(part,value){
  if(!/^\d+$/.test(value))return '';
  if(part==='year')return '°';
@@ -36,7 +36,7 @@ function adcCourseInputChanged(input){
  updCoursePart(Number(input.dataset.e),Number(input.dataset.n),input.dataset.coursePart,digits);
 }
 
-function updD(id,n,d,v){let e=inst.find(x=>x.id===id).entries[n];e.schedule[d]=Math.max(0,Number(v)||0);let el=$('total-'+id+'-'+n);if(el)el.textContent=e.schedule.slice(0,5).reduce((a,b)=>a+Number(b||0),0)+' horas cátedra por semana';profileRefreshWarnings(e.djUid)}
+function updD(id,n,d,v){let e=inst.find(x=>x.id===id).entries[n];e.schedule[d]=Math.max(0,Number(v)||0);let el=$('total-'+id+'-'+n);if(el)el.textContent=e.schedule.slice(0,5).reduce((a,b)=>a+Number(b||0),0)+(e.type==='cargo'?' días/indicadores por semana':' horas cátedra por semana');profileRefreshWarnings(e.djUid)}
 function codigoHorasNivel(level){const n=String(level||'').trim().toLowerCase();if(n==='secundario')return '111';if(n==='superior'||n==='terciario')return '166';return '';}
 
 const perfilInstitucionesAbiertas=new Set();

@@ -128,8 +128,20 @@ function adcOLInvalidate(){
  if(adcOLUrl)URL.revokeObjectURL(adcOLUrl);
  adcOLUrl='';$('adcOLPreview').replaceChildren();
 }
+function adcOLUpdatePostColumns(school){
+ const group=$('adcOLPosts');if(!group)return;
+ const checked=[...group.querySelectorAll('input:checked')].map(input=>school?.entries?.[Number(input.value)]).filter(Boolean);
+ const source=(checked.length?checked:(school?.entries||[])).map(entry=>({cargo:adcOLCargo(entry)||'Cargo sin denominación',revista:entry.revista||''}));
+ const widths=adcOLPostWidths(school?.name||'',source);
+ group.style.setProperty('--adc-ol-cols',widths.map(w=>w+'fr').join(' '));
+}
 function adcOLPosts(schoolId,contextual=false,selection=null){
  const group=$('adcOLPosts');group.replaceChildren();
+ const head=document.createElement('div');head.className='adc-ol-posts-head';head.setAttribute('aria-hidden','true');
+ for(const title of ['Unidad Educativa donde pide la licencia','Cargo u horas cátedras que pide licencia','Situación de Revista']){
+  const cell=document.createElement('b');cell.textContent=title;head.append(cell);
+ }
+ group.append(head);
  const school=inst.find(i=>String(i.id)===schoolId);
  for(const [index,entry] of (school?.entries||[]).entries()){
   const cargo=adcOLCargo(entry)||'Cargo sin denominación';
@@ -141,6 +153,10 @@ function adcOLPosts(schoolId,contextual=false,selection=null){
   }
   label.children[1].prepend(box);group.append(label);
  }
+ const rest=document.createElement('div');rest.className='adc-ol-posts-rest';rest.setAttribute('aria-hidden','true');
+ rest.append(document.createElement('i'),document.createElement('i'),document.createElement('i'));
+ group.append(rest);
+ adcOLUpdatePostColumns(school);
 }
 function adcOLCargo(e){return e.type==='cargo'?e.cargoName:[e.subject,window.adcAcademic.course(e)].filter(Boolean).join(' · ')}
 const adcOLConfirmedReason='Enfermedad o lesión común';
@@ -268,7 +284,7 @@ $('adcOLKinOptions').replaceChildren(...adcDueloRelations.flatMap(([name,,aliase
 function adcOLSyncRule(){
  const fields=adcOLForm.elements,{school,rule}=adcOLSelection();
  adcOLRequestLabel.hidden=fields.catalogReason.value!=='Enfermedad de largo tratamiento';
- fields.law.value=rule.row?.code||'';fields.article.value=rule.row?.article||'';fields.description.value=rule.row?.description||'';
+ fields.law.value=rule.row?.code||'';fields.article.value=rule.row?.article||'';fields.description.value=adcOLFormatDescription(rule.row?.description||'');
  $('adcOLRuleStatus').textContent=[rule.message,adcOLBereavement(rule,school)].filter(Boolean).join('\n');
  $('adcOLRuleStatus').className=rule.confirmed?'status':'warning';
  fields.school.disabled=false;
@@ -317,7 +333,7 @@ adcOLApplyDate.onclick=()=>{adcOLFields.signDate.value=adcOLSuggestedSign;adcOLA
 function adcOLPresentation(){
  const {school,entries}=adcOLSelection(),f=adcOLFields;
  adcOLFamilyLabel.hidden=!adcOLFamily();
- const place=school?.localidad||school?.locality||'';
+ const place=adcOLFormatPlace(school?.localidad||school?.locality||'');
  if(!f.place.value||f.place.value===adcOLAutomaticPlace)f.place.value=place;
  // Un cambio de escuela exige su localidad, no la del domicilio del docente.
  if(adcOLPresentation.lastSchool!==f.school.value){f.place.value=place;adcOLPresentation.lastSchool=f.school.value}
@@ -524,7 +540,9 @@ window.adcOLDrafts=Object.freeze({
 $('adcOL').addEventListener('change',event=>{
  const name=event.target.name;
  if(name==='signDate')adcOLManualSign=true;
+ if(name==='place')adcOLFields.place.value=adcOLFormatPlace(adcOLFields.place.value);
  if(name==='school'){adcOLPosts(event.target.value);adcOLFields.school.classList.remove('adc-ol-step-next')}
+ if(name==='post')adcOLUpdatePostColumns(inst.find(i=>String(i.id)===adcOLFields.school.value));
  if(name==='bereavement'&&adcOLRelation())adcOLFields.bereavement.value=adcOLRelation()[0];
  if(['school','post','bereavement','from','until','mode'].includes(name))adcOLSyncRule();
  adcOLSaveDraft();adcOLGuided.refresh();
@@ -536,45 +554,125 @@ $('adcOL').addEventListener('input',event=>{
  adcOLInvalidate();$('adcOLStatus').textContent='';
  adcOLSaveDraft();adcOLGuided.refresh();
 });
-const adcOLPostTable=Object.freeze({left:36,top:360.6,widths:[149,134.5,100.5],height:176.4,size:8,lineHeight:9.6,padding:4,verticalPadding:2.4,minHeight:14.7});
-function adcOLPostLayout(school,entries,font){
- const t=adcOLPostTable,maxLines=Math.floor((t.height-2*t.verticalPadding)/t.lineHeight),pages=[[]];let used=0;
- function wrap(value,width){
-  const text=pdfText(value).replace(/[^\x20-\x7e\xa0-\xff\r\n]/g,'?'),lines=[];
-  for(const paragraph of text.split(/\r?\n/)){
-   let rest=paragraph.trim();if(!rest){lines.push('');continue;}
-   while(rest){
-    let low=1,high=rest.length,fit=0;
-    while(low<=high){const middle=Math.floor((low+high)/2);if(font.widthOfTextAtSize(rest.slice(0,middle),t.size)<=width){fit=middle;low=middle+1;}else high=middle-1;}
-    if(!fit)throw Error('Una letra no entra en la columna del OL-01.');
-    let cut=fit;if(fit<rest.length){const space=rest.lastIndexOf(' ',fit);if(space>0)cut=space;}
-    lines.push(rest.slice(0,cut).trimEnd());rest=rest.slice(cut).trimStart();
-   }
-  }
-  return lines;
+const adcOLPostTable=Object.freeze({
+ left:36,
+ headerTop:320.4,
+ top:360.6,
+ totalWidth:384,
+ widths:[149,134.5,100.5],
+ headers:['Unidad Educativa donde pide la licencia','Cargo u horas cátedras que pide licencia','Situación de Revista'],
+ height:176.4,
+ size:8,
+ lineHeight:9.6,
+ padding:4,
+ verticalPadding:2.55,
+ minHeight:14.7
+});
+function adcOLApproxWidth(text,size=8){
+ const s=String(text||'');let units=0;
+ for(const ch of s){
+  if(' iljtfI1.,:;!\'|·'.includes(ch))units+=0.29;
+  else if('mwMW@%'.includes(ch))units+=0.83;
+  else if(ch>='A'&&ch<='Z'||'ÁÉÍÓÚÑÜ'.includes(ch))units+=0.66;
+  else units+=0.53;
  }
+ return units*size;
+}
+function adcOLWrapCell(value,width,measure){
+ const clean=typeof pdfText==='function'?pdfText(value):String(value||'');
+ const text=clean.replace(/[^\x20-\x7e\xa0-\xff\r\n]/g,'?'),lines=[];
+ for(const paragraph of text.split(/\r?\n/)){
+  let rest=paragraph.trim();if(!rest){lines.push('');continue;}
+  while(rest){
+   let low=1,high=rest.length,fit=0;
+   while(low<=high){const middle=Math.floor((low+high)/2);if(measure(rest.slice(0,middle))<=width){fit=middle;low=middle+1;}else high=middle-1;}
+   if(!fit)throw Error('Una letra no entra en la columna del OL-01.');
+   let cut=fit;if(fit<rest.length){const space=rest.lastIndexOf(' ',fit);if(space>0)cut=space;}
+   lines.push(rest.slice(0,cut).trimEnd());rest=rest.slice(cut).trimStart();
+  }
+ }
+ return lines;
+}
+function adcOLPostWidths(school,entries,font=null){
+ const t=adcOLPostTable,measure=font?text=>font.widthOfTextAtSize(text,t.size):text=>adcOLApproxWidth(text,t.size);
+ const list=Array.isArray(entries)?entries:[];
+ const revMax=list.reduce((m,e)=>Math.max(m,measure(String(e?.revista||'').trim())),0);
+ const w3=Math.min(100.5,Math.max(58,Math.ceil(revMax+2*t.padding+4)));
+ const rem=t.totalWidth-w3,minW1=104,minW2=112;
+ const schoolText=String(school||'').trim();
+ if(!schoolText&&!list.length){
+  const w1=Math.round(rem*0.51);
+  return [w1,rem-w1,w3];
+ }
+ const cargoSample=list.length?list:[{cargo:''}];
+ const sRaw=Math.max(minW1,measure(schoolText)+2*t.padding+4);
+ const cRaw=Math.max(minW2,cargoSample.reduce((m,e)=>Math.max(m,measure(String(e?.cargo||'').trim())),0)+2*t.padding+14);
+ const idealW1=Math.min(rem-minW2,Math.max(minW1,Math.round(rem*(sRaw/(sRaw+cRaw)))));
+ let bestW1=idealW1,bestScore=Infinity;
+ for(let w1=minW1;w1<=rem-minW2;w1+=2){
+  const w2=rem-w1;
+  const sLines=schoolText?adcOLWrapCell(schoolText,w1-2*t.padding,measure).length:1;
+  let totalRowsLines=0,overTwoPenalty=0,maxRowLines=0;
+  for(const e of cargoSample){
+   const cText=String(e?.cargo||'').trim();
+   const cLines=cText?adcOLWrapCell(cText,w2-2*t.padding,measure).length:1;
+   const rowLines=Math.max(sLines,cLines);
+   totalRowsLines+=rowLines;
+   if(rowLines>maxRowLines)maxRowLines=rowLines;
+   if(rowLines>2)overTwoPenalty+=(rowLines-2)*12;
+  }
+  const balancePenalty=Math.abs(w1-idealW1)*0.03;
+  const score=overTwoPenalty*100+maxRowLines*15+totalRowsLines*4+balancePenalty;
+  if(score<bestScore){bestScore=score;bestW1=w1;}
+ }
+ return [bestW1,rem-bestW1,w3];
+}
+function adcOLPostLayout(school,entries,font){
+ const t=adcOLPostTable,measure=text=>font.widthOfTextAtSize(text,t.size);
+ const widths=adcOLPostWidths(school,entries,font);
+ const maxLines=Math.floor((t.height-2*t.verticalPadding)/t.lineHeight),pages=[[]];
+ pages[0].widths=widths;pages.widths=widths;let used=0;
  for(const entry of entries){
-  const cells=[school,entry.cargo,entry.revista].map((value,index)=>wrap(value,t.widths[index]-2*t.padding));
+  const cells=[school,entry.cargo,entry.revista].map((value,index)=>adcOLWrapCell(value,widths[index]-2*t.padding,measure));
   const count=Math.max(...cells.map(lines=>lines.length));
   for(let start=0;start<count;start+=maxLines){
    const part=cells.map((lines,index)=>lines.slice(start,start+maxLines).length?lines.slice(start,start+maxLines):index===0?lines.slice(0,maxLines):[]);
-   const height=Math.max(t.minHeight,Math.max(...part.map(lines=>lines.length))*t.lineHeight+2*t.verticalPadding);
-   if(used+height>t.height+.001){pages.push([]);used=0;}
-   pages.at(-1).push({cells:part,height});used+=height;
+   const lineCount=Math.max(1,...part.map(lines=>lines.length));
+   const height=lineCount<=1?t.minHeight:Math.max(t.minHeight,lineCount*t.lineHeight+2*t.verticalPadding);
+   if(used+height>t.height+.001){const nextPage=[];nextPage.widths=widths;pages.push(nextPage);used=0;}
+   pages.at(-1).push({cells:part,height,widths});used+=height;
   }
  }
  return pages;
 }
 function adcOLDrawPostTable(page,font,rows){
- const t=adcOLPostTable,height=page.getHeight(),width=t.widths.reduce((sum,value)=>sum+value,0),black=PDFLib.rgb(0,0,0);
+ const t=adcOLPostTable,widths=rows?.widths||rows?.[0]?.widths||t.widths;
+ const height=page.getHeight(),width=widths.reduce((sum,value)=>sum+value,0),black=PDFLib.rgb(0,0,0);
+ const headerHeight=t.top-t.headerTop,measure=text=>font.widthOfTextAtSize(text,t.size);
+ page.drawRectangle({x:t.left,y:height-t.top,width,height:headerHeight,color:PDFLib.rgb(.894,.898,.894),borderColor:black,borderWidth:.45});
+ let hLeft=t.left;
+ t.headers.forEach((title,column)=>{
+  const lines=adcOLWrapCell(title,widths[column]-2*t.padding,measure);
+  const blockH=lines.length*t.lineHeight;
+  const startTop=t.headerTop+Math.max(2,(headerHeight-blockH)/2);
+  lines.forEach((lineText,idx)=>{
+   if(!lineText)return;
+   const tw=measure(lineText);
+   page.drawText(lineText,{x:hLeft+Math.max(2,(widths[column]-tw)/2),y:height-startTop-t.size-idx*t.lineHeight+1.2,size:t.size,font,color:black});
+  });
+  hLeft+=widths[column];
+ });
  page.drawRectangle({x:t.left,y:height-t.top-t.height,width,height:t.height,color:PDFLib.rgb(1,1,1),borderColor:black,borderWidth:.45});
  const line=top=>page.drawLine({start:{x:t.left,y:height-top},end:{x:t.left+width,y:height-top},thickness:.4,color:black});
  let top=t.top;
  for(const [rowIndex,row] of rows.entries()){
   let left=t.left;
+  const lineCount=Math.max(1,...row.cells.map(lines=>lines.length));
+  const contentH=lineCount*t.lineHeight;
+  const vPad=Math.max(1.8,(row.height-contentH)/2);
   row.cells.forEach((lines,column)=>{
-   lines.forEach((text,index)=>{if(text)page.drawText(text,{x:column===2?left+(t.widths[column]-font.widthOfTextAtSize(text,t.size))/2:left+t.padding,y:height-top-t.verticalPadding-t.size-index*t.lineHeight,size:t.size,font,color:black});});
-   left+=t.widths[column];
+   lines.forEach((text,index)=>{if(text)page.drawText(text,{x:column===2?left+(widths[column]-font.widthOfTextAtSize(text,t.size))/2:left+t.padding,y:height-top-vPad-t.size-index*t.lineHeight+1.1,size:t.size,font,color:black});});
+   left+=widths[column];
   });
   top+=row.height;
   if(rowIndex===rows.length-1&&t.top+t.height-top<t.minHeight)top=t.top+t.height;
@@ -583,16 +681,17 @@ function adcOLDrawPostTable(page,font,rows){
  const remaining=t.top+t.height-top,blanks=Math.max(1,Math.floor(remaining/t.minHeight));
  for(let index=1;index<blanks;index++)line(top+remaining*index/blanks);
  let left=t.left;
- for(const column of t.widths.slice(0,-1)){left+=column;page.drawLine({start:{x:left,y:height-t.top},end:{x:left,y:height-t.top-t.height},thickness:.4,color:black});}
+ for(const column of widths.slice(0,-1)){left+=column;page.drawLine({start:{x:left,y:height-t.headerTop},end:{x:left,y:height-t.top-t.height},thickness:.45,color:black});}
 }
 function adcOLDraw(page,font,values){
- function put(value,x,top,w,center=false,size=10){
+ function put(value,x,top,w,align=false,size=10){
   const text=pdfText(value).replace(/[\r\n]+/g,' ').replace(/[^\x20-\x7e\xa0-\xff]/g,'?');
   if(!text)return;
   const fitted=Math.min(size,size*w/font.widthOfTextAtSize(text,size));
   if(fitted<5)throw Error('Un dato supera el espacio disponible. Abrevialo para generar el OL-01.');
   const width=font.widthOfTextAtSize(text,fitted);
-  page.drawText(text,{x:x+(center?(w-width)/2:0),y:page.getHeight()-top,size:fitted,font});
+  const xOffset=align==='right'?w-width:(align===true||align==='center')?(w-width)/2:0;
+  page.drawText(text,{x:x+xOffset,y:page.getHeight()-top,size:fitted,font});
  }
  function markSex(value,male,female,top){
   if(value!=='M'&&value!=='F')return;
@@ -616,10 +715,10 @@ function adcOLDraw(page,font,values){
  }
  if(paragraphs.some(words=>words.length))throw Error('El motivo supera el espacio del formulario. Resumilo para continuar.');
  put(values.from,494,273,100,true);put(values.until,664,273,125,true);
- put(values.law,461,293,42,true);put(values.article,559,293,38,true);put(values.description,671,293,121,false,9);
+ put(values.law,461,293,42,true);put(values.article,559,293,48.1,true);put(adcOLFormatDescription(values.description),671,293,121,false,9);
  if(values.postRows)adcOLDrawPostTable(page,font,values.postRows);
  else if(values.entries?.length)adcOLDrawPostTable(page,font,adcOLPostLayout(values.school,values.entries,font)[0]);
- put(values.place,458,505,78,true);put(values.signDate,539,505,80,true);
+ put(adcOLFormatPlace(values.place),442.3,505,93.5,'right');put(values.signDate,539,505,80,true);
  if(values.previewOnly)put('VISTA PREVIA DE PRUEBA - NIVEL SECUNDARIO - NO VÁLIDA PARA PRESENTAR',36,29,768,true,11);
  if(values.cross){
   const [x,top,right,bottom]=values.relative?[421.9,127.55,804.4,308.75]:[422.8,320.9,805.3,489];
@@ -634,6 +733,66 @@ function adcOLDraw(page,font,values){
   markSex(r.sex,699,728.1,415.8);
   put(r.address,481,441,305);put(r.relation,534,467,251);
  }
+}
+function adcOLFormatDescription(value){
+ let text=String(value||'').trim().replace(/\s+/g,' ');
+ if(!text)return '';
+ if(text.length>22){
+  text=text.replace(/\bEnfermedad\b/g,'Enf.').replace(/\benfermedad\b/g,'enf.');
+ }
+ if(text.length>42){
+  text=text
+   .replace(/\bLicencia extraordinaria\b/gi,m=>m[0]==='L'?'Lic. extraord.':'lic. extraord.')
+   .replace(/\bLicencia especial\b/gi,m=>m[0]==='L'?'Lic. esp.':'lic. esp.')
+   .replace(/\brepresentación\b/gi,'repr.')
+   .replace(/\bProvincial\b/g,'Prov.');
+ }
+ return text;
+}
+function adcOLFormatPlace(value){
+ let text=String(value||'').trim().replace(/\s+/g,' ');
+ if(!text||text.length<=18)return text;
+ const upper=text===text.toUpperCase()&&text!==text.toLowerCase();
+ text=text.replace(/\s*(?:[,-]|\()\s*(?:Provincia\s+del\s+)?Chaco\)?\s*$/i,'').trim();
+ if(text.length<=18)return upper?text.toUpperCase():text;
+ const rules=[
+  [/\bPresidencia\s+Roque\s+S[aá]enz\s+Pe[ñn]a\b/gi,'Pcia. R. Sáenz Peña'],
+  [/\bGeneral\s+Jos[eé]\s+de\s+San\s+Mart[ií]n\b/gi,'Gral. San Martín'],
+  [/\bConcepción\s+del\s+Bermejo\b/gi,'Concepción del Bjo.'],
+  [/\bPresidencia\b/gi,'Pcia.'],
+  [/\bGeneral\b/gi,'Gral.'],
+  [/\bCoronel\b/gi,'Cnel.'],
+  [/\bCapit[aá]n\b/gi,'Cap.'],
+  [/\bComandante\b/gi,'Cmte.'],
+  [/\bTeniente\b/gi,'Tte.'],
+  [/\bIngeniero\b/gi,'Ing.'],
+  [/\bGobernador\b/gi,'Gdor.'],
+  [/\bDoctor\b/gi,'Dr.'],
+  [/\bProfesor\b/gi,'Prof.'],
+  [/\bMonse[ñn]or\b/gi,'Mons.'],
+  [/\bJuan\s+Jos[eé]\b/gi,'J. J.'],
+  [/\bRoque\b/gi,'R.'],
+  [/\bColonia\b/gi,'Col.'],
+  [/\bPuerto\b/gi,'Pto.'],
+  [/\bVilla\b/gi,'V.'],
+  [/\bNueva\b/gi,'Nva.'],
+  [/\bNuevo\b/gi,'Nvo.'],
+  [/\bSanta\b/gi,'Sta.'],
+  [/\bSanto\b/gi,'Sto.']
+ ];
+ for(const [pattern,replacement] of rules){
+  text=text.replace(pattern,replacement);
+  if(text.length<=19)break;
+ }
+ if(text.length>23){
+  const parts=text.split(' ');
+  for(let i=0;i<parts.length-1&&parts.join(' ').length>22;i++){
+   const w=parts[i];
+   if(w.length>4&&!w.endsWith('.')&&!/^(?:del|las|los|san)$/i.test(w))parts[i]=w[0].toUpperCase()+'.';
+  }
+  text=parts.join(' ');
+ }
+ return upper?text.toUpperCase():text;
 }
 adcOLForm.addEventListener('submit',async event=>{
  event.preventDefault();

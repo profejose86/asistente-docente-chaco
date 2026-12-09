@@ -165,8 +165,9 @@
  }
  // Confirmation when adding beyond declared hours for that day; never silently add.
  function checkAdd(uid,original){const x=get().find(x=>x.key===uid);if(!x)return;
-  const next=adcNext40Interval(x.e.djIntervals||[]),day=Number(next.day),declared=Number(x.e.schedule?.[day]||0),count=(x.e.djIntervals||[]).filter(v=>Number(v.day)===day).length;
-  if(x.e.type!=='cargo'&&day>=0&&day<5&&count>=declared){
+  const next=typeof adcNextInterval==='function'?adcNextInterval(x.e):adcNext40Interval(x.e.djIntervals||[]),day=Number(next.day),declared=Number(x.e.schedule?.[day]||0),count=(x.e.djIntervals||[]).filter(v=>Number(v.day)===day).length;
+  const totalDeclared=(x.e.schedule||[]).slice(0,5).reduce((a,b)=>a+(Number(b)||0),0);
+  if(x.e.type!=='cargo'&&totalDeclared>0&&day>=0&&day<5&&count>=declared){
    const action=window.confirm('Para '+weekdays[day]+' declaraste '+declared+' hora(s) cátedra y ya tenés '+count+' intervalo(s).\n\nAceptar: agregar otro intervalo igualmente.\nCancelar: no agregar y revisar la cantidad de horas declaradas.');
    if(!action){const h={uid,inst:x.i.id,day};jumpHours(h);return;}
   }

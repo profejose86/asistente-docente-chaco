@@ -6,4 +6,7 @@
 .adc-friendly-flash{animation:adcFriendlyPulse 1.5s ease-in-out 2}
 @keyframes adcFriendlyPulse{50%{outline:3px solid #d97706;outline-offset:3px}}
 .adc-hour-jump{background:#a16207;color:white;border:0;border-radius:5px;padding:3px 7px;margin:3px;cursor:pointer}
-@media print{.adc-friendly-mark,.adc-hour-jump,#adc-hour-notices{display:none!important}}
+.adc-schedule-day-recommend{margin:8px 0 6px;padding:8px 11px;border-radius:8px;border:1px solid #9ec5fe;background:#eef6ff;color:#123c73;font-size:12.5px;font-weight:600;line-height:1.35}
+.adc-schedule-day-recommend[hidden]{display:none!important}
+html[data-theme=dark] .adc-schedule-day-recommend{background:#182c47;border-color:#4b79b4;color:#d8e9ff}
+@media print{.adc-friendly-mark,.adc-hour-jump,#adc-hour-notices,.adc-schedule-day-recommend{display:none!important}}

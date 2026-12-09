@@ -409,6 +409,7 @@
     "tests/ol01-recorrido-contexto.test.cjs",
     "tests/pdf-blank-line.test.cjs",
     "tests/pdf-campos.test.cjs",
+    "tests/perfil-horarios-prestacion.test.cjs",
     "tests/perfil-normal.test.cjs",
     "tests/publicacion.test.cjs",
     "tests/reubicacion-pdf.test.cjs",
@@ -989,8 +990,8 @@
     },
     {
       "file": "assets/css/perfil/revision.css",
-      "bytes": 975,
-      "lines": 10,
+      "bytes": 1360,
+      "lines": 13,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1133,8 +1134,8 @@
     },
     {
       "file": "assets/css/tramites/ol01.css",
-      "bytes": 925474,
-      "lines": 54,
+      "bytes": 926743,
+      "lines": 61,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2314,7 +2315,7 @@
     },
     {
       "file": "assets/js/perfil/instituciones.js",
-      "bytes": 15349,
+      "bytes": 15476,
       "lines": 155,
       "generated": false,
       "functions": [
@@ -2727,8 +2728,8 @@
     },
     {
       "file": "assets/js/tramites/dj01-guia.js",
-      "bytes": 17153,
-      "lines": 186,
+      "bytes": 17315,
+      "lines": 187,
       "generated": false,
       "functions": [
         "issues",
@@ -2772,8 +2773,8 @@
     },
     {
       "file": "assets/js/tramites/dj01.js",
-      "bytes": 491944,
-      "lines": 1258,
+      "bytes": 499278,
+      "lines": 1397,
       "generated": false,
       "functions": [
         "djUid",
@@ -2820,6 +2821,15 @@
         "adcIntervalIssue",
         "adcPaintIntervalIssues",
         "adcBind24Clocks",
+        "adcIntervalStepMinutes",
+        "adcParseHHMM",
+        "adcAddMinutesToHHMM",
+        "adcIntervalDurationMinutes",
+        "adcIsDeclaredDayComplete",
+        "adcIntervalAddButtonLabel",
+        "adcRecommendedScheduleHint",
+        "adcMaybeAutoFillEnd",
+        "adcSyncClockDom",
         "perfilIntervalosHTML",
         "profileRefreshWarnings",
         "profileIntervalChange",
@@ -3367,8 +3377,8 @@
     },
     {
       "file": "assets/js/tramites/ol01.js",
-      "bytes": 2076622,
-      "lines": 712,
+      "bytes": 2083811,
+      "lines": 871,
       "generated": false,
       "functions": [
         "adcDocsData",
@@ -3382,6 +3392,7 @@
         "adcDocsOnTab",
         "adcDocsStart",
         "adcOLInvalidate",
+        "adcOLUpdatePostColumns",
         "adcOLPosts",
         "adcOLCargo",
         "adcOLResolve",
@@ -3408,12 +3419,16 @@
         "adcOLSyncTeacherProfile",
         "adcOLStart",
         "adcOLStartFromManagement",
+        "adcOLApproxWidth",
+        "adcOLWrapCell",
+        "adcOLPostWidths",
         "adcOLPostLayout",
-        "wrap",
         "adcOLDrawPostTable",
         "adcOLDraw",
         "put",
         "markSex",
+        "adcOLFormatDescription",
+        "adcOLFormatPlace",
         "missing"
       ],
       "globals": [
@@ -3982,7 +3997,7 @@
     },
     {
       "file": "index.html",
-      "bytes": 48311,
+      "bytes": 48312,
       "lines": 170,
       "generated": false,
       "functions": [],
@@ -4876,11 +4891,10 @@
     },
     {
       "file": "tests/ol01-columnas.test.cjs",
-      "bytes": 6078,
-      "lines": 71,
+      "bytes": 10998,
+      "lines": 142,
       "generated": false,
       "functions": [
-        "adcOLDraw",
         "generate"
       ],
       "globals": [],
@@ -4950,6 +4964,15 @@
       "file": "tests/pdf-campos.test.cjs",
       "bytes": 3276,
       "lines": 50,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/perfil-horarios-prestacion.test.cjs",
+      "bytes": 9450,
+      "lines": 159,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -8098,6 +8121,18 @@
     {
       "from": "tests/ol01-recorrido-contexto.test.cjs",
       "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/perfil-horarios-prestacion.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/perfil-horarios-prestacion.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
       "kind": "literal-module",
       "exists": true
     },
@@ -14105,9 +14140,9 @@
     ]
   },
   "summary": {
-    "files": 443,
-    "ownTextModules": 338,
-    "ownJavaScript": 217,
+    "files": 444,
+    "ownTextModules": 339,
+    "ownJavaScript": 218,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,
