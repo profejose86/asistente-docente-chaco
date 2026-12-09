@@ -114,7 +114,7 @@ PaginaDocente/
 │   └── ... (pruebas existentes)
 ├── tools/
 │   └── verify-structure.cjs
-└── REVIEW_ADC_v60.md
+└── docs/archivo/REVIEW_ADC_v60.md
 ```
 
 El árbol muestra los módulos y recursos relevantes; no enumera todos los archivos históricos. Cada área conserva sus responsabilidades: `assets/datos/` contiene registros de documentos, `assets/formularios/` sus PDF e imágenes, `assets/js/tramites/` el comportamiento por trámite y `assets/css/tramites/` su presentación. Las bibliotecas externas se guardan con su licencia en `assets/vendor/`. Las pruebas y los informes permanecen fuera de los recursos de la aplicación.

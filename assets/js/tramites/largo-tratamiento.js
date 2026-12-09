@@ -1300,7 +1300,7 @@
     const illustration=el('figure',undefined,'adc-long-certificate-example');
     illustration.append(el('figcaption','Certificado médico actualizado · Ilustración orientativa'));
     const image=el('img');
-    image.src='assets/formularios/Certificado-Medico-Ejemplo.jpg';
+    image.src='assets/img/ADC_certificado_medico_muestra.jpg';
     image.alt='Ejemplo ilustrativo de certificado médico actualizado con datos ficticios.';
     image.decoding='async';
     illustration.append(image);

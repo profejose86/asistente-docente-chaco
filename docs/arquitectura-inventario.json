@@ -17,12 +17,6 @@
     ".gitignore",
     "ADC_Ingreso_Editable.html",
     "AGENTS.md",
-    "artifacts/inicio/1440-dark.png",
-    "artifacts/inicio/1440-light.png",
-    "artifacts/inicio/390-dark.png",
-    "artifacts/inicio/390-light.png",
-    "artifacts/inicio/768-dark.png",
-    "artifacts/inicio/768-light.png",
     "assets/css/acceso/autenticacion.css",
     "assets/css/acceso/editor.css",
     "assets/css/acceso/efectos.css",
@@ -87,7 +81,6 @@
     "assets/formularios/BD-02.pdf",
     "assets/formularios/BD-07-pagina-1.png",
     "assets/formularios/BD-07.pdf",
-    "assets/formularios/Certificado-Medico-Ejemplo.jpg",
     "assets/formularios/CF-01-pagina-1.png",
     "assets/formularios/CF-01.pdf",
     "assets/formularios/Descuento-por-Seguro-pagina-1.png",
@@ -132,8 +125,6 @@
     "assets/formularios/SR-01-Ejemplo-ADC-Anonimizado.pdf",
     "assets/formularios/SR-01-pagina-1.png",
     "assets/formularios/SR-01.pdf",
-    "assets/formularios/Traslado-Transitorio-pagina-1.png",
-    "assets/formularios/Traslado-Transitorio-pagina-2.png",
     "assets/formularios/Traslado-Transitorio.pdf",
     "assets/img/acceso/fondo-escolar-dark.png",
     "assets/img/acceso/fondo-escolar-light.png",
@@ -281,6 +272,7 @@
     "docs/actividad-administracion.md",
     "docs/adc-studio.md",
     "docs/ajustes-visuales.md",
+    "docs/archivo/REVIEW_ADC_v60.md",
     "docs/arquitectura-auditoria.md",
     "docs/arquitectura-inventario.json",
     "docs/arquitectura-mapa.md",
@@ -315,6 +307,7 @@
     "docs/prueba-contact-icon.md",
     "docs/prueba-sincronizacion.md",
     "docs/publicacion-online.md",
+    "docs/README.md",
     "docs/recuperacion-dl01.md",
     "docs/referencias/nomenclatura-licencias.json",
     "docs/referencias/nomenclatura-licencias.md",
@@ -333,7 +326,6 @@
     "index.html",
     "package-lock.json",
     "package.json",
-    "REVIEW_ADC_v60.md",
     "supabase/migrations/202611130001_adc_tester_profiles.sql",
     "supabase/migrations/202611140001_adc_user_records.sql",
     "supabase/migrations/202611140002_adc_sync_conflict_http.sql",
@@ -3208,7 +3200,7 @@
     },
     {
       "file": "assets/js/tramites/largo-tratamiento.js",
-      "bytes": 106439,
+      "bytes": 106435,
       "lines": 1901,
       "generated": false,
       "functions": [
@@ -3632,6 +3624,15 @@
       "storageKeys": []
     },
     {
+      "file": "docs/archivo/REVIEW_ADC_v60.md",
+      "bytes": 41382,
+      "lines": 376,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "docs/arquitectura-auditoria.md",
       "bytes": 18530,
       "lines": 137,
@@ -3732,7 +3733,7 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 56273,
+      "bytes": 56286,
       "lines": 321,
       "generated": false,
       "functions": [],
@@ -3938,6 +3939,15 @@
       "storageKeys": []
     },
     {
+      "file": "docs/README.md",
+      "bytes": 2754,
+      "lines": 30,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "docs/recuperacion-dl01.md",
       "bytes": 6941,
       "lines": 51,
@@ -4076,15 +4086,6 @@
       "file": "package.json",
       "bytes": 1876,
       "lines": 34,
-      "generated": false,
-      "functions": [],
-      "globals": [],
-      "storageKeys": []
-    },
-    {
-      "file": "REVIEW_ADC_v60.md",
-      "bytes": 41382,
-      "lines": 376,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -6331,7 +6332,7 @@
     },
     {
       "from": "assets/js/tramites/largo-tratamiento.js",
-      "to": "assets/formularios/Certificado-Medico-Ejemplo.jpg",
+      "to": "assets/img/ADC_certificado_medico_muestra.jpg",
       "kind": "web-asset",
       "exists": true
     },
@@ -14463,8 +14464,8 @@
     ]
   },
   "summary": {
-    "files": 452,
-    "ownTextModules": 347,
+    "files": 444,
+    "ownTextModules": 348,
     "ownJavaScript": 226,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,

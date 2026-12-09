@@ -508,7 +508,6 @@ Hojas de estilo en orden de carga:
 | `assets/formularios/BD-02.pdf` | `assets/js/motor01/registro-experimental.js`, `assets/js/tramites/bd02.js` |
 | `assets/formularios/BD-07-pagina-1.png` | `assets/datos/formularios-pdf.js` |
 | `assets/formularios/BD-07.pdf` | `assets/datos/formularios-pdf.js`, `assets/js/motor01/registro-experimental.js` |
-| `assets/formularios/Certificado-Medico-Ejemplo.jpg` | `assets/js/tramites/largo-tratamiento.js` |
 | `assets/formularios/CF-01-pagina-1.png` | `assets/datos/formularios-pdf.js` |
 | `assets/formularios/CF-01.pdf` | `assets/datos/formularios-pdf.js`, `assets/js/motor01/registro-experimental.js` |
 | `assets/formularios/Descuento-por-Seguro-pagina-1.png` | `assets/datos/formularios-pdf.js` |
@@ -558,7 +557,7 @@ Hojas de estilo en orden de carga:
 | `assets/img/acceso/fondo-escolar-light.png` | `assets/css/acceso/ingreso.css`, `assets/css/interfaz/fondo.css` |
 | `assets/img/acceso/image-gen-3.png` | `assets/js/interfaz/inicio.js` |
 | `assets/img/acceso/logo-adc.png` | `ADC_Ingreso_Editable.html`, `assets/js/interfaz/inicio.js` |
-| `assets/img/ADC_certificado_medico_muestra.jpg` | `assets/js/tramites/tra01-recorrido.js` |
+| `assets/img/ADC_certificado_medico_muestra.jpg` | `assets/js/tramites/largo-tratamiento.js`, `assets/js/tramites/tra01-recorrido.js` |
 | `assets/js/acceso/autenticacion.js` | `ADC_Ingreso_Editable.html` |
 | `assets/js/acceso/editor.js` | `ADC_Ingreso_Editable.html` |
 | `assets/js/acceso/efectos.js` | `ADC_Ingreso_Editable.html` |
