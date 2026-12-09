@@ -2,9 +2,20 @@
 /* v0.9.16.19f: identificación visible del curso en advertencias H. */
 .adc-h-course{margin:7px 0 4px;padding:7px 9px;border-radius:7px;background:#fff7e7;color:#694527;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 /* v0.9.16.19d · Modo Candado: subacordeones DJ y orientación de perfil */
-#djCargoList .dj-course-head{display:flex;align-items:center;gap:7px;min-width:0}
-#djCargoList .dj-course-check{display:flex;align-items:center;justify-content:center;flex:0 0 auto;padding:5px;margin:0}
-#djCargoList .dj-course-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0;border:1px solid #d8dfec;border-radius:9px;padding:9px 11px;background:#f4f6fb;color:#263d5b;cursor:pointer;text-align:left;font-weight:700}
+#djCargoList .dj-course-head{display:flex;align-items:center;gap:5px;min-width:0}
+#djCargoList .dj-course-drag{flex:0 0 auto;padding:6px 5px;margin:0;min-height:32px;border:1px solid #d5deec;border-radius:7px;background:#f7f9fd;color:#4f6482;cursor:grab;font-size:13px;line-height:1}
+#djCargoList .dj-course-drag:hover{background:#eaf1fb;border-color:#9fb6d8;color:#1d3b66}
+#djCargoList .dj-course-drag:active{cursor:grabbing}
+#djCargoList .dj-course-order-btns{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}
+#djCargoList .dj-course-move{padding:5px 7px;margin:0;min-height:32px;min-width:26px;font-size:12px;line-height:1;border-radius:7px}
+#djCargoList .dj-course-move:disabled,#djCargoList .dj-move:disabled{opacity:.38;cursor:not-allowed}
+#djCargoList .dj-item.dj-dragging,#djCargoList .dj-group.dj-dragging{opacity:.55}
+#djCargoList .dj-item.dj-drop-target,#djCargoList .dj-group.dj-drop-target{outline:2px dashed #2453a3;outline-offset:2px;background:#eef5ff}
+html[data-theme=dark] #djCargoList .dj-course-drag{background:#182b47;border-color:#35527a;color:#b8cce6}
+html[data-theme=dark] #djCargoList .dj-course-drag:hover{background:#213a5e;border-color:#5b8def;color:#eef5ff}
+html[data-theme=dark] #djCargoList .dj-item.dj-drop-target,html[data-theme=dark] #djCargoList .dj-group.dj-drop-target{outline-color:#5b8def;background:#192e4d}
+#djCargoList .dj-course-check{display:flex;align-items:center;justify-content:center;flex:0 0 auto;padding:4px;margin:0}
+#djCargoList .dj-course-toggle{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1;min-width:0;border:1px solid #d8dfec;border-radius:9px;padding:8px 10px;background:#f4f6fb;color:#263d5b;cursor:pointer;text-align:left;font-weight:700}
 #djCargoList .dj-course-toggle:hover{background:#eaf0fb;border-color:#a5b7d4}
 #djCargoList .dj-course-chevron{font-size:17px;flex-shrink:0}
 #djCargoList .dj-course-detail[hidden]{display:none!important}

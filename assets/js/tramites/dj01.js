@@ -1,6 +1,6 @@
 // DJ-01 module. Existing license mappings and PDF coordinates are unchanged.
 let djInstitutionOrder=[],djPresentedAt='';
-let djAccordionOpen=new Set(),djAccordionInitialized=false,djDragId=null;
+let djAccordionOpen=new Set(),djAccordionInitialized=false,djDragId=null,djCourseDragId=null;
 let djClipboard=null;
 let djHistory=[],djChosen={},djSub='new',djViewing=null,djToastTimer=null;
 let djCompactInstitutionsOpen=false,djLastTra01Active=false;
@@ -28,10 +28,22 @@ function djCourseKey(e){
  return m?[Number(m[1]),Number(m[2])]:[999,999];
 }
 function djSortedItems(items){return [...items].sort((a,b)=>{
+ const ao=a.e.djOrder!==undefined&&a.e.djOrder!==null&&Number.isFinite(Number(a.e.djOrder))?Number(a.e.djOrder):null;
+ const bo=b.e.djOrder!==undefined&&b.e.djOrder!==null&&Number.isFinite(Number(b.e.djOrder))?Number(b.e.djOrder):null;
+ if(ao!==null&&bo!==null&&ao!==bo)return ao-bo;
+ if(ao!==null&&bo===null)return -1;
+ if(ao===null&&bo!==null)return 1;
  const x=djCourseKey(a.e),y=djCourseKey(b.e);
  return x[0]-y[0]||x[1]-y[1]||a.n-b.n;
 })}
 function djCourseDisplay(e){return e.type==='cargo'?String(e.cargoName||'Cargo'):djCourseOrdinal(e)||String(e.subject||'Asignatura')}
+function djCourseSidebarLabel(e){
+ if(e.type==='cargo')return String(e.cargoName||'Cargo');
+ const ord=djCourseOrdinal(e.course||e);
+ const subj=String(e.subject||'').trim();
+ if(ord&&subj&&ord!==subj)return `${ord} · ${subj}`;
+ return ord||subj||'Asignatura';
+}
 const djCourseAccordionOpen=new Set();
 function djToggleCourse(uid){uid=String(uid);if(djCourseAccordionOpen.has(uid))djCourseAccordionOpen.delete(uid);else djCourseAccordionOpen.add(uid);djRender();}
 function djFocusCourseInterval(uid,index=null,day=null){
@@ -64,11 +76,46 @@ function djToggleGroup(id){
  djRender();
 }
 function djToggleAllGroups(){const ids=djInstitutionGroups().map(g=>String(g.i.id));djAccordionOpen=djAccordionOpen.size?new Set():new Set(ids);djRender()}
+function djHasCustomOrder(){
+ return djInstitutionOrder.length>0||djEntries().some(x=>(x.e.djOrder!==undefined&&x.e.djOrder!==null&&Number.isFinite(Number(x.e.djOrder)))||(x.e.djRowOrder!==undefined&&x.e.djRowOrder!==null&&Number.isFinite(Number(x.e.djRowOrder))));
+}
+function djIsInstitutionContiguous(list){
+ const seen=new Set();
+ let prev=null;
+ for(const item of list){
+  const id=String(item.i.id);
+  if(id!==prev){
+   if(seen.has(id))return false;
+   seen.add(id);
+   prev=id;
+  }
+ }
+ return true;
+}
+function djClearGlobalRowOrder(){
+ inst.forEach(i=>(i.entries||[]).forEach(e=>{delete e.djRowOrder;}));
+}
+function djApplyOrderMutation(mutator,message){
+ const before=djSnapshotRows();
+ if(mutator()===false)return false;
+ const after=djSnapshotRows();
+ window.adcDJ01Casilleros?.remapPage1Rows?.(before,after);
+ djPersist(message);
+ djRender();
+ window.adcDJ01Drafts?.notifyEdit?.('order');
+ return true;
+}
 function djReorderGroup(source,target){
- if(djAccordionOpen.size||!source||!target||source===target)return;
- const ids=djInstitutionGroups().map(g=>String(g.i.id));const a=ids.indexOf(String(source)),b=ids.indexOf(String(target));
- if(a<0||b<0)return;ids.splice(b,0,ids.splice(a,1)[0]);djInstitutionOrder=ids;
- djPersist('Se guardó el nuevo orden de instituciones.');djRender();
+ if(!source||!target||String(source)===String(target))return false;
+ return djApplyOrderMutation(()=>{
+  const ids=djInstitutionGroups().map(g=>String(g.i.id));
+  const a=ids.indexOf(String(source)),b=ids.indexOf(String(target));
+  if(a<0||b<0)return false;
+  ids.splice(b,0,ids.splice(a,1)[0]);
+  djInstitutionOrder=ids;
+  djClearGlobalRowOrder();
+  return true;
+ },'Se guardó el nuevo orden de instituciones.');
 }
 function djInstitutionGroups(){
  const groups=inst.map(i=>({i,items:djEntries().filter(x=>x.i.id===i.id)}));
@@ -79,11 +126,131 @@ function djInstitutionGroups(){
  return groups;
 }
 function djMoveInstitution(id,dir){
- if(djAccordionOpen.size)return;
- const ids=djInstitutionGroups().map(g=>String(g.i.id)),n=ids.indexOf(String(id)),m=n+dir;
- if(n<0||m<0||m>=ids.length)return;
- [ids[n],ids[m]]=[ids[m],ids[n]];djInstitutionOrder=ids;djPersist('Se guardó el orden de las instituciones.');djRender();
+ return djApplyOrderMutation(()=>{
+  const ids=djInstitutionGroups().map(g=>String(g.i.id)),n=ids.indexOf(String(id)),m=n+dir;
+  if(n<0||m<0||m>=ids.length)return false;
+  [ids[n],ids[m]]=[ids[m],ids[n]];
+  djInstitutionOrder=ids;
+  djClearGlobalRowOrder();
+  return true;
+ },'Se guardó el orden de las instituciones.');
 }
+function djSyncGlobalOrderAfterSchoolMove(movedUid,neighborUid){
+ const all=djEntries();
+ if(!all.some(x=>x.e.djRowOrder!==undefined&&x.e.djRowOrder!==null&&Number.isFinite(Number(x.e.djRowOrder))))return;
+ const globalList=djOrderedEntries();
+ const a=globalList.findIndex(x=>x.key===String(movedUid));
+ const b=globalList.findIndex(x=>x.key===String(neighborUid));
+ if(a>=0&&b>=0&&a!==b){
+  const [item]=globalList.splice(a,1);
+  globalList.splice(b,0,item);
+  if(djIsInstitutionContiguous(globalList.filter(djSelected))){
+   djClearGlobalRowOrder();
+  }else{
+   globalList.forEach((x,idx)=>{x.e.djRowOrder=idx;});
+  }
+ }
+}
+function djMoveCourse(uid,dir){
+ const entry=djEntries().find(x=>x.key===String(uid));
+ if(!entry)return false;
+ return djApplyOrderMutation(()=>{
+  const group=djInstitutionGroups().find(g=>String(g.i.id)===String(entry.i.id));
+  if(!group)return false;
+  const sorted=djSortedItems(group.items);
+  const n=sorted.findIndex(x=>x.key===String(uid)),m=n+dir;
+  if(n<0||m<0||m>=sorted.length)return false;
+  const neighborUid=sorted[m].key;
+  [sorted[n],sorted[m]]=[sorted[m],sorted[n]];
+  sorted.forEach((item,idx)=>{item.e.djOrder=idx;});
+  djSyncGlobalOrderAfterSchoolMove(uid,neighborUid);
+  return true;
+ },'Se guardó el orden de materias y cargos.');
+}
+function djReorderCourse(sourceUid,targetUid){
+ if(!sourceUid||!targetUid||String(sourceUid)===String(targetUid))return false;
+ const src=djEntries().find(x=>x.key===String(sourceUid));
+ const dst=djEntries().find(x=>x.key===String(targetUid));
+ if(!src||!dst)return false;
+ if(String(src.i.id)!==String(dst.i.id)){
+  const selected=djOrderedEntries().filter(djSelected);
+  const fromIdx=selected.findIndex(x=>x.key===String(sourceUid));
+  const toIdx=selected.findIndex(x=>x.key===String(targetUid));
+  if(fromIdx>=0&&toIdx>=0)return djMovePlanillaRow(fromIdx,toIdx);
+  return false;
+ }
+ return djApplyOrderMutation(()=>{
+  const group=djInstitutionGroups().find(g=>String(g.i.id)===String(src.i.id));
+  if(!group)return false;
+  const sorted=djSortedItems(group.items);
+  const a=sorted.findIndex(x=>x.key===String(sourceUid));
+  const b=sorted.findIndex(x=>x.key===String(targetUid));
+  if(a<0||b<0||a===b)return false;
+  const [moved]=sorted.splice(a,1);
+  sorted.splice(b,0,moved);
+  sorted.forEach((item,idx)=>{item.e.djOrder=idx;});
+  djSyncGlobalOrderAfterSchoolMove(sourceUid,targetUid);
+  return true;
+ },'Se guardó el orden de materias y cargos.');
+}
+function djMovePlanillaRow(fromIdx,toIdx){
+ fromIdx=Number(fromIdx);toIdx=Number(toIdx);
+ if(!Number.isInteger(fromIdx)||!Number.isInteger(toIdx)||fromIdx<0||toIdx<0||fromIdx===toIdx)return false;
+ const transfer=typeof adcDjTransferMode==='function'&&adcDjTransferMode();
+ const all=djOrderedEntries();
+ const activeList=transfer
+  ?all.filter(x=>adcTransferDraft?.destinations?.includes(x.key)).concat(all.filter(x=>!adcTransferDraft?.destinations?.includes(x.key)))
+  :all.filter(djSelected);
+ if(fromIdx>=activeList.length||toIdx>=activeList.length){
+  return Boolean(window.adcDJ01Casilleros?.moveManualRow?.(fromIdx,toIdx));
+ }
+ if(transfer){
+  const destCount=all.filter(x=>adcTransferDraft?.destinations?.includes(x.key)).length;
+  if((fromIdx<destCount)!==(toIdx<destCount))return false;
+ }
+ return djApplyOrderMutation(()=>{
+  const nextActive=[...activeList];
+  const [moved]=nextActive.splice(fromIdx,1);
+  nextActive.splice(toIdx,0,moved);
+  const activeSet=new Set(activeList.map(x=>x.key));
+  let ptr=0;
+  const nextAll=all.map(x=>activeSet.has(x.key)?nextActive[ptr++]:x);
+  const byInst=new Map();
+  for(const x of nextAll){
+   const id=String(x.i.id);
+   if(!byInst.has(id))byInst.set(id,[]);
+   byInst.get(id).push(x);
+  }
+  for(const list of byInst.values())list.forEach((item,idx)=>{item.e.djOrder=idx;});
+  const firstInstOrder=[];
+  for(const x of nextActive){
+   const id=String(x.i.id);
+   if(!firstInstOrder.includes(id))firstInstOrder.push(id);
+  }
+  for(const g of djInstitutionGroups()){
+   const id=String(g.i.id);
+   if(!firstInstOrder.includes(id))firstInstOrder.push(id);
+  }
+  djInstitutionOrder=firstInstOrder;
+  if(djIsInstitutionContiguous(nextActive)){
+   djClearGlobalRowOrder();
+  }else{
+   nextAll.forEach((x,idx)=>{x.e.djRowOrder=idx;});
+  }
+  return true;
+ },'Se actualizó el orden en la planilla de DJ-01.');
+}
+function djResetOrder(){
+ if(!djHasCustomOrder())return false;
+ return djApplyOrderMutation(()=>{
+  djInstitutionOrder=[];
+  inst.forEach(i=>(i.entries||[]).forEach(e=>{delete e.djOrder;delete e.djRowOrder;}));
+  return true;
+ },'Se restauró el orden automático de materias y cargos.');
+}
+window.djMovePlanillaRow=djMovePlanillaRow;
+window.djMoveCourse=djMoveCourse;
+window.djResetOrder=djResetOrder;
 function djSetPresentedAt(id){
  if(window.adcDJ01Casilleros?.requestPresentedAtValue){
   const school=inst.find(item=>String(item.id)===String(id));
@@ -92,7 +259,15 @@ function djSetPresentedAt(id){
  djPresentedAt=String(id||'');
  djPersist('Se guardó la institución donde se presenta la DJ-01.');djRender();
 }
-function djOrderedEntries(){return djInstitutionGroups().flatMap(g=>djSortedItems(g.items))}
+function djOrderedEntries(){
+ const base=djInstitutionGroups().flatMap(g=>djSortedItems(g.items));
+ if(!base.some(x=>x.e.djRowOrder!==undefined&&x.e.djRowOrder!==null&&Number.isFinite(Number(x.e.djRowOrder))))return base;
+ return base.map((x,idx)=>({x,idx})).sort((a,b)=>{
+  const ao=a.x.e.djRowOrder!==undefined&&a.x.e.djRowOrder!==null&&Number.isFinite(Number(a.x.e.djRowOrder))?Number(a.x.e.djRowOrder):100000+a.idx;
+  const bo=b.x.e.djRowOrder!==undefined&&b.x.e.djRowOrder!==null&&Number.isFinite(Number(b.x.e.djRowOrder))?Number(b.x.e.djRowOrder):100000+b.idx;
+  return ao-bo||a.idx-b.idx;
+ }).map(o=>o.x);
+}
 function djSnapshotRows(){
  const transfer=adcDjTransferMode(), draft=adcTransferDraft;
  const entries=djOrderedEntries();
@@ -100,7 +275,7 @@ function djSnapshotRows(){
  const ordered=transfer?entries.filter(destination).concat(entries.filter(x=>!destination(x))):entries.filter(djSelected);
  return ordered.map(x=>{
  const affected=transfer&&!destination(x)&&x.e.revista==='Titular'&&draft.origins?.includes(x.key);
- return {transfer,affected,article:affected?draft.article:'',
+ return {transfer,affected,article:affected?draft.article:'',uid:x.key,
  institution:x.i.name,institutionId:String(x.i.id),profilePosition:x.i.entries.indexOf(x.e)+1,
  subject:x.e.type==='cargo'?x.e.cargoName:x.e.subject,
  course:x.e.course,revista:destination(x)?'Traslado · Res. N.º '+(draft.resolution||''):x.e.revista,turno:x.e.turno,
@@ -316,27 +491,40 @@ presented.innerHTML='<option value="">Seleccioná una institución</option>'+djI
 if(!djAccordionInitialized){djAccordionOpen=new Set();djAccordionInitialized=true;}
 const djGroups=djInstitutionGroups();
 const allClosed=djAccordionOpen.size===0;
-side.innerHTML=`<div class="toolbar" style="margin:6px 0"><button class="alt" type="button" id="djToggleAll">${allClosed?'Expandir todas':'Cerrar todas'}</button></div><div class="dj-drag-note">${allClosed?'⠿ Arrastrá las instituciones cerradas para reordenarlas.':'Cerrá todas las instituciones para cambiar su orden.'}</div>`+
-djGroups.map((g,gi)=>`<div class="dj-group" data-dj-group="${esc(String(g.i.id))}" data-dj-open="${djAccordionOpen.has(String(g.i.id))?'true':'false'}"><div class="dj-group-header"><button type="button" class="dj-drag-handle" draggable="${allClosed?'true':'false'}" data-dj-drag="${esc(String(g.i.id))}" ${allClosed?'':'disabled'} title="Arrastrar institución">⠿</button><button type="button" class="dj-accordion-toggle" data-dj-toggle="${esc(String(g.i.id))}" aria-expanded="${djAccordionOpen.has(String(g.i.id))?'true':'false'}"><span><span class="dj-group-name">${esc(g.i.name)}</span><span class="dj-group-summary">${g.items.length} cursos/cargos · ${g.items.reduce((sum,x)=>sum+x.e.schedule.reduce((a,b)=>a+(Number(b)||0),0),0)} horas cátedra ${String(g.i.id)===djPresentedAt?'· Presentada ante':''}</span></span><span>${djAccordionOpen.has(String(g.i.id))?'⌃':'⌄'}</span></button><button class="alt dj-move" type="button" data-dj-up="${esc(String(g.i.id))}" ${!allClosed||gi===0?'disabled':''} title="Subir institución">↑</button><button class="alt dj-move" type="button" data-dj-down="${esc(String(g.i.id))}" ${!allClosed||gi===djGroups.length-1?'disabled':''} title="Bajar institución">↓</button></div><div class="dj-group-body">${djSortedItems(g.items).map(x=>{const p=x.e.djPeriods.at(-1)||{desde:'',hasta:'',modo:'continua'};return `<div class="dj-item" data-dj-course="${esc(x.key)}"><div class="dj-course-head"><label class="dj-course-check" title="Incluir en la DJ-01"><input style="width:auto;margin:0" type="checkbox" data-dj-select="${esc(x.key)}" ${djSelected(x)?'checked':''}></label><button type="button" class="dj-course-toggle" data-dj-course-toggle="${esc(x.key)}" aria-expanded="${djCourseAccordionOpen.has(String(x.key))?'true':'false'}"><span class="dj-course-badge">${esc(djCourseDisplay(x.e))}</span><span class="dj-course-chevron">${djCourseAccordionOpen.has(String(x.key))?'⌃':'⌄'}</span></button></div><div class="dj-course-detail" ${djCourseAccordionOpen.has(String(x.key))?'':'hidden'}><div class="dj-course-subject">${esc(x.e.type==='cargo'?'Cargo':x.e.subject||'Asignatura')} · ${esc(x.e.revista)}</div><label>Fecha de alta<input type="date" data-dj-period="${esc(x.key)}" data-field="desde" value="${esc(p.desde)}"></label><label>Fecha hasta<select data-dj-period="${esc(x.key)}" data-field="modo"><option value="continua" ${p.modo==='continua'?'selected':''}>Continúa</option><option value="sin-termino" ${p.modo==='sin-termino'?'selected':''}>Sin término</option><option value="fecha" ${p.modo==='fecha'?'selected':''}>Fecha determinada</option></select></label>${p.modo==='fecha'?`<input aria-label="Fecha de finalización" type="text" data-dj-period="${esc(x.key)}" data-field="hasta" value="${esc(p.hasta)}">`:''}<button class="alt" data-dj-newperiod="${esc(x.key)}">+ Nueva alta / designación</button><div class="small">${x.e.djPeriods.length} período(s) registrado(s)</div><div class="small" style="margin-top:8px"><b>Intervalos por hora cátedra</b></div>${x.e.djIntervals.map((v,j)=>`<div class="dj-hours"><select aria-label="Día" data-dj-interval="${esc(x.key)}" data-index="${j}" data-field="day">${days.map((d,k)=>`<option value="${k}" ${Number(v.day)===k?'selected':''}>${d}</option>`).join('')}</select><span class="adc-24-clock" data-clock-field="start"><select aria-label="start: hora (00 a 23)" data-clock-hour><option value="">--</option><option value="00" >00</option><option value="01" >01</option><option value="02" >02</option><option value="03" >03</option><option value="04" >04</option><option value="05" >05</option><option value="06" >06</option><option value="07" >07</option><option value="08" >08</option><option value="09" >09</option><option value="10" >10</option><option value="11" >11</option><option value="12" >12</option><option value="13" >13</option><option value="14" >14</option><option value="15" >15</option><option value="16" >16</option><option value="17" >17</option><option value="18" >18</option><option value="19" >19</option><option value="20" >20</option><option value="21" >21</option><option value="22" >22</option><option value="23" >23</option></select><span class="adc-clock-colon">:</span><select aria-label="start: minutos (00 a 55, cada 5)" data-clock-minute><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><input aria-label="Desde" type="hidden" data-dj-interval="${esc(x.key)}" data-index="${j}" data-field="start" value="${esc(v.start)}"></span><span class="adc-24-clock" data-clock-field="end"><select aria-label="end: hora (00 a 23)" data-clock-hour><option value="">--</option><option value="00" >00</option><option value="01" >01</option><option value="02" >02</option><option value="03" >03</option><option value="04" >04</option><option value="05" >05</option><option value="06" >06</option><option value="07" >07</option><option value="08" >08</option><option value="09" >09</option><option value="10" >10</option><option value="11" >11</option><option value="12" >12</option><option value="13" >13</option><option value="14" >14</option><option value="15" >15</option><option value="16" >16</option><option value="17" >17</option><option value="18" >18</option><option value="19" >19</option><option value="20" >20</option><option value="21" >21</option><option value="22" >22</option><option value="23" >23</option></select><span class="adc-clock-colon">:</span><select aria-label="end: minutos (00 a 55, cada 5)" data-clock-minute><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><input aria-label="Hasta" type="hidden" data-dj-interval="${esc(x.key)}" data-index="${j}" data-field="end" value="${esc(v.end)}"></span><button class="danger" data-dj-remove="${esc(x.key)}" data-index="${j}" title="Quitar intervalo">×</button><button class="alt dj-copy-one" data-dj-copy-one="${esc(x.key)}" data-index="${j}" title="Copiar este intervalo">Copiar</button></div>`).join('')}<button class="alt" data-dj-add="${esc(x.key)}">+ Intervalo</button><div class="dj-copy-tools"><select aria-label="Día para copiar o pegar" data-dj-daypicker="${esc(x.key)}">${days.map((d,k)=>`<option value="${k}">${d}</option>`).join('')}</select><button class="alt" data-dj-copy-day="${esc(x.key)}">Copiar día</button><button class="alt" data-dj-paste-day="${esc(x.key)}">Pegar día</button></div></div></div>`}).join('')}</div></div>`).join('')||'<p class="small">Cargá primero tus instituciones y cargos en Mi perfil docente.</p>';
+const hasCustomOrder=djHasCustomOrder();
+side.innerHTML=`<div class="toolbar" style="margin:6px 0"><button class="alt" type="button" id="djToggleAll">${allClosed?'Expandir todas':'Cerrar todas'}</button>${hasCustomOrder?'<button class="alt" type="button" id="djResetOrder" title="Volver al orden automático por institución y curso">Restablecer orden</button>':''}</div><div class="dj-drag-note">⠿ Arrastrá o usá ↑ ↓ para ordenar instituciones, materias y cargos (también desde la planilla).</div>`+
+djGroups.map((g,gi)=>{const sortedItems=djSortedItems(g.items);return `<div class="dj-group" data-dj-group="${esc(String(g.i.id))}" data-dj-open="${djAccordionOpen.has(String(g.i.id))?'true':'false'}"><div class="dj-group-header"><button type="button" class="dj-drag-handle" draggable="${djGroups.length>1?'true':'false'}" data-dj-drag="${esc(String(g.i.id))}" ${djGroups.length>1?'':'disabled'} title="Arrastrar institución">⠿</button><button type="button" class="dj-accordion-toggle" data-dj-toggle="${esc(String(g.i.id))}" aria-expanded="${djAccordionOpen.has(String(g.i.id))?'true':'false'}"><span><span class="dj-group-name">${esc(g.i.name)}</span><span class="dj-group-summary">${g.items.length} cursos/cargos · ${g.items.reduce((sum,x)=>sum+x.e.schedule.reduce((a,b)=>a+(Number(b)||0),0),0)} horas cátedra ${String(g.i.id)===djPresentedAt?'· Presentada ante':''}</span></span><span>${djAccordionOpen.has(String(g.i.id))?'⌃':'⌄'}</span></button><button class="alt dj-move" type="button" data-dj-up="${esc(String(g.i.id))}" ${gi===0?'disabled':''} title="Subir institución">↑</button><button class="alt dj-move" type="button" data-dj-down="${esc(String(g.i.id))}" ${gi===djGroups.length-1?'disabled':''} title="Bajar institución">↓</button></div><div class="dj-group-body">${sortedItems.map((x,ci)=>{const p=x.e.djPeriods.at(-1)||{desde:'',hasta:'',modo:'continua'};const courseLabel=djCourseSidebarLabel(x.e);return `<div class="dj-item" data-dj-course="${esc(x.key)}"><div class="dj-course-head"><button type="button" class="dj-drag-handle dj-course-drag" draggable="true" data-dj-course-drag="${esc(x.key)}" aria-label="Arrastrar ${esc(courseLabel)}" title="Arrastrar materia o cargo para ordenar">⠿</button><label class="dj-course-check" title="Incluir en la DJ-01"><input style="width:auto;margin:0" type="checkbox" data-dj-select="${esc(x.key)}" ${djSelected(x)?'checked':''}></label><button type="button" class="dj-course-toggle" data-dj-course-toggle="${esc(x.key)}" aria-expanded="${djCourseAccordionOpen.has(String(x.key))?'true':'false'}"><span class="dj-course-badge">${esc(courseLabel)}</span><span class="dj-course-chevron">${djCourseAccordionOpen.has(String(x.key))?'⌃':'⌄'}</span></button><div class="dj-course-order-btns"><button class="alt dj-move dj-course-move" type="button" data-dj-course-up="${esc(x.key)}" ${ci===0?'disabled':''} aria-label="Subir ${esc(courseLabel)}" title="Subir materia o cargo">↑</button><button class="alt dj-move dj-course-move" type="button" data-dj-course-down="${esc(x.key)}" ${ci===sortedItems.length-1?'disabled':''} aria-label="Bajar ${esc(courseLabel)}" title="Bajar materia o cargo">↓</button></div></div><div class="dj-course-detail" ${djCourseAccordionOpen.has(String(x.key))?'':'hidden'}><div class="dj-course-subject">${esc(x.e.type==='cargo'?'Cargo':x.e.subject||'Asignatura')} · ${esc(x.e.revista)}</div><label>Fecha de alta<input type="date" data-dj-period="${esc(x.key)}" data-field="desde" value="${esc(p.desde)}"></label><label>Fecha hasta<select data-dj-period="${esc(x.key)}" data-field="modo"><option value="continua" ${p.modo==='continua'?'selected':''}>Continúa</option><option value="sin-termino" ${p.modo==='sin-termino'?'selected':''}>Sin término</option><option value="fecha" ${p.modo==='fecha'?'selected':''}>Fecha determinada</option></select></label>${p.modo==='fecha'?`<input aria-label="Fecha de finalización" type="text" data-dj-period="${esc(x.key)}" data-field="hasta" value="${esc(p.hasta)}">`:''}<button class="alt" data-dj-newperiod="${esc(x.key)}">+ Nueva alta / designación</button><div class="small">${x.e.djPeriods.length} período(s) registrado(s)</div><div class="small" style="margin-top:8px"><b>Intervalos por hora cátedra</b></div>${x.e.djIntervals.map((v,j)=>`<div class="dj-hours"><select aria-label="Día" data-dj-interval="${esc(x.key)}" data-index="${j}" data-field="day">${days.map((d,k)=>`<option value="${k}" ${Number(v.day)===k?'selected':''}>${d}</option>`).join('')}</select><span class="adc-24-clock" data-clock-field="start"><select aria-label="start: hora (00 a 23)" data-clock-hour><option value="">--</option><option value="00" >00</option><option value="01" >01</option><option value="02" >02</option><option value="03" >03</option><option value="04" >04</option><option value="05" >05</option><option value="06" >06</option><option value="07" >07</option><option value="08" >08</option><option value="09" >09</option><option value="10" >10</option><option value="11" >11</option><option value="12" >12</option><option value="13" >13</option><option value="14" >14</option><option value="15" >15</option><option value="16" >16</option><option value="17" >17</option><option value="18" >18</option><option value="19" >19</option><option value="20" >20</option><option value="21" >21</option><option value="22" >22</option><option value="23" >23</option></select><span class="adc-clock-colon">:</span><select aria-label="start: minutos (00 a 55, cada 5)" data-clock-minute><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><input aria-label="Desde" type="hidden" data-dj-interval="${esc(x.key)}" data-index="${j}" data-field="start" value="${esc(v.start)}"></span><span class="adc-24-clock" data-clock-field="end"><select aria-label="end: hora (00 a 23)" data-clock-hour><option value="">--</option><option value="00" >00</option><option value="01" >01</option><option value="02" >02</option><option value="03" >03</option><option value="04" >04</option><option value="05" >05</option><option value="06" >06</option><option value="07" >07</option><option value="08" >08</option><option value="09" >09</option><option value="10" >10</option><option value="11" >11</option><option value="12" >12</option><option value="13" >13</option><option value="14" >14</option><option value="15" >15</option><option value="16" >16</option><option value="17" >17</option><option value="18" >18</option><option value="19" >19</option><option value="20" >20</option><option value="21" >21</option><option value="22" >22</option><option value="23" >23</option></select><span class="adc-clock-colon">:</span><select aria-label="end: minutos (00 a 55, cada 5)" data-clock-minute><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><input aria-label="Hasta" type="hidden" data-dj-interval="${esc(x.key)}" data-index="${j}" data-field="end" value="${esc(v.end)}"></span><button class="danger" data-dj-remove="${esc(x.key)}" data-index="${j}" title="Quitar intervalo">×</button><button class="alt dj-copy-one" data-dj-copy-one="${esc(x.key)}" data-index="${j}" title="Copiar este intervalo">Copiar</button></div>`).join('')}<button class="alt" data-dj-add="${esc(x.key)}">+ Intervalo</button><div class="dj-copy-tools"><select aria-label="Día para copiar o pegar" data-dj-daypicker="${esc(x.key)}">${days.map((d,k)=>`<option value="${k}">${d}</option>`).join('')}</select><button class="alt" data-dj-copy-day="${esc(x.key)}">Copiar día</button><button class="alt" data-dj-paste-day="${esc(x.key)}">Pegar día</button></div></div></div>`}).join('')}</div></div>`}).join('')||'<p class="small">Cargá primero tus instituciones y cargos en Mi perfil docente.</p>';
 side.querySelectorAll('[data-dj-period][data-field="desde"],[data-dj-period][data-field="hasta"]').forEach(input=>{
  input.type='text';input.inputMode='numeric';input.value=djFormatPeriodValue(input.getAttribute('value')||'');
  input.placeholder='DD/MM/AAAA';input.maxLength=10;input.autocomplete='off';
 });
 adcBind24Clocks(side);adcPaintIntervalIssues(side);
 const toggleAll=side.querySelector('#djToggleAll');if(toggleAll)toggleAll.onclick=djToggleAllGroups;
+const resetOrderBtn=side.querySelector('#djResetOrder');if(resetOrderBtn)resetOrderBtn.onclick=()=>djResetOrder();
 side.querySelectorAll('[data-dj-toggle]').forEach(n=>n.onclick=()=>djToggleGroup(n.dataset.djToggle));
 side.querySelectorAll('[data-dj-course-toggle]').forEach(n=>n.onclick=()=>djToggleCourse(n.dataset.djCourseToggle));
 side.querySelectorAll('[data-dj-drag]').forEach(n=>{
- n.addEventListener('dragstart',ev=>{if(djAccordionOpen.size){ev.preventDefault();return;}djDragId=n.dataset.djDrag;ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',djDragId);n.closest('.dj-group').classList.add('dj-dragging')});
+ n.addEventListener('dragstart',ev=>{djCourseDragId=null;djDragId=n.dataset.djDrag;ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',djDragId);n.closest('.dj-group').classList.add('dj-dragging')});
  n.addEventListener('dragend',()=>{djDragId=null;side.querySelectorAll('.dj-group').forEach(g=>g.classList.remove('dj-dragging','dj-drop-target'))});
 });
 side.querySelectorAll('[data-dj-group]').forEach(n=>{
- n.addEventListener('dragover',ev=>{if(!djDragId||djAccordionOpen.size)return;ev.preventDefault();ev.dataTransfer.dropEffect='move';n.classList.add('dj-drop-target')});
+ n.addEventListener('dragover',ev=>{if(!djDragId||djCourseDragId)return;ev.preventDefault();ev.dataTransfer.dropEffect='move';n.classList.add('dj-drop-target')});
  n.addEventListener('dragleave',ev=>{if(!n.contains(ev.relatedTarget))n.classList.remove('dj-drop-target')});
- n.addEventListener('drop',ev=>{ev.preventDefault();const source=djDragId;djDragId=null;djReorderGroup(source,n.dataset.djGroup)});
+ n.addEventListener('drop',ev=>{if(!djDragId||djCourseDragId)return;ev.preventDefault();const source=djDragId;djDragId=null;djReorderGroup(source,n.dataset.djGroup)});
 });
-side.querySelectorAll('[data-dj-up]').forEach(n=>n.onclick=()=>djMoveInstitution(n.dataset.djUp,-1));
-side.querySelectorAll('[data-dj-down]').forEach(n=>n.onclick=()=>djMoveInstitution(n.dataset.djDown,1));
+side.querySelectorAll('[data-dj-course-drag]').forEach(n=>{
+ n.addEventListener('dragstart',ev=>{ev.stopPropagation();djDragId=null;djCourseDragId=n.dataset.djCourseDrag;ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',djCourseDragId);n.closest('.dj-item')?.classList.add('dj-dragging')});
+ n.addEventListener('dragend',()=>{djCourseDragId=null;side.querySelectorAll('.dj-item').forEach(it=>it.classList.remove('dj-dragging','dj-drop-target'))});
+});
+side.querySelectorAll('[data-dj-course]').forEach(n=>{
+ n.addEventListener('dragover',ev=>{if(!djCourseDragId)return;ev.preventDefault();ev.stopPropagation();ev.dataTransfer.dropEffect='move';if(n.dataset.djCourse!==djCourseDragId)n.classList.add('dj-drop-target')});
+ n.addEventListener('dragleave',ev=>{if(!n.contains(ev.relatedTarget))n.classList.remove('dj-drop-target')});
+ n.addEventListener('drop',ev=>{if(!djCourseDragId)return;ev.preventDefault();ev.stopPropagation();const source=djCourseDragId;djCourseDragId=null;djReorderCourse(source,n.dataset.djCourse)});
+});
+side.querySelectorAll('[data-dj-up]').forEach(n=>n.onclick=()=>{const id=n.dataset.djUp;if(djMoveInstitution(id,-1))document.querySelector(`#djCargoList [data-dj-up="${CSS.escape(id)}"]:not([disabled]),#djCargoList [data-dj-down="${CSS.escape(id)}"]:not([disabled])`)?.focus({preventScroll:true});});
+side.querySelectorAll('[data-dj-down]').forEach(n=>n.onclick=()=>{const id=n.dataset.djDown;if(djMoveInstitution(id,1))document.querySelector(`#djCargoList [data-dj-down="${CSS.escape(id)}"]:not([disabled]),#djCargoList [data-dj-up="${CSS.escape(id)}"]:not([disabled])`)?.focus({preventScroll:true});});
+side.querySelectorAll('[data-dj-course-up]').forEach(n=>n.onclick=()=>{const uid=n.dataset.djCourseUp;if(djMoveCourse(uid,-1))document.querySelector(`#djCargoList [data-dj-course-up="${CSS.escape(uid)}"]:not([disabled]),#djCargoList [data-dj-course-down="${CSS.escape(uid)}"]:not([disabled])`)?.focus({preventScroll:true});});
+side.querySelectorAll('[data-dj-course-down]').forEach(n=>n.onclick=()=>{const uid=n.dataset.djCourseDown;if(djMoveCourse(uid,1))document.querySelector(`#djCargoList [data-dj-course-down="${CSS.escape(uid)}"]:not([disabled]),#djCargoList [data-dj-course-up="${CSS.escape(uid)}"]:not([disabled])`)?.focus({preventScroll:true});});
 side.querySelectorAll('[data-dj-copy-one]').forEach(n=>n.onclick=()=>{const x=djEntries().find(x=>x.key===n.dataset.djCopyOne);if(x)djCopyIntervals(x.key,x.e.djIntervals[Number(n.dataset.index)]?.day,Number(n.dataset.index))});
 side.querySelectorAll('[data-dj-copy-day]').forEach(n=>n.onclick=()=>{const day=side.querySelector('[data-dj-daypicker="'+n.dataset.djCopyDay+'"]');djCopyIntervals(n.dataset.djCopyDay,Number(day.value),null)});
 side.querySelectorAll('[data-dj-paste-day]').forEach(n=>n.onclick=()=>{const day=side.querySelector('[data-dj-daypicker="'+n.dataset.djPasteDay+'"]');djPasteIntervals(n.dataset.djPasteDay,Number(day.value))});

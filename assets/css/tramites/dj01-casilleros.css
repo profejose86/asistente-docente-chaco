@@ -292,6 +292,133 @@ html[data-theme="dark"] .dj01-fecha-btn {
   color: #dbeafe !important;
 }
 
+.dj01-row-order-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
+:is(#djHistoryDetail, #djDraftsDetail) .dj01-row-order-layer,
+body.dj-print-mode .dj01-row-order-layer {
+  display: none !important;
+}
+
+.dj01-row-drop-guide {
+  position: absolute;
+  pointer-events: none;
+  box-sizing: border-box;
+  border-radius: 2px;
+  transition: background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.dj01-row-drop-guide.is-hover {
+  background: rgba(36, 83, 163, 0.06);
+  box-shadow: inset 0 0 0 1.5px rgba(36, 83, 163, 0.45);
+}
+
+.dj01-row-drop-guide.is-source {
+  background: rgba(214, 104, 36, 0.09);
+  box-shadow: inset 0 0 0 1.5px rgba(214, 104, 36, 0.7);
+}
+
+.dj01-row-drop-guide.is-target {
+  background: rgba(36, 83, 163, 0.14);
+  box-shadow: inset 0 0 0 2px #1d4ed8;
+}
+
+.dj01-row-drop-guide.is-moved {
+  animation: dj01RowMovedPulse 1s ease-out;
+}
+
+@keyframes dj01RowMovedPulse {
+  0% { background: rgba(22, 163, 74, 0.22); box-shadow: inset 0 0 0 2px #16a34a; }
+  100% { background: transparent; box-shadow: none; }
+}
+
+.dj01-row-order-item {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 1px;
+  padding: 1.5px 1px;
+  box-sizing: border-box;
+  opacity: 0.78;
+  transition: opacity 0.15s ease;
+}
+
+.dj01-row-order-item:hover,
+.dj01-row-order-item:focus-within {
+  opacity: 1;
+  z-index: 9;
+}
+
+.dj01-row-drag-btn,
+.dj01-row-move-btn {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border: 1px solid #b9cbe3 !important;
+  background: #f4f8fe !important;
+  color: #1f3f72 !important;
+  border-radius: 3px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-family: system-ui, -apple-system, Segoe UI, sans-serif !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dj01-row-drag-btn {
+  flex: 0 0 42%;
+  font-size: 9.5px !important;
+  cursor: grab;
+  touch-action: none;
+}
+
+.dj01-row-drag-btn:active {
+  cursor: grabbing;
+}
+
+.dj01-row-move-stack {
+  flex: 1 1 58%;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.dj01-row-move-btn {
+  flex: 1 1 50%;
+  font-size: 8.5px !important;
+}
+
+.dj01-row-drag-btn:hover:not(:disabled),
+.dj01-row-move-btn:hover:not(:disabled) {
+  background: #dbeafe !important;
+  border-color: #2453a3 !important;
+  color: #0f2952 !important;
+}
+
+.dj01-row-drag-btn:focus-visible,
+.dj01-row-move-btn:focus-visible {
+  outline: 2px solid #d66824 !important;
+  outline-offset: 1px;
+}
+
+.dj01-row-drag-btn:disabled,
+.dj01-row-move-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
 .dj01-row-actions {
   position: absolute;
   left: 3.53%;
@@ -1342,7 +1469,9 @@ html[data-theme="dark"] #dj[data-dj-tra01="true"] .dj-presented-box {
   body.dj-print-mode .dj01-fecha-btn,
   body.dj-print-mode .dj01-fecha-picker,
   body.dj-print-mode .dj01-receipt-date-toggle,
+  body.dj-print-mode .dj01-row-order-layer,
   body.dj-print-mode .dj01-row-actions,
+  .dj01-row-order-layer,
   body.dj-print-mode .dj01-add-row-btn,
   body.dj-print-mode .dj01-remove-row-btn,
   body.dj-print-mode .dj01-jub-toggle,

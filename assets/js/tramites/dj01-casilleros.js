@@ -671,6 +671,36 @@
     return `<div class="adc-design-created adc-dj01-casilla" data-dj01-box="${escHtml(box.id)}" data-dj01-page="${box.page}" data-dj01-role="${box.role || 'A'}"${box.group ? ` data-dj01-group="${escHtml(box.group)}"` : ''}${box.receipt ? ' data-dj01-receipt="1"' : ''}${box.disabled ? ' data-dj01-disabled="1"' : ''} style="left:${left}%;top:${top}%;width:${width}%;height:${height}%;">${inputHtml}${extraControlHtml}<span class="dj01-box-print" style="font-size:${size}px;justify-content:${justify};text-align:${align};">${escHtml(printVal)}</span></div>`;
   }
 
+  function renderRowOrderControlsHtml(layout, snapshot) {
+    const profileCount = (snapshot?.rows || []).length;
+    const occupiedCount = Math.max(profileCount, layout.firstEmptyRow);
+    const items = [];
+    for (let r = 0; r < Math.min(occupiedCount, layout.totalRows); r++) {
+      const rMeta = layout.rowMetas[r];
+      if (!rMeta) continue;
+      const top = ptToPctY(rMeta.top);
+      const height = ptToPctY(rMeta.h);
+      const isProfile = r < profileCount;
+      const canUp = isProfile ? r > 0 : r > profileCount;
+      const canDown = isProfile ? r < profileCount - 1 : r < occupiedCount - 1;
+      const canMove = canUp || canDown;
+      const rowTitle = isProfile
+        ? [snapshot.rows[r]?.subject, snapshot.rows[r]?.course].filter(Boolean).join(' · ') || `Fila ${r + 1}`
+        : `Fila manual ${r + 1}`;
+      items.push(
+        `<div class="dj01-row-drop-guide" data-dj01-row-guide="${r}" style="left:${ptToPctX(P1_BODY.x)}%;top:${top}%;width:${ptToPctX(P1_BODY.right - P1_BODY.x)}%;height:${height}%;"></div>` +
+        `<div class="dj01-row-order-item" data-dj01-row-order="${r}" data-vpi-interactive style="left:0.18%;top:${top}%;width:3.26%;height:${height}%;">` +
+          `<button type="button" class="dj01-row-drag-btn" data-dj01-row-drag="${r}" data-vpi-interactive draggable="${canMove ? 'true' : 'false'}"${canMove ? '' : ' disabled'} aria-label="Arrastrar fila ${r + 1} (${escHtml(rowTitle)})" title="Arrastrar fila ${r + 1} (${escHtml(rowTitle)}) para cambiar el orden">⠿</button>` +
+          `<div class="dj01-row-move-stack">` +
+            `<button type="button" class="dj01-row-move-btn" data-dj01-row-up="${r}" data-vpi-interactive${canUp ? '' : ' disabled'} aria-label="Subir fila ${r + 1} (${escHtml(rowTitle)})" title="Subir en la planilla (Alt+↑)">↑</button>` +
+            `<button type="button" class="dj01-row-move-btn" data-dj01-row-down="${r}" data-vpi-interactive${canDown ? '' : ' disabled'} aria-label="Bajar fila ${r + 1} (${escHtml(rowTitle)})" title="Bajar en la planilla (Alt+↓)">↓</button>` +
+          `</div>` +
+        `</div>`
+      );
+    }
+    return `<div class="dj01-row-order-layer" data-dj01-row-order-layer>${items.join('')}</div>`;
+  }
+
   function renderSheetsHtml(snapshot) {
     lastSnapshot = snapshot;
     const { boxes, layout } = computeBoxes(snapshot || { page2: {}, rows: [] });
@@ -681,13 +711,14 @@
       : '';
     const p1Boxes = boxes.filter(b => b.page === 1).map(renderBoxHtml).join('');
     const p2Boxes = boxes.filter(b => b.page === 2).map(renderBoxHtml).join('');
+    const rowOrderHtml = renderRowOrderControlsHtml(layout, snapshot);
     const bg1 = pageBgCache[0] ? `<img class="dj01-pdf-bg" src="${pageBgCache[0]}" alt="" aria-label="Hoja 1 oficial DJ-01">` : '<img class="dj01-pdf-bg" data-dj01-bg="0" alt="" aria-label="Hoja 1 oficial DJ-01" hidden>';
     const bg2 = pageBgCache[1] ? `<img class="dj01-pdf-bg" src="${pageBgCache[1]}" alt="" aria-label="Hoja 2 oficial DJ-01">` : '<img class="dj01-pdf-bg" data-dj01-bg="1" alt="" aria-label="Hoja 2 oficial DJ-01" hidden>';
     const copiarFechaChecked = snapshot?.page2?.copiarFecha === true || (typeof djP2 === 'object' && djP2?.copiarFecha === true);
     const receiptDateToggleHtml = `<div class="dj01-receipt-date-toggle" data-dj01-receipt-date-wrap><label class="dj01-receipt-date-label"><input type="checkbox" data-dj01-receipt-date-toggle${copiarFechaChecked ? ' checked' : ''}><span class="dj01-receipt-date-text"><strong>Tildar casillero para poner misma fecha.</strong><br><span>(Consultar siempre a la/el secretaria/o como prefiere)</span></span></label><span class="dj01-info-wrap" data-dj01-receipt-info><button type="button" class="dj01-info-btn" data-dj01-receipt-info-btn aria-label="Más información sobre la fecha del comprobante" aria-describedby="dj01ReceiptInfoPop"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12.5 2C6.98 2 2.5 6.26 2.5 11.5c0 2.02.67 3.89 1.81 5.42L2.8 21.1a.6.6 0 0 0 .74.76l4.46-1.35A10.3 10.3 0 0 0 12.5 21C18.02 21 22.5 16.74 22.5 11.5S18.02 2 12.5 2Z" fill="#1a6dff"/><circle cx="12.7" cy="7.4" r="1.35" fill="#fff"/><path d="M10.4 10.5h2.55c.35 0 .6.25.55.6l-.65 4.8c-.05.45.15.65.5.65.25 0 .55-.08.85-.22l.22 1.08c-.48.27-1.08.44-1.7.44-1.1 0-1.66-.64-1.52-1.7l.6-4.4h-.85c-.35 0-.6-.25-.6-.6 0-.36.25-.65.6-.65Z" fill="#fff"/></svg></button><div id="dj01ReceiptInfoPop" class="dj01-info-popover" data-dj01-receipt-info-pop role="tooltip">Podés tildar acá y ponemos la fecha de tu declaración jurada o podés editar vos misma/o la fecha que desees. Sin embargo, siempre consultá a tu secretaria/o qué prefiere porque a veces completan ellos ese dato. De última, si ya imprimiste, podés también vos misma/o escribir la fecha necesaria en birome azul.</div></span></div>`;
     return `<div class="dj-sheet-label">Hoja 1 · Formulario oficial DJ-01 (${layout.totalRows} filas · autoajustables)</div>
       <div class="dj-sheet dj-sheet-one" id="djSheet1">
-        <div class="dj01-pdf-paper" data-dj01-paper="1">${bg1}${renderPage1Svg(layout)}<div class="dj01-casillas-layer" data-dj01-layer="1">${p1Boxes}</div><div class="dj01-row-actions" data-dj01-row-actions><button type="button" class="dj01-add-row-btn" data-dj01-add-row title="Agregar una fila más dentro de la misma planilla">+ Agregar una fila</button>${removeBtnHtml}</div></div>
+        <div class="dj01-pdf-paper" data-dj01-paper="1">${bg1}${renderPage1Svg(layout)}${rowOrderHtml}<div class="dj01-casillas-layer" data-dj01-layer="1">${p1Boxes}</div><div class="dj01-row-actions" data-dj01-row-actions><button type="button" class="dj01-add-row-btn" data-dj01-add-row title="Agregar una fila más dentro de la misma planilla">+ Agregar una fila</button>${removeBtnHtml}</div></div>
       </div>
       <div class="dj-sheet-label">Hoja 2 · Formulario oficial DJ-01</div>
       <div class="dj-sheet dj-sheet-two" id="djSheet2">
@@ -698,12 +729,22 @@
   function refreshPage1Dynamic(root) {
     const paper1 = root?.querySelector('#djSheet1 [data-dj01-paper="1"]');
     if (!paper1) return;
-    const { boxes, layout } = computeBoxes(lastSnapshot || { page2: {}, rows: [] });
+    const snap = lastSnapshot || { page2: {}, rows: [] };
+    const { boxes, layout } = computeBoxes(snap);
     const oldSvg = paper1.querySelector('svg.dj01-pdf-svg');
     if (oldSvg) {
       const tmp = document.createElement('div');
       tmp.innerHTML = renderPage1Svg(layout);
       if (tmp.firstElementChild) oldSvg.replaceWith(tmp.firstElementChild);
+    }
+    const oldOrderLayer = paper1.querySelector('[data-dj01-row-order-layer]');
+    if (oldOrderLayer) {
+      const tmpOrder = document.createElement('div');
+      tmpOrder.innerHTML = renderRowOrderControlsHtml(layout, snap);
+      if (tmpOrder.firstElementChild) {
+        oldOrderLayer.replaceWith(tmpOrder.firstElementChild);
+        bindRowOrderLayer(root, tmpOrder.firstElementChild || paper1.querySelector('[data-dj01-row-order-layer]'));
+      }
     }
     for (const box of boxes) {
       if (box.page !== 1) continue;
@@ -969,10 +1010,176 @@
     return bestInput;
   }
 
+  function flashMovedRow(nextRowIdx) {
+    const guide = document.querySelector(`#djPreview #djSheet1 [data-dj01-row-guide="${nextRowIdx}"]`);
+    if (!guide) return;
+    guide.classList.remove('is-moved');
+    void guide.offsetWidth;
+    guide.classList.add('is-moved');
+    setTimeout(() => guide.classList.remove('is-moved'), 1100);
+  }
+
+  function bindRowOrderLayer(root, layer) {
+    if (!layer || layer.dataset.dj01OrderBound === '1') return;
+    if (root?.closest?.('#djHistoryDetail, #djDraftsDetail')) return;
+    layer.dataset.dj01OrderBound = '1';
+
+    const setHoverRow = (r, active) => {
+      const guide = layer.querySelector(`[data-dj01-row-guide="${r}"]`);
+      if (guide) guide.classList.toggle('is-hover', active);
+    };
+
+    layer.querySelectorAll('[data-dj01-row-order]').forEach(item => {
+      const r = Number(item.dataset.dj01RowOrder);
+      item.addEventListener('pointerenter', () => setHoverRow(r, true));
+      item.addEventListener('pointerleave', () => setHoverRow(r, false));
+      item.addEventListener('focusin', () => setHoverRow(r, true));
+      item.addEventListener('focusout', ev => { if (!item.contains(ev.relatedTarget)) setHoverRow(r, false); });
+    });
+
+    layer.querySelectorAll('[data-dj01-row-up]').forEach(btn => {
+      btn.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const r = Number(btn.dataset.dj01RowUp);
+        const targetR = r - 1;
+        if (window.djMovePlanillaRow?.(r, targetR)) {
+          flashMovedRow(targetR);
+          const nextBtn = document.querySelector(`#djPreview #djSheet1 [data-dj01-row-up="${targetR}"]:not([disabled]), #djPreview #djSheet1 [data-dj01-row-down="${targetR}"]:not([disabled])`);
+          nextBtn?.focus({ preventScroll: true });
+        }
+      });
+    });
+
+    layer.querySelectorAll('[data-dj01-row-down]').forEach(btn => {
+      btn.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const r = Number(btn.dataset.dj01RowDown);
+        const targetR = r + 1;
+        if (window.djMovePlanillaRow?.(r, targetR)) {
+          flashMovedRow(targetR);
+          const nextBtn = document.querySelector(`#djPreview #djSheet1 [data-dj01-row-down="${targetR}"]:not([disabled]), #djPreview #djSheet1 [data-dj01-row-up="${targetR}"]:not([disabled])`);
+          nextBtn?.focus({ preventScroll: true });
+        }
+      });
+    });
+
+    let htmlDragSource = null;
+    layer.querySelectorAll('[data-dj01-row-drag]').forEach(handle => {
+      handle.addEventListener('dragstart', ev => {
+        if (handle.disabled) { ev.preventDefault(); return; }
+        htmlDragSource = Number(handle.dataset.dj01RowDrag);
+        ev.dataTransfer.effectAllowed = 'move';
+        ev.dataTransfer.setData('text/plain', String(htmlDragSource));
+        layer.querySelector(`[data-dj01-row-guide="${htmlDragSource}"]`)?.classList.add('is-source');
+      });
+      handle.addEventListener('dragend', () => {
+        htmlDragSource = null;
+        layer.querySelectorAll('.dj01-row-drop-guide').forEach(g => g.classList.remove('is-source', 'is-target'));
+      });
+
+      handle.addEventListener('pointerdown', ev => {
+        if (handle.disabled || ev.button !== 0) return;
+        const sourceRow = Number(handle.dataset.dj01RowDrag);
+        const profileCount = (lastSnapshot?.rows || []).length;
+        const isSourceProfile = sourceRow < profileCount;
+        const guides = [...layer.querySelectorAll('[data-dj01-row-guide]')].filter(g => {
+          const idx = Number(g.dataset.dj01RowGuide);
+          return isSourceProfile ? idx < profileCount : idx >= profileCount;
+        });
+        if (guides.length < 2) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        try { handle.setPointerCapture(ev.pointerId); } catch {}
+        let targetRow = sourceRow;
+        let moved = false;
+        const startY = ev.clientY;
+        const sourceGuide = layer.querySelector(`[data-dj01-row-guide="${sourceRow}"]`);
+        sourceGuide?.classList.add('is-source');
+
+        const updateTarget = clientY => {
+          let bestIdx = sourceRow;
+          let bestDist = Infinity;
+          for (const g of guides) {
+            const rect = g.getBoundingClientRect();
+            const mid = rect.top + rect.height / 2;
+            const dist = Math.abs(clientY - mid);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = Number(g.dataset.dj01RowGuide);
+            }
+          }
+          targetRow = bestIdx;
+          guides.forEach(g => g.classList.toggle('is-target', Number(g.dataset.dj01RowGuide) === targetRow && targetRow !== sourceRow));
+        };
+
+        const onMove = moveEv => {
+          if (Math.abs(moveEv.clientY - startY) > 3) moved = true;
+          if (moved) updateTarget(moveEv.clientY);
+        };
+        const finish = upEv => {
+          handle.removeEventListener('pointermove', onMove);
+          handle.removeEventListener('pointerup', finish);
+          handle.removeEventListener('pointercancel', cancel);
+          try { if (handle.hasPointerCapture?.(upEv.pointerId)) handle.releasePointerCapture(upEv.pointerId); } catch {}
+          layer.querySelectorAll('.dj01-row-drop-guide').forEach(g => g.classList.remove('is-source', 'is-target'));
+          if (moved && targetRow !== sourceRow && window.djMovePlanillaRow?.(sourceRow, targetRow)) {
+            flashMovedRow(targetRow);
+            document.querySelector(`#djPreview #djSheet1 [data-dj01-row-drag="${targetRow}"]`)?.focus({ preventScroll: true });
+          }
+        };
+        const cancel = cancelEv => {
+          handle.removeEventListener('pointermove', onMove);
+          handle.removeEventListener('pointerup', finish);
+          handle.removeEventListener('pointercancel', cancel);
+          try { if (handle.hasPointerCapture?.(cancelEv.pointerId)) handle.releasePointerCapture(cancelEv.pointerId); } catch {}
+          layer.querySelectorAll('.dj01-row-drop-guide').forEach(g => g.classList.remove('is-source', 'is-target'));
+        };
+        handle.addEventListener('pointermove', onMove);
+        handle.addEventListener('pointerup', finish);
+        handle.addEventListener('pointercancel', cancel);
+      });
+    });
+
+    const paper1 = layer.closest('[data-dj01-paper="1"]');
+    if (paper1 && paper1.dataset.dj01HtmlDropBound !== '1') {
+      paper1.dataset.dj01HtmlDropBound = '1';
+      const resolveHtmlDropRow = ev => {
+        const directOrder = ev.target.closest?.('[data-dj01-row-order]');
+        if (directOrder) return Number(directOrder.dataset.dj01RowOrder);
+        const casilla = ev.target.closest?.('.adc-dj01-casilla[data-dj01-page="1"]');
+        const m = casilla && /^dj01-p1-r(\d+)-/.exec(casilla.dataset.dj01Box || '');
+        if (m) return Number(m[1]) - 1;
+        return null;
+      };
+      paper1.addEventListener('dragover', ev => {
+        if (htmlDragSource === null) return;
+        const dst = resolveHtmlDropRow(ev);
+        if (dst === null) return;
+        ev.preventDefault();
+        ev.dataTransfer.dropEffect = 'move';
+        paper1.querySelectorAll('.dj01-row-drop-guide').forEach(g => g.classList.toggle('is-target', Number(g.dataset.dj01RowGuide) === dst && dst !== htmlDragSource));
+      });
+      paper1.addEventListener('drop', ev => {
+        if (htmlDragSource === null) return;
+        const dst = resolveHtmlDropRow(ev);
+        const src = htmlDragSource;
+        htmlDragSource = null;
+        paper1.querySelectorAll('.dj01-row-drop-guide').forEach(g => g.classList.remove('is-source', 'is-target'));
+        if (dst !== null && dst !== src) {
+          ev.preventDefault();
+          if (window.djMovePlanillaRow?.(src, dst)) flashMovedRow(dst);
+        }
+      });
+    }
+  }
+
   function hydrate(root, snapshot) {
     if (!root) return;
     if (snapshot) lastSnapshot = snapshot;
     ensurePdfBackgrounds(root);
+    bindRowOrderLayer(root, root.querySelector('#djSheet1 [data-dj01-row-order-layer]'));
 
     const jubToggle = root.querySelector('[data-dj01-jub-toggle]');
     if (jubToggle && jubToggle.dataset.dj01Bound !== '1') {
@@ -1173,6 +1380,22 @@
       }
 
       input.addEventListener('keydown', event => {
+        if (event.altKey && !event.ctrlKey && !event.shiftKey && !event.metaKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+          const p1RowMatch = /^dj01-p1-r(\d+)-(.+)$/.exec(boxId || '');
+          if (p1RowMatch && !root.closest?.('#djHistoryDetail, #djDraftsDetail')) {
+            const curIdx = Number(p1RowMatch[1]) - 1;
+            const colKey = p1RowMatch[2];
+            const nextIdx = event.key === 'ArrowUp' ? curIdx - 1 : curIdx + 1;
+            if (nextIdx >= 0 && window.djMovePlanillaRow?.(curIdx, nextIdx)) {
+              event.preventDefault();
+              event.stopPropagation();
+              flashMovedRow(nextIdx);
+              const movedInput = document.querySelector(`#djPreview #djSheet1 [data-dj01-input="dj01-p1-r${nextIdx + 1}-${colKey}"]`);
+              movedInput?.focus({ preventScroll: true });
+            }
+            return;
+          }
+        }
         if (event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) {
           const arrowDir = ARROW_DIRS[event.key];
           if (arrowDir) {
@@ -1914,6 +2137,91 @@
     return true;
   }
 
+  function rowIdentityKey(row, index) {
+    if (!row) return `empty:${index}`;
+    if (row.uid) return `uid:${row.uid}`;
+    return `pos:${row.institutionId || row.institution || ''}:${row.profilePosition ?? index}`;
+  }
+
+  function remapPage1Rows(beforeRows = [], afterRows = []) {
+    const afterMap = new Map();
+    afterRows.forEach((row, idx) => {
+      afterMap.set(rowIdentityKey(row, idx), idx + 1);
+    });
+    const mapRowNumber = oldRowNum => {
+      const idx = oldRowNum - 1;
+      if (idx >= 0 && idx < beforeRows.length) {
+        return afterMap.get(rowIdentityKey(beforeRows[idx], idx)) || null;
+      }
+      if (idx >= beforeRows.length) {
+        return afterRows.length + (idx - beforeRows.length) + 1;
+      }
+      return oldRowNum;
+    };
+    const nextValues = {};
+    for (const [id, value] of Object.entries(persisted.values)) {
+      const match = /^dj01-p1-r(\d+)-(.+)$/.exec(id);
+      if (!match) {
+        nextValues[id] = value;
+        continue;
+      }
+      const mapped = mapRowNumber(Number(match[1]));
+      if (mapped) nextValues[`dj01-p1-r${mapped}-${match[2]}`] = value;
+    }
+    persisted.values = nextValues;
+
+    const nextSplits = {};
+    for (const [id, parts] of Object.entries(adminSplits)) {
+      const match = /^dj01-p1-r(\d+)-(.+)$/.exec(id);
+      if (!match) {
+        nextSplits[id] = parts;
+        continue;
+      }
+      const mapped = mapRowNumber(Number(match[1]));
+      if (mapped) {
+        const prefixOld = `dj01-p1-r${match[1]}-`;
+        const prefixNew = `dj01-p1-r${mapped}-`;
+        nextSplits[`${prefixNew}${match[2]}`] = parts.map(part => ({
+          ...part,
+          id: String(part.id || '').startsWith(prefixOld) ? prefixNew + String(part.id).slice(prefixOld.length) : part.id
+        }));
+      }
+    }
+    adminSplits = nextSplits;
+    savePersisted();
+    refreshOpenPdfPreview();
+  }
+
+  function moveManualRow(fromIdx, toIdx) {
+    if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return false;
+    const snap = lastSnapshot || { page2: {}, rows: [] };
+    const profileCount = (snap.rows || []).length;
+    const layout = computePage1Layout(snap);
+    if (fromIdx < profileCount || toIdx < profileCount || fromIdx >= layout.totalRows || toIdx >= layout.totalRows) return false;
+    const order = Array.from({ length: layout.totalRows }, (_, idx) => idx);
+    const [moved] = order.splice(fromIdx, 1);
+    order.splice(toIdx, 0, moved);
+    const oldToNew = new Map();
+    order.forEach((oldIdx, newIdx) => oldToNew.set(oldIdx + 1, newIdx + 1));
+
+    const nextValues = {};
+    for (const [id, val] of Object.entries(persisted.values)) {
+      const match = /^dj01-p1-r(\d+)-(.+)$/.exec(id);
+      if (!match) {
+        nextValues[id] = val;
+        continue;
+      }
+      const nextRowNum = oldToNew.get(Number(match[1])) || Number(match[1]);
+      nextValues[`dj01-p1-r${nextRowNum}-${match[2]}`] = val;
+    }
+    persisted.values = nextValues;
+    savePersisted();
+    if (typeof djRender === 'function') djRender();
+    refreshOpenPdfPreview();
+    window.adcDJ01Drafts?.notifyEdit?.('row-order');
+    return true;
+  }
+
   let appliedManagementContext = null;
   function applyManagementContext(management) {
     const data = management?.dl01 || {};
@@ -1928,15 +2236,7 @@
     const order = djInstitutionGroups().map(group => String(group.i.id));
     djInstitutionOrder = [String(school.id), ...order.filter(id => id !== String(school.id))];
     const after = djSnapshotRows();
-    const positions = new Map(after.map((row, index) => [`${row.institutionId}:${row.profilePosition}`, index + 1]));
-    const values = {};
-    for (const [id, value] of Object.entries(persisted.values)) {
-      const match = /^dj01-p1-r(\d+)-(.+)$/.exec(id);
-      const row = match && before[Number(match[1]) - 1];
-      const position = row && positions.get(`${row.institutionId}:${row.profilePosition}`);
-      values[position ? `dj01-p1-r${position}-${match[2]}` : id] = value;
-    }
-    persisted.values = values;
+    remapPage1Rows(before, after);
     applyDraftField('dj01-p2-presentada', school.name);
     djPersist('');
     // Usar exclusivamente la localidad declarada de la escuela de esta gestión.
@@ -1948,6 +2248,8 @@
   window.adcDJ01Casilleros = Object.freeze({
     requestPresentedAtValue,
     applyManagementContext,
+    remapPage1Rows,
+    moveManualRow,
     mode: 'A',
     PAGE_W,
     PAGE_H,
