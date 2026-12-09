@@ -347,12 +347,116 @@
       window.adcLongTreatment?.deactivate();
       window.adcTramiteNavigation?.reason(record.reason);
       preview?.hide();
+      if(record.reason==='Inasistencias (justificada)'){
+        startJustified(record,trigger);
+        return;
+      }
       if(record.reason==='Enfermedad o lesión común'){
         startIllness(record,trigger);
         return;
       }
       title.textContent='Asistente de trámites';returnFocus=trigger;session=sessions.get(record.id)||{record,answers:{},index:0};sessions.set(record.id,session);
       if(!dialog.open)dialog.showModal();renderAssistant();
+    }
+    function startJustified(record,trigger){
+      window.adcTramiteNavigation?.reason(record.reason);
+      hideSuggestions();returnFocus=trigger;title.textContent='Inasistencia justificada';progress.textContent='Paso 1 de 3';
+      const schools=inst.filter(item=>String(item.name||'').trim()&&Array.isArray(item.entries)&&item.entries.length);
+      const label=el('label','¿En qué institución vas a presentar?'),school=el('select');school.id='adcMT2JustifiedSchool';school.required=true;label.htmlFor=school.id;
+      school.append(new Option('Seleccioná una institución',''),...schools.map(item=>new Option(item.name,String(item.id))));
+      body.replaceChildren(label,school);footer.replaceChildren();
+      if(!schools.length){
+        body.append(el('p','Agregá al menos una institución con cargos o asignaturas en tu perfil docente para continuar.','mt2-muted'));
+        const profile=button('Completar perfil docente','mt2-open');profile.onclick=()=>{closeAssistant();tab('profile')};footer.append(profile);school.focus();return;
+      }
+      const next=button('Continuar','mt2-open');next.disabled=true;
+      school.onchange=()=>next.disabled=!school.value;
+      next.onclick=()=>{
+        const institution=schools.find(item=>String(item.id)===school.value);
+        if(!institution)return;
+        const detected=[...new Set(institution.entries.map(entry=>entry.revista).filter(value=>['Titular','Interino','Suplente'].includes(value)))];
+        const unsupported=institution.entries.filter(entry=>!mapping({revista:entry.revista},record.reason,'con')[0]);
+        if(!detected.length||unsupported.length){
+          body.replaceChildren(el('h3','Falta completar el perfil docente'),el('p','Esta institución tiene cargos sin situación de revista compatible. Completá titular, interino o suplente en Mi perfil docente.','mt2-muted'));
+          footer.replaceChildren();
+          const profile=button('Completar perfil docente','mt2-open');profile.onclick=()=>{closeAssistant();tab('profile')};footer.append(profile);return;
+        }
+        progress.textContent='Paso 2 de 3';
+        const form=el('form'),dateLabel=el('label','¿Qué día se usará la justificada?'),dateInput=el('input'),calendar=button('Elegir fecha','mt2-secondary'),row=el('div',undefined,'mt2-presentation-manual');
+        dateInput.type='date';dateInput.required=true;dateInput.id='adcMT2JustifiedDate';dateLabel.htmlFor=dateInput.id;
+        dateInput.setAttribute('aria-label','Día de uso de la justificada');
+        calendar.onclick=()=>{dateInput.focus();if(typeof dateInput.showPicker==='function')dateInput.showPicker()};
+        row.append(dateInput,calendar);dateLabel.append(row);
+        const detectedText=el('p',`Situación detectada automáticamente en ${institution.name}: ${detected.join(', ')}.`,'mt2-muted');
+        const feedback=el('p','Solo se permite un día por vez y no puede ser consecutivo ni caer en sábado, domingo, feriado o asueto.');feedback.setAttribute('role','status');
+        form.append(dateLabel,detectedText,feedback);body.replaceChildren(form);footer.replaceChildren();
+        const toISO=(value)=>String(value||'').match(/^\d{4}-\d{2}-\d{2}$/)?value:'';
+        const weekday=(value)=>new Date(value+'T12:00:00Z').getUTCDay();
+        const plus=(value,n)=>{const d=new Date(value+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+        const recent=()=>{
+          const raw=(globalThis.adcUserStorage||localStorage).getItem('adc_dl01_recent_actions_v1');
+          if(raw===null)return [];
+          const value=JSON.parse(raw);
+          if(value?.version!==1||!Array.isArray(value.items))throw Error('El historial de trámites tiene un formato incompatible.');
+          return value.items;
+        };
+        const validDate=()=>{
+          const value=toISO(dateInput.value);
+          if(!value)return 'Elegí el día de uso de la justificada.';
+          if(!date(value)||[0,6].includes(weekday(value)))return 'No se permite un sábado ni un domingo.';
+          const events=window.adcRequestCalendarView?.eventsForInstitution?.(value,institution)||[];
+          if(events.some(event=>event.closed)||window.adcOLCalendarClosed?.(value,institution))return 'No se permite usar una justificada en un feriado o asueto registrado.';
+          let items;
+          try{items=recent();}
+          catch(error){return `No se pudo verificar el historial de justificaciones. ${error.message}`;}
+          for(const item of items){
+            if(item.reason==='Inasistencias (justificada)'&&date(item.from)&&date(item.until)){
+              for(let d=item.from;d<=item.until;d=plus(d,1)){
+                if(d===value||d===plus(value,-1)||d===plus(value,1))return 'No se permite que la justificada sea consecutiva a otra ya registrada.';
+              }
+            }
+          }
+          return '';
+        };
+        const continueDate=button('Continuar','mt2-open');continueDate.disabled=true;
+        dateInput.onchange=()=>{const error=validDate();feedback.textContent=error||`Día válido: ${dateInput.value.split('-').reverse().join('/')}.`;continueDate.disabled=Boolean(error)};
+        dateInput.oninput=()=>{continueDate.disabled=!dateInput.value||Boolean(validDate())};
+        footer.append(continueDate);
+        continueDate.onclick=()=>{
+          const error=validDate();if(error){feedback.textContent=error;dateInput.focus();return;}
+          progress.textContent='Paso 3 de 3';
+          const duty=window.adcRequestCalendarView?.nextPresentation?.(dateInput.value,institution) || null;
+          const autoDate=duty?.date||'';
+          const presentationLabel=el('label','¿Cuándo presentás el formulario en esta institución?'),presentationInput=el('input'),presentationCalendar=button('Elegir fecha','mt2-secondary');
+          presentationInput.type='date';presentationInput.id='adcMT2JustifiedPresentation';presentationLabel.htmlFor=presentationInput.id;
+          presentationInput.setAttribute('aria-label','Fecha de presentación del formulario');
+          presentationCalendar.onclick=()=>{presentationInput.focus();if(typeof presentationInput.showPicker==='function')presentationInput.showPicker()};
+          const presentationRow=el('div',undefined,'mt2-presentation-manual');presentationRow.append(presentationInput,presentationCalendar);presentationLabel.append(presentationRow);
+          const auto=el('p',autoDate?`Siguiente obligación detectada: ${autoDate.split('-').reverse().join('/')}.`:'No se pudo detectar una obligación. Podés ingresar la fecha manualmente.','mt2-muted');
+          const useAuto=button('Usar fecha detectada','mt2-open');useAuto.disabled=!autoDate;
+          body.replaceChildren(el('h3','Fecha de presentación'),auto,presentationLabel,useAuto);footer.replaceChildren();
+          let presentationMode='',selectedPresentation='';
+          useAuto.onclick=()=>{presentationInput.value=autoDate;presentationMode='automatic';selectedPresentation=autoDate;open.disabled=false;useAuto.setAttribute('aria-pressed','true')};
+          presentationInput.oninput=()=>{presentationMode='manual';selectedPresentation=presentationInput.value;open.disabled=!presentationInput.value||!presentationInput.checkValidity();useAuto.setAttribute('aria-pressed','false')};
+          presentationInput.onchange=presentationInput.oninput;
+          const open=button('Abrir DL-01','mt2-open');open.disabled=true;
+          footer.append(open);
+          open.onclick=()=>{
+            if(!selectedPresentation||!presentationInput.checkValidity())return;
+            const toDate=selectedPresentation;
+            const fields=['desde','hasta','presentacion','escuelaSelect','justifica','pago'];
+            if(fields.some(id=>!$(id)))return;
+            choose(record.reason);
+            $('escuelaSelect').value=school.value;
+            $('desde').value=dateInput.value;$('hasta').value=dateInput.value;$('presentacion').value=toDate;$('justifica').value='si';$('pago').value='con';
+            $('escuelaSelect').dispatchEvent(new Event('change',{bubbles:true}));
+            closeAssistant();
+            if(!adcMT2Documents.open('dl01',{reason:record.reason,trigger:returnFocus}))root.querySelector('[data-adc-start-status]').textContent='No se pudo abrir el formulario con los datos indicados.';
+          };
+        };
+      };
+      footer.append(next);
+      if(!dialog.open)dialog.showModal();school.focus();
     }
     function startIllness(record,trigger,resumeState=null){
       window.adcTramiteNavigation?.reason(record.reason);

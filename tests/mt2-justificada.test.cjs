@@ -1,0 +1,51 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),os=require('node:os');
+const {chromium}=require(path.join(os.homedir(),'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
+
+test('MT2 justificada: escuela, fecha única y presentación sin consultar revista',{timeout:90000},async()=>{
+  const server=require('../tools/motor01-preview.cjs').createMotor01Server();
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try{
+    const page=await browser.newPage({viewport:{width:1440,height:1000}});
+    await page.route(/^https:\/\//,route=>route.abort());
+    await page.route('**/assets/datos/ajustes-pagina.json',route=>route.fulfill({json:require('../assets/js/editor/ajustes-proyecto-datos.js').empty()}));
+    await page.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1&adc-motor01=incapacidad`);
+    await page.evaluate(()=>{
+      adcSetSharedField('perfilApellidos','PRUEBA');
+      adcSetSharedField('perfilNombres','ANA');
+      adcSetSharedField('dni','30123456');
+      inst=[];
+      addInst({name:'IES Elegida',office:'1438',level:'Superior',entries:[{
+        type:'asignatura',subject:'Matemática',year:'1',division:'1',revista:'Titular',
+        turno:'Mañana',schedule:[2,2,2,2,2,0,0],
+        djIntervals:[0,1,2,3,4].map(day=>({day,start:'08:00',end:'10:00'}))
+      }]});
+    });
+    await page.locator('#adcTabTramites2').click();
+    await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
+    await page.locator('#adcMT2Search').fill('justificada');
+    await page.locator('#adcMT2Suggestions').getByRole('option').filter({hasText:'Inasistencias'}).click();
+    const dialog=page.locator('#adcTramites2 .mt2-dialog');
+    assert.equal(await dialog.isVisible(),true);
+    assert.match(await dialog.innerText(),/¿En qué institución vas a presentar\?/);
+    assert.doesNotMatch(await dialog.innerText(),/situación de revista del cargo/);
+    await page.locator('#adcMT2JustifiedSchool').selectOption({label:'IES Elegida'});
+    await dialog.getByRole('button',{name:'Continuar',exact:true}).click();
+    assert.match(await dialog.innerText(),/Paso 2 de 3/);
+    assert.match(await dialog.innerText(),/Situación detectada automáticamente.*Titular/);
+    assert.doesNotMatch(await dialog.innerText(),/¿Cuál es la situación de revista/);
+    const date=page.locator('#adcMT2JustifiedDate');
+    await date.fill('2026-12-06');
+    assert.equal(await dialog.getByRole('button',{name:'Continuar',exact:true}).isDisabled(),true);
+    assert.match(await dialog.innerText(),/sábado ni un domingo/);
+    await date.fill('2026-12-01');
+    assert.equal(await dialog.getByRole('button',{name:'Continuar',exact:true}).isDisabled(),false);
+    await dialog.getByRole('button',{name:'Continuar',exact:true}).click();
+    assert.match(await dialog.innerText(),/Paso 3 de 3/);
+    assert.match(await dialog.innerText(),/Fecha de presentación/);
+    assert.equal(await dialog.getByRole('button',{name:'Abrir DL-01',exact:true}).isDisabled(),true);
+  }finally{
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
