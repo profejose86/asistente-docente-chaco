@@ -407,6 +407,7 @@
     "tests/ol01-columnas.test.cjs",
     "tests/ol01-explorador.test.cjs",
     "tests/ol01-guia.test.cjs",
+    "tests/ol01-int-etapa10.test.cjs",
     "tests/ol01-interfaz.test.cjs",
     "tests/ol01-perfil.test.cjs",
     "tests/ol01-recorrido-contexto.test.cjs",
@@ -4997,6 +4998,17 @@
       ]
     },
     {
+      "file": "tests/ol01-int-etapa10.test.cjs",
+      "bytes": 16069,
+      "lines": 267,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": [
+        "adc_dj02_v1"
+      ]
+    },
+    {
       "file": "tests/ol01-interfaz.test.cjs",
       "bytes": 4791,
       "lines": 64,
@@ -8366,6 +8378,18 @@
     {
       "from": "tests/ol01-guia.test.cjs",
       "to": "tests/support/demo-config.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/ol01-int-etapa10.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/ol01-int-etapa10.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
       "kind": "literal-module",
       "exists": true
     },
@@ -14439,9 +14463,9 @@
     ]
   },
   "summary": {
-    "files": 451,
-    "ownTextModules": 346,
-    "ownJavaScript": 225,
+    "files": 452,
+    "ownTextModules": 347,
+    "ownJavaScript": 226,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,
