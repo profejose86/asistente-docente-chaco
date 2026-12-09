@@ -536,6 +536,55 @@ $('adcOL').addEventListener('input',event=>{
  adcOLInvalidate();$('adcOLStatus').textContent='';
  adcOLSaveDraft();adcOLGuided.refresh();
 });
+const adcOLPostTable=Object.freeze({left:36,top:360.6,widths:[149,134.5,100.5],height:176.4,size:8,lineHeight:9.6,padding:4,verticalPadding:2.4,minHeight:14.7});
+function adcOLPostLayout(school,entries,font){
+ const t=adcOLPostTable,maxLines=Math.floor((t.height-2*t.verticalPadding)/t.lineHeight),pages=[[]];let used=0;
+ function wrap(value,width){
+  const text=pdfText(value).replace(/[^\x20-\x7e\xa0-\xff\r\n]/g,'?'),lines=[];
+  for(const paragraph of text.split(/\r?\n/)){
+   let rest=paragraph.trim();if(!rest){lines.push('');continue;}
+   while(rest){
+    let low=1,high=rest.length,fit=0;
+    while(low<=high){const middle=Math.floor((low+high)/2);if(font.widthOfTextAtSize(rest.slice(0,middle),t.size)<=width){fit=middle;low=middle+1;}else high=middle-1;}
+    if(!fit)throw Error('Una letra no entra en la columna del OL-01.');
+    let cut=fit;if(fit<rest.length){const space=rest.lastIndexOf(' ',fit);if(space>0)cut=space;}
+    lines.push(rest.slice(0,cut).trimEnd());rest=rest.slice(cut).trimStart();
+   }
+  }
+  return lines;
+ }
+ for(const entry of entries){
+  const cells=[school,entry.cargo,entry.revista].map((value,index)=>wrap(value,t.widths[index]-2*t.padding));
+  const count=Math.max(...cells.map(lines=>lines.length));
+  for(let start=0;start<count;start+=maxLines){
+   const part=cells.map((lines,index)=>lines.slice(start,start+maxLines).length?lines.slice(start,start+maxLines):index===0?lines.slice(0,maxLines):[]);
+   const height=Math.max(t.minHeight,Math.max(...part.map(lines=>lines.length))*t.lineHeight+2*t.verticalPadding);
+   if(used+height>t.height+.001){pages.push([]);used=0;}
+   pages.at(-1).push({cells:part,height});used+=height;
+  }
+ }
+ return pages;
+}
+function adcOLDrawPostTable(page,font,rows){
+ const t=adcOLPostTable,height=page.getHeight(),width=t.widths.reduce((sum,value)=>sum+value,0),black=PDFLib.rgb(0,0,0);
+ page.drawRectangle({x:t.left,y:height-t.top-t.height,width,height:t.height,color:PDFLib.rgb(1,1,1),borderColor:black,borderWidth:.45});
+ const line=top=>page.drawLine({start:{x:t.left,y:height-top},end:{x:t.left+width,y:height-top},thickness:.4,color:black});
+ let top=t.top;
+ for(const [rowIndex,row] of rows.entries()){
+  let left=t.left;
+  row.cells.forEach((lines,column)=>{
+   lines.forEach((text,index)=>{if(text)page.drawText(text,{x:column===2?left+(t.widths[column]-font.widthOfTextAtSize(text,t.size))/2:left+t.padding,y:height-top-t.verticalPadding-t.size-index*t.lineHeight,size:t.size,font,color:black});});
+   left+=t.widths[column];
+  });
+  top+=row.height;
+  if(rowIndex===rows.length-1&&t.top+t.height-top<t.minHeight)top=t.top+t.height;
+  line(top);
+ }
+ const remaining=t.top+t.height-top,blanks=Math.max(1,Math.floor(remaining/t.minHeight));
+ for(let index=1;index<blanks;index++)line(top+remaining*index/blanks);
+ let left=t.left;
+ for(const column of t.widths.slice(0,-1)){left+=column;page.drawLine({start:{x:left,y:height-t.top},end:{x:left,y:height-t.top-t.height},thickness:.4,color:black});}
+}
 function adcOLDraw(page,font,values){
  function put(value,x,top,w,center=false,size=10){
   const text=pdfText(value).replace(/[\r\n]+/g,' ').replace(/[^\x20-\x7e\xa0-\xff]/g,'?');
@@ -568,21 +617,8 @@ function adcOLDraw(page,font,values){
  if(paragraphs.some(words=>words.length))throw Error('El motivo supera el espacio del formulario. Resumilo para continuar.');
  put(values.from,494,273,100,true);put(values.until,664,273,125,true);
  put(values.law,461,293,42,true);put(values.article,559,293,38,true);put(values.description,671,293,121,false,9);
- function cell(value,x,y,width,center=false){
-  const text=pdfText(value).replace(/[^\x20-\x7e\xa0-\xff]/g,'?');
-  if(font.widthOfTextAtSize(text,8)<=width){put(text,x,y,width,center,8);return}
-  const words=text.split(/\s+/), lines=['',''];
-  for(let i=0;i<2;i++){
-   while(words.length&&font.widthOfTextAtSize([lines[i],words[0]].filter(Boolean).join(' '),6.3)<=width)
-    lines[i]=[lines[i],words.shift()].filter(Boolean).join(' ');
-  }
-  if(words.length){put(text,x,y,width,center,8);return}
-  put(lines[0],x,y-3.2,width,center,6.3);put(lines[1],x,y+3.2,width,center,6.3);
- }
- values.entries.forEach((entry,index)=>{
-  const y=371+index*14.72;
-  cell(values.school,40,y,141);cell(entry.cargo,189,y,126);cell(entry.revista,323,y,91,true);
- });
+ if(values.postRows)adcOLDrawPostTable(page,font,values.postRows);
+ else if(values.entries?.length)adcOLDrawPostTable(page,font,adcOLPostLayout(values.school,values.entries,font)[0]);
  put(values.place,458,505,78,true);put(values.signDate,539,505,80,true);
  if(values.previewOnly)put('VISTA PREVIA DE PRUEBA - NIVEL SECUNDARIO - NO VÁLIDA PARA PRESENTAR',36,29,768,true,11);
  if(values.cross){
@@ -645,8 +681,12 @@ adcOLForm.addEventListener('submit',async event=>{
  const displayDate=iso=>iso.split('-').reverse().join('/');
  try{
   const {PDFDocument,StandardFonts}=window.PDFLib;
-  const pdf=await PDFDocument.load(bytes(v.teacherSex==='M'?adcOLMaleTemplate:adcOLTemplate));const font=await pdf.embedFont(StandardFonts.HelveticaBold);
-  adcOLDraw(pdf.getPage(0),font,{...v,cross:!relative,previewOnly:rule.previewOnly,reason:v.reason||'',surname,given,school:school.name,entries,dni:adcPersonalFormat(v.teacherDni,'dni'),sex:v.teacherSex,address:v.teacherAddress,locality:v.teacherLocality,from:v.from?displayDate(v.from):'',until:v.until?displayDate(v.until):'',signDate:v.signDate?displayDate(v.signDate):'',relative:relative?{...v,dni:adcPersonalFormat(v.dni,'dni')}:null});
+  const template=bytes(v.teacherSex==='M'?adcOLMaleTemplate:adcOLTemplate),pdf=await PDFDocument.load(template),font=await pdf.embedFont(StandardFonts.HelveticaBold);
+  const tablePages=adcOLPostLayout(school.name,entries,font),original=tablePages.length>1?await PDFDocument.load(template):null;
+  for(const [index,postRows] of tablePages.entries()){
+   let page=pdf.getPage(0);if(index){const [copy]=await pdf.copyPages(original,[0]);page=pdf.addPage(copy);}
+   adcOLDraw(page,font,{...v,postRows,cross:!relative,previewOnly:rule.previewOnly,reason:v.reason||'',surname,given,school:school.name,entries,dni:adcPersonalFormat(v.teacherDni,'dni'),sex:v.teacherSex,address:v.teacherAddress,locality:v.teacherLocality,from:v.from?displayDate(v.from):'',until:v.until?displayDate(v.until):'',signDate:v.signDate?displayDate(v.signDate):'',relative:relative?{...v,dni:adcPersonalFormat(v.dni,'dni')}:null});
+  }
   const result=await pdf.save();if(generation!==adcOLGeneration)return;
   adcOLUrl=URL.createObjectURL(new Blob([result],{type:'application/pdf'}));
   const link=document.createElement('a');link.href=adcOLUrl;link.download='OL-01_solicitud_de_licencia.pdf';link.textContent='Descargar OL-01';
@@ -665,6 +705,7 @@ adcOLForm.addEventListener('submit',async event=>{
   $('adcOLPreview').append(actions,preview);
   if(action==='download')link.click();
   note.textContent=rule.previewOnly?'Vista previa de prueba para Secundario. No válida para presentar.':action==='print'?'Preparando el PDF para imprimir… También podés usar Abrir PDF para imprimir.':'Vista previa de impresión lista.';
+  if(tablePages.length>1)note.textContent+=` El listado ocupa ${tablePages.length} hojas. Revisá todas antes de presentar.`;
   $('adcOLPreview').scrollIntoView({block:'start'});
  }catch(error){if(generation===adcOLGeneration){note.textContent='No se pudo generar el OL-01. '+error.message;adcOLGuided.notify({message:note.textContent,actions:[{label:'Ir a revisar el formulario',run:()=>{fields.reason.scrollIntoView({block:'center'});fields.reason.focus();}},{label:'Reintentar',run:()=>adcOLForm.requestSubmit(event.submitter)},{label:'Cancelar'}]});}}
 });

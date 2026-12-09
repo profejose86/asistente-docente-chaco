@@ -1,5 +1,15 @@
 # OL-01 dentro de «Mi trámite paso a paso»
 
+## Tres columnas con texto completo
+
+Las columnas «Unidad Educativa donde pide la licencia», «Cargo u horas cátedras que pide licencia» y «Situación de Revista» conservan los anchos del formulario. En pantalla se retiró el recorte con puntos suspensivos: las celdas admiten saltos automáticos y las filas crecen, con desplazamiento dentro del cuadro cuando hace falta. Se conservan los casilleros de selección y sus claves.
+
+En las salidas se redibuja exclusivamente el cuerpo de esa tabla con líneas y texto vectoriales. Cada celda se divide en renglones medidos a 8 puntos, sin comprimirla en una línea ni perder palabras largas. Si las filas no caben en el cuadro, se distribuyen en hojas de continuación sobre la misma plantilla original; los demás datos, encabezados y bloques mantienen sus posiciones. El archivo de plantilla no se modifica. La vista, descarga e impresión usan el mismo PDF. El estado informa cuando el listado ocupa más de una hoja. El límite de 12 cargos seleccionados se mantiene.
+
+`tests/ol01-columnas.test.cjs` comprueba texto completo en pantalla, anchos medidos, límites del cuadro, palabras sin espacios, 12 filas breves en una hoja y continuación de nombres extensos sin recorte. Se renderizaron y revisaron visualmente el ejemplo de una hoja y las tres hojas de la muestra de 12 cargos; la extracción de texto confirmó los nombres y los cargos completos.
+
+Verificación local de este ajuste: pasaron las dos pruebas de columnas y las de guía, interfaz y perfil (seis pruebas), además de `architecture:check`. La prueba adicional `ol01-recorrido-contexto.test.cjs` agotó el tiempo esperando «Seguir de todos modos» en la línea 120, también al ejecutarse por separado; ese recorrido no queda verificado por esta ejecución. No se probó online.
+
 El motivo y el tipo de solicitud proceden de la gestión. `adcOLStartFromManagement` confirma el código del motivo del catálogo y precarga Inicial/Prórroga desde `management.kind`; muestra este dato en el resumen y permite revisarlo. Los controles nuevos se insertan en `DOMContentLoaded`, después del registro histórico del editor. El selector familiar y su borrador histórico se conservan separados.
 
 Largo tratamiento utiliza `mapping` y los haberes de la propia gestión (`con` / `medio`), evitando tomar los haberes de una solicitud anterior de otra pantalla. La salida utiliza el encuadre de referencia ya existente y conserva sus avisos de revisión, sin declarar validación normativa ni modificar códigos, artículos o el PDF oficial. Cuando hay encuadre disponible pero falta confirmar la aplicabilidad para motivo/nivel, el aviso centrado ofrece «Ir a corregir», «Seguir de todos modos» y «Cancelar». Continuar retoma únicamente la vista, descarga o impresión elegida y se vuelve a advertir en la próxima salida. La aceptación no se guarda y se invalida si cambian la cuenta o los datos. Los datos faltantes, los encuadres inexistentes y los conflictos entre cargos se mantienen como bloqueos separados. No se infiere un saldo ni requisitos de antigüedad.

@@ -28,9 +28,10 @@
 .adc-ol-field:has(>.adc-ol-cross){pointer-events:none}
 .adc-ol-cross{background:#dce1e855;pointer-events:none;width:100%;height:100%;stroke:#222;stroke-width:2}
 .adc-ol-cross[hidden]{display:none}
-#adcOLPosts{height:100%;overflow:auto}
-#adcOLPosts label{display:grid;grid-template-columns:39% 35% 26%;height:8.33%;align-items:center;font-size:clamp(9px,1cqw,13px);background:#f3f7ffe8}
-#adcOLPosts span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
+#adcOLPosts{height:100%;overflow:auto;background:#f3f7ff}
+#adcOLPosts label{display:grid;grid-template-columns:147fr 134.5fr 97.5fr;min-height:1.75cqw;height:auto;align-items:stretch;font-size:clamp(10px,.95cqw,16px);line-height:1.2;background:#f3f7ff;border-bottom:1px solid #8b99aa;box-sizing:border-box}
+#adcOLPosts span{min-width:0;white-space:normal;overflow-wrap:anywhere;padding:2px 4px;box-sizing:border-box}
+#adcOLPosts span:not(:last-child){border-right:1px solid #8b99aa}
 #adcOLPosts input{width:auto;vertical-align:middle}
 .adc-ol-paper input,.adc-ol-paper textarea,.adc-ol-paper select,#adcOLPosts label{font-family:Calibri,ADC-Carlito,Arial,sans-serif;font-weight:700}
 #adcOLPosts span:nth-child(3){text-align:center}
