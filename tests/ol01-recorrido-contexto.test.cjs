@@ -102,6 +102,33 @@ test('OL-01 del recorrido: motivo, inicial y prorroga precargados, salidas y ale
    adcMT2Documents.open('ol01',{fromTra01:true,management:next});
   });
   assert.equal((await state()).reason,'Enfermedad o lesión común','La entrada de Enfermedad común también recupera el motivo de su gestión');
+  // La aplicabilidad pendiente permite continuar sólo la salida elegida.
+  await page.evaluate(()=>{
+   adcOLStart(false);adcOLPick('Enfermedad de largo tratamiento');
+   adcOLFields.school.value=String(inst[0].id);adcOLPosts(adcOLFields.school.value);
+   adcOLFields.from.value='2026-03-02';adcOLFields.until.value='2026-03-12';adcOLRequestStage.value='initial';adcOLSyncRule();
+   adcOLFields.place.value='Resistencia';adcOLFields.signDate.value='2026-03-02';adcOLManualSign=true;
+  });
+  assert.deepEqual((await state()).pending,[]);
+  await page.locator('[data-ol-action=preview]').first().click();
+  const warning=page.locator('.adc-pending-card[open]');
+  await warning.getByRole('button',{name:'Seguir de todos modos',exact:true}).waitFor();
+  await warning.getByRole('button',{name:'Cancelar',exact:true}).click();
+  assert.equal(await page.locator('#adcOLPreview iframe').count(),0);
+  for(const action of ['preview','download','print']){
+   await page.locator('[data-ol-action='+action+']').first().click();
+   await warning.getByRole('button',{name:'Seguir de todos modos',exact:true}).waitFor();
+   const download=action==='download'?page.waitForEvent('download'):null;
+   await warning.getByRole('button',{name:'Seguir de todos modos',exact:true}).click();
+   if(download)assert.match((await download).suggestedFilename(),/OL-01/);
+   await page.waitForSelector('#adcOLPreview iframe');
+   assert.equal(await page.locator('.adc-pending-card[open]').count(),0);
+  }
+  await page.locator('#adcOL [name=from]').fill('');
+  await page.locator('[data-ol-action=download]').first().click();
+  await warning.getByRole('button',{name:'Ir a corregir',exact:true}).waitFor();
+  assert.equal(await warning.getByRole('button',{name:'Seguir de todos modos',exact:true}).count(),0,'La advertencia no omite otros datos faltantes');
+  await warning.getByRole('button',{name:'Cancelar',exact:true}).click();
   assert.deepEqual(errors,[]);
  }finally{await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 });

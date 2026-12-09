@@ -277,6 +277,7 @@ function adcOLSyncRule(){
 }
 let adcOLDraftKey=null;
 let adcOLManagement=null;
+const adcOLAcceptedWarnings=new WeakSet();
 window.addEventListener('adc:account-locked',()=>{adcOLManagement=null;adcOLGuided.cancel();adcOLInvalidate();});
 let adcOLProfileAutomatic={};
 // La decisión del catálogo gobierna el bloque; el radio impreso no es un selector de trámite.
@@ -395,7 +396,7 @@ function adcOLPending(){
  if(school&&!entries.length)add('school','La institución no tiene cargos seleccionados. Cargalos en Mi perfil docente o seleccioná los cargos.');
  if(entries.length>12)add('post','El OL-01 admite 12 filas; seleccioná hasta 12 cargos para este documento.');
  if(!f.catalogReason.value)add('catalogReason','Seleccioná y confirmá un motivo del catálogo.');
- if(f.catalogReason.value&&school&&entries.length&&!rule.confirmed&&!rule.previewOnly&&!rule.workflowReady)add('post',rule.message);
+ if(f.catalogReason.value&&school&&entries.length&&!rule.row)add('post',rule.message);
  if(f.catalogReason.value==='Enfermedad de largo tratamiento'&&!adcOLRequestStage.value)items.push({key:'requestStage',message:'Indicá si esta solicitud es inicial o una prórroga.',controls:[adcOLRequestStage]});
  for(const key of ['reason','from','until','law','article','description'])if(!f[key].value.trim())add(key,'Completá '+f[key].getAttribute('aria-label')+'.');
  if(f.from.value&&f.until.value&&(!date(f.from.value)||!date(f.until.value)||f.until.value<f.from.value))add('until','Hasta debe ser una fecha válida igual o posterior a Desde.');
@@ -600,6 +601,7 @@ function adcOLDraw(page,font,values){
 }
 adcOLForm.addEventListener('submit',async event=>{
  event.preventDefault();
+ const acceptedWarning=adcOLAcceptedWarnings.has(event);adcOLAcceptedWarnings.delete(event);
  if(!adcOLGuided.check())return;
  adcOLInvalidate();const generation=adcOLGeneration;
  const note=$('adcOLStatus'),fields=adcOLForm.elements;
@@ -612,7 +614,22 @@ adcOLForm.addEventListener('submit',async event=>{
  }
  if(!v.catalogReason){missing('catalogReason','Confirmá un motivo de la lista.');adcOLQuery.focus();return}
  if(!school){missing('school','Elegí en qué escuela vas a presentar la solicitud.');return}
- if(!rule.confirmed&&!rule.previewOnly&&!rule.workflowReady){note.textContent=rule.message;return}
+ if(!rule.confirmed&&!rule.previewOnly&&!rule.workflowReady&&!acceptedWarning){
+  note.textContent=rule.message;
+  const owner=(globalThis.adcUserStorage||localStorage).scope?.();
+  const signature=()=>JSON.stringify({values:[...new FormData(adcOLForm)],stage:adcOLRequestStage.value,family:adcOLFamilyStage.value,rule:adcOLSelection().rule});
+  const snapshot=signature();
+  adcOLGuided.notify({message:rule.message+' Podés seguir con los datos actuales; esta advertencia no confirma la aplicabilidad del formulario.',actions:[
+   {label:'Ir a corregir',run:()=>{fields.school.scrollIntoView({block:'center'});fields.school.focus();}},
+   {label:'Seguir de todos modos',run:()=>{
+    if(owner!==(globalThis.adcUserStorage||localStorage).scope?.())return;
+    const retry=new SubmitEvent('submit',{cancelable:true,submitter:event.submitter});
+    if(generation===adcOLGeneration&&snapshot===signature())adcOLAcceptedWarnings.add(retry);
+    adcOLForm.dispatchEvent(retry);
+   }},
+   {label:'Cancelar'}
+  ]});return;
+ }
  const surname=v.teacherSurname.trim(),given=v.teacherGiven.trim();
  if(v.teacherDni&&!adcPersonalValid(v.teacherDni,7,8)){note.textContent='Revisá el DNI en la plantilla.';return}
  const entries=posts.map(e=>({cargo:adcOLCargo(e),revista:e.revista||''}));

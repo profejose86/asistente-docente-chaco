@@ -952,7 +952,7 @@
     },
     {
       "file": "assets/css/interfaz/validacion-guiada.css",
-      "bytes": 2694,
+      "bytes": 2716,
       "lines": 23,
       "generated": false,
       "functions": [],
@@ -1471,7 +1471,7 @@
     },
     {
       "file": "assets/js/core/validacion-guiada.js",
-      "bytes": 13006,
+      "bytes": 13210,
       "lines": 205,
       "generated": false,
       "functions": [
@@ -3366,8 +3366,8 @@
     },
     {
       "file": "assets/js/tramites/ol01.js",
-      "bytes": 2072703,
-      "lines": 654,
+      "bytes": 2073731,
+      "lines": 671,
       "generated": false,
       "functions": [
         "adcDocsData",
@@ -3790,7 +3790,7 @@
     },
     {
       "file": "docs/ol01-contexto-recorrido.md",
-      "bytes": 3280,
+      "bytes": 3619,
       "lines": 16,
       "generated": false,
       "functions": [],
@@ -4873,7 +4873,7 @@
     },
     {
       "file": "tests/ol01-guia.test.cjs",
-      "bytes": 13473,
+      "bytes": 13631,
       "lines": 159,
       "generated": false,
       "functions": [
@@ -4909,8 +4909,8 @@
     },
     {
       "file": "tests/ol01-recorrido-contexto.test.cjs",
-      "bytes": 6095,
-      "lines": 108,
+      "bytes": 8001,
+      "lines": 135,
       "generated": false,
       "functions": [],
       "globals": [

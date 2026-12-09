@@ -305,7 +305,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/mis-tramites2-vista-previa.js` | 787 | 22 | `adcMT2Preview` |
 | `assets/js/tramites/mis-tramites2.js` | 621 | 31 | `adcMT2Tabs` |
 | `assets/js/tramites/mnc-adaptadores.js` | 49 | 1 |  |
-| `assets/js/tramites/ol01.js` | 654 | 42 | `adcOLDrafts` |
+| `assets/js/tramites/ol01.js` | 671 | 42 | `adcOLDrafts` |
 | `assets/js/tramites/sc01.js` | 757 | 26 | `adcSC01Open`, `adcSC01Drafts` |
 | `assets/js/tramites/solicitudes.js` | 120 | 7 |  |
 | `assets/js/tramites/tra01-recorrido.js` | 454 | 15 | `djRender`, `adcTra01Panel` |
@@ -379,7 +379,7 @@ Hojas de estilo en orden de carga:
 | `tests/ol01-guia.test.cjs` | 159 | 1 | `olPrintCalls` |
 | `tests/ol01-interfaz.test.cjs` | 64 | 0 |  |
 | `tests/ol01-perfil.test.cjs` | 57 | 1 |  |
-| `tests/ol01-recorrido-contexto.test.cjs` | 108 | 0 | `managementFixture`, `savedPDFLib`, `PDFLib` |
+| `tests/ol01-recorrido-contexto.test.cjs` | 135 | 0 | `managementFixture`, `savedPDFLib`, `PDFLib` |
 | `tests/pdf-blank-line.test.cjs` | 23 | 0 |  |
 | `tests/pdf-campos.test.cjs` | 50 | 0 |  |
 | `tests/perfil-normal.test.cjs` | 70 | 0 | `adcAuth` |
