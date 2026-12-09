@@ -31,6 +31,7 @@ test('OL-01: guía estricta, perfil, historial, cargos, fechas, familiar y salid
    await page.locator(`[data-ol-action=${action}]`).nth(index).click();
    assert.equal(await page.locator('#adcOLPreview iframe').count(),0);
    assert.equal(await page.locator('.adc-pending-card').isVisible(),true);
+   await page.locator('.adc-pending-card').getByRole('button',{name:'Ir a corregir',exact:true}).click();
    assert.equal(await page.evaluate(()=>document.activeElement.name),'school');
   }
   await page.waitForTimeout(2100);
@@ -39,6 +40,7 @@ test('OL-01: guía estricta, perfil, historial, cargos, fechas, familiar y salid
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.locator('[data-ol-action=preview]').first().click();
   assert.equal(await page.locator('#adcOL [name=school]').evaluate(n=>getComputedStyle(n).animationName),'none');
+  await page.locator('.adc-pending-card').getByRole('button',{name:'Ir a corregir',exact:true}).click();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.evaluate(()=>{
    const records=[{motivo:dj02Motivo('Enfermedad o lesión común'),unidad:inst[0].name,desde:'2026-11-20',hasta:'2026-11-20'}];
@@ -57,6 +59,7 @@ test('OL-01: guía estricta, perfil, historial, cargos, fechas, familiar y salid
   await page.evaluate(()=>{inst[0].entries[1].revista='Interino';adcOLPosts('1');adcOLSyncRule()});
   await page.locator('[data-ol-action=preview]').first().click();
   assert.match(await page.locator('.adc-pending-card').textContent(),/Encuadres distintos.*Bedel.*Historia/s);
+  await page.locator('.adc-pending-card').getByRole('button',{name:'Ir a corregir',exact:true}).click();
   await page.evaluate(()=>{inst[0].entries[1].revista='Titular';adcOLPosts('1');adcOLSyncRule()});
   await page.locator('#adcOL [name=school]').selectOption('2');
   assert.equal(await page.locator('#adcOLPosts input:checked').count(),1);
@@ -126,7 +129,7 @@ test('OL-01: guía estricta, perfil, historial, cargos, fechas, familiar y salid
   assert.equal(await page.locator('#adcOL [name=teacherGiven]').inputValue(),'Corrección conservada');
   await page.locator('#adcOL [name=teacherSurname]').fill('');
   await page.locator('[data-ol-action=preview]').first().click();
-  assert.equal(await page.evaluate(()=>document.activeElement.name),'teacherSurname');
+  assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Ir a corregir');
   await page.locator('.adc-pending-card').getByRole('button',{name:'Corregir en Mi perfil docente'}).first().click();
   assert.equal(await page.locator('#profile').isVisible(),true);
   await page.locator('#perfilApellidos').fill('Actualizado');

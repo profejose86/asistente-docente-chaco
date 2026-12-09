@@ -12,7 +12,7 @@ const adcDocsDefaults={'Enfermedad o lesión común':[
 const adcDocsDock=$('adcDocsDock'),adcDocsPanel=$('adcDocsPanel');
 const adcDocsForm=$('adcDocsForm'),adcOLForm=$('adcOLForm');
 adcOLForm.noValidate=true;
-const adcOLGuided=adcGuidedValidation.createBlocking({root:$('adcOL'),collect:()=>adcOLPending(),save:()=>adcOLSaveDraft()});
+const adcOLGuided=adcGuidedValidation.createBlocking({root:$('adcOL'),collect:()=>adcOLPending(),save:()=>adcOLSaveDraft(),presentation:'dialog'});
 let adcDocsContext='',adcDocsView='',adcDocsEditing=-1;
 let adcOLUrl='',adcOLGeneration=0;
 const adcDocsKey='adc_documentos_tramite_v1';
@@ -170,7 +170,12 @@ function adcOLResolve(reason,school,entries,pay,relation){
 function adcOLSelection(){
  const data=new FormData(adcOLForm),school=inst.find(i=>String(i.id)===adcOLForm.elements.school.value);
  const entries=data.getAll('post').map(index=>school?.entries[Number(index)]).filter(Boolean);
- return {school,entries,rule:adcOLResolve(data.get('catalogReason'),school,entries,$('pago').value,adcOLRelation())};
+ const reason=data.get('catalogReason'),pay=adcOLManagement?.reason===reason?adcOLManagement.pay:$('pago').value;
+ const rule=adcOLResolve(reason,school,entries,pay,adcOLRelation());
+ if(reason==='Enfermedad de largo tratamiento'&&rule.row&&adcOLManagement?.reason===reason&&['initial','extension'].includes(adcOLRequestStage.value)){
+  rule.workflowReady=true;rule.message='Encuadre de referencia de esta gestión · '+(adcOLRequestStage.value==='extension'?'Prórroga':'Solicitud inicial')+'. Revisá los datos antes de presentar.';
+ }
+ return {school,entries,rule};
 }
 const adcOLCatalog=tramites.filter(row=>/licencias|permisos/i.test(row[1])&&!/^inasistencias?\b/i.test(row[0]));
 const adcOLQuery=$('adcOLQuery'),adcOLSuggestions=$('adcOLSuggestions');
@@ -262,6 +267,7 @@ document.addEventListener('click',event=>{if(event.target!==adcOLQuery&&!adcOLSu
 $('adcOLKinOptions').replaceChildren(...adcDueloRelations.flatMap(([name,,aliases=''])=>[new Option(name,name),...aliases.split(' ').filter(Boolean).map(alias=>new Option(name,alias))]));
 function adcOLSyncRule(){
  const fields=adcOLForm.elements,{school,rule}=adcOLSelection();
+ adcOLRequestLabel.hidden=fields.catalogReason.value!=='Enfermedad de largo tratamiento';
  fields.law.value=rule.row?.code||'';fields.article.value=rule.row?.article||'';fields.description.value=rule.row?.description||'';
  $('adcOLRuleStatus').textContent=[rule.message,adcOLBereavement(rule,school)].filter(Boolean).join('\n');
  $('adcOLRuleStatus').className=rule.confirmed?'status':'warning';
@@ -270,6 +276,8 @@ function adcOLSyncRule(){
  adcOLMode();adcOLPresentation();
 }
 let adcOLDraftKey=null;
+let adcOLManagement=null;
+window.addEventListener('adc:account-locked',()=>{adcOLManagement=null;adcOLGuided.cancel();adcOLInvalidate();});
 let adcOLProfileAutomatic={};
 // La decisión del catálogo gobierna el bloque; el radio impreso no es un selector de trámite.
 function adcOLFamily(){return adcOLFields.catalogReason.value==='Enfermedad de un miembro del grupo familiar'}
@@ -294,6 +302,12 @@ adcOLFamilyStage.append(new Option('Inicial','initial'),new Option('Prórroga','
 const adcOLFamilyLabel=document.createElement('label');adcOLFamilyLabel.textContent='¿La solicitud familiar es inicial o una prórroga?';adcOLFamilyLabel.append(adcOLFamilyStage);adcOLFamilyLabel.hidden=true;
 document.addEventListener('DOMContentLoaded',()=>$('adcOLRuleStatus').before(adcOLFamilyLabel),{once:true});
 adcOLFamilyStage.onchange=()=>{adcOLSyncRule();adcOLSaveDraft();adcOLInvalidate()};
+const adcOLRequestStage=document.createElement('select');adcOLRequestStage.id='adcOLRequestStage';
+adcOLRequestStage.setAttribute('aria-label','Solicitud inicial o prórroga');
+adcOLRequestStage.append(new Option('Elegí una opción',''),new Option('Inicial','initial'),new Option('Prórroga','extension'));
+const adcOLRequestLabel=document.createElement('label');adcOLRequestLabel.textContent='Tipo de solicitud';adcOLRequestLabel.append(adcOLRequestStage);adcOLRequestLabel.hidden=true;
+document.addEventListener('DOMContentLoaded',()=>$('adcOLRuleStatus').before(adcOLRequestLabel),{once:true});
+adcOLRequestStage.onchange=()=>{adcOLSyncRule();adcOLSaveDraft();adcOLInvalidate()};
 const adcOLPresentationNote=document.createElement('p');adcOLPresentationNote.id='adcOLPresentationNote';adcOLPresentationNote.setAttribute('role','status');
 const adcOLApplyDate=document.createElement('button');adcOLApplyDate.type='button';adcOLApplyDate.textContent='Aplicar fecha sugerida';adcOLApplyDate.hidden=true;
 document.addEventListener('DOMContentLoaded',()=>$('adcOLSheet').after(adcOLPresentationNote,adcOLApplyDate),{once:true});
@@ -355,13 +369,14 @@ function adcOLSaveDraft(){
  const values={};for(const control of adcOLForm.elements)if(control.name&&!['post','mode'].includes(control.name)&&!['radio','checkbox'].includes(control.type))values[control.name]=control.value;
  for(const key of ['teacherSex','sex'])values[key]=adcOLFields[key].value;
  const posts=[...$('adcOLPosts').querySelectorAll('input:checked')].map(input=>input.dataset.postKey);
- const draft={version:1,savedAt:new Date().toISOString(),values,posts,profileAutomatic:adcOLProfileAutomatic,stage:adcOLFamilyStage.value,manualSign:adcOLManualSign,automaticSign:adcOLAutomaticSign,automaticPlace:adcOLAutomaticPlace};
+ const draft={version:1,savedAt:new Date().toISOString(),values,posts,profileAutomatic:adcOLProfileAutomatic,stage:adcOLFamilyStage.value,requestStage:adcOLRequestStage.value,management:adcOLManagement,manualSign:adcOLManualSign,automaticSign:adcOLAutomaticSign,automaticPlace:adcOLAutomaticPlace};
  try{(globalThis.adcUserStorage||localStorage).setItem('adc-ol01-draft-'+adcOLDraftKey,JSON.stringify(draft))}catch{$('adcOLStatus').textContent='No se pudo guardar el borrador en este navegador. No cierres el formulario.'}
 }
 function adcOLRestoreDraft(){
  let draft;try{draft=JSON.parse((globalThis.adcUserStorage||localStorage).getItem('adc-ol01-draft-'+adcOLDraftKey)||'null')}catch{}
  adcOLRestoreDraft.posts=null;
  if(!draft)return;
+ adcOLRequestStage.value=draft.requestStage||'';adcOLManagement=draft.management||null;
  adcOLRestoreDraft.posts=Array.isArray(draft.posts)?draft.posts:null;
  for(const [key,original] of Object.entries(draft.profileAutomatic||{}))if(draft.values?.[key]!==original&&adcOLFields[key])adcOLFields[key].value=draft.values[key];
  for(const [key,value] of Object.entries(draft.values||{}))if(adcOLFields[key]&&!['post','mode','teacherSurname','teacherGiven','teacherDni','teacherSex','teacherAddress','teacherLocality'].includes(key))adcOLFields[key].value=String(value||'');
@@ -380,7 +395,8 @@ function adcOLPending(){
  if(school&&!entries.length)add('school','La institución no tiene cargos seleccionados. Cargalos en Mi perfil docente o seleccioná los cargos.');
  if(entries.length>12)add('post','El OL-01 admite 12 filas; seleccioná hasta 12 cargos para este documento.');
  if(!f.catalogReason.value)add('catalogReason','Seleccioná y confirmá un motivo del catálogo.');
- if(f.catalogReason.value&&school&&entries.length&&!rule.confirmed&&!rule.previewOnly)add('post',rule.message);
+ if(f.catalogReason.value&&school&&entries.length&&!rule.confirmed&&!rule.previewOnly&&!rule.workflowReady)add('post',rule.message);
+ if(f.catalogReason.value==='Enfermedad de largo tratamiento'&&!adcOLRequestStage.value)items.push({key:'requestStage',message:'Indicá si esta solicitud es inicial o una prórroga.',controls:[adcOLRequestStage]});
  for(const key of ['reason','from','until','law','article','description'])if(!f[key].value.trim())add(key,'Completá '+f[key].getAttribute('aria-label')+'.');
  if(f.from.value&&f.until.value&&(!date(f.from.value)||!date(f.until.value)||f.until.value<f.from.value))add('until','Hasta debe ser una fecha válida igual o posterior a Desde.');
  if(f.catalogReason.value==='Donación de sangre'&&f.from.value&&f.until.value!==f.from.value)add('until','Donación de sangre está configurada como un día: Desde y Hasta deben coincidir.');
@@ -434,6 +450,7 @@ function adcOLStart(contextual,requestedKey=null){
  const key=requestedKey|| (contextual?JSON.stringify([selected,$('escuelaSelect').value,$('desde').value,$('hasta').value]):'standalone');
  if(adcOLDraftKey===key){adcOLSyncTeacherProfile();adcOLRefreshSchools();adcOLSyncRule();tab('ol01');$('adcOLTitle').focus();return}
  adcOLSaveDraft();adcOLGuided.cancel();
+ adcOLManagement=null;adcOLRequestStage.value='';
  adcOLDraftKey=key;adcOLInvalidate();adcOLForm.reset();adcOLProfileAutomatic={};adcOLFamilyStage.value='initial';
  adcOLManualSign=false;adcOLAutomaticSign='';adcOLAutomaticPlace='';adcOLPresentation.oneDay='';
  const fields=adcOLForm.elements;
@@ -457,10 +474,14 @@ function adcOLStart(contextual,requestedKey=null){
 }
 // Entrada desde la gestión: un borrador independiente por trámite conserva las correcciones.
 function adcOLStartFromManagement(management,reason){
+ reason=reason||management.reason||(String(management.id||'').startsWith('illness:')?'Enfermedad o lesión común':'');
  const key='tra01:'+management.id;
  const existing=adcOLDraftKey===key||(globalThis.adcUserStorage||localStorage).getItem('adc-ol01-draft-'+key)!==null;
  adcOLStart(false,key);
  const fields=adcOLFields,d=management.dl01||{};
+ adcOLManagement={id:management.id,reason,pay:d.pago||'con',kind:management.kind||'first'};
+ if(!existing||!adcOLRequestStage.value)adcOLRequestStage.value=management.kind==='extension'?'extension':'initial';
+ if(!existing)adcOLFamilyStage.value=adcOLRequestStage.value;
  if(!existing){
   fields.school.value=String(d.institutionId||'');
   fields.from.value=d.desde||'';fields.until.value=d.hasta||'';
@@ -468,11 +489,12 @@ function adcOLStartFromManagement(management,reason){
   const posts=Object.values(management.posts||{}).filter(p=>p.included&&String(p.schoolId)===String(d.institutionId)).map(p=>String(p.uid));
   adcOLPosts(fields.school.value,false,posts);
  }
- fields.catalogReason.value=reason;fields.reason.value=adcTramiteLabel(reason);adcOLQuery.value=adcTramiteLabel(reason);
+ fields.catalogReason.value=reason;if(!existing||!fields.reason.value.trim())fields.reason.value=adcTramiteLabel(reason);adcOLQuery.value=adcTramiteLabel(reason);
  adcOLSuggestions.hidden=true;
  adcOLSyncRule();adcOLSaveDraft();adcOLInvalidate();
- $('adcOL').dataset.tra01Context='true';
- $('adcOLSource').textContent='Tu trámite paso a paso · '+adcTramiteLabel(reason)+'. Datos precargados desde Mi Perfil Docente y la gestión.';
+ if(adcOLCatalog.some(row=>row[0]===reason))$('adcOL').dataset.tra01Context='true';
+ else $('adcOL').removeAttribute('data-tra01-context');
+ $('adcOLSource').textContent='Tu trámite paso a paso · '+adcTramiteLabel(reason)+' · '+(adcOLRequestStage.value==='extension'?'Prórroga':'Solicitud inicial')+'. Datos precargados desde Mi Perfil Docente y la gestión.';
 }
 window.adcOLDrafts=Object.freeze({
  open(key){
@@ -586,11 +608,11 @@ adcOLForm.addEventListener('submit',async event=>{
  function missing(key,message){
   note.textContent=message;
   const field=fields[key];
-  (field?.focus?field:field?.[0])?.focus();
+  adcOLGuided.notify({message,actions:[{label:'Ir a corregir',run:()=>{const input=field?.focus?field:field?.[0];input?.scrollIntoView({block:'center'});input?.focus();}},{label:'Cancelar'}]});
  }
  if(!v.catalogReason){missing('catalogReason','Confirmá un motivo de la lista.');adcOLQuery.focus();return}
  if(!school){missing('school','Elegí en qué escuela vas a presentar la solicitud.');return}
- if(!rule.confirmed&&!rule.previewOnly){note.textContent=rule.message;return}
+ if(!rule.confirmed&&!rule.previewOnly&&!rule.workflowReady){note.textContent=rule.message;return}
  const surname=v.teacherSurname.trim(),given=v.teacherGiven.trim();
  if(v.teacherDni&&!adcPersonalValid(v.teacherDni,7,8)){note.textContent='Revisá el DNI en la plantilla.';return}
  const entries=posts.map(e=>({cargo:adcOLCargo(e),revista:e.revista||''}));
@@ -602,7 +624,7 @@ adcOLForm.addEventListener('submit',async event=>{
  if(relative){
   if(v.dni&&!adcPersonalValid(v.dni,7,8)){missing('dni','Ingresá un DNI válido del pariente.');return}
  }
- if(!window.PDFLib){note.textContent='Se necesita conexión para cargar la biblioteca PDF.';return}
+ if(!window.PDFLib){note.textContent='Se necesita conexión para cargar la biblioteca PDF.';adcOLGuided.notify({message:note.textContent,actions:[{label:'Reintentar',run:()=>adcOLForm.requestSubmit(event.submitter)},{label:'Cancelar'}]});return}
  const displayDate=iso=>iso.split('-').reverse().join('/');
  try{
   const {PDFDocument,StandardFonts}=window.PDFLib;
@@ -619,13 +641,13 @@ adcOLForm.addEventListener('submit',async event=>{
   if(action==='print')preview.addEventListener('load',()=>{
    clearTimeout(printTimer);if(generation!==adcOLGeneration)return;
    try{preview.contentWindow.focus();preview.contentWindow.print()}
-   catch(error){note.textContent='No se pudo abrir el diálogo de impresión. Usá Abrir PDF para imprimir. '+error.message}
+   catch(error){note.textContent='No se pudo abrir el diálogo de impresión. Usá Abrir PDF para imprimir. '+error.message;adcOLGuided.notify({message:note.textContent,actions:[{label:'Abrir PDF para imprimir',run:()=>open.click()},{label:'Cancelar'}]});}
   },{once:true});
-  if(action==='print')printTimer=setTimeout(()=>{if(generation===adcOLGeneration)note.textContent='Chrome no confirmó la carga para imprimir. Usá el enlace Abrir PDF para imprimir.'},15000);
+  if(action==='print')printTimer=setTimeout(()=>{if(generation===adcOLGeneration){note.textContent='Chrome no confirmó la carga para imprimir. Usá el enlace Abrir PDF para imprimir.';adcOLGuided.notify({message:note.textContent,actions:[{label:'Abrir PDF para imprimir',run:()=>open.click()},{label:'Cancelar'}]});}},15000);
   preview.src=adcOLUrl;
   $('adcOLPreview').append(actions,preview);
   if(action==='download')link.click();
   note.textContent=rule.previewOnly?'Vista previa de prueba para Secundario. No válida para presentar.':action==='print'?'Preparando el PDF para imprimir… También podés usar Abrir PDF para imprimir.':'Vista previa de impresión lista.';
   $('adcOLPreview').scrollIntoView({block:'start'});
- }catch(error){if(generation===adcOLGeneration)note.textContent='No se pudo generar el OL-01. '+error.message}
+ }catch(error){if(generation===adcOLGeneration){note.textContent='No se pudo generar el OL-01. '+error.message;adcOLGuided.notify({message:note.textContent,actions:[{label:'Ir a revisar el formulario',run:()=>{fields.reason.scrollIntoView({block:'center'});fields.reason.focus();}},{label:'Reintentar',run:()=>adcOLForm.requestSubmit(event.submitter)},{label:'Cancelar'}]});}}
 });

@@ -308,6 +308,7 @@
     "docs/motor01-piloto-incapacidad.md",
     "docs/mt2-01.md",
     "docs/mt2-visor-compartido.md",
+    "docs/ol01-contexto-recorrido.md",
     "docs/ol01-revision.md",
     "docs/prototipos/inicio-original.html",
     "docs/prueba-contact-icon.md",
@@ -404,6 +405,7 @@
     "tests/ol01-guia.test.cjs",
     "tests/ol01-interfaz.test.cjs",
     "tests/ol01-perfil.test.cjs",
+    "tests/ol01-recorrido-contexto.test.cjs",
     "tests/pdf-blank-line.test.cjs",
     "tests/pdf-campos.test.cjs",
     "tests/perfil-normal.test.cjs",
@@ -815,7 +817,7 @@
     },
     {
       "file": "assets/css/interfaz/actividad-admin.css",
-      "bytes": 2856,
+      "bytes": 2883,
       "lines": 28,
       "generated": false,
       "functions": [],
@@ -950,8 +952,8 @@
     },
     {
       "file": "assets/css/interfaz/validacion-guiada.css",
-      "bytes": 2109,
-      "lines": 18,
+      "bytes": 2694,
+      "lines": 23,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1469,8 +1471,8 @@
     },
     {
       "file": "assets/js/core/validacion-guiada.js",
-      "bytes": 11183,
-      "lines": 180,
+      "bytes": 13006,
+      "lines": 205,
       "generated": false,
       "functions": [
         "create",
@@ -1485,6 +1487,7 @@
         "summary",
         "controls",
         "createBlocking",
+        "hide",
         "clear",
         "refresh"
       ],
@@ -1930,7 +1933,7 @@
     },
     {
       "file": "assets/js/interfaz/actividad-admin.js",
-      "bytes": 13703,
+      "bytes": 13828,
       "lines": 126,
       "generated": false,
       "functions": [
@@ -3363,8 +3366,8 @@
     },
     {
       "file": "assets/js/tramites/ol01.js",
-      "bytes": 2069396,
-      "lines": 632,
+      "bytes": 2072703,
+      "lines": 654,
       "generated": false,
       "functions": [
         "adcDocsData",
@@ -3526,7 +3529,7 @@
     },
     {
       "file": "docs/actividad-administracion.md",
-      "bytes": 5117,
+      "bytes": 5143,
       "lines": 27,
       "generated": false,
       "functions": [],
@@ -3652,8 +3655,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 52644,
-      "lines": 313,
+      "bytes": 52960,
+      "lines": 315,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -3780,6 +3783,15 @@
       "file": "docs/mt2-visor-compartido.md",
       "bytes": 16443,
       "lines": 56,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "docs/ol01-contexto-recorrido.md",
+      "bytes": 3280,
+      "lines": 16,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4050,7 +4062,7 @@
     },
     {
       "file": "tests/actividad-admin-browser.test.cjs",
-      "bytes": 6491,
+      "bytes": 6567,
       "lines": 77,
       "generated": false,
       "functions": [],
@@ -4861,8 +4873,8 @@
     },
     {
       "file": "tests/ol01-guia.test.cjs",
-      "bytes": 13306,
-      "lines": 156,
+      "bytes": 13473,
+      "lines": 159,
       "generated": false,
       "functions": [
         "adcOLDraw"
@@ -4886,14 +4898,29 @@
     },
     {
       "file": "tests/ol01-perfil.test.cjs",
-      "bytes": 2566,
-      "lines": 56,
+      "bytes": 2609,
+      "lines": 57,
       "generated": false,
       "functions": [
         "adcOLSyncTeacherProfile"
       ],
       "globals": [],
       "storageKeys": []
+    },
+    {
+      "file": "tests/ol01-recorrido-contexto.test.cjs",
+      "bytes": 6095,
+      "lines": 108,
+      "generated": false,
+      "functions": [],
+      "globals": [
+        "managementFixture",
+        "savedPDFLib",
+        "PDFLib"
+      ],
+      "storageKeys": [
+        "adc_v08"
+      ]
     },
     {
       "file": "tests/pdf-blank-line.test.cjs",
@@ -8038,6 +8065,12 @@
     {
       "from": "tests/ol01-interfaz.test.cjs",
       "to": "tests/support/demo-config.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/ol01-recorrido-contexto.test.cjs",
+      "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
       "exists": true
     },
@@ -14045,9 +14078,9 @@
     ]
   },
   "summary": {
-    "files": 440,
-    "ownTextModules": 335,
-    "ownJavaScript": 215,
+    "files": 442,
+    "ownTextModules": 337,
+    "ownJavaScript": 216,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

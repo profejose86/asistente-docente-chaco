@@ -11,6 +11,7 @@ const profile = Object.fromEntries(Object.entries({
   sexo: 'F', perfilDomicilio: 'Calle de prueba', perfilLocalidad: 'Localidad'
 }).map(([key, value]) => [key, { value }]));
 profile.adcOLTitle = { focus() {} };
+profile.adcOL = { removeAttribute() {} };
 let invalidations = 0;
 let paperUpdates = 0;
 const fields = Object.fromEntries([

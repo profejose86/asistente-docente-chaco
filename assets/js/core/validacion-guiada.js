@@ -135,29 +135,34 @@
     return [...groups.values()];
   }
   // Bloqueo estricto optativo: cada formulario conserva sus propias reglas.
-  function createBlocking({root,collect,save=()=>{}}) {
-    const panel=document.createElement('aside');
-    panel.className='adc-pending-card';panel.hidden=true;panel.setAttribute('role','alert');
+  function createBlocking({root,collect,save=()=>{},presentation='card'}) {
+    const modal=presentation==='dialog';
+    const panel=document.createElement(modal?'dialog':'aside');
+    panel.className='adc-pending-card';panel.hidden=true;panel.setAttribute('role',modal?'alertdialog':'alert');
+    if(modal)panel.dataset.adcCentered='';
     panel.setAttribute('aria-label','Datos que impiden generar el documento');document.body.append(panel);
-    let marked=new Set(),attempted=false;
+    let marked=new Set(),attempted=false,dismissed=false,returnFocus=null;
+    function hide(){if(modal&&panel.open)panel.close();panel.hidden=true;}
     function clear(input){input.classList.remove('adc-pending-field','adc-pending-pulse');input.removeAttribute('aria-invalid');input.removeAttribute('data-adc-pending-message');marked.delete(input);}
     function refresh(focus=false){
       const items=collect(),current=new Set(items.flatMap(item=>item.controls||[]));
       for(const input of [...marked])if(!current.has(input))clear(input);
-      panel.replaceChildren();panel.hidden=!items.length;
-      if(!items.length)return true;
+      panel.replaceChildren();
+      if(!items.length){hide();if(modal)dismissed=true;return true;}
+      panel.hidden=dismissed;
       const title=document.createElement('strong');title.textContent='Revisá estos datos para continuar';panel.append(title);
       const list=document.createElement('ol');panel.append(list);
       for(const item of items){
         const li=document.createElement('li'),link=document.createElement('button');link.type='button';link.textContent=item.message||item.label;
-        const reveal=()=>{
+        const reveal=(close=true)=>{
+          if(close){dismissed=true;hide();}
           item.reveal?.();const input=item.controls?.find(node=>!node.disabled);
           if(!input)return;
           for(let parent=input.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
           input.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});input.focus({preventScroll:true});
         };
-        link.addEventListener('click',reveal);li.append(link);
-        if(item.profile){const profile=document.createElement('button');profile.type='button';profile.textContent='Corregir en Mi perfil docente';profile.onclick=()=>{save();item.profile()};li.append(profile)}
+        link.addEventListener('click',()=>reveal());li.append(link);
+        if(item.profile){const profile=document.createElement('button');profile.type='button';profile.textContent='Corregir en Mi perfil docente';profile.onclick=()=>{dismissed=true;hide();save();item.profile()};li.append(profile)}
         list.append(li);
         for(const input of item.controls||[]){
           if(input.disabled)continue;
@@ -165,11 +170,31 @@
           if(focus){input.classList.remove('adc-pending-pulse');void input.offsetWidth;input.classList.add('adc-pending-pulse');setTimeout(()=>input.classList.remove('adc-pending-pulse'),2000)}
           marked.add(input);
         }
-        if(focus&&item===items[0])reveal();
+        if(focus&&item===items[0]&&!modal)reveal(false);
+      }
+      {
+        const actions=document.createElement('div');actions.className='adc-pending-actions';
+        const correct=document.createElement('button');correct.type='button';correct.textContent='Ir a corregir';correct.onclick=()=>list.querySelector('li button')?.click();
+        const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancelar';cancel.onclick=()=>{api.cancel();returnFocus?.focus?.({preventScroll:true});};
+        actions.append(correct,cancel);panel.append(actions);
+        if(modal&&!dismissed){if(!panel.open)panel.showModal();if(focus)correct.focus();}
       }
       return false;
     }
-    const api={check(){attempted=true;save();return refresh(true)},refresh(){if(attempted)refresh()},cancel(){attempted=false;panel.hidden=true;for(const input of [...marked])clear(input)},panel};
+    const api={check(){attempted=true;dismissed=false;returnFocus=document.activeElement;save();return refresh(true)},refresh(){if(attempted)refresh()},cancel(){attempted=false;hide();for(const input of [...marked])clear(input)},panel,
+      notify({message,actions=[]}){
+        api.cancel();returnFocus=document.activeElement;panel.replaceChildren();
+        const text=document.createElement('p');text.textContent=message;panel.append(text);
+        const row=document.createElement('div');row.className='adc-pending-actions';panel.append(row);
+        for(const choice of actions.length?actions:[{label:'Entendido'}]){
+          const button=document.createElement('button');button.type='button';button.textContent=choice.label;
+          button.onclick=()=>{hide();if(choice.run)choice.run();else returnFocus?.focus?.({preventScroll:true});};row.append(button);
+        }
+        panel.hidden=false;if(modal&&!panel.open)panel.showModal();row.querySelector('button')?.focus();
+      }
+    };
+    if(modal)panel.addEventListener('cancel',event=>{event.preventDefault();api.cancel();returnFocus?.focus?.({preventScroll:true});});
+    window.addEventListener('adc:account-locked',()=>api.cancel());
     root.addEventListener('input',()=>api.refresh());root.addEventListener('change',()=>api.refresh());
     const observer=new MutationObserver(()=>{if(root.hidden||root.closest('.hide'))api.cancel()});
     observer.observe(root,{attributes:true,attributeFilter:['class','hidden']});
