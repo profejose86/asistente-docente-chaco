@@ -79,6 +79,11 @@ window.adcAuth={
   ready:client?client.auth.getSession().then(result=>{value(result);return true;}):Promise.resolve(!realAuth),
   isRecovery:()=>recovery,
   user,isAdmin,isAdminUser,profile,syncRecords,
+  activity:{
+    async enabled(owner){const {api,token}=await syncSession(owner);return value(await api.rpc('adc_activity_status').setHeader('Authorization','Bearer '+token));},
+    async write(owner,session,action,target='application'){const {api,token}=await syncSession(owner);return value(await api.rpc('adc_activity_write',{p_session:session,p_action:action,p_target:target}).setHeader('Authorization','Bearer '+token));},
+    async report(owner,from,until){const {api,token}=await syncSession(owner);return value(await api.rpc('adc_activity_report',{p_from:from,p_until:until}).setHeader('Authorization','Bearer '+token));}
+  },
   async signIn(email,password){return value(await fail().auth.signInWithPassword({email,password}));},
   async signUp(email,password){return value(await fail().auth.signUp({email,password,options:{emailRedirectTo:callback()}}));},
   async signOut(){return value(await fail().auth.signOut({scope:'local'}));},

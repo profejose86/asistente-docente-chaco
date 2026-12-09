@@ -1,0 +1,22 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+test('Registro: pausa al ocultarse o quedar inactivo, no captura contenido y se invalida al cambiar cuenta',async()=>{
+ const listeners={},writes=[],timers=[];let clock=1000,scope='user-a';
+ const on=(type,fn)=>{(listeners[type]||=[]).push(fn);};
+ const emit=async(type,event={})=>{for(const fn of listeners[type]||[])await fn(event);await flush();};
+ const flush=async()=>{for(let n=0;n<12;n++)await Promise.resolve();};
+ const document={hidden:false,documentElement:{classList:{contains:()=>false}},addEventListener:on,getElementById:()=>null,querySelector:()=>({append(){}}),createElement:()=>({})};
+ const window={addEventListener:on,adcUserStorage:{scope:()=>scope},adcNavigation:{current:()=> 'dj',onNavigate:fn=>listeners.navigate=[fn]},adcAuth:{mode:'supabase',ready:Promise.resolve(),user:async()=>({id:scope}),activity:{enabled:async()=>true,write:async(...args)=>writes.push(args)}}};
+ const context={window,document,crypto:{randomUUID:()=> 'session-id'},Date:{now:()=>clock},setInterval:fn=>{timers.push(fn);return timers.length;},clearInterval(){},setTimeout:()=>0};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../assets/js/servicios/actividad-usuario.js'),'utf8'),context);
+ await emit('DOMContentLoaded');
+ assert.equal(writes[0][2],'start');assert.equal(writes[1][2],'form_view');
+ clock+=30000;await timers[0]();const before=writes.length;
+ document.hidden=true;clock+=30000;await timers[0]();assert.equal(writes.length,before);
+ document.hidden=false;clock+=300001;await timers[0]();assert.equal(writes.length,before);
+ await emit('keydown',{key:'DNI 12345678'});await timers[0]();assert.equal(writes.length,before+1);
+ await window.adcActivity.record('technical_error','application');
+ assert.doesNotMatch(JSON.stringify(writes),/12345678/);
+ await window.adcActivity.record('diagnostico','application');assert.equal(writes.at(-1)[2],'technical_error');
+ scope='user-b';await timers[0]();const stopped=writes.length;
+ await window.adcActivity.record('download_requested','dj');assert.equal(writes.length,stopped);
+});
