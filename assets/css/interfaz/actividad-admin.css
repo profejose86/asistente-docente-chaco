@@ -1,6 +1,17 @@
 .adc-activity-admin{margin:18px 0;padding:24px;background:var(--start-card,#fff);color:var(--start-text,#17263c);border:1px solid var(--start-border,#dfe5ed);border-radius:16px}
 .adc-activity-admin[hidden],#adcAdminActivityTab[hidden]{display:none!important}
-.adc-activity-authorized .adc-main-nav{flex-wrap:wrap}
+.adc-admin-access{position:relative;flex:none;margin-left:0}
+.adc-admin-access[hidden],.adc-admin-menu[hidden]{display:none!important}
+#adcAdminTrigger{min-height:44px;padding:8px 12px;margin:0;white-space:nowrap;border-radius:10px}
+#adcAdminTrigger[aria-expanded=true]{background:#d66824;color:#fff}
+.adc-activity-authorized:not(.adcDesignActive) #adcDesignGear{display:none!important}
+.adc-admin-menu{position:fixed;z-index:1200;box-sizing:border-box;width:220px;max-width:calc(100vw - 16px);overflow:auto;padding:8px;border:1px solid var(--start-border,#dfe5ed);border-radius:12px;background:var(--start-card,#fff);color:var(--start-text,#17263c);box-shadow:0 14px 40px #07122033}
+.adc-admin-menu button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0;text-align:left;white-space:normal;border:0;background:transparent;color:inherit}
+.adc-admin-menu button:hover,.adc-admin-menu button:focus-visible{background:var(--start-soft,#eaf1fb);color:var(--start-text,#17263c)}
+.adc-admin-menu p{font-size:12px;margin:8px}
+.adc-inicio-shell.adc-activity-authorized .adc-start-masthead{max-width:none;padding-right:8px}
+body > .adc-admin-access{position:fixed;top:8px;right:8px;z-index:1200}
+@media print{.adc-admin-access,.adc-admin-menu{display:none!important}}
 .adc-activity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:14px 0 24px}
 .adc-activity-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1000px){.adc-activity-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}

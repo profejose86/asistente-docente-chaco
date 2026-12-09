@@ -27,7 +27,23 @@ test('Actividad admin: tarjetas, responsive, autorización y descarte de respues
   await page.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1`);
   // La fachada de demostración mantiene autenticación independiente; el fixture sólo prueba el panel.
   await page.evaluate(()=>window.dispatchEvent(new CustomEvent('adc:auth-changed',{detail:{event:'SIGNED_IN'}})));
-  const tab=page.locator('#adcAdminActivityTab');await tab.waitFor({state:'visible'});await tab.click();
+  const trigger=page.locator('#adcAdminTrigger'),menu=page.locator('#adcAdminMenu');
+  const tab=page.locator('#adcAdminActivityTab');await trigger.waitFor({state:'visible'});
+  assert.equal(await page.locator('.adc-main-nav #adcAdminActivityTab').count(),0);
+  await trigger.click();assert.equal(await menu.isVisible(),true);
+  assert.deepEqual(await menu.locator('button').allTextContents(),['⚙ Ajustes','Actividad de Usuarios']);
+  await page.keyboard.press('Escape');assert.equal(await menu.isVisible(),false);
+  assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+  await trigger.press('ArrowDown');assert.equal(await page.locator('#adcAdminSettings').evaluate(node=>node===document.activeElement),true);
+  await page.locator('#adcAdminSettings').press('ArrowDown');assert.equal(await tab.evaluate(node=>node===document.activeElement),true);
+  await page.keyboard.press('Escape');
+  await page.evaluate(()=>{window.adcEditorAccess={isAdmin:()=>true};document.getElementById('adcDesignGear').removeAttribute('data-adc-locked');});
+  await trigger.click();await page.locator('#adcAdminSettings').click();
+  await page.waitForFunction(()=>!document.getElementById('adcDesignPanel').hidden);
+  assert.equal(await page.locator('#adcDesignGear').isVisible(),true,'La tuerquita original sigue disponible para mover Ajustes');
+  await page.locator('#adcDesignGear').click();
+  assert.equal(await page.locator('#adcDesignGear').isVisible(),false,'El acceso cerrado queda agrupado en Admin');
+  await trigger.click();await tab.click();
   const panel=page.locator('#adcAdminActivity');await panel.locator('[data-activity-user]').selectOption('');
   await page.waitForFunction(()=>document.querySelector('[data-activity-content]')?.textContent.includes('Docente de prueba'));
   assert.match(await panel.innerText(),/Usuarios que ingresaron/);
@@ -40,6 +56,13 @@ test('Actividad admin: tarjetas, responsive, autorización y descarte de respues
    await page.setViewportSize({width,height:900});await page.evaluate(value=>document.documentElement.dataset.theme=value,theme);
    assert.equal(await panel.evaluate(node=>node.scrollWidth<=node.clientWidth+1),true);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   const [avatarBox,adminBox]=await Promise.all([page.locator('#adcProfileBtn').boundingBox(),trigger.boundingBox()]);
+   assert.ok(adminBox.x>=avatarBox.x+avatarBox.width-1,'Admin a la derecha del avatar');
+   assert.ok(width-adminBox.x-adminBox.width<=12,`Admin junto al margen derecho: ${JSON.stringify({width,adminBox})}`);
+   await trigger.click();const menuBox=await menu.boundingBox();
+   assert.ok(menuBox.x>=0&&menuBox.x+menuBox.width<=width+1);
+   if(theme==='dark')await page.screenshot({path:path.join(__dirname,`../output/admin-menu-${width}.png`)});
+   await page.keyboard.press('Escape');
    if(width===390&&theme==='dark')await page.screenshot({path:path.join(__dirname,'../output/actividad-admin-mobile.png')});
   }
   await page.evaluate(()=>{window.waitForActivity=true;});

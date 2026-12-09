@@ -247,7 +247,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/editor/studio-texto.js` | 74 | 3 | `adcStudioText` |
 | `assets/js/editor/studio.js` | 219 | 15 | `adcStudio` |
 | `assets/js/editor/tijera.js` | 241 | 8 | `adcEditorTijera` |
-| `assets/js/interfaz/actividad-admin.js` | 77 | 6 |  |
+| `assets/js/interfaz/actividad-admin.js` | 126 | 9 |  |
 | `assets/js/interfaz/cuenta.js` | 70 | 3 | `adcAccount` |
 | `assets/js/interfaz/espacio-trabajo.js` | 92 | 3 |  |
 | `assets/js/interfaz/inicio-clima.js` | 311 | 6 |  |
@@ -314,7 +314,7 @@ Hojas de estilo en orden de carga:
 | `supabase/migrations/202611140002_adc_sync_conflict_http.sql` | 22 | 0 |  |
 | `supabase/migrations/202612090001_adc_activity.sql` | 101 | 0 |  |
 | `tests/acceso-ajustes.test.cjs` | 40 | 0 |  |
-| `tests/actividad-admin-browser.test.cjs` | 54 | 0 | `activityFixtureUser`, `activityWrites`, `adcAuth`, `resolveActivity`, `waitForActivity` |
+| `tests/actividad-admin-browser.test.cjs` | 77 | 0 | `activityFixtureUser`, `activityWrites`, `adcAuth`, `resolveActivity`, `adcEditorAccess`, `waitForActivity` |
 | `tests/actividad-admin-rls.test.cjs` | 48 | 0 |  |
 | `tests/actividad-usuario.test.cjs` | 23 | 0 |  |
 | `tests/admin-github-studio.test.cjs` | 223 | 2 | `adcConfig` |
