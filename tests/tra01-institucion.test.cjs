@@ -59,7 +59,7 @@ test('Institución del recorrido: cancelar, solo DJ-01, toda la gestión y panel
 
 
     await page.evaluate(()=>{const school=structuredClone(inst[0]);delete school.id;school.name='Escuela Segunda';addInst(school);});
-    await page.locator('[data-tra01-step-open="sample-dj01"]').first().click();
+    await page.locator('[data-tra01-step-open="dj01"]').first().click();
     const field=()=>page.locator('#djSheet2 [data-dj01-input="dj01-p2-presentada"]');
     const request=()=>page.evaluate(()=>{adcDJ01Casilleros.requestPresentedAtValue(inst[1].name,String(inst[1].id));});
     const modal=page.locator('#adcTra01InstitutionDialog');

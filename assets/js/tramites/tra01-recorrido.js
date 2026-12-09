@@ -1,6 +1,7 @@
-// TRA-01 · Etapa 4 (Segunda ejecución): box visual «Mi trámite paso a paso», barra de progreso verde
-// estilo Vista, casillero de realizado a la derecha, navegación a formularios ADC y visor simple de referencia.
+// TRA-01 · Integración con OL-01 (Fase 2): recorridos verificados por motivo, estados reales
+// para formularios ADC y documentación externa, persistencia local por gestión y panel lateral.
 (() => {
+  const STORAGE_KEY = 'adc_tra01_gestiones_v1'; // adcUserStorage: sólo local; nunca syncable.
   const svg = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
   const ICONS = Object.freeze({
     clipboard: svg('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>'),
@@ -10,31 +11,260 @@
     check: svg('<path d="M20 6 9 17l-5-5"/>')
   });
 
-  function initialSampleSteps() {
+  const FORM_STATES = Object.freeze(['Pendiente', 'En preparación', 'Preparado', 'Descarga iniciada', 'Impresión solicitada']);
+  const EXTERNAL_STATES = Object.freeze(['Pendiente', 'Confirmado por el docente', 'No corresponde']);
+
+  function buildBlueprintSteps(reason, requestKind = 'first') {
+    if (reason === 'Exámenes') {
+      return [
+        {
+          id: 'ol01',
+          kind: 'form',
+          formId: 'ol01',
+          code: 'OL-01',
+          label: 'OL-01 · Solicitud de licencia',
+          source: 'Ley 647-E · Arts. 318-F (Tit.) / 333-B (Int.)',
+          note: 'Aplica a cargos Titulares e Interinos; precarga desde esta gestión y tu Perfil Docente',
+          state: 'Pendiente',
+          done: false
+        },
+        {
+          id: 'dl01',
+          kind: 'form',
+          formId: 'dl01',
+          code: 'DL-01',
+          label: 'DL-01 · Disposición de Licencia',
+          source: 'Ley 647-E · Arts. 318-F (Tit.) / 333-B (Int.)',
+          note: 'Disposición oficial del establecimiento para licencia por exámenes',
+          state: 'Pendiente',
+          done: false
+        },
+        {
+          id: 'constancia-examen',
+          kind: 'external-doc',
+          code: '',
+          label: 'Constancia oficial de examen rendido',
+          source: 'Ley 647-E · Arts. 318-F / 333-B',
+          note: 'Documentación externa emitida por la mesa evaluadora; se presenta ante la institución',
+          refTitle: 'Constancia oficial de examen rendido · Documentación externa',
+          refCaption: 'Documento emitido por la institución educativa o tribunal examinador. ADC no lo genera ni valida su presentación.',
+          refText: 'Solicitá la constancia oficial de examen rendido (con fecha, materia/carrera y firma de autoridad) para presentarla junto a la solicitud en tu establecimiento.',
+          state: 'Pendiente',
+          done: false
+        }
+      ];
+    }
+
+    if (reason === 'Enfermedad de un miembro del grupo familiar') {
+      const isExt = requestKind === 'extension';
+      return [
+        {
+          id: 'ol01',
+          kind: 'form',
+          formId: 'ol01',
+          code: 'OL-01',
+          label: 'OL-01 · Solicitud de licencia',
+          source: 'Ley 647-E · Arts. 312-E / 332-E / 341-E (uso condicional)',
+          note: isExt
+            ? 'Prórroga familiar (bloque familiar impreso en OL-01; confirmar aplicación con la escuela)'
+            : 'Incluye bloque oficial impreso para atención de familiar enfermo',
+          state: 'Pendiente',
+          done: false
+        },
+        {
+          id: 'certificado-familiar',
+          kind: 'external-doc',
+          code: '',
+          label: 'Certificado médico del familiar',
+          source: 'Ley 647-E · Arts. 312-E / 332-E / 341-E',
+          note: 'Documentación médica externa que acredita la necesidad de atención del familiar',
+          refTitle: 'Certificado médico del familiar · Imagen de referencia',
+          refCaption: 'Modelo genérico ilustrativo de referencia visual. Verificá siempre los requisitos reales con tu institución.',
+          refImage: 'assets/img/ADC_certificado_medico_muestra.jpg',
+          state: 'Pendiente',
+          done: false
+        },
+        {
+          id: 'vinculo-familiar',
+          kind: 'external-doc',
+          code: '',
+          label: 'Acreditación de vínculo y grupo familiar',
+          source: 'Ley 647-E · Art. 312-E · Declaración familiar en OL-01',
+          note: 'Documentación respaldatoria del vínculo (si tu establecimiento la solicita)',
+          refTitle: 'Acreditación de vínculo familiar · Documentación externa',
+          refCaption: 'Documentación externa declarada por el docente; no se adjunta ni almacena en ADC.',
+          refText: 'Verificá con tu establecimiento si además del bloque familiar del OL-01 requiere copia de acta o constancia que acredite el parentesco o convivencia.',
+          state: 'Pendiente',
+          done: false
+        },
+        {
+          id: 'gestion-sie',
+          kind: 'external-step',
+          code: '',
+          label: 'Gestión institucional / Reconocimientos Médicos (SIE)',
+          source: 'Instructivo Docente Reconocimientos Médicos (SIE)',
+          note: 'Confirmá con tu institución el circuito de intervención médica correspondiente',
+          refTitle: 'Dictamen realizado por SIE · Ejemplo anonimizado',
+          refCaption: 'Ejemplo ilustrativo anonimizado. No corresponde al dictamen de esta gestión.',
+          refPdf: 'assets/formularios/SR-01-Ejemplo-ADC-Anonimizado.pdf',
+          state: 'Pendiente',
+          done: false
+        }
+      ];
+    }
+
+    if (reason === 'Prórroga de licencia por razones de salud') {
+      return [
+        {
+          id: 'ol01',
+          kind: 'form',
+          formId: 'ol01',
+          code: 'OL-01',
+          label: 'OL-01 · Solicitud de licencia',
+          source: 'Ley 647-E · Art. 347 · Ref. Res. 3919/2020 (vigencia a verificar)',
+          note: requestKind === 'extension'
+            ? 'Prórroga excepcional por razones de salud; confirmar vigencia normativa y circuito SGT/SIE'
+            : 'Solicitud excepcional por razones de salud; confirmar vigencia normativa y circuito SGT/SIE',
+          state: 'Pendiente',
+          done: false
+        },
+        {
+          id: 'historia-clinica',
+          kind: 'external-doc',
+          code: '',
+          label: 'Historia clínica y certificados médicos actualizados',
+          source: 'Ley 647-E · Art. 347 · Ref. Res. 3919/2020 (a verificar)',
+          note: 'Documentación médica externa; ADC no solicita ni almacena información clínica sensible',
+          refTitle: 'Certificado médico · Imagen de referencia',
+          refCaption: 'Modelo genérico ilustrativo de referencia visual. Presentá la documentación médica únicamente por los canales oficiales.',
+          refImage: 'assets/img/ADC_certificado_medico_muestra.jpg',
+          state: 'Pendiente',
+          done: false
+        },
+        {
+          id: 'dictamen-junta',
+          kind: 'external-step',
+          code: '',
+          label: 'Dictamen de Junta Médica / Reconocimientos Médicos (SIE)',
+          source: 'Ley 647-E · Art. 347 · Circuito SIE / SGT',
+          note: 'Gestión institucional y evaluación médica oficial; la preparación documental no equivale a licencia otorgada',
+          refTitle: 'Dictamen realizado por SIE · Ejemplo anonimizado',
+          refCaption: 'Ejemplo ilustrativo anonimizado. No corresponde al dictamen de esta gestión.',
+          refPdf: 'assets/formularios/SR-01-Ejemplo-ADC-Anonimizado.pdf',
+          state: 'Pendiente',
+          done: false
+        }
+      ];
+    }
+
+    // Recorrido verificado por defecto: Enfermedad o lesión común (CONFIRMADO)
     return [
-      { id: 'sample-dl01', kind: 'form', formId: 'dl01', label: 'DL-01 · Solicitud de licencia', note: 'Ejemplo de formulario ADC', done: false },
-      { id: 'sample-dj01', kind: 'form', formId: 'dj01', label: 'DJ-01 · Declaración jurada de cargos', note: 'Ejemplo de formulario ADC', done: false },
       {
-        id: 'sample-doc',
-        kind: 'external-doc',
-        label: 'Certificado o constancia pertinente',
-        note: 'Ejemplo de documentación externa',
-        refTitle: 'Certificado o constancia externa · Imagen de referencia',
-        refCaption: 'Modelo genérico ilustrativo de referencia visual. Verificá siempre los requisitos reales con tu institución.',
-        refImage: 'assets/img/ADC_certificado_medico_muestra.jpg',
+        id: 'dl01',
+        kind: 'form',
+        formId: 'dl01',
+        code: 'DL-01',
+        label: 'DL-01 · Disposición de Licencia',
+        source: 'Ley 647-E · Arts. 312-A / 332-A / 341-A',
+        note: 'Formulario oficial del recorrido con datos de tu Perfil Docente',
+        state: 'Pendiente',
         done: false
       },
       {
-        id: 'sample-rec',
+        id: 'ol01',
+        kind: 'form',
+        formId: 'ol01',
+        code: 'OL-01',
+        label: 'OL-01 · Solicitud de licencia',
+        source: 'Catálogo oficial MECCyT · Encuadre confirmado en ADC',
+        note: 'Precarga datos desde esta gestión y tu Perfil Docente sin duplicar borradores',
+        state: 'Pendiente',
+        done: false
+      },
+      {
+        id: 'dj01',
+        kind: 'form',
+        formId: 'dj01',
+        code: 'DJ-01',
+        label: 'DJ-01 · Declaración jurada de cargos',
+        source: 'Catálogo oficial MECCyT',
+        note: 'Recupera cargos y horarios desde tu Perfil Docente',
+        state: 'Pendiente',
+        done: false
+      },
+      {
+        id: 'certificado',
+        kind: 'external-doc',
+        code: '',
+        label: 'Certificado médico',
+        source: 'Instructivo Docente Reconocimientos Médicos (pág. 8)',
+        note: 'Documentación externa emitida por profesional médico; se presenta por canal oficial',
+        refTitle: 'Certificado médico · Imagen de referencia',
+        refCaption: 'Modelo genérico ilustrativo de referencia visual. Verificá siempre los requisitos reales con tu institución.',
+        refImage: 'assets/img/ADC_certificado_medico_muestra.jpg',
+        state: 'Pendiente',
+        done: false
+      },
+      {
+        id: 'dictamen-sie',
         kind: 'external-step',
+        code: '',
         label: 'Dictamen realizado por SIE',
+        source: 'Instructivo Docente Reconocimientos Médicos (págs. 4–7)',
         note: 'Este documento está disponible en el SIE una vez que el Médico audita tu gestión',
         refTitle: 'Dictamen realizado por SIE · Ejemplo anonimizado',
         refCaption: 'Ejemplo ilustrativo anonimizado. No corresponde al dictamen de esta gestión.',
         refPdf: 'assets/formularios/SR-01-Ejemplo-ADC-Anonimizado.pdf',
+        state: 'Pendiente',
         done: false
       }
     ];
+  }
+
+  function dedupeSteps(steps) {
+    const out = [];
+    const seenIds = new Set();
+    const seenForms = new Set();
+    for (const raw of Array.isArray(steps) ? steps : []) {
+      if (!raw || !raw.id || seenIds.has(raw.id)) continue;
+      if (raw.formId && seenForms.has(raw.formId)) continue;
+      seenIds.add(raw.id);
+      if (raw.formId) seenForms.add(raw.formId);
+      out.push({ ...raw });
+    }
+    return out;
+  }
+
+  function normalizeStepState(step) {
+    if (!step) return step;
+    if (step.kind === 'form') {
+      if (!FORM_STATES.includes(step.state)) step.state = step.done ? 'Preparado' : 'Pendiente';
+      step.done = step.state === 'Preparado';
+    } else {
+      if (step.state === 'No corresponde' && !step.allowNotApplicable) step.state = 'Pendiente';
+      if (!EXTERNAL_STATES.includes(step.state)) step.state = step.done ? 'Confirmado por el docente' : 'Pendiente';
+      step.done = step.state === 'Confirmado por el docente';
+    }
+    return step;
+  }
+
+  function readStore() {
+    const store = window.adcUserStorage || localStorage;
+    try {
+      const parsed = JSON.parse(store.getItem(STORAGE_KEY) || 'null');
+      if (parsed && parsed.version === 1 && parsed.items && typeof parsed.items === 'object') return parsed;
+    } catch {}
+    return { version: 1, activeId: null, items: {} };
+  }
+
+  function writeStore(db) {
+    const store = window.adcUserStorage || localStorage;
+    try {
+      store.setItem(STORAGE_KEY, JSON.stringify(db));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   function iconForKind(kind) {
@@ -98,6 +328,19 @@
       img.src = step.refImage;
       img.alt = step.refTitle || step.label;
       stage.append(img);
+    } else {
+      const info = document.createElement('div');
+      info.className = 'mt2-tra01-ref-info';
+      const p = document.createElement('p');
+      p.textContent = step.refText || step.note || 'Documentación o gestión externa al formulario.';
+      info.append(p);
+      if (step.source) {
+        const src = document.createElement('p');
+        src.className = 'mt2-muted';
+        src.textContent = `Fuente de referencia: ${step.source}`;
+        info.append(src);
+      }
+      stage.append(info);
     }
 
     if (!dialog.open) dialog.showModal();
@@ -105,12 +348,115 @@
   }
 
   let sharedSteps = null;
-  let lastContext = { title: 'Enfermedad o lesión común · DL-01', institutionName: '', period: '' };
+  let activeManagement = null;
+  let lastContext = { title: 'Enfermedad o lesión común · DL-01', reason: 'Enfermedad o lesión común', institutionName: '', period: '', ol01Status: 'CONFIRMADO' };
   let activeFormId = null;
   let openingFromTra01 = false;
   const mountedPanels = new Set();
+
   function institutionAdapter() {
     return [...mountedPanels].find(panel => panel.isConnected && !panel.closest('[hidden], .hide') && panel._tra01Institution)?._tra01Institution;
+  }
+
+  function persistActiveManagement() {
+    if (!activeManagement?.id) return;
+    const steps = getSharedSteps().map(item => normalizeStepState({ ...item }));
+    const applicable = steps.filter(item => item.state !== 'No corresponde');
+    const doneCount = applicable.filter(item => item.done).length;
+    const anyActive = steps.some(item => item.state !== 'Pendiente');
+    activeManagement.steps = steps;
+    activeManagement.preparationState = applicable.length && doneCount === applicable.length
+      ? 'Documentación preparada'
+      : anyActive ? 'En preparación' : 'Pendiente';
+    activeManagement.resolutionState = activeManagement.resolutionState || 'Solicitud pendiente';
+    activeManagement.updatedAt = new Date().toISOString();
+    const db = readStore();
+    db.activeId = activeManagement.id;
+    db.items[activeManagement.id] = {
+      id: activeManagement.id,
+      reason: activeManagement.reason,
+      ol01Status: activeManagement.ol01Status || 'CONFIRMADO',
+      requestKind: activeManagement.requestKind || 'first',
+      originManagementId: activeManagement.originManagementId || null,
+      institutionId: activeManagement.institutionId || '',
+      institutionName: activeManagement.institutionName || '',
+      period: activeManagement.period || '',
+      revistasByPost: Array.isArray(activeManagement.revistasByPost) ? activeManagement.revistasByPost : [],
+      dl01: activeManagement.dl01 || {},
+      posts: activeManagement.posts || {},
+      draftKeys: activeManagement.draftKeys || { ol01: `tra01:${activeManagement.id}` },
+      steps,
+      preparationState: activeManagement.preparationState,
+      resolutionState: activeManagement.resolutionState,
+      updatedAt: activeManagement.updatedAt
+    };
+    writeStore(db);
+  }
+
+  function startManagement(config = {}) {
+    const reason = config.reason || 'Enfermedad o lesión común';
+    const requestKind = config.requestKind || config.kind || 'first';
+    const id = String(config.id || `tra01:${reason}:${config.institutionId || 'general'}:${requestKind}`);
+    const db = readStore();
+    const existing = db.items[id] || null;
+    const blueprint = dedupeSteps(buildBlueprintSteps(reason, requestKind));
+
+    // Recuperar estados previos si la gestión ya existía, sin duplicar pasos ni formularios.
+    const mergedSteps = dedupeSteps(blueprint.map(step => {
+      const saved = existing?.steps?.find(item => item.id === step.id || (step.formId && item.formId === step.formId));
+      if (!saved) return normalizeStepState({ ...step });
+      return normalizeStepState({ ...step, state: saved.state, done: Boolean(saved.done) });
+    }));
+
+    const ol01Status = config.ol01Status || window.adcOL01ExplorerCatalog?.resolve?.(reason)?.state || 'CONFIRMADO';
+    activeManagement = {
+      id,
+      reason,
+      ol01Status,
+      kind: requestKind,
+      requestKind,
+      originManagementId: config.originManagementId || existing?.originManagementId || null,
+      institutionId: String(config.institutionId ?? existing?.institutionId ?? ''),
+      institutionName: config.institutionName ?? existing?.institutionName ?? '',
+      period: config.period ?? existing?.period ?? '',
+      revistasByPost: Array.isArray(config.revistasByPost) ? config.revistasByPost : (existing?.revistasByPost || []),
+      dl01: config.dl01 || existing?.dl01 || {},
+      posts: config.posts || existing?.posts || {},
+      draftKeys: { ol01: `tra01:${id}`, ...(existing?.draftKeys || {}), ...(config.draftKeys || {}) },
+      steps: mergedSteps,
+      preparationState: existing?.preparationState || 'Pendiente',
+      resolutionState: existing?.resolutionState || 'Solicitud pendiente',
+      updatedAt: new Date().toISOString()
+    };
+
+    sharedSteps = mergedSteps;
+    lastContext = {
+      management: activeManagement,
+      institution: config.institution ?? lastContext.institution ?? null,
+      reason,
+      ol01Status,
+      requestKind,
+      title: config.title || `${reason}${requestKind === 'extension' ? ' · Prórroga' : ''}`,
+      institutionName: activeManagement.institutionName,
+      period: activeManagement.period
+    };
+    persistActiveManagement();
+    syncAllPanels();
+    return activeManagement;
+  }
+
+  function markFormActivity(formId, nextState) {
+    if (!formId || !FORM_STATES.includes(nextState)) return false;
+    const steps = getSharedSteps();
+    const step = steps.find(item => item.formId === formId);
+    if (!step) return false;
+    // Abrir un formulario o iniciar descarga/impresión no marca «Preparado» automáticamente.
+    if (nextState === 'En preparación' && step.state !== 'Pendiente') return false;
+    step.state = nextState;
+    step.done = nextState === 'Preparado';
+    persistActiveManagement();
+    syncAllPanels();
+    return true;
   }
 
   async function changeInstitution({name = '', apply = () => {}, restore = () => {}, adapter = institutionAdapter(), choose = false} = {}) {
@@ -180,12 +526,18 @@
   }
 
   function getSharedSteps() {
-    if (!sharedSteps) sharedSteps = initialSampleSteps();
+    if (!sharedSteps) sharedSteps = dedupeSteps(buildBlueprintSteps(lastContext.reason || 'Enfermedad o lesión común', lastContext.requestKind || 'first'));
     return sharedSteps;
   }
 
   function resetSteps() {
-    sharedSteps = initialSampleSteps();
+    const reason = lastContext.reason || 'Enfermedad o lesión común';
+    const requestKind = lastContext.requestKind || 'first';
+    sharedSteps = dedupeSteps(buildBlueprintSteps(reason, requestKind));
+    if (activeManagement) {
+      activeManagement.steps = sharedSteps;
+      persistActiveManagement();
+    }
     syncAllPanels();
   }
 
@@ -204,9 +556,45 @@
     }
   }
 
+  function ensureOlMount() {
+    const olRoot = document.getElementById('adcOL');
+    if (!olRoot) return null;
+    let mount = document.getElementById('olTra01Mount');
+    if (!mount) {
+      mount = document.createElement('div');
+      mount.id = 'olTra01Mount';
+      mount.className = 'ol-tra01-mount';
+      mount.hidden = true;
+      // Anexar al final de #adcOL en DOMContentLoaded/ejecución para no desplazar índices base-* del editor.
+      olRoot.append(mount);
+    }
+    return mount;
+  }
+
+  function syncOlPanel() {
+    const olRoot = document.getElementById('adcOL');
+    if (!olRoot) return;
+    const longSide = document.getElementById('adcLongTreatmentSide');
+    const longActive = Boolean(longSide && !longSide.hidden);
+    const shouldShow = !longActive && activeFormId === 'ol01' && Boolean(activeManagement || lastContext.management);
+    const mount = ensureOlMount();
+    if (!mount) return;
+    if (shouldShow) {
+      olRoot.dataset.olTra01 = 'true';
+      mount.hidden = false;
+      ensure({ container: mount, titleId: 'adcTra01TitleOl' });
+    } else {
+      olRoot.removeAttribute('data-ol-tra01');
+      mount.hidden = true;
+    }
+  }
+
   function openStepTarget(step, trigger) {
     if (step.formId) {
-      if (step.formId === 'dl01') {
+      const management = activeManagement || lastContext.management || null;
+      const reason = lastContext.reason || management?.reason || 'Enfermedad o lesión común';
+      markFormActivity(step.formId, 'En preparación');
+      if (step.formId === 'dl01' && reason === 'Enfermedad o lesión común') {
         const ws = document.getElementById('adcMT2DL01Workspace');
         if (ws && !ws.hidden && !ws.closest('[hidden], .hide')) {
           ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -214,6 +602,8 @@
           return;
         }
         if (window.adcMT2Documents?.getIllnessDraft?.()) {
+          activeFormId = 'dl01';
+          syncOlPanel();
           window.adcMT2Documents.openPendingIllness?.();
           return;
         }
@@ -221,16 +611,19 @@
       openingFromTra01 = true;
       activeFormId = step.formId;
       try {
-        if (window.adcMT2Documents?.open?.(step.formId, { trigger, fromTra01: true, management: lastContext.management })) {
+        if (window.adcMT2Documents?.open?.(step.formId, { reason, trigger, fromTra01: true, management })) {
           if (step.formId === 'dj01' && typeof window.djRender === 'function') window.djRender();
+          syncOlPanel();
+          syncAllPanels();
           return;
         }
         activeFormId = null;
+        syncOlPanel();
       } finally {
         openingFromTra01 = false;
       }
     }
-    if (step.refImage || step.refPdf) {
+    if (step.refImage || step.refPdf || step.refText || step.kind !== 'form') {
       openSimpleViewer(step, trigger);
     }
   }
@@ -240,10 +633,13 @@
     if (!host) return null;
     if (!container && !recentPanel) return null;
 
-    if (!workflow && context && (context.title || context.institutionName || context.period)) {
+    if (!workflow && context && (context.title || context.institutionName || context.period || context.reason || context.management)) {
       lastContext = {
         management: context.management ?? lastContext.management,
         institution: context.institution ?? lastContext.institution,
+        reason: context.reason || context.management?.reason || lastContext.reason || 'Enfermedad o lesión común',
+        ol01Status: context.ol01Status || context.management?.ol01Status || lastContext.ol01Status || 'CONFIRMADO',
+        requestKind: context.requestKind || context.management?.requestKind || lastContext.requestKind || 'first',
         title: context.title || lastContext.title || 'Enfermedad o lesión común · DL-01',
         institutionName: context.institutionName ?? lastContext.institutionName ?? '',
         period: context.period ?? lastContext.period ?? ''
@@ -267,7 +663,7 @@
         </div>
         <p class="mt2-tra01-subtitle" data-tra01-subtitle hidden><em></em></p>
         <p class="mt2-tra01-management" data-tra01-management></p>
-        <p class="mt2-tra01-sample-note" data-tra01-sample-note>Datos de prueba visuales (TRA-01): estructura inicial de referencia, no verifican requisitos oficiales.</p>
+        <p class="mt2-tra01-sample-note" data-tra01-sample-note></p>
         <div class="mt2-tra01-status-row">
           <span class="mt2-tra01-state" data-tra01-state></span>
           <span class="mt2-tra01-percent" data-tra01-percent></span>
@@ -285,7 +681,18 @@
         if (toggle) {
           const step = scopedSteps().find(item => item.id === toggle.dataset.tra01StepToggle);
           if (!step) return;
-          if(workflow)workflow.toggle(step);else step.done = !step.done;
+          if (workflow) {
+            workflow.toggle(step);
+          } else {
+            if (step.kind === 'form') {
+              step.done = !step.done;
+              step.state = step.done ? 'Preparado' : 'Pendiente';
+            } else {
+              step.done = !step.done;
+              step.state = step.done ? 'Confirmado por el docente' : 'Pendiente';
+            }
+            persistActiveManagement();
+          }
           syncAllPanels();
           panel.querySelector(`[data-tra01-step-toggle="${step.id}"]`)?.focus({ preventScroll: true });
           return;
@@ -293,19 +700,25 @@
         const openBtn = event.target.closest('[data-tra01-step-open]');
         if (openBtn) {
           const step = scopedSteps().find(item => item.id === openBtn.dataset.tra01StepOpen);
-          if (step) {if(workflow)workflow.open(step,openBtn);else openStepTarget(step, openBtn);}
+          if (step) {
+            if (workflow) workflow.open(step, openBtn);
+            else openStepTarget(step, openBtn);
+          }
         }
       });
     }
 
     mountedPanels.add(panel);
     panel._tra01Steps = steps;
-    if(workflow){
-      panel.querySelector('[data-tra01-sample-note]').textContent=workflow.notice;
-      const headTitle=panel.querySelector('.mt2-tra01-head h3');
-      if(headTitle&&workflow.heading)headTitle.textContent=workflow.heading;
-      const sub=panel.querySelector('[data-tra01-subtitle]');
-      if(sub){if(workflow.subtitle){sub.hidden=false;sub.querySelector('em').textContent=workflow.subtitle;}else sub.hidden=true;}
+    if (workflow) {
+      panel.querySelector('[data-tra01-sample-note]').textContent = workflow.notice;
+      const headTitle = panel.querySelector('.mt2-tra01-head h3');
+      if (headTitle && workflow.heading) headTitle.textContent = workflow.heading;
+      const sub = panel.querySelector('[data-tra01-subtitle]');
+      if (sub) {
+        if (workflow.subtitle) { sub.hidden = false; sub.querySelector('em').textContent = workflow.subtitle; }
+        else sub.hidden = true;
+      }
     }
 
     if (container) {
@@ -315,6 +728,7 @@
     }
 
     const managementEl = panel.querySelector('[data-tra01-management]');
+    const noteEl = panel.querySelector('[data-tra01-sample-note]');
     const stateEl = panel.querySelector('[data-tra01-state]');
     const percentEl = panel.querySelector('[data-tra01-percent]');
     const progressEl = panel.querySelector('.mt2-tra01-progress');
@@ -323,7 +737,7 @@
     const listEl = panel.querySelector('[data-tra01-list]');
 
     function render() {
-      const panelContext=workflow?context:lastContext;
+      const panelContext = workflow ? context : lastContext;
       const institution = workflow?.institution || panelContext.institution;
       panel._tra01Institution = institution || null;
       const managementParts = [
@@ -332,14 +746,43 @@
         panelContext.period || ''
       ].filter(Boolean);
       managementEl.textContent = managementParts.join(' · ');
+
+      if (!workflow) {
+        const sub = panel.querySelector('[data-tra01-subtitle]');
+        if (sub) {
+          const reasonLabel = panelContext.reason || '';
+          if (reasonLabel) {
+            sub.hidden = false;
+            sub.querySelector('em').textContent = `${reasonLabel}${panelContext.requestKind === 'extension' ? ' · Prórroga / continuidad' : ''}`;
+          } else {
+            sub.hidden = true;
+          }
+        }
+        const isCond = panelContext.ol01Status === 'CONDICIONAL';
+        noteEl.textContent = isCond
+          ? 'Recorrido condicional (TRA-01): confirmá vigencia y requisitos institucionales. Preparar documentos en ADC no equivale a licencia presentada ni otorgada.'
+          : 'Recorrido verificado (TRA-01): marcá cada paso cuando lo tengas preparado. La preparación documental no equivale a trámite presentado ni licencia otorgada.';
+      }
+
       if (institution) {
-        const label = document.createElement('span');label.className='mt2-tra01-institution';
+        const label = document.createElement('span');
+        label.className = 'mt2-tra01-institution';
         label.textContent = `Institución del trámite: ${institution.name()}`;
-        const button = document.createElement('button');button.type='button';button.className='alt';button.textContent='Cambiar';
-        button.onclick=()=>changeInstitution({adapter:institution,choose:true});
-        label.append(' ',button);managementEl.append(label);
-        const mismatch=institution.mismatch?.();
-        if(mismatch){const warning=document.createElement('span');warning.className='mt2-tra01-institution';warning.setAttribute('role','status');warning.textContent=`Atención: esta DJ-01 está dirigida a «${mismatch}»; el trámite corresponde a «${institution.name()}».`;managementEl.append(warning);}
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'alt';
+        button.textContent = 'Cambiar';
+        button.onclick = () => changeInstitution({ adapter: institution, choose: true });
+        label.append(' ', button);
+        managementEl.append(label);
+        const mismatch = institution.mismatch?.();
+        if (mismatch) {
+          const warning = document.createElement('span');
+          warning.className = 'mt2-tra01-institution';
+          warning.setAttribute('role', 'status');
+          warning.textContent = `Atención: esta DJ-01 está dirigida a «${mismatch}»; el trámite corresponde a «${institution.name()}».`;
+          managementEl.append(warning);
+        }
       }
 
       const currentSteps = scopedSteps();
@@ -352,15 +795,15 @@
       let stateLabel = 'Preparación pendiente';
       let tone = 'attention';
       if (isComplete) {
-        stateLabel = 'Pasos de prueba completados';
+        stateLabel = 'Documentación preparada';
         tone = 'complete';
-      } else if (completed > 0) {
+      } else if (completed > 0 || currentSteps.some(item => item.state && item.state !== 'Pendiente')) {
         stateLabel = 'En preparación (requiere atención)';
         tone = 'attention';
       }
-      if(workflow){
-        stateLabel=workflow.status();
-        if(workflow.tone)tone=workflow.tone(completed,total,currentSteps);
+      if (workflow) {
+        stateLabel = workflow.status();
+        if (workflow.tone) tone = workflow.tone(completed, total, currentSteps);
       }
 
       const legend = workflow?.countLabel ? workflow.countLabel(completed, total, currentSteps) : `${completed} de ${total} pasos completados`;
@@ -376,34 +819,58 @@
       fillEl.style.width = `${percent}%`;
       fillEl.classList.toggle('is-complete', isComplete);
 
-      const activeStepId = typeof workflow?.activeId === 'function' ? workflow.activeId() : workflow?.activeId;
+      const activeStepId = workflow
+        ? (typeof workflow.activeId === 'function' ? workflow.activeId() : workflow.activeId)
+        : (activeFormId || (document.body.dataset.adcMt2Document === 'dl01' ? 'dl01' : null));
+
       listEl.replaceChildren();
       for (const item of currentSteps) {
         const li = document.createElement('li');
         li.className = 'mt2-tra01-step';
         li.dataset.tra01StepId = item.id;
-        li.dataset.tra01Done = String(item.done);
+        if (item.formId) li.dataset.tra01FormId = item.formId;
+        li.dataset.tra01Done = String(Boolean(item.done));
         if (item.state) li.dataset.tra01State = item.state;
-        if (activeStepId && item.id === activeStepId) li.dataset.tra01Active = 'true';
+        const isActive = Boolean(activeStepId && (item.id === activeStepId || (item.formId && item.formId === activeStepId)));
+        if (isActive) li.dataset.tra01Active = 'true';
 
         const rowBtn = document.createElement('button');
         rowBtn.type = 'button';
         rowBtn.className = 'mt2-tra01-row-btn';
         rowBtn.dataset.tra01StepOpen = item.id;
-        if (activeStepId && item.id === activeStepId) rowBtn.setAttribute('aria-current', 'step');
-        const actionHint = item.actionHint || (workflow?'Revisar paso':item.formId ? 'Abrir formulario' : 'Ver referencia');
+        if (isActive) rowBtn.setAttribute('aria-current', 'step');
+        const actionHint = item.actionHint || (workflow ? 'Revisar paso' : item.formId ? 'Abrir formulario' : (item.refImage || item.refPdf ? 'Ver referencia' : 'Ver detalle'));
         rowBtn.setAttribute('aria-label', `${item.label}. ${actionHint}`);
         rowBtn.innerHTML = `
           <span class="mt2-tra01-kind-icon">${iconForKind(item.kind)}</span>
           <span class="mt2-tra01-step-copy">
             <strong></strong>
-            ${item.state ? '<span class="mt2-tra01-state-pill"></span>' : ''}
-            <small></small>
+            <span class="mt2-tra01-badges"></span>
+            <small class="mt2-tra01-note"></small>
+            <small class="mt2-tra01-source" hidden></small>
           </span>`;
         rowBtn.querySelector('strong').textContent = item.label;
-        const pill = rowBtn.querySelector('.mt2-tra01-state-pill');
-        if (pill) { pill.textContent = item.state; pill.dataset.tra01Pill = item.state; }
-        rowBtn.querySelector('small').textContent = item.note ? `${item.note} · ${actionHint}` : actionHint;
+        const badges = rowBtn.querySelector('.mt2-tra01-badges');
+        if (item.code && !workflow) {
+          const codeEl = document.createElement('span');
+          codeEl.className = 'mt2-tra01-code';
+          codeEl.textContent = item.code;
+          badges.append(codeEl);
+        }
+        if (item.state) {
+          const pill = document.createElement('span');
+          pill.className = 'mt2-tra01-state-pill';
+          pill.textContent = item.state;
+          pill.dataset.tra01Pill = item.state;
+          badges.append(pill);
+        }
+        if (!badges.childElementCount) badges.remove();
+        rowBtn.querySelector('.mt2-tra01-note').textContent = item.note ? `${item.note} · ${actionHint}` : actionHint;
+        const sourceEl = rowBtn.querySelector('.mt2-tra01-source');
+        if (item.source && !workflow) {
+          sourceEl.hidden = false;
+          sourceEl.textContent = `Fuente: ${item.source}`;
+        }
 
         const checkBtn = document.createElement('button');
         checkBtn.type = 'button';
@@ -411,9 +878,11 @@
         checkBtn.dataset.tra01StepToggle = item.id;
         checkBtn.disabled = Boolean(item.checkDisabled);
         checkBtn.setAttribute('role', 'checkbox');
-        checkBtn.setAttribute('aria-checked', String(item.done));
-        checkBtn.setAttribute('aria-label', `${item.done ? 'Preparado' : 'Marcar como preparado'}: ${item.label}`);
-        checkBtn.title = item.done ? 'Marcar como pendiente' : 'Marcar como preparado';
+        checkBtn.setAttribute('aria-checked', String(Boolean(item.done)));
+        const doneLabel = item.kind === 'form' ? 'Preparado' : 'Confirmado por el docente';
+        const markLabel = item.kind === 'form' ? 'Marcar como preparado' : 'Confirmar documentación o gestión';
+        checkBtn.setAttribute('aria-label', `${item.done ? doneLabel : markLabel}: ${item.label}`);
+        checkBtn.title = item.done ? 'Marcar como pendiente' : markLabel;
         checkBtn.innerHTML = `<span class="mt2-tra01-check" aria-hidden="true">${item.done ? ICONS.check : ''}</span>`;
 
         li.append(rowBtn, checkBtn);
@@ -432,22 +901,35 @@
     navHookBound = true;
     window.adcNavigation.onNavigate(next => {
       if (openingFromTra01) return;
-      if (activeFormId) {
+      if (activeFormId && !((next === 'ol01' && activeFormId === 'ol01') || (next === 'dj' && activeFormId === 'dj01') || (next === 'tramites2' && activeFormId === 'dl01'))) {
         activeFormId = null;
+        syncOlPanel();
         if (next === 'dj' && typeof window.djRender === 'function') window.djRender();
       }
     });
   }
   bindNavigationReset();
-  document.addEventListener('DOMContentLoaded', bindNavigationReset, { once: true });
+  document.addEventListener('DOMContentLoaded', () => {
+    bindNavigationReset();
+    ensureOlMount();
+  }, { once: true });
 
   window.adcTra01Panel = Object.freeze({
     changeInstitution,
     ensure,
     resetSteps,
     openSimpleViewer,
+    startManagement,
+    markFormActivity,
+    syncOlPanel,
+    getActiveManagement: () => activeManagement ? structuredClone(activeManagement) : null,
+    getManagement: id => {
+      const item = readStore().items[id];
+      return item ? structuredClone(item) : null;
+    },
+    listManagements: () => Object.values(readStore().items).map(item => structuredClone(item)),
     isActiveForForm: formId => activeFormId === formId,
-    setActiveForm: formId => { activeFormId = formId || null; },
+    setActiveForm: formId => { activeFormId = formId || null; syncOlPanel(); syncAllPanels(); },
     getContext: () => ({ ...lastContext })
   });
 })();

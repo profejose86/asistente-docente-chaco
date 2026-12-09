@@ -208,10 +208,14 @@
     // DL-01 siempre requiere motivo; no reutilizar silenciosamente una solicitud anterior.
     if(id==='dl01'&&(!reason||!adcDL01Ready.has(reason)))return false;
     if(owned&&window.tab('tramites2')===false)return false;
-    if(id==='dj01'&&!fromTra01)window.adcTra01Panel?.setActiveForm?.(null);
+    if((id==='dj01'||id==='ol01')&&!fromTra01)window.adcTra01Panel?.setActiveForm?.(null);
     const previous=owned;
     const result=id==='ol01'&&fromTra01&&management?adcOLStartFromManagement(management,reason)!==false:id==='incapacidad'&&window.adcMotor01Pilot?adcMotor01Pilot.abrir().estado==='abierto':definition?definition.open(reason)!==false:id==='bd02'?adcBD02Open()!==false:adcOfficialForms.open(id,{trigger,smartViewer:true});
     if(!result)return false;
+    if(id==='ol01'&&fromTra01&&management){
+      window.adcTra01Panel?.setActiveForm?.('ol01');
+      window.adcTra01Panel?.markFormActivity?.('ol01','En preparación');
+    }
     if(id==='dj01'&&fromTra01&&management){
       const mismatch=management.documents?.dj01?.institutionMismatch || (String(management.id||'').startsWith('illness:')?getDL01IllnessDraft()?.snapshot?.dj01InstitutionName:'');
       if(mismatch)window.adcDJ01Casilleros?.applyDraftField?.('dj01-p2-presentada',mismatch);
@@ -320,28 +324,53 @@
       workspace.querySelector('[data-mt2-dl01-context]').after(accTop);
       workspace.querySelector('#adcMT2DL01Pages').after(accBottom,accPreview);
     }
+    const affectedEntries=new Set((snapshot.rows||[]).map(row=>row.e));
+    const illnessPosts={},illnessRevistas=[];
+    (snapshot.institution?.entries||[]).forEach((entry,idx)=>{
+      const uid=entry.djUid||String(idx);
+      const included=!affectedEntries.size||affectedEntries.has(entry);
+      illnessPosts[`${snapshot.institution.id}:${uid}`]={included,schoolId:String(snapshot.institution.id),uid,revista:entry.revista||'',turno:entry.turno||''};
+      if(included)illnessRevistas.push({uid,label:entry.type==='cargo'?entry.cargoName:entry.subject||`Cargo ${idx+1}`,revista:entry.revista||'',turno:entry.turno||''});
+    });
+    const illnessInstitutionAdapter={
+      key:()=>`illness:${from}:${until}`,
+      name:()=>snapshot.institution.name,
+      documents:['DL-01 · Disposición de Licencia','OL-01 · Solicitud de licencia','DJ-01 · Declaración jurada'],
+      mismatch:()=>snapshot.dj01InstitutionName||'',
+      note:name=>{const previous=snapshot.dj01InstitutionName;snapshot.dj01InstitutionName=name;const saved=saveDL01IllnessDraft(snapshot,'in-progress',presentationMode);if(!saved.ok){snapshot.dj01InstitutionName=previous;throw Error(saved.error||'No se pudo guardar el cambio.');}},
+      change:async id=>{
+        const next=dl01SnapshotForInstitution(snapshot,id);
+        next.dj01InstitutionName='';
+        const inDJ=document.body.dataset.adcMt2Document==='dj01';
+        await openIllness({savedSnapshot:next,presentationMode,onBackToStep3});
+        window.adcTra01Panel?.resetSteps?.();
+        if(inDJ){
+          open('dj01',{fromTra01:true,management:window.adcTra01Panel?.getActiveManagement?.()||{id:`illness:${id}:${from}:${until}`,dl01:{institutionId:id}}});
+          window.adcTra01Panel?.setActiveForm?.('dj01');djRender();
+        }
+      }
+    };
+    const illnessMgmt=window.adcTra01Panel?.startManagement?.({
+      id:`illness:${snapshot.institution.id}:${from}:${until}`,
+      reason,
+      ol01Status:'CONFIRMADO',
+      requestKind:'first',
+      title:'Enfermedad o lesión común · DL-01',
+      institutionId:String(snapshot.institution.id),
+      institutionName:snapshot.institution.name,
+      period:`${fmt(from)} al ${fmt(until)}`,
+      dl01:{institutionId:snapshot.institution.id,desde:from,hasta:until,presentacion:snapshot.fields.presentacion||'',pago:snapshot.fields.pago||'con'},
+      posts:illnessPosts,
+      revistasByPost:illnessRevistas,
+      institution:illnessInstitutionAdapter
+    })||{id:`illness:${snapshot.institution.id}:${from}:${until}`,reason,dl01:{institutionId:snapshot.institution.id,desde:from,hasta:until,presentacion:snapshot.fields.presentacion||'',pago:snapshot.fields.pago||'con'},posts:illnessPosts};
     const {sidebar,main}=ensureDL01WorkspaceLayout(workspace,{
       title:'Enfermedad o lesión común · DL-01',
+      reason,
+      ol01Status:'CONFIRMADO',
       institutionName:snapshot.institution.name,
-      institution:{
-        key:()=>`illness:${from}:${until}`,
-        name:()=>snapshot.institution.name,
-        documents:['DL-01 · Solicitud de licencia','DJ-01 · Declaración jurada'],
-        mismatch:()=>snapshot.dj01InstitutionName||'',
-        note:name=>{const previous=snapshot.dj01InstitutionName;snapshot.dj01InstitutionName=name;const saved=saveDL01IllnessDraft(snapshot,'in-progress',presentationMode);if(!saved.ok){snapshot.dj01InstitutionName=previous;throw Error(saved.error||'No se pudo guardar el cambio.');}},
-        change:async id=>{
-          const next=dl01SnapshotForInstitution(snapshot,id);
-          next.dj01InstitutionName='';
-          const inDJ=document.body.dataset.adcMt2Document==='dj01';
-          await openIllness({savedSnapshot:next,presentationMode,onBackToStep3});
-          window.adcTra01Panel?.resetSteps?.();
-          if(inDJ){
-            open('dj01',{fromTra01:true,management:{id:`illness:${id}:${from}:${until}`,dl01:{institutionId:id}}});
-            window.adcTra01Panel?.setActiveForm?.('dj01');djRender();
-          }
-        }
-      },
-      management:{id:`illness:${snapshot.institution.id}:${from}:${until}`,dl01:{institutionId:snapshot.institution.id}},
+      institution:illnessInstitutionAdapter,
+      management:illnessMgmt,
       period:`${fmt(from)} al ${fmt(until)}`
     });
     const pages=workspace.querySelector('.mt2-dl01-pages');pages.replaceChildren();workspace.hidden=false;
@@ -462,6 +491,7 @@
       const outputComplete=output=>{
         try{
           recordOutput(output);
+          window.adcTra01Panel?.markFormActivity?.('dl01',output==='print'?'Impresión solicitada':'Descarga iniciada');
           const completed=clearDL01IllnessDraft();
           owned.acc1?.setSaveState(completed.ok?'local':'error',completed.ok?'Salida registrada en el historial reciente; trámite retirado del proceso.':`La salida se registró, pero no se pudo retirar el trámite en proceso. ${completed.error||''}`.trim());
         }catch(error){owned.acc1?.setSaveState('error',`La salida se inició, pero no se pudo guardar en el historial; el trámite sigue disponible. ${error.message}`);}

@@ -4,15 +4,19 @@
     const root=document.getElementById('adcTramites2');
     if(!root||!window.adcMT2Documents||!window.adcMBITSearch)return;
     const search=window.adcMBITSearch.search;
+    const explorerCatalog=window.adcOL01ExplorerCatalog||null;
     const forms=window.adcMT2Documents.records().map(source=>({...source,id:`form:${source.id}`,nativeId:source.id,displayCode:source.displayCode||source.code,kind:'form',source:{...source,actionLabel:source.id==='dl01'?'Elegir motivo':'Abrir formulario'}}));
-    const reasons=tramites.map(item=>({id:`reason:${item[0]}`,kind:'reason',title:item[3],officialName:item[0],category:item[1],keywords:[item[2]],reason:item[0],status:'available'}));
+    const reasons=tramites.map(item=>{
+      const explorerMeta=explorerCatalog?.resolve?.(item[0])||null;
+      return {id:`reason:${item[0]}`,kind:'reason',title:item[3],officialName:item[0],category:item[1],keywords:[item[2],...(explorerMeta?.searchAliases||[])].filter(Boolean),reason:item[0],status:'available',explorerMeta};
+    });
     const groups=['Formularios docentes','Formularios para administrativos'];
     const formById=id=>forms.find(item=>item.nativeId===id);
     const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node};
     const button=(text,cls)=>{const node=el('button',text,cls);node.type='button';return node};
     root.innerHTML=`<div class="mt2-heading"><p class="mt2-kicker">Tus gestiones, más cerca</p><h1 id="adcTramites2Title" tabindex="-1">Mis trámites</h1><p>Encontrá el formulario que necesitás o contanos qué trámite querés hacer.</p></div>
       <div class="mt2-layout"><aside class="mt2-panel mt2-frequent"><h2>Mis trámites frecuentes</h2><p class="mt2-muted">Tus accesos habituales, a mano.</p><div data-mt2-frequent></div><p class="mt2-footnote">Seleccioná un motivo para revisar el recorrido disponible.</p></aside>
-      <div class="mt2-main"><div class="mt2-panel mt2-search"><h2>¿Qué trámite necesitás hacer?</h2><p class="mt2-muted">Buscá por nombre, motivo o código. Vos elegís cuándo continuar.</p><label for="adcMT2Search">Buscar trámite o formulario</label><div class="mt2-input-wrap"><span aria-hidden="true">⌕</span><input id="adcMT2Search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="adcMT2Suggestions" autocomplete="off" placeholder="Ej.: enfermedad, duelo, DL-01, DJ-02"><button type="button" data-mt2-clear aria-label="Limpiar búsqueda" hidden>×</button></div><p class="mt2-results-status" data-mt2-count role="status" aria-live="polite"></p><div id="adcMT2Suggestions" role="listbox" aria-label="Sugerencias de trámites y formularios" hidden></div><div data-mt2-selected></div></div>
+      <div class="mt2-main"><div class="mt2-panel mt2-search"><h2>¿Qué trámite necesitás hacer?</h2><p class="mt2-muted">Buscá por nombre, motivo o código. Vos elegís cuándo continuar.</p><label for="adcMT2Search">Buscar trámite o formulario</label><div class="mt2-input-wrap"><span aria-hidden="true">⌕</span><input id="adcMT2Search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="adcMT2Suggestions" autocomplete="off" placeholder="Ej.: enfermedad, duelo, DL-01, OL-01, DJ-02"><button type="button" data-mt2-clear aria-label="Limpiar búsqueda" hidden>×</button></div><p class="mt2-results-status" data-mt2-count role="status" aria-live="polite"></p><div id="adcMT2Suggestions" role="listbox" aria-label="Sugerencias de trámites y formularios" hidden></div><div data-mt2-selected></div></div>
       <div class="mt2-panel mt2-catalog"><div class="mt2-catalog-heading"><div><h2>Catálogo de formularios</h2><p class="mt2-muted">¿Ya sabés cuál necesitás? Abrilo directamente desde acá.</p></div><span class="mt2-total"></span></div><div class="mt2-category-tabs" role="tablist" aria-label="Categorías de formularios"></div><div id="adcMT2Catalog" class="mt2-grid" role="tabpanel"></div></div></div></div><p data-adc-start-status role="status" aria-live="polite"></p>`;
     const processPanel=el('section',undefined,'mt2-dl01-process-area');processPanel.hidden=true;processPanel.setAttribute('aria-labelledby','adcMT2DL01ProcessTitle');
     const draftsPanel=el('section',undefined,'mt2-dl01-drafts-area');
@@ -59,6 +63,8 @@
     const total=root.querySelector('.mt2-total');total.textContent=`${forms.length} formularios`;
     let results=[],active=-1,category=groups[0],chosenForm=null;
     const preview=window.adcMT2Preview?.create({root,openForm:record=>openForm(record),startAssistant:(record,trigger)=>startAssistant(record,trigger)})||null;
+    const explorerSection=el('section',undefined,'mt2-explorer');explorerSection.dataset.mt2Explorer='';explorerSection.hidden=true;explorerSection.setAttribute('aria-label','Explorador de requisitos por motivo');
+    selected.after(explorerSection);
     const categoryBrowse=el('section',undefined,'mt2-category-browse'),categoryChoices=el('div',undefined,'mt2-category-options'),categoryReasons=el('div',undefined,'mt2-category-reasons');
     const reasonCategories=[...new Set(reasons.map(record=>record.category))];
     categoryBrowse.append(el('h3','Explorar motivos por categoría'),categoryChoices,categoryReasons);root.querySelector('.mt2-search').append(categoryBrowse);
@@ -211,12 +217,116 @@
     const priorityNote=el('p','Coincidencias y recorridos disponibles. Revisá cuáles corresponden antes de completar.','mt2-muted');
     const priorityGrid=el('div',undefined,'mt2-grid');priorityGrid.dataset.mt2Priority='';
     priority.append(priorityTitle,priorityNote,priorityGrid);tabs.before(priority);
+    function matchedReasonsForQuery(queryText){
+      const trimmed=String(queryText||'').trim();
+      if(!trimmed)return [];
+      const byReason=new Map();
+      for(const record of search(reasons,trimmed))byReason.set(record.reason,record);
+      const directCode=window.adcMBITSearch.codeKey(trimmed);
+      const isOL01Code=directCode==='ol:1';
+      const normalized=window.adcMBITSearch.normalize(trimmed);
+      const isOL01Direct=isOL01Code||normalized==='solicitud de licencia'||normalized==='formulario de licencia'||normalized==='ol 01'||normalized==='ol01';
+      if(isOL01Direct&&explorerCatalog?.forForm){
+        for(const reasonName of explorerCatalog.forForm('ol01')){
+          const record=reasons.find(item=>item.reason===reasonName);
+          if(record&&!byReason.has(record.reason))byReason.set(record.reason,record);
+        }
+      }else if(directCode&&!forms.some(form=>window.adcMBITSearch.codeKey(form.code)===directCode)){
+        for(const record of reasons){
+          if(byReason.has(record.reason))continue;
+          const haystack=window.adcMBITSearch.normalize([record.title,record.officialName,...(record.keywords||[]),record.explorerMeta?.norm||''].join(' '));
+          if(haystack.includes(normalized))byReason.set(record.reason,record);
+        }
+      }
+      return [...byReason.values()];
+    }
+    function renderExplorer(matchedReasons){
+      explorerSection.replaceChildren();
+      if(!explorerCatalog||!matchedReasons.length){explorerSection.hidden=true;return;}
+      const orderedStates=Object.values(explorerCatalog.states).sort((a,b)=>a.order-b.order);
+      const grouped=new Map(orderedStates.map(state=>[state.id,[]]));
+      for(const record of matchedReasons){
+        const stateId=record.explorerMeta?.state||'PENDIENTE';
+        if(!grouped.has(stateId))grouped.set(stateId,[]);
+        grouped.get(stateId).push(record);
+      }
+      const head=el('div',undefined,'mt2-explorer-head');
+      head.append(
+        el('h3','Explorador de requisitos · procedimientos relacionados'),
+        el('p','Diferenciación documental de OL-01 según evidencia verificada. Los términos de búsqueda localizan procedimientos, pero no implican obligatoriedad.','mt2-muted')
+      );
+      explorerSection.append(head);
+      for(const state of orderedStates){
+        const items=grouped.get(state.id)||[];
+        if(!items.length)continue;
+        const group=el('section',undefined,'mt2-explorer-group');
+        group.dataset.mt2ExplorerGroup=state.id;
+        const groupHead=el('div',undefined,'mt2-explorer-group-head');
+        const titleRow=el('div',undefined,'mt2-explorer-group-title');
+        titleRow.append(el('h4',state.groupTitle),el('span',String(items.length),'mt2-explorer-count'));
+        groupHead.append(titleRow,el('p',state.groupNote,'mt2-explorer-group-note'));
+        const list=el('div',undefined,'mt2-explorer-list');
+        for(const record of items){
+          const meta=record.explorerMeta||explorerCatalog.resolve(record.reason);
+          const card=el('article',undefined,'mt2-explorer-card');
+          card.dataset.mt2ExplorerReason=record.reason;
+          card.dataset.mt2Ol01State=state.id;
+          const cardTop=el('div',undefined,'mt2-explorer-card-top');
+          const badge=el('span',state.badge,'mt2-explorer-badge');
+          badge.dataset.mt2State=state.id;
+          cardTop.append(el('strong',record.title),badge);
+          const summary=el('p',meta.summary,'mt2-explorer-summary');
+          const details=el('dl',undefined,'mt2-explorer-meta');
+          const addRow=(term,value)=>{
+            if(!value)return;
+            const row=el('div',undefined,'mt2-explorer-meta-row');
+            row.append(el('dt',term),el('dd',value));
+            details.append(row);
+          };
+          addRow('Norma aplicable',meta.norm);
+          addRow('Formularios confirmados',meta.confirmedForms?.length?meta.confirmedForms.join(', '):'Sin formulario confirmado automáticamente');
+          if(meta.conditionalForms?.length)addRow('Formulario condicional',meta.conditionalForms.join(', '));
+          if(meta.docs?.length)addRow('Documentación adicional',meta.docs.join(' · '));
+          addRow('Condición / observación',meta.condition);
+          const actions=el('div',undefined,'mt2-explorer-actions');
+          const startBtn=button('Iniciar mi trámite paso a paso','mt2-open');
+          startBtn.addEventListener('click',()=>startAssistant(record,startBtn));
+          actions.append(startBtn);
+          if(state.id==='CONFIRMADO'||state.id==='CONDICIONAL'){
+            const olRecord=formById('ol01');
+            if(olRecord&&olRecord.status!=='pending'){
+              const olBtn=button('Abrir OL-01','mt2-secondary');
+              olBtn.addEventListener('click',()=>openForm(olRecord));
+              actions.append(olBtn);
+            }
+          }
+          card.append(cardTop,summary,details,actions);
+          list.append(card);
+        }
+        group.append(groupHead,list);
+        explorerSection.append(group);
+      }
+      explorerSection.hidden=false;
+    }
     function priorityForms(){
       const found=new Map();
-      if(input.value.trim()){
-        for(const record of search(forms,input.value))found.set(record.nativeId,{record,note:'Coincide con tu búsqueda'});
-        if(search(reasons,input.value).some(record=>adcDL01Ready.has(record.reason))){
+      const queryText=input.value.trim();
+      if(queryText){
+        const directCode=window.adcMBITSearch.codeKey(queryText);
+        const isFormCode=Boolean(directCode&&forms.some(form=>window.adcMBITSearch.codeKey(form.code)===directCode));
+        const matchedReasons=matchedReasonsForQuery(queryText);
+        for(const record of search(forms,queryText))found.set(record.nativeId,{record,note:'Coincide con tu búsqueda'});
+        if(!isFormCode&&matchedReasons.some(record=>adcDL01Ready.has(record.reason))){
           const record=formById('dl01');if(record&&record.status!=='pending'&&!found.has(record.nativeId))found.set(record.nativeId,{record,note:'Recorrido disponible · confirmá el motivo'});
+        }
+        if(!isFormCode&&explorerCatalog){
+          const hasConfirmed=matchedReasons.some(record=>record.explorerMeta?.state==='CONFIRMADO');
+          const hasConditional=matchedReasons.some(record=>record.explorerMeta?.state==='CONDICIONAL');
+          const olRecord=formById('ol01');
+          if(olRecord&&olRecord.status!=='pending'&&(hasConfirmed||hasConditional)){
+            const note=hasConfirmed?'OL-01 confirmado en motivos coincidentes · revisá condiciones':'OL-01 condicional · confirmá requisitos del motivo';
+            found.set(olRecord.nativeId,{record:olRecord,note});
+          }
         }
       }
       if(chosenForm)found.set(chosenForm.nativeId,{record:chosenForm,note:'Seleccionado para revisar'});
@@ -249,12 +359,20 @@
     function predict(){
       preview?.hide();
       clear.hidden=!input.value;active=-1;input.removeAttribute('aria-activedescendant');
+      const matchedReasons=matchedReasonsForQuery(input.value);
       renderCatalog();
+      renderExplorer(matchedReasons);
       if(!input.value.trim()){results=[];suggestions.replaceChildren();count.textContent='';hideSuggestions();return;}
-      results=search([...forms,...reasons],input.value).slice(0,12);
+      const combined=[];const seen=new Set();
+      for(const record of [...search([...forms,...reasons],input.value),...matchedReasons]){
+        if(seen.has(record.id))continue;
+        seen.add(record.id);combined.push(record);
+      }
+      results=combined.slice(0,12);
       suggestions.replaceChildren(...results.map((record,index)=>{
         const option=button('','mt2-option');option.id=`adcMT2Option${index}`;option.setAttribute('role','option');option.setAttribute('aria-selected','false');option.tabIndex=-1;
-        option.append(el('span',record.title),el('small',record.kind==='reason'?'Motivo · revisar recorrido':`Formulario · ${record.displayCode||record.code}`));
+        const reasonHint=record.explorerMeta&&explorerCatalog?.states?.[record.explorerMeta.state]?.suggestionHint||'Motivo · revisar recorrido';
+        option.append(el('span',record.title),el('small',record.kind==='reason'?reasonHint:`Formulario · ${record.displayCode||record.code}`));
         option.addEventListener('click',()=>selectSuggestion(record,option));preview?.bindOption(option,record);return option;
       }));
       count.textContent=results.length?`${results.length} sugerencias. Elegí una para continuar.`:'No encontramos coincidencias. Probá con otra palabra o usá el catálogo.';
@@ -289,6 +407,122 @@
       return items;
     }
     function answer(key,value){session.answers[key]=value;session.index++;renderAssistant();}
+    function buildProfilePostsForSchool(school,{excludeSuplente=false}={}){
+      const posts={},revistasByPost=[];
+      if(!school||!Array.isArray(school.entries))return {posts,revistasByPost,distinctRevistas:[]};
+      school.entries.forEach((entry,idx)=>{
+        const uid=entry.djUid||String(idx);
+        const revista=String(entry.revista||'').trim();
+        const label=entry.type==='cargo'?(entry.cargoName||`Cargo ${idx+1}`):(entry.subject||`Asignatura ${idx+1}`);
+        const included=!(excludeSuplente&&revista==='Suplente');
+        posts[`${school.id}:${uid}`]={included,schoolId:String(school.id),uid,revista,turno:entry.turno||''};
+        revistasByPost.push({uid,label,revista:revista||'Sin completar',turno:entry.turno||'',included});
+      });
+      const distinctRevistas=[...new Set(revistasByPost.map(item=>item.revista).filter(Boolean))];
+      return {posts,revistasByPost,distinctRevistas};
+    }
+    function launchTra01WithOL01({reason,ol01Status,requestKind='first',school=null,trigger=returnFocus}){
+      const excludeSuplente=reason==='Exámenes';
+      const profileInfo=buildProfilePostsForSchool(school,{excludeSuplente});
+      const instId=school?String(school.id):'';
+      const instName=school?.name||'';
+      const managementId=`tra01:${reason}:${instId||'general'}:${requestKind}`;
+      const management=window.adcTra01Panel?.startManagement?.({
+        id:managementId,
+        reason,
+        ol01Status,
+        requestKind,
+        title:`${reason} · OL-01`,
+        institutionId:instId,
+        institutionName:instName,
+        period:'',
+        dl01:{institutionId:instId,desde:'',hasta:'',presentacion:'',pago:'con'},
+        posts:profileInfo.posts,
+        revistasByPost:profileInfo.revistasByPost
+      })||{id:managementId,reason,kind:requestKind,dl01:{institutionId:instId},posts:profileInfo.posts};
+      closeAssistant();
+      if(!adcMT2Documents.open('ol01',{reason,trigger,fromTra01:true,management})){
+        root.querySelector('[data-adc-start-status]').textContent='No se pudo abrir OL-01 para este recorrido. Revisá los avisos de guardado e intentá nuevamente.';
+      }
+    }
+    function startConditionalOL01(record,trigger){
+      window.adcTramiteNavigation?.reason(record.reason);
+      hideSuggestions();returnFocus=trigger;
+      const meta=record.explorerMeta||explorerCatalog?.resolve?.(record.reason)||null;
+      const isArt347=record.reason==='Prórroga de licencia por razones de salud';
+      title.textContent=record.title;
+      progress.textContent='Variables del trámite · Recorrido condicional con OL-01';
+      const schools=(typeof inst!=='undefined'&&Array.isArray(inst)?inst:[]).filter(item=>String(item?.name||'').trim());
+      body.replaceChildren();footer.replaceChildren();
+
+      const intro=el('p',meta?.condition||'Revisá la institución, la situación de revista de cada cargo y el tipo de solicitud antes de iniciar el recorrido TRA-01.','mt2-muted');
+      const schoolLabel=el('label','Institución del Perfil Docente (opcional si todavía no está cargada)');
+      const schoolSelect=el('select');schoolSelect.id='adcMT2CondSchool';schoolLabel.htmlFor=schoolSelect.id;
+      schoolSelect.append(new Option(schools.length?'Seleccioná una institución':'Sin instituciones cargadas en el perfil',''));
+      for(const item of schools)schoolSelect.append(new Option(item.name,String(item.id)));
+      if(schools.length===1)schoolSelect.value=String(schools[0].id);
+
+      const postsSummary=el('div',undefined,'mt2-tra01-vars');
+      postsSummary.setAttribute('aria-live','polite');
+      function refreshPostsSummary(){
+        postsSummary.replaceChildren();
+        const chosen=schools.find(item=>String(item.id)===schoolSelect.value)||null;
+        if(!chosen){
+          postsSummary.append(el('p','Se tomarán los datos disponibles en Mi Perfil Docente al abrir OL-01. No se modificará tu perfil.','mt2-muted'));
+          return;
+        }
+        const info=buildProfilePostsForSchool(chosen);
+        const heading=el('strong',`Cargos detectados en ${chosen.name} (${info.revistasByPost.length})`);
+        postsSummary.append(heading);
+        if(!info.revistasByPost.length){
+          postsSummary.append(el('p','Esta institución no tiene cargos u horas cargados todavía en tu Perfil Docente.','mt2-muted'));
+          return;
+        }
+        if(info.distinctRevistas.length>1){
+          postsSummary.append(el('p',`Situaciones de revista distintas en esta institución (${info.distinctRevistas.join(', ')}): podés elegir en OL-01 qué cargos incluir sin modificar tu perfil.`,'mt2-tra01-vars-alert'));
+        }
+        const ul=el('ul',undefined,'mt2-tra01-vars-list');
+        for(const item of info.revistasByPost){
+          ul.append(el('li',`${item.label} — ${item.revista}${item.turno?` (${item.turno})`:''}`));
+        }
+        postsSummary.append(ul);
+      }
+      schoolSelect.onchange=refreshPostsSummary;
+      refreshPostsSummary();
+
+      const kindHeading=el('p',isArt347?'Tipo de gestión excepcional':'¿Es una primera solicitud o una prórroga / continuidad?','mt2-tra01-vars-label');
+      const kindOptions=el('div',undefined,'mt2-answer-options');
+      let requestKind='first';
+      const choices=isArt347
+        ?[['first','Solicitud excepcional por razones de salud'],['extension','Prórroga excepcional por razones de salud']]
+        :[['first','Primera solicitud'],['extension','Prórroga o continuidad']];
+      const choiceButtons=[];
+      for(const [val,labelText] of choices){
+        const b=button(labelText,'mt2-answer');
+        b.dataset.mt2Kind=val;
+        b.setAttribute('aria-pressed',String(val===requestKind));
+        b.onclick=()=>{
+          requestKind=val;
+          for(const item of choiceButtons)item.setAttribute('aria-pressed',String(item.dataset.mt2Kind===requestKind));
+        };
+        choiceButtons.push(b);kindOptions.append(b);
+      }
+
+      if(meta?.norm){
+        body.append(el('p',`Referencia normativa: ${meta.norm}`,'mt2-tra01-vars-norm'));
+      }
+      body.append(intro,schoolLabel,schoolSelect,postsSummary,kindHeading,kindOptions);
+
+      const cancelBtn=button('Cancelar','mt2-secondary');cancelBtn.onclick=closeAssistant;
+      const startBtn=button('Iniciar recorrido con OL-01','mt2-open');
+      startBtn.onclick=()=>{
+        const chosen=schools.find(item=>String(item.id)===schoolSelect.value)||null;
+        launchTra01WithOL01({reason:record.reason,ol01Status:'CONDICIONAL',requestKind,school:chosen,trigger});
+      };
+      footer.append(cancelBtn,startBtn);
+      if(!dialog.open)dialog.showModal();
+      (schools.length?schoolSelect:startBtn).focus();
+    }
     function showResult(){
       progress.textContent='Revisión del recorrido';body.replaceChildren();footer.replaceChildren();
       const reason=session.record.reason;let record=null,detail='';
@@ -298,13 +532,22 @@
           if(reason==='Duelo')legal=adcDueloCode(session.answers.revista,adcDueloRelations.find(([name])=>name===session.answers.relation));
           else legal=mapping({revista:session.answers.revista},reason,session.answers.pay||'con');
         }
-        if(legal[0]){record=formById('dl01');detail='El recorrido DL-01 está configurado en ADC para este motivo y las respuestas indicadas. Revisá los datos y la aplicabilidad antes de presentar el documento.';}
+        if(legal[0]){record=formById('dl01');detail=reason==='Exámenes'?'Para Titular e Interino corresponde el recorrido con OL-01 (Solicitud de licencia) y DL-01. Revisá los datos y la constancia de examen antes de presentar.':'El recorrido DL-01 está configurado en ADC para este motivo y las respuestas indicadas. Revisá los datos y la aplicabilidad antes de presentar el documento.';}
         else detail='No hay una correspondencia completa confirmada para estas respuestas. No seleccionamos un formulario automáticamente. Revisá el caso con tu institución; podés consultar las alternativas del catálogo.';
       }else if(session.answers.form!=='unknown'){
         record=formById(session.answers.form);detail='Formulario elegido según tu indicación institucional. La asociación automática de este motivo sigue pendiente de validación.';
       }else detail='La pregunta o asociación necesaria para decidir este motivo no está configurada. Consultá con tu institución; el catálogo permanece disponible.';
       chosenForm=record;renderCatalog();
-      if(record){body.append(el('p',record.displayCode||record.code,'mt2-result-code'),el('h3',record.officialName||record.title),el('p',detail));const open=button(`Abrir ${record.displayCode||record.code}`,'mt2-open');open.onclick=()=>{
+      if(record){
+        body.append(el('p',record.displayCode||record.code,'mt2-result-code'),el('h3',record.officialName||record.title),el('p',detail));
+        if(reason==='Exámenes'&&record.nativeId==='dl01'){
+          const schools=(typeof inst!=='undefined'&&Array.isArray(inst)?inst:[]).filter(item=>String(item?.name||'').trim());
+          const compatibleSchool=schools.find(school=>(school.entries||[]).some(entry=>entry.revista===session.answers.revista))||schools[0]||null;
+          const startTra01=button('Iniciar recorrido con OL-01','mt2-open');
+          startTra01.onclick=()=>launchTra01WithOL01({reason,ol01Status:'CONFIRMADO',requestKind:'first',school:compatibleSchool,trigger:returnFocus});
+          footer.append(startTra01);
+        }
+        const open=button(`Abrir ${record.displayCode||record.code}`,reason==='Exámenes'&&record.nativeId==='dl01'?'mt2-secondary':'mt2-open');open.onclick=()=>{
         closeAssistant();
         if(!adcMT2Documents.open(record.nativeId,{reason,trigger:returnFocus}))root.querySelector('[data-adc-start-status]').textContent=record.nativeId==='dl01'&&!adcDL01Ready.has(reason)?'Este motivo todavía no tiene un recorrido DL-01 configurado. Elegí otro formulario indicado por tu institución.':'No se pudo abrir el documento. Revisá los avisos de guardado e intentá nuevamente.';
       };footer.append(open);}
@@ -353,6 +596,10 @@
       }
       if(record.reason==='Enfermedad o lesión común'){
         startIllness(record,trigger);
+        return;
+      }
+      if(record.reason==='Enfermedad de un miembro del grupo familiar'||record.reason==='Prórroga de licencia por razones de salud'){
+        startConditionalOL01(record,trigger);
         return;
       }
       title.textContent='Asistente de trámites';returnFocus=trigger;session=sessions.get(record.id)||{record,answers:{},index:0};sessions.set(record.id,session);

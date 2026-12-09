@@ -78,13 +78,14 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     // Contenido inicial: todos los pasos sin tildar para que el docente los marque a medida que avanza
     assert.equal(await tra01Panel.locator('#adcTra01Title').textContent(), 'Mi trámite paso a paso');
     assert.match(await tra01Panel.locator('[data-tra01-management]').textContent(), /Enfermedad o lesión común.*IES Elegida/);
-    assert.match(await tra01Panel.locator('[data-tra01-sample-note]').textContent(), /Datos de prueba visuales/i);
-    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '0 de 4 pasos completados');
+    assert.match(await tra01Panel.locator('[data-tra01-sample-note]').textContent(), /Recorrido verificado \(TRA-01\)/i);
+    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '0 de 5 pasos completados');
     assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '0 %');
-    assert.equal(await tra01Panel.locator('[data-tra01-state]').getAttribute('data-tra01-tone'), 'attention');
+    assert.equal(await tra01Panel.locator('.mt2-tra01-state[data-tra01-state]').getAttribute('data-tra01-tone'), 'attention');
     assert.equal(await tra01Panel.locator('[data-tra01-step-toggle][aria-checked="true"]').count(), 0, 'Ningún paso aparece pre-tildado al abrir el formulario');
-    assert.equal(await tra01Panel.locator('[data-tra01-step-toggle="sample-dl01"]').getAttribute('aria-checked'), 'false');
-    assert.equal(await tra01Panel.locator('[data-tra01-step-toggle="sample-doc"]').getAttribute('aria-checked'), 'false');
+    assert.equal(await tra01Panel.locator('[data-tra01-step-toggle="dl01"]').getAttribute('aria-checked'), 'false');
+    assert.equal(await tra01Panel.locator('[data-tra01-step-toggle="ol01"]').getAttribute('aria-checked'), 'false');
+    assert.equal(await tra01Panel.locator('[data-tra01-step-toggle="certificado"]').getAttribute('aria-checked'), 'false');
 
     // Barra verde brillante estilo Vista: inicia en 0 % y avanza cuando el docente marca pasos
     const fill = tra01Panel.locator('[data-tra01-fill]');
@@ -100,16 +101,16 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     assert.notEqual(await sheen.evaluate(el => getComputedStyle(el).animationName), 'none', 'Reflejo animado mientras hay pasos pendientes');
 
     // Casillero alineado al lado derecho de la fila y en verde recién cuando el docente lo marca realizado
-    const firstRowBtn = tra01Panel.locator('[data-tra01-step-open="sample-dl01"]');
-    const firstCheckBtn = tra01Panel.locator('[data-tra01-step-toggle="sample-dl01"]');
+    const firstRowBtn = tra01Panel.locator('[data-tra01-step-open="dl01"]');
+    const firstCheckBtn = tra01Panel.locator('[data-tra01-step-toggle="dl01"]');
     const [rowBtnBox, checkBtnBox] = await Promise.all([firstRowBtn.boundingBox(), firstCheckBtn.boundingBox()]);
     assert.ok(checkBtnBox.x >= rowBtnBox.x + rowBtnBox.width - 2, 'El casillero está alineado a la derecha de la fila');
     assert.equal(await firstCheckBtn.getAttribute('role'), 'checkbox');
     await firstCheckBtn.click();
     assert.equal(await firstCheckBtn.getAttribute('aria-checked'), 'true');
-    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '1 de 4 pasos completados');
-    assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '25 %');
-    assert.equal(await fill.evaluate(el => el.style.width), '25%');
+    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '1 de 5 pasos completados');
+    assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '20 %');
+    assert.equal(await fill.evaluate(el => el.style.width), '20%');
     assert.equal(
       await firstCheckBtn.locator('.mt2-tra01-check').evaluate(el => getComputedStyle(el).backgroundColor),
       'rgb(30, 166, 73)',
@@ -117,7 +118,7 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     );
 
     // Clic sobre fila externa abre visor simple mostrando la imagen genérica completa
-    await tra01Panel.locator('[data-tra01-step-open="sample-doc"]').click();
+    await tra01Panel.locator('[data-tra01-step-open="certificado"]').click();
     const refDialog = page.locator('#adcTra01RefDialog');
     assert.equal(await refDialog.isVisible(), true, 'Visor de referencia abierto al tocar la fila externa');
     const refImg = refDialog.locator('.mt2-tra01-ref-img');
@@ -138,7 +139,7 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     await page.keyboard.press('Escape');
     assert.equal(await refDialog.isVisible(), false, 'Escape cierra el visor simple');
 
-    const sieStep = tra01Panel.locator('[data-tra01-step-open="sample-rec"]');
+    const sieStep = tra01Panel.locator('[data-tra01-step-open="dictamen-sie"]');
     assert.match(await sieStep.innerText(), /Dictamen realizado por SIE/);
     assert.equal(await tra01Panel.locator('[data-tra01-step-open="sample-inst"]').count(), 0);
     await sieStep.click();
@@ -155,17 +156,17 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     while (await pendingToggles.count()) {
       await pendingToggles.first().click();
     }
-    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '4 de 4 pasos completados');
+    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '5 de 5 pasos completados');
     assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '100 %');
     assert.equal(await fill.evaluate(el => el.style.width), '100%');
-    assert.equal(await tra01Panel.locator('[data-tra01-state]').getAttribute('data-tra01-tone'), 'complete');
+    assert.equal(await tra01Panel.locator('.mt2-tra01-state[data-tra01-state]').getAttribute('data-tra01-tone'), 'complete');
     assert.equal(await sheen.evaluate(el => getComputedStyle(el).animationName), 'none', 'Animación detenida al llegar al 100 %');
 
-    // Revertir un paso baja de 100 % a 75 % y reactiva tono naranja de atención
+    // Revertir un paso baja de 100 % a 80 % y reactiva tono naranja de atención
     await tra01Panel.locator('[data-tra01-step-toggle]').first().click();
-    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '3 de 4 pasos completados');
-    assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '75 %');
-    assert.equal(await tra01Panel.locator('[data-tra01-state]').getAttribute('data-tra01-tone'), 'attention');
+    assert.equal(await tra01Panel.locator('[data-tra01-count]').textContent(), '4 de 5 pasos completados');
+    assert.equal(await tra01Panel.locator('[data-tra01-percent]').textContent(), '80 %');
+    assert.equal(await tra01Panel.locator('.mt2-tra01-state[data-tra01-state]').getAttribute('data-tra01-tone'), 'attention');
 
     // Tema oscuro + prefers-reduced-motion
     const lightBg = await tra01Panel.evaluate(el => getComputedStyle(el).backgroundColor);
@@ -190,7 +191,7 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
 
     // Presionar fila de «DJ-01 · Declaración jurada de cargos» abre DJ-01 y conserva el borrador de DL-01
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await tra01Panel.locator('[data-tra01-step-open="sample-dj01"]').click();
+    await tra01Panel.locator('[data-tra01-step-open="dj01"]').click();
     await page.waitForSelector('#dj:not(.hide)');
     assert.equal(await page.locator('#djSheet2 [data-dj01-input="dj01-p2-presentada"]').inputValue(), 'IES Elegida', 'La institución del recorrido se precarga en DJ-01');
     assert.equal(await page.evaluate(() => djSnapshotRows()[0].institution), 'IES Elegida');
