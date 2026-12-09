@@ -866,5 +866,6 @@ adcOLForm.addEventListener('submit',async event=>{
   note.textContent=rule.previewOnly?'Vista previa de prueba para Secundario. No válida para presentar.':action==='print'?'Preparando el PDF para imprimir… También podés usar Abrir PDF para imprimir.':'Vista previa de impresión lista.';
   if(tablePages.length>1)note.textContent+=` El listado ocupa ${tablePages.length} hojas. Revisá todas antes de presentar.`;
   $('adcOLPreview').scrollIntoView({block:'start'});
+  window.dispatchEvent(new CustomEvent('adc:ol01-output',{detail:{action,draftKey:adcOLDraftKey,management:adcOLManagement}}));
  }catch(error){if(generation===adcOLGeneration){note.textContent='No se pudo generar el OL-01. '+error.message;adcOLGuided.notify({message:note.textContent,actions:[{label:'Ir a revisar el formulario',run:()=>{fields.reason.scrollIntoView({block:'center'});fields.reason.focus();}},{label:'Reintentar',run:()=>adcOLForm.requestSubmit(event.submitter)},{label:'Cancelar'}]});}}
 });

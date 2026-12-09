@@ -8,7 +8,12 @@
     fileText: svg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>'),
     fileCheck: svg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 15l2 2 4-4"/>'),
     building: svg('<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/>'),
-    check: svg('<path d="M20 6 9 17l-5-5"/>')
+    check: svg('<path d="M20 6 9 17l-5-5"/>'),
+    // Íconos aprobados de ACC1 (reutilizados sin modificar ACC1)
+    accPreview: '<svg class="acc1-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+    accDownload: '<svg class="acc1-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>',
+    accPrint: '<svg class="acc1-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6Z"/><path d="M17 11h1"/></svg>',
+    accNext: '<svg class="acc1-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>'
   });
 
   const FORM_STATES = Object.freeze(['Pendiente', 'En preparación', 'Preparado', 'Descarga iniciada', 'Impresión solicitada']);
@@ -90,7 +95,8 @@
           code: '',
           label: 'Acreditación de vínculo y grupo familiar',
           source: 'Ley 647-E · Art. 312-E · Declaración familiar en OL-01',
-          note: 'Documentación respaldatoria del vínculo (si tu establecimiento la solicita)',
+          note: 'Documentación respaldatoria del vínculo (si tu establecimiento la solicita; no cuenta como obligación confirmada)',
+          normativePending: true,
           refTitle: 'Acreditación de vínculo familiar · Documentación externa',
           refCaption: 'Documentación externa declarada por el docente; no se adjunta ni almacena en ADC.',
           refText: 'Verificá con tu establecimiento si además del bloque familiar del OL-01 requiere copia de acta o constancia que acredite el parentesco o convivencia.',
@@ -240,12 +246,24 @@
     if (step.kind === 'form') {
       if (!FORM_STATES.includes(step.state)) step.state = step.done ? 'Preparado' : 'Pendiente';
       step.done = step.state === 'Preparado';
+      if (step.outputState && !['Descarga iniciada', 'Impresión solicitada'].includes(step.outputState)) step.outputState = '';
     } else {
       if (step.state === 'No corresponde' && !step.allowNotApplicable) step.state = 'Pendiente';
       if (!EXTERNAL_STATES.includes(step.state)) step.state = step.done ? 'Confirmado por el docente' : 'Pendiente';
       step.done = step.state === 'Confirmado por el docente';
     }
     return step;
+  }
+
+  function countableSteps(steps) {
+    return (Array.isArray(steps) ? steps : []).filter(item => item.state !== 'No corresponde' && !item.normativePending);
+  }
+
+  function nextPendingFormStep(steps, currentFormId = 'ol01') {
+    const list = Array.isArray(steps) ? steps : [];
+    const currentIndex = list.findIndex(item => item.formId === currentFormId);
+    const ordered = currentIndex >= 0 ? [...list.slice(currentIndex + 1), ...list.slice(0, currentIndex)] : list;
+    return ordered.find(item => item.kind === 'form' && item.formId && item.formId !== currentFormId && !item.done && item.state !== 'No corresponde') || null;
   }
 
   function readStore() {
@@ -361,7 +379,7 @@
   function persistActiveManagement() {
     if (!activeManagement?.id) return;
     const steps = getSharedSteps().map(item => normalizeStepState({ ...item }));
-    const applicable = steps.filter(item => item.state !== 'No corresponde');
+    const applicable = countableSteps(steps);
     const doneCount = applicable.filter(item => item.done).length;
     const anyActive = steps.some(item => item.state !== 'Pendiente');
     activeManagement.steps = steps;
@@ -405,7 +423,7 @@
     const mergedSteps = dedupeSteps(blueprint.map(step => {
       const saved = existing?.steps?.find(item => item.id === step.id || (step.formId && item.formId === step.formId));
       if (!saved) return normalizeStepState({ ...step });
-      return normalizeStepState({ ...step, state: saved.state, done: Boolean(saved.done) });
+      return normalizeStepState({ ...step, state: saved.state, outputState: saved.outputState || '', done: Boolean(saved.done) });
     }));
 
     const ol01Status = config.ol01Status || window.adcOL01ExplorerCatalog?.resolve?.(reason)?.state || 'CONFIRMADO';
@@ -450,10 +468,18 @@
     const steps = getSharedSteps();
     const step = steps.find(item => item.formId === formId);
     if (!step) return false;
-    // Abrir un formulario o iniciar descarga/impresión no marca «Preparado» automáticamente.
+    // Abrir un formulario o iniciar descarga/impresión nunca marca «Preparado» ni sube el progreso automáticamente.
     if (nextState === 'En preparación' && step.state !== 'Pendiente') return false;
-    step.state = nextState;
-    step.done = nextState === 'Preparado';
+    if (nextState === 'Descarga iniciada' || nextState === 'Impresión solicitada') {
+      step.outputState = nextState;
+      if (step.state !== 'Preparado') {
+        step.state = nextState;
+        step.done = false;
+      }
+    } else {
+      step.state = nextState;
+      step.done = nextState === 'Preparado';
+    }
     persistActiveManagement();
     syncAllPanels();
     return true;
@@ -546,6 +572,145 @@
     panel._tra01Render();
   }
 
+  let olNextStatusMessage = '';
+  let olSummaryOpen = false;
+
+  function ensureOlNextBox() {
+    const olRoot = document.getElementById('adcOL');
+    if (!olRoot) return null;
+    let box = document.getElementById('olTra01NextBox');
+    if (!box) {
+      box = document.createElement('section');
+      box.id = 'olTra01NextBox';
+      box.className = 'mt2-tra01-next-box';
+      box.setAttribute('aria-labelledby', 'adcTra01OlNextTitle');
+      box.hidden = true;
+      olRoot.append(box);
+    }
+    return box;
+  }
+
+  function renderOlNextBox() {
+    const olRoot = document.getElementById('adcOL');
+    if (!olRoot) return;
+    const box = ensureOlNextBox();
+    if (!box) return;
+    const shouldShow = olRoot.dataset.olTra01 === 'true' && Boolean(activeManagement || lastContext.management);
+    box.hidden = !shouldShow;
+    if (!shouldShow) return;
+
+    const steps = getSharedSteps();
+    const olStep = steps.find(item => item.formId === 'ol01') || null;
+    const nextForm = nextPendingFormStep(steps, 'ol01');
+    const allFormsPrepared = steps.filter(item => item.kind === 'form' && item.state !== 'No corresponde').every(item => item.done);
+    const showSummary = !nextForm || olSummaryOpen;
+    const stateLabel = olStep ? (olStep.outputState && olStep.state === 'Preparado' ? `${olStep.state} · ${olStep.outputState}` : olStep.state) : 'En preparación';
+
+    box.innerHTML = `
+      <div class="mt2-tra01-next-head">
+        <div>
+          <h3 id="adcTra01OlNextTitle">¿Qué querés hacer ahora?</h3>
+          <p class="mt2-tra01-next-sub" data-tra01-next-sub></p>
+        </div>
+        <button type="button" class="mt2-secondary" data-tra01-ol-mark></button>
+      </div>
+      <div class="acc1-primary-row mt2-tra01-next-actions" role="group" aria-label="Acciones para continuar desde OL-01">
+        <button type="button" data-tra01-next-action="preview">${ICONS.accPreview}Ver Vista Preliminar</button>
+        <button type="button" data-tra01-next-action="download">${ICONS.accDownload}Descargar PDF</button>
+        <button type="button" data-tra01-next-action="print">${ICONS.accPrint}Imprimir ahora</button>
+        <button type="button" class="mt2-tra01-next-continue" data-tra01-next-action="continue"></button>
+      </div>
+      <p class="mt2-tra01-next-status" data-tra01-next-status role="status" aria-live="polite"></p>
+      <div class="mt2-tra01-summary" data-tra01-summary hidden></div>`;
+
+    box.querySelector('[data-tra01-next-sub]').textContent =
+      `OL-01 · Estado actual: ${stateLabel}. Tus datos se guardan localmente al cambiar de documento.`;
+
+    const markBtn = box.querySelector('[data-tra01-ol-mark]');
+    const isPrepared = Boolean(olStep?.done);
+    markBtn.textContent = isPrepared ? 'OL-01 marcado como preparado (desmarcar)' : 'Marcar OL-01 como preparado';
+    markBtn.setAttribute('aria-pressed', String(isPrepared));
+    markBtn.onclick = () => {
+      if (!olStep) return;
+      olStep.done = !olStep.done;
+      olStep.state = olStep.done ? 'Preparado' : (olStep.outputState || 'En preparación');
+      olNextStatusMessage = olStep.done
+        ? 'OL-01 marcado como preparado. Podés continuar al siguiente documento o revisar el resumen.'
+        : 'OL-01 volvió a estado en preparación.';
+      persistActiveManagement();
+      syncAllPanels();
+    };
+
+    const continueBtn = box.querySelector('[data-tra01-next-action="continue"]');
+    if (nextForm) {
+      continueBtn.innerHTML = `${ICONS.accNext}Continuar al siguiente documento`;
+      continueBtn.title = `Abrir ${nextForm.label}`;
+      continueBtn.onclick = () => {
+        olSummaryOpen = false;
+        openStepTarget(nextForm, continueBtn);
+      };
+    } else {
+      continueBtn.innerHTML = `${ICONS.accNext}${olSummaryOpen ? 'Ocultar resumen de documentación' : 'Ver resumen de documentación'}`;
+      continueBtn.onclick = () => {
+        olSummaryOpen = !olSummaryOpen;
+        renderOlNextBox();
+      };
+    }
+
+    const triggerOlAction = action => {
+      const btn = document.querySelector(`#adcOL button[data-ol-action="${action}"]`);
+      if (btn) btn.click();
+    };
+    box.querySelector('[data-tra01-next-action="preview"]').onclick = () => triggerOlAction('preview');
+    box.querySelector('[data-tra01-next-action="download"]').onclick = () => triggerOlAction('download');
+    box.querySelector('[data-tra01-next-action="print"]').onclick = () => triggerOlAction('print');
+
+    const statusNode = box.querySelector('[data-tra01-next-status]');
+    statusNode.textContent = olNextStatusMessage || (allFormsPrepared
+      ? 'Todos los formularios ADC de este recorrido están marcados como preparados. Revisá el resumen de documentación.'
+      : 'Descarga o impresión iniciada no marcan el paso como preparado ni acreditan presentación.');
+
+    const summaryEl = box.querySelector('[data-tra01-summary]');
+    if (showSummary) {
+      summaryEl.hidden = false;
+      const formSteps = steps.filter(item => item.kind === 'form');
+      const externalSteps = steps.filter(item => item.kind !== 'form');
+      const heading = document.createElement('h4');
+      heading.textContent = 'Resumen de documentación del recorrido';
+      const disclaimer = document.createElement('p');
+      disclaimer.className = 'mt2-tra01-summary-disclaimer';
+      disclaimer.textContent = 'La preparación documental en ADC no significa presentación administrativa ni licencia otorgada.';
+
+      const list = document.createElement('ul');
+      list.className = 'mt2-tra01-summary-list';
+      for (const item of [...formSteps, ...externalSteps]) {
+        const li = document.createElement('li');
+        li.className = 'mt2-tra01-summary-item';
+        const copy = document.createElement('div');
+        copy.className = 'mt2-tra01-summary-copy';
+        const strong = document.createElement('strong');
+        strong.textContent = item.label;
+        const meta = document.createElement('small');
+        const kindDesc = item.kind === 'form'
+          ? (item.outputState && item.state === 'Preparado' ? `${item.state} · ${item.outputState}` : item.state)
+          : `${item.state}${item.done ? ' (declarado por vos; no verificado por ADC)' : ''}${item.normativePending ? ' · pendiente de confirmación institucional' : ''}`;
+        meta.textContent = `${kindDesc}${item.source ? ` · ${item.source}` : ''}`;
+        copy.append(strong, meta);
+        li.append(copy);
+        if (item.formId && item.formId !== 'ol01') {
+          const goBtn = document.createElement('button');
+          goBtn.type = 'button';
+          goBtn.className = 'mt2-secondary';
+          goBtn.textContent = 'Abrir';
+          goBtn.onclick = () => openStepTarget(item, goBtn);
+          li.append(goBtn);
+        }
+        list.append(li);
+      }
+      summaryEl.append(heading, disclaimer, list);
+    }
+  }
+
   function syncAllPanels() {
     for (const panel of [...mountedPanels]) {
       if (!panel.isConnected) {
@@ -554,6 +719,7 @@
       }
       renderPanel(panel);
     }
+    renderOlNextBox();
   }
 
   function ensureOlMount() {
@@ -583,9 +749,13 @@
       olRoot.dataset.olTra01 = 'true';
       mount.hidden = false;
       ensure({ container: mount, titleId: 'adcTra01TitleOl' });
+      renderOlNextBox();
     } else {
       olRoot.removeAttribute('data-ol-tra01');
       mount.hidden = true;
+      olSummaryOpen = false;
+      olNextStatusMessage = '';
+      renderOlNextBox();
     }
   }
 
@@ -674,6 +844,7 @@
           </div>
         </div>
         <p class="mt2-tra01-count" data-tra01-count role="status" aria-live="polite"></p>
+        <p class="mt2-tra01-breakdown" data-tra01-breakdown hidden></p>
         <ul class="mt2-tra01-list" data-tra01-list></ul>`;
 
       panel.addEventListener('click', event => {
@@ -686,7 +857,7 @@
           } else {
             if (step.kind === 'form') {
               step.done = !step.done;
-              step.state = step.done ? 'Preparado' : 'Pendiente';
+              step.state = step.done ? 'Preparado' : (step.outputState || 'Pendiente');
             } else {
               step.done = !step.done;
               step.state = step.done ? 'Confirmado por el docente' : 'Pendiente';
@@ -734,6 +905,7 @@
     const progressEl = panel.querySelector('.mt2-tra01-progress');
     const fillEl = panel.querySelector('[data-tra01-fill]');
     const countEl = panel.querySelector('[data-tra01-count]');
+    const breakdownEl = panel.querySelector('[data-tra01-breakdown]');
     const listEl = panel.querySelector('[data-tra01-list]');
 
     function render() {
@@ -786,7 +958,7 @@
       }
 
       const currentSteps = scopedSteps();
-      const applicable = workflow?.applicableSteps ? workflow.applicableSteps(currentSteps) : currentSteps.filter(item => item.state !== 'No corresponde');
+      const applicable = workflow?.applicableSteps ? workflow.applicableSteps(currentSteps) : countableSteps(currentSteps);
       const total = applicable.length;
       const completed = applicable.filter(item => item.done).length;
       const percent = total ? Math.round((completed / total) * 100) : 0;
@@ -811,6 +983,22 @@
       stateEl.dataset.tra01Tone = tone;
       percentEl.textContent = `${percent} %`;
       countEl.textContent = legend;
+      if (breakdownEl) {
+        if (workflow) {
+          breakdownEl.hidden = true;
+        } else {
+          const adcForms = applicable.filter(item => item.kind === 'form');
+          const adcDone = adcForms.filter(item => item.done).length;
+          const extSteps = applicable.filter(item => item.kind !== 'form');
+          const extDone = extSteps.filter(item => item.done).length;
+          const pendingNorm = currentSteps.filter(item => item.normativePending).length;
+          const parts = [`Formularios ADC preparados: ${adcDone}/${adcForms.length}`];
+          if (extSteps.length) parts.push(`Externos declarados por vos (no verificados por ADC): ${extDone}/${extSteps.length}`);
+          if (pendingNorm) parts.push(`${pendingNorm} paso(s) opcional/sujeto a confirmación excluido del avance`);
+          breakdownEl.textContent = parts.join(' · ');
+          breakdownEl.hidden = false;
+        }
+      }
 
       progressEl.setAttribute('aria-valuemax', String(total));
       progressEl.setAttribute('aria-valuenow', String(completed));
@@ -864,6 +1052,19 @@
           pill.dataset.tra01Pill = item.state;
           badges.append(pill);
         }
+        if (item.outputState && item.state === 'Preparado' && !workflow) {
+          const outPill = document.createElement('span');
+          outPill.className = 'mt2-tra01-state-pill';
+          outPill.textContent = item.outputState;
+          outPill.dataset.tra01Pill = item.outputState;
+          badges.append(outPill);
+        }
+        if (item.normativePending && !workflow) {
+          const optPill = document.createElement('span');
+          optPill.className = 'mt2-tra01-state-pill';
+          optPill.textContent = 'A confirmar con la institución';
+          badges.append(optPill);
+        }
         if (!badges.childElementCount) badges.remove();
         rowBtn.querySelector('.mt2-tra01-note').textContent = item.note ? `${item.note} · ${actionHint}` : actionHint;
         const sourceEl = rowBtn.querySelector('.mt2-tra01-source');
@@ -909,9 +1110,25 @@
     });
   }
   bindNavigationReset();
+  window.addEventListener('adc:ol01-output', event => {
+    if (activeFormId !== 'ol01') return;
+    const action = event.detail?.action || 'preview';
+    if (action === 'download') {
+      markFormActivity('ol01', 'Descarga iniciada');
+      olNextStatusMessage = 'Descarga de OL-01 iniciada. Cuando confirmes los datos, marcalo como Preparado (descargar no acredita presentación).';
+    } else if (action === 'print') {
+      markFormActivity('ol01', 'Impresión solicitada');
+      olNextStatusMessage = 'Diálogo de impresión solicitado. ADC no puede confirmar que la impresión finalizó; marcá el paso manualmente cuando esté listo.';
+    } else {
+      markFormActivity('ol01', 'En preparación');
+      olNextStatusMessage = 'Vista preliminar generada. Podés descargar, imprimir o continuar al siguiente documento.';
+    }
+    renderOlNextBox();
+  });
   document.addEventListener('DOMContentLoaded', () => {
     bindNavigationReset();
     ensureOlMount();
+    ensureOlNextBox();
   }, { once: true });
 
   window.adcTra01Panel = Object.freeze({

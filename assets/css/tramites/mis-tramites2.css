@@ -499,3 +499,32 @@ html[data-theme=dark] #adcTramites2 .mt2-tra01-vars-norm{background:#1b3557;colo
 html[data-theme=dark] #adcTramites2 .mt2-tra01-vars-alert{background:#3a2414;color:#ffbf8a}
 #adcTramites2 .mt2-tra01-vars-list{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
 #adcTramites2 .mt2-tra01-vars-label{margin:12px 0 6px;font-size:14px;font-weight:700;color:var(--mt2-text)}
+
+/* OL01-INT (Fase 3): Panel «¿Qué querés hacer ahora?», botones ACC1, resumen y desglose de avance */
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-breakdown{margin:-6px 0 10px;font-size:11.5px;line-height:1.4;color:var(--mt2-muted);overflow-wrap:anywhere}
+#olTra01NextBox{--mt2-card:var(--start-card,#fff);--mt2-border:var(--start-border,#dfe5ed);--mt2-muted:var(--start-muted,#566579);--mt2-text:var(--start-text,#17263c);margin-top:16px;padding:16px 18px;border:1px solid var(--mt2-border);border-top:3px solid #d66824;border-radius:14px;background:var(--mt2-card);color:var(--mt2-text);display:grid;gap:12px;min-width:0}
+#olTra01NextBox[hidden]{display:none!important}
+#olTra01NextBox .mt2-tra01-next-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#olTra01NextBox .mt2-tra01-next-head h3{margin:0 0 4px;font-size:18px;line-height:1.3;color:#144d9c}
+html[data-theme=dark] #olTra01NextBox .mt2-tra01-next-head h3{color:#b9d5ff}
+#olTra01NextBox .mt2-tra01-next-sub{margin:0;font-size:13px;line-height:1.45;color:var(--mt2-muted)}
+#olTra01NextBox [data-tra01-ol-mark]{min-height:40px;margin:0;padding:8px 14px;border:1px solid var(--mt2-border);border-radius:9px;background:transparent;color:var(--mt2-text);font-size:13px;font-weight:650;cursor:pointer}
+#olTra01NextBox [data-tra01-ol-mark][aria-pressed=true]{background:#e8f8ed;border-color:#1f934866;color:#12612d}
+html[data-theme=dark] #olTra01NextBox [data-tra01-ol-mark][aria-pressed=true]{background:#123821;border-color:#44cf7266;color:#8ef2b2}
+#olTra01NextBox .mt2-tra01-next-actions{display:flex;flex-wrap:wrap;gap:10px}
+#olTra01NextBox .mt2-tra01-next-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;margin:0;padding:10px 14px;border:1px solid #144d9c;border-radius:9px;background:#144d9c;color:#fff;font-size:13.5px;font-weight:650;cursor:pointer}
+#olTra01NextBox .mt2-tra01-next-actions button.mt2-tra01-next-continue{background:#d66824;border-color:#d66824}
+#olTra01NextBox .mt2-tra01-next-actions .acc1-icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#olTra01NextBox .mt2-tra01-next-status{margin:0;padding:8px 10px;border-radius:8px;background:#f4f7fb;color:var(--mt2-text);font-size:12.5px;line-height:1.45}
+html[data-theme=dark] #olTra01NextBox .mt2-tra01-next-status{background:#12233b}
+#olTra01NextBox .mt2-tra01-summary{padding-top:10px;border-top:1px solid var(--mt2-border);display:grid;gap:8px}
+#olTra01NextBox .mt2-tra01-summary h4{margin:0;font-size:15px;color:var(--mt2-text)}
+#olTra01NextBox .mt2-tra01-summary-disclaimer{margin:0;padding:7px 10px;border-radius:8px;border:1px dashed #d6682480;background:#fff6ed;color:#99430e;font-size:12px;line-height:1.4}
+html[data-theme=dark] #olTra01NextBox .mt2-tra01-summary-disclaimer{background:#342113;border-color:#e58b4c80;color:#ffd0aa}
+#olTra01NextBox .mt2-tra01-summary-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#olTra01NextBox .mt2-tra01-summary-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--mt2-border);border-radius:9px;background:var(--mt2-card);min-width:0}
+#olTra01NextBox .mt2-tra01-summary-copy{display:grid;gap:2px;min-width:0}
+#olTra01NextBox .mt2-tra01-summary-copy strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+#olTra01NextBox .mt2-tra01-summary-copy small{font-size:11.5px;line-height:1.35;color:var(--mt2-muted);overflow-wrap:anywhere}
+#olTra01NextBox .mt2-tra01-summary-item button{flex:none;min-height:36px;margin:0;padding:6px 12px;border:1px solid var(--mt2-border);border-radius:8px;background:transparent;color:var(--mt2-text);font-size:12.5px;font-weight:650;cursor:pointer}
+@media(max-width:650px){#olTra01NextBox .mt2-tra01-next-actions button,#olTra01NextBox [data-tra01-ol-mark]{flex:1 1 100%}}

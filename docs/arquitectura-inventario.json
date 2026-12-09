@@ -411,6 +411,7 @@
     "tests/ol01-perfil.test.cjs",
     "tests/ol01-recorrido-contexto.test.cjs",
     "tests/ol01-tra01-fase2.test.cjs",
+    "tests/ol01-tra01-fase3.test.cjs",
     "tests/pdf-blank-line.test.cjs",
     "tests/pdf-campos.test.cjs",
     "tests/perfil-deshacer.test.cjs",
@@ -1134,8 +1135,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 62995,
-      "lines": 502,
+      "bytes": 67003,
+      "lines": 531,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -3421,8 +3422,8 @@
     },
     {
       "file": "assets/js/tramites/ol01.js",
-      "bytes": 2083811,
-      "lines": 871,
+      "bytes": 2083940,
+      "lines": 872,
       "generated": false,
       "functions": [
         "adcDocsData",
@@ -3545,13 +3546,15 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 42616,
-      "lines": 936,
+      "bytes": 53928,
+      "lines": 1153,
       "generated": false,
       "functions": [
         "buildBlueprintSteps",
         "dedupeSteps",
         "normalizeStepState",
+        "countableSteps",
+        "nextPendingFormStep",
         "readStore",
         "writeStore",
         "iconForKind",
@@ -3566,6 +3569,8 @@
         "getSharedSteps",
         "resetSteps",
         "renderPanel",
+        "ensureOlNextBox",
+        "renderOlNextBox",
         "syncAllPanels",
         "ensureOlMount",
         "syncOlPanel",
@@ -5036,6 +5041,17 @@
       "storageKeys": [
         "adc_dj02_v1"
       ]
+    },
+    {
+      "file": "tests/ol01-tra01-fase3.test.cjs",
+      "bytes": 8920,
+      "lines": 145,
+      "generated": false,
+      "functions": [],
+      "globals": [
+        "__printCalled"
+      ],
+      "storageKeys": []
     },
     {
       "file": "tests/pdf-blank-line.test.cjs",
@@ -8379,6 +8395,18 @@
     },
     {
       "from": "tests/ol01-tra01-fase2.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/ol01-tra01-fase3.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/ol01-tra01-fase3.test.cjs",
       "to": "assets/js/editor/ajustes-proyecto-datos.js",
       "kind": "literal-module",
       "exists": true
@@ -14411,9 +14439,9 @@
     ]
   },
   "summary": {
-    "files": 450,
-    "ownTextModules": 345,
-    "ownJavaScript": 224,
+    "files": 451,
+    "ownTextModules": 346,
+    "ownJavaScript": 225,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,
