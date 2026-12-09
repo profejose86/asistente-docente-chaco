@@ -1263,7 +1263,7 @@
     const removeRowBtn = root.querySelector('[data-dj01-remove-row]');
     if (removeRowBtn && removeRowBtn.dataset.dj01Bound !== '1') {
       removeRowBtn.dataset.dj01Bound = '1';
-      removeRowBtn.addEventListener('click', () => {
+      removeRowBtn.addEventListener('click', async () => {
         const snap = lastSnapshot || { page2: {}, rows: [] };
         const layout = computePage1Layout(snap);
         const minRows = Math.max(9, (snap.rows || []).length);
@@ -1272,8 +1272,8 @@
         const rowPrefix = `dj01-p1-r${lastRowNum}-`;
         const hasCellData = (layout.cellValues[lastRowNum - 1] || []).some(v => String(v || '').trim() !== '');
         const hasPersistedData = Object.entries(persisted.values).some(([k, v]) => k.startsWith(rowPrefix) && String(v || '').trim() !== '');
-        if ((hasCellData || hasPersistedData) && typeof window.confirm === 'function') {
-          const ok = window.confirm(`La fila N.º ${lastRowNum} contiene datos cargados. ¿Deseás eliminarla?`);
+        if ((hasCellData || hasPersistedData) && typeof window.adcDialogs?.confirm === 'function') {
+          const ok = await window.adcDialogs.confirm(`La fila N.º ${lastRowNum} contiene datos cargados. ¿Deseás eliminarla?`);
           if (!ok) return;
         }
         for (const key of Object.keys(persisted.values)) {

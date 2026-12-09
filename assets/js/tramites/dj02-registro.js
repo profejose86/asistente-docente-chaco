@@ -144,10 +144,10 @@ function adc58Transition(store,id,action){
   }
   manualButton.hidden=showDeleted||view==='print';
  }
- function stateAction(id,action){
+ async function stateAction(id,action){
   const license=ledger.adc58.licenses.find(item=>item.id===id);
   if(!license||license.dni!==currentDni())return;
-  if(action==='grant'&&!confirm('¿Confirmás que esta licencia fue otorgada?'))return;
+  if(action==='grant'&&!await window.adcDialogs.confirm('¿Confirmás que esta licencia fue otorgada?'))return;
   if(!safeWrite(store=>adc58Transition(store,id,action)))return;
   if(action==='delete'){
    undoDelete={id,dni:currentDni()};undoButton.hidden=false;

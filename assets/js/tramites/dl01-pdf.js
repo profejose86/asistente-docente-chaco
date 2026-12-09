@@ -138,7 +138,7 @@ function adcDL01StorePending(dni,records){
 let adcDLGuided;
 let adcDLPersonalEditor;
 async function generatePDF(){
- if(!adcDL01Ready.has(selected))return alert(selected?'Formulario por confirmar para este trámite.':'Elegí primero un trámite.');
+ if(!adcDL01Ready.has(selected))return window.adcDialogs.alert(selected?'Formulario por confirmar para este trámite.':'Elegí primero un trámite.');
  if(!adcDLPersonalEditor){
   adcDLPersonalEditor=document.createElement('fieldset');
   adcDLPersonalEditor.innerHTML='<legend>Datos del docente pendientes</legend>';
@@ -161,17 +161,17 @@ async function generatePDF(){
  }});
  if(!await adcDLGuided.review())return;
  if(classify()==='inasistencia'&&$('desde').value&&$('hasta').value&&(!date($('desde').value)||$('hasta').value!==$('desde').value))
-  return alert('La inasistencia justificada debe tener la misma fecha en Desde y Hasta.');
- if(!window.PDFLib)return alert('No se cargó la biblioteca PDF. Se necesita conexión para cargar pdf-lib.');
+  return window.adcDialogs.alert('La inasistencia justificada debe tener la misma fecha en Desde y Hasta.');
+ if(!window.PDFLib)return window.adcDialogs.alert('No se cargó la biblioteca PDF. Se necesita conexión para cargar pdf-lib.');
  if(classify()==='inasistencia'&&!$('justifica').value)$('justifica').value='si';
  const r=review();
  const calendarSnapshot=window.adcDateSnapshot?.();
- if(selected==='Asuntos particulares'&&r.messages.some(x=>x.includes('Asuntos particulares')))return alert('Asuntos particulares: corregí la situación de revista y la forma de pago antes de generar el DL-01.');
- if(($('dni').value&&!adcPersonalValid($('dni').value,7,8))||(['desde','hasta'].some(id=>$(id).value&&!date($(id).value)))||($('desde').value&&$('hasta').value&&$('hasta').value<$('desde').value))return alert('Corregí los datos inválidos indicados antes de generar.');
+ if(selected==='Asuntos particulares'&&r.messages.some(x=>x.includes('Asuntos particulares')))return window.adcDialogs.alert('Asuntos particulares: corregí la situación de revista y la forma de pago antes de generar el DL-01.');
+ if(($('dni').value&&!adcPersonalValid($('dni').value,7,8))||(['desde','hasta'].some(id=>$(id).value&&!date($(id).value)))||($('desde').value&&$('hasta').value&&$('hasta').value<$('desde').value))return window.adcDialogs.alert('Corregí los datos inválidos indicados antes de generar.');
  r.i=r.i||{};
  const dueloRelation=selected==='Duelo'?adcDueloRelation():null;
  if(selected==='Duelo'&&(!dueloRelation||$('pago').value!=='con'||r.rows.some(({e})=>!adcDueloCode(e.revista,dueloRelation)[0])))
-  return alert('Revisá el parentesco, la situación de revista y la forma de pago antes de generar el permiso por Duelo.');
+  return window.adcDialogs.alert('Revisá el parentesco, la situación de revista y la forma de pago antes de generar el permiso por Duelo.');
  if(adcPDFRequest?.url)URL.revokeObjectURL(adcPDFRequest.url);
  $('pdfResult').replaceChildren();
  const request={key:adcPDFRequestKey(),url:null};
@@ -225,7 +225,7 @@ async function generatePDF(){
   }
   preview.src = url;
   await window.adcDL01ShowPreview(preview,pdf,request,printButton,previewStatus);
- }catch(e){console.error(e);alert('No se pudo generar el PDF: '+e.message)}
+ }catch(e){console.error(e);window.adcDialogs.alert('No se pudo generar el PDF: '+e.message)}
 }
 
 

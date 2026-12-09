@@ -168,13 +168,12 @@
   const next=typeof adcNextInterval==='function'?adcNextInterval(x.e):adcNext40Interval(x.e.djIntervals||[]),day=Number(next.day),declared=Number(x.e.schedule?.[day]||0),count=(x.e.djIntervals||[]).filter(v=>Number(v.day)===day).length;
   const totalDeclared=(x.e.schedule||[]).slice(0,5).reduce((a,b)=>a+(Number(b)||0),0);
   if(x.e.type!=='cargo'&&totalDeclared>0&&day>=0&&day<5&&count>=declared){
-   const action=window.confirm('Para '+weekdays[day]+' declaraste '+declared+' hora(s) cátedra y ya tenés '+count+' intervalo(s).\n\nAceptar: agregar otro intervalo igualmente.\nCancelar: no agregar y revisar la cantidad de horas declaradas.');
-   if(!action){const h={uid,inst:x.i.id,day};jumpHours(h);return;}
+   return window.adcDialogs.confirm('Para '+weekdays[day]+' declaraste '+declared+' hora(s) cátedra y ya tenés '+count+' intervalo(s). Podés agregar otro o revisar la cantidad de horas declaradas.',{title:'Revisá las horas declaradas',acceptLabel:'Agregar otro intervalo',cancelLabel:'Revisar horas'}).then(action=>{if(!action){const h={uid,inst:x.i.id,day};jumpHours(h);return;}return original(uid);});
   }
   return original(uid);
  }
- const oldAdd=profileIntervalAdd;profileIntervalAdd=function(uid){const r=checkAdd(uid,oldAdd);profilePaint();return r};
- const oldDjAdd=djAddInterval;djAddInterval=function(uid){const r=checkAdd(uid,oldDjAdd);profilePaint();djHoursPaint();return r};
+ const oldAdd=profileIntervalAdd;profileIntervalAdd=function(uid){const r=checkAdd(uid,oldAdd);if(r?.then)return r.then(value=>{profilePaint();return value});profilePaint();return r};
+ const oldDjAdd=djAddInterval;djAddInterval=function(uid){const r=checkAdd(uid,oldDjAdd);if(r?.then)return r.then(value=>{profilePaint();djHoursPaint();return value});profilePaint();djHoursPaint();return r};
  const oldRender=render;render=function(...args){const r=oldRender.apply(this,args);profilePaint();return r};
  const oldExtras=djProfileExtras;djProfileExtras=function(...args){const r=oldExtras.apply(this,args);profilePaint();return r};
  const oldRefresh=profileRefreshWarnings;profileRefreshWarnings=function(...args){const r=oldRefresh.apply(this,args);profilePaint();return r};

@@ -136,14 +136,14 @@
       }catch(error){cancel();say(error.message||'No se pudo leer la imagen.');}
     };
     const usable=target=>target instanceof Element&&!target.closest('#adcDesignPanel,#adcDesignGear,#adcDesignMarks,#adcDesignContext,[data-adc-studio-ui]');
-    document.addEventListener('pointerdown',event=>{
+    document.addEventListener('pointerdown',async event=>{
       if(!mode||panel.hidden||event.button!==0||!usable(event.target))return;
       suppressNextClick=true;
       event.preventDefault();event.stopImmediatePropagation();
       if(mode==='delete'){
         const node=event.target.closest('.adc-design-created')||event.target.closest('img,h1,h2,h3,h4,p,span,label,button,a,section,article,div');
         if(!node||node.matches('main,body,html')||node.closest('svg'))return;
-        if(confirm('¿Ocultar este elemento de la página? Podés recuperarlo con Deshacer. Esto no elimina datos guardados ni cambia el PDF oficial.'))api.commit({kind:'hideOriginal',target:api.keyFor(node)});
+        if(await window.adcDialogs.confirm('¿Ocultar este elemento de la página? Podés recuperarlo con Deshacer. Esto no elimina datos guardados ni cambia el PDF oficial.'))api.commit({kind:'hideOriginal',target:api.keyFor(node)});
         cancel();return;
       }
       if(mode==='replace'){

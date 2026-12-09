@@ -5,9 +5,16 @@ function adcSchoolDefaults(name){
   ? {level:'Superior',office:'1438'} : null;
 }
 function addInst(d={}){const nuevoId=nextId;perfilInstitucionesAbiertas.add(nuevoId);inst.push({id:nextId++,name:d.name||'',...Object.fromEntries(['cue','direccion','telefono','correo','localidad','contactoFuente','contactoFecha','contactoNombre','contactoVerificar'].map(key=>[key,String(d[key]||'')])),office:d.office||'',level:d.level??'Secundario',...adcSchoolDefaults(d.name),entries:(d.entries||[]).map(e=>({...e,turno:turnoNormalizado(e.turno)||'Otro',schedule:Array.isArray(e.schedule)?e.schedule:[0,0,0,0,0,0,0],djUid:e.djUid||djUid(),djIntervals:Array.isArray(e.djIntervals)?e.djIntervals:[],djPeriods:Array.isArray(e.djPeriods)?e.djPeriods:[]}))});render()}
-function delInst(id){if(confirm('¿Eliminar institución y sus cursos?')){inst=inst.filter(x=>x.id!==id);render()}}
+async function delInst(id){
+ const root=inst,institution=inst.find(x=>x.id===id);if(!institution)return;
+ const accepted=await window.adcDialogs.confirm('Se eliminarán esta institución y todas sus asignaturas, cargos y horarios. Podés recuperarlos con «Deshacer» durante 20 segundos.',{title:'¿Eliminar institución?',acceptLabel:'Eliminar institución',danger:true});
+ if(!accepted||root!==inst)return;
+ const n=inst.indexOf(institution);if(n<0)return;
+ adcProfileUndo.remove(inst,n,'Institución eliminada',()=>$('instituciones'),()=>inst,render);
+ window.adcProfileDraft?.save();
+}
 function addEntry(id){let i=inst.find(x=>x.id===id);let turnoPrevio=i.entries.length?turnoNormalizado(i.entries[i.entries.length-1].turno):'';const nuevoUid=djUid();perfilInstitucionesAbiertas.add(id);perfilCargosAbiertos.add(nuevoUid);perfilHorariosAbiertos.add(nuevoUid);i.entries.push({type:'asignatura',course:'',subject:'',cargoName:'',cargoCode:'',revista:'Interino',turno:turnoPrevio||'Otro',schedule:[0,0,0,0,0,0,0],djUid:nuevoUid,djIntervals:[],djPeriods:[]});render()}
-function delEntry(id,n){let i=inst.find(x=>x.id===id);i.entries.splice(n,1);render()}
+function delEntry(id,n){const i=inst.find(x=>x.id===id);if(i)adcProfileUndo.remove(i.entries,n,'Asignatura / cargo eliminado',()=>$('entries-'+id),()=>inst.includes(i)?i.entries:null,render)}
 function updI(id,key,v){let i=inst.find(x=>x.id===id);i[key]=v;if(key==='name')updateSelect();if(key==='level')render()}
 function updE(id,n,key,v){let e=inst.find(x=>x.id===id).entries[n];e[key]=key==='turno'?(turnoNormalizado(v)||'Otro'):v;if(key==='type'){perfilHorariosAbiertos.add(e.djUid);render();}}
 function adcCourseSuffix(part,value){
@@ -105,8 +112,9 @@ function perfilPrepararAcordeones(){
   while(btn.nextSibling)panel.append(btn.nextSibling);
   div.append(panel);panel.hidden=!perfilInstitucionesAbiertas.has(id);
   const box=panel.querySelector('[id^="entries-"]');if(!box)continue;
-  for(let n=0;n<box.children.length;n++){
-   const card=box.children[n], e=i.entries[n];if(!e)continue;
+  const cards=[...box.children].filter(n=>n.classList.contains('inst'));
+  for(let n=0;n<cards.length;n++){
+   const card=cards[n], e=i.entries[n];if(!e)continue;
    const uid=e.djUid;
    const title=card.querySelector(':scope > strong');if(!title)continue;
    const cb=document.createElement('button');cb.type='button';cb.className='alt perfil-toggle perfil-cargo-toggle';
@@ -148,7 +156,43 @@ root.querySelectorAll('[data-i]').forEach(x=>{
    if(next||previous)render();else updateSelect();
   });
  }else x.addEventListener('input',()=>updI(Number(x.dataset.i),x.dataset.k,x.value));
-});root.querySelectorAll('[data-course-part]').forEach(x=>x.addEventListener('input',()=>adcCourseInputChanged(x)));root.querySelectorAll('[data-e]:not([data-course-part])').forEach(x=>x.addEventListener('change',()=>updE(Number(x.dataset.e),Number(x.dataset.n),x.dataset.k,x.value)));root.querySelectorAll('[data-e]:not([data-course-part])').forEach(x=>x.addEventListener('input',()=>{if(x.tagName==='INPUT')updE(Number(x.dataset.e),Number(x.dataset.n),x.dataset.k,x.value)}));updateSelect();djProfileExtras();perfilPrepararAcordeones();if(typeof adcSchoolContactsRender==='function')adcSchoolContactsRender()}
+});root.querySelectorAll('[data-course-part]').forEach(x=>x.addEventListener('input',()=>adcCourseInputChanged(x)));root.querySelectorAll('[data-e]:not([data-course-part])').forEach(x=>x.addEventListener('change',()=>updE(Number(x.dataset.e),Number(x.dataset.n),x.dataset.k,x.value)));root.querySelectorAll('[data-e]:not([data-course-part])').forEach(x=>x.addEventListener('input',()=>{if(x.tagName==='INPUT')updE(Number(x.dataset.e),Number(x.dataset.n),x.dataset.k,x.value)}));updateSelect();djProfileExtras();perfilPrepararAcordeones();if(typeof adcSchoolContactsRender==='function')adcSchoolContactsRender();adcProfileUndo.mount()}
 function updateSelect(){let s=$('escuelaSelect'),old=s.value;s.innerHTML='<option value="">Elegí una institución</option>'+inst.map(i=>`<option value="${i.id}">${esc(i.name||'Institución sin nombre')}</option>`).join('');if(inst.some(i=>String(i.id)===old))s.value=old}
 
 // Antigüedad cronológica: meses completos desde la primera designación.
+
+// Recuperaciones efímeras, sin nuevas claves ni copias completas del perfil.
+const adcProfileUndo=(()=>{
+ const pending=new Set(),orders=new WeakMap();
+ function order(list){let slots=orders.get(list);if(!slots){slots=[...list];orders.set(list,slots);}for(const v of list)if(!slots.includes(v))slots.push(v);return slots;}
+ function clear(item){clearTimeout(item.timer);item.node?.remove();pending.delete(item);if(!item.list.includes(item.value)){const slots=orders.get(item.list),at=slots?.indexOf(item.value);if(at>=0)slots.splice(at,1);}}
+ function valid(item){return item.root===inst&&item.scope===(window.adcUserStorage?.scope?.()??null)&&item.current()===item.list&&!document.documentElement.classList.contains('adc-auth-pending');}
+ function position(item){const slots=order(item.list),rank=slots.indexOf(item.value);return item.list.filter(v=>slots.indexOf(v)<rank).length;}
+ function arm(item){clearTimeout(item.timer);if(!item.hover&&!item.focus){item.started=Date.now();item.timer=setTimeout(()=>clear(item),item.remaining);}}
+ function pause(item,key,on){if(!item.hover&&!item.focus)item.remaining=Math.max(0,item.remaining-(Date.now()-item.started));item[key]=on;arm(item);}
+ function mount(){for(const item of pending){
+  if(!valid(item)){clear(item);continue;}const host=item.host();if(!host||item.node?.isConnected)continue;
+  if(!item.hover&&!item.focus&&item.node)item.remaining=Math.max(0,item.remaining-(Date.now()-item.started));
+  const node=document.createElement('div');item.node=node;node.className='adc-profile-undo';
+  const label=document.createElement('span');label.setAttribute('role','status');label.textContent=item.message+'.';
+  const undo=document.createElement('button');undo.type='button';undo.className='alt';undo.textContent='Deshacer';undo.setAttribute('aria-label','Deshacer: '+item.message.toLowerCase());
+  const close=document.createElement('button');close.type='button';close.className='alt adc-profile-undo-close';close.textContent='×';close.setAttribute('aria-label','Cerrar aviso: '+item.message.toLowerCase());
+  undo.onclick=()=>{if(!valid(item)){clear(item);return;}const at=position(item);item.list.splice(at,0,item.value);
+   try{(globalThis.adcUserStorage||localStorage).setItem('adc_v08',JSON.stringify(data()));}catch(error){item.list.splice(at,1);label.textContent='No se pudo guardar. Intentá deshacer nuevamente.';return;}
+   clear(item);item.refresh();item.host()?.querySelector('input,select,button')?.focus();
+  };
+  close.onclick=()=>clear(item);node.append(label,undo,close);
+  node.onmouseenter=()=>pause(item,'hover',true);node.onmouseleave=()=>pause(item,'hover',false);
+  node.addEventListener('focusin',()=>pause(item,'focus',true));node.addEventListener('focusout',e=>{if(!node.contains(e.relatedTarget))pause(item,'focus',false);});
+  const children=[...host.children].filter(n=>host.matches('[data-profile-schedule]')?n.classList.contains('dj-hours'):n.classList.contains('inst'));
+  host.insertBefore(node,children[position(item)]||host.querySelector('[data-pday-recommend]')||null);
+  item.hover=false;item.focus=false;arm(item);
+ }}
+ function remove(list,index,message,host,current,refresh){if(!list[index])return;order(list);const value=list[index];list.splice(index,1);
+  const item={list,value,message,host,current,refresh,root:inst,scope:window.adcUserStorage?.scope?.()??null,remaining:20000,started:Date.now()};
+  pending.add(item);refresh();mount();
+ }
+ window.addEventListener('adc:account-locked',()=>{for(const item of pending)clear(item);});
+ window.addEventListener('adc:user-storage',e=>{if(['bound','locked'].includes(e.detail?.type))for(const item of pending)clear(item);});
+ return {remove,mount};
+})();

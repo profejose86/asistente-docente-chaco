@@ -70,7 +70,7 @@ test('DJ01-VPI-MAESTRO: DJ-01 abierto desde catálogo usa VPI Maestro con tirado
 
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    page.on('dialog', dialog => dialog.accept());
+    await require('./support/dialogos.cjs').autoDialogs(page);
     await context.route(/^https:\/\//, route => route.abort());
     await context.route('**/assets/datos/ajustes-pagina.json', route =>
       route.fulfill({ json: require('../assets/js/editor/ajustes-proyecto-datos.js').empty() })

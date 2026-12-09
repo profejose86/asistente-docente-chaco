@@ -325,12 +325,12 @@ function djCopyIntervals(uid,day,index){
  djClipboard={items:source.map(v=>({start:v.start,end:v.end})),day:Number(day)};
  djToast(source.length+' intervalo(s) copiado(s). Elegí el día de destino y presioná Pegar.');
 }
-function djPasteIntervals(uid,day){
+async function djPasteIntervals(uid,day){
  if(!djClipboard||!djClipboard.items.length)return djToast('Primero copiá un intervalo o un día.');
  const x=djEntries().find(x=>x.key===uid);if(!x)return;
  const target=Number(day);
  const existing=x.e.djIntervals.filter(v=>Number(v.day)===target);
- if(existing.length&&!confirm('El día de destino ya tiene '+existing.length+' intervalo(s). ¿Querés reemplazarlos por los copiados?'))return;
+ if(existing.length&&!await window.adcDialogs.confirm('El día de destino ya tiene '+existing.length+' intervalo(s). ¿Querés reemplazarlos por los copiados?'))return;
  x.e.djIntervals=x.e.djIntervals.filter(v=>Number(v.day)!==target);
  x.e.djIntervals.push(...djClipboard.items.map(v=>({day:target,start:v.start,end:v.end})));
  djPersist('Información actualizada en Mi Perfil Docente');djRender();djProfileExtras();window.adcDJ01Drafts?.notifyEdit?.('interval');
@@ -515,7 +515,7 @@ function perfilIntervalosHTML(x){
  if(e.type==='asignatura'&&total!==completos)avisos.push(`Declaraste ${total} horas cátedra y ${completos} intervalos completos. Revisá si falta cargar alguno.`);
  const dayHint=adcRecommendedScheduleHint(e);
  const addLabel=adcIntervalAddButtonLabel(e);
- return `<div class="mini" data-profile-schedule="${uid}"><b>Horarios de prestación (DJ-01)</b><p class="small">Usá horario de 24 horas; los minutos se eligen de 5 en 5 (00, 05, …, 55). 12:00 = mediodía; 00:00 = medianoche. Los errores se señalan en naranja; no se corrigen ni se borran automáticamente.</p>${e.djIntervals.map((v,j)=>`<div class="dj-hours"><select aria-label="Día" data-pi="${uid}" data-index="${j}" data-field="day">${days.map((d,k)=>`<option value="${k}" ${Number(v.day)===k?'selected':''}>${d}</option>`).join('')}</select><span class="adc-24-clock" data-clock-field="start"><select aria-label="start: hora (00 a 23)" data-clock-hour><option value="">--</option><option value="00" >00</option><option value="01" >01</option><option value="02" >02</option><option value="03" >03</option><option value="04" >04</option><option value="05" >05</option><option value="06" >06</option><option value="07" >07</option><option value="08" >08</option><option value="09" >09</option><option value="10" >10</option><option value="11" >11</option><option value="12" >12</option><option value="13" >13</option><option value="14" >14</option><option value="15" >15</option><option value="16" >16</option><option value="17" >17</option><option value="18" >18</option><option value="19" >19</option><option value="20" >20</option><option value="21" >21</option><option value="22" >22</option><option value="23" >23</option></select><span class="adc-clock-colon">:</span><select aria-label="start: minutos (00 a 55, cada 5)" data-clock-minute><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><input aria-label="Desde" type="hidden" data-pi="${uid}" data-index="${j}" data-field="start" value="${esc(v.start||'')}"></span><span class="adc-24-clock" data-clock-field="end"><select aria-label="end: hora (00 a 23)" data-clock-hour><option value="">--</option><option value="00" >00</option><option value="01" >01</option><option value="02" >02</option><option value="03" >03</option><option value="04" >04</option><option value="05" >05</option><option value="06" >06</option><option value="07" >07</option><option value="08" >08</option><option value="09" >09</option><option value="10" >10</option><option value="11" >11</option><option value="12" >12</option><option value="13" >13</option><option value="14" >14</option><option value="15" >15</option><option value="16" >16</option><option value="17" >17</option><option value="18" >18</option><option value="19" >19</option><option value="20" >20</option><option value="21" >21</option><option value="22" >22</option><option value="23" >23</option></select><span class="adc-clock-colon">:</span><select aria-label="end: minutos (00 a 55, cada 5)" data-clock-minute><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><input aria-label="Hasta" type="hidden" data-pi="${uid}" data-index="${j}" data-field="end" value="${esc(v.end||'')}"></span><button class="danger" type="button" data-pr="${uid}" data-index="${j}" title="Quitar intervalo">×</button></div>`).join('')}<div class="adc-schedule-day-recommend" data-pday-recommend${dayHint?'':' hidden'}>${dayHint?esc(dayHint.text):''}</div><button class="alt" type="button" data-pa="${uid}">${esc(addLabel)}</button><div class="small" data-pwarnings>${[...new Set(avisos)].map(v=>`<p style="color:#8a5200">${esc(v)}</p>`).join('')}</div></div>`;
+ return `<div class="mini" data-profile-schedule="${uid}"><b>Horarios de prestación (DJ-01)</b><p class="small">Usá horario de 24 horas; los minutos se eligen de 5 en 5 (00, 05, …, 55). 12:00 = mediodía; 00:00 = medianoche. Los errores se señalan en naranja; no se corrigen ni se borran automáticamente.</p>${e.djIntervals.map((v,j)=>`<div class="dj-hours"><select aria-label="Día" data-pi="${uid}" data-index="${j}" data-field="day">${days.map((d,k)=>`<option value="${k}" ${Number(v.day)===k?'selected':''}>${d}</option>`).join('')}</select><span class="adc-24-clock" data-clock-field="start"><select aria-label="start: hora (00 a 23)" data-clock-hour><option value="">--</option><option value="00" >00</option><option value="01" >01</option><option value="02" >02</option><option value="03" >03</option><option value="04" >04</option><option value="05" >05</option><option value="06" >06</option><option value="07" >07</option><option value="08" >08</option><option value="09" >09</option><option value="10" >10</option><option value="11" >11</option><option value="12" >12</option><option value="13" >13</option><option value="14" >14</option><option value="15" >15</option><option value="16" >16</option><option value="17" >17</option><option value="18" >18</option><option value="19" >19</option><option value="20" >20</option><option value="21" >21</option><option value="22" >22</option><option value="23" >23</option></select><span class="adc-clock-colon">:</span><select aria-label="start: minutos (00 a 55, cada 5)" data-clock-minute><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><input aria-label="Desde" type="hidden" data-pi="${uid}" data-index="${j}" data-field="start" value="${esc(v.start||'')}"></span><span class="adc-24-clock" data-clock-field="end"><select aria-label="end: hora (00 a 23)" data-clock-hour><option value="">--</option><option value="00" >00</option><option value="01" >01</option><option value="02" >02</option><option value="03" >03</option><option value="04" >04</option><option value="05" >05</option><option value="06" >06</option><option value="07" >07</option><option value="08" >08</option><option value="09" >09</option><option value="10" >10</option><option value="11" >11</option><option value="12" >12</option><option value="13" >13</option><option value="14" >14</option><option value="15" >15</option><option value="16" >16</option><option value="17" >17</option><option value="18" >18</option><option value="19" >19</option><option value="20" >20</option><option value="21" >21</option><option value="22" >22</option><option value="23" >23</option></select><span class="adc-clock-colon">:</span><select aria-label="end: minutos (00 a 55, cada 5)" data-clock-minute><option value="">--</option><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><input aria-label="Hasta" type="hidden" data-pi="${uid}" data-index="${j}" data-field="end" value="${esc(v.end||'')}"></span><button class="danger" type="button" data-pr="${uid}" data-index="${j}" title="Quitar intervalo">×</button></div>`).join('')}<div class="adc-schedule-day-recommend" data-pday-recommend${dayHint?'':' hidden'}>${dayHint?esc(dayHint.text):''}</div><button class="alt" type="button" data-pa="${uid}"><span class="adc-schedule-plus" aria-hidden="true"></span><span data-pa-label>${esc(addLabel)}</span></button><div class="small" data-pwarnings>${[...new Set(avisos)].map(v=>`<p style="color:#8a5200">${esc(v)}</p>`).join('')}</div></div>`;
 }
 function profileRefreshWarnings(uid){
  const x=djEntries().find(x=>x.key===uid);if(!x)return;
@@ -525,7 +525,7 @@ function profileRefreshWarnings(uid){
  const warnings=wrap.querySelector('[data-pwarnings]');if(warnings)warnings.innerHTML=temp.querySelector('[data-pwarnings]').innerHTML;
  const rec=wrap.querySelector('[data-pday-recommend]'),tempRec=temp.querySelector('[data-pday-recommend]');
  if(rec&&tempRec){rec.textContent=tempRec.textContent;rec.hidden=tempRec.hidden;}
- const addBtn=wrap.querySelector('[data-pa]');if(addBtn)addBtn.textContent=adcIntervalAddButtonLabel(x.e);
+ const addBtn=wrap.querySelector('[data-pa]');if(addBtn)addBtn.querySelector('[data-pa-label]').textContent=adcIntervalAddButtonLabel(x.e);
  adcPaintIntervalIssues(wrap);
 }
 function profileIntervalChange(uid,idx,field,value){
@@ -598,13 +598,14 @@ function profileIntervalAdd(uid){
 }
 function profileIntervalRemove(uid,idx){
  const x=djEntries().find(x=>x.key===uid);if(!x)return;
- x.e.djIntervals.splice(idx,1);(globalThis.adcUserStorage||localStorage).setItem('adc_v08',JSON.stringify(data()));djProfileExtras();djToast('Intervalo eliminado también de Declaraciones juradas.');
+ adcProfileUndo.remove(x.e.djIntervals,idx,'Intervalo eliminado',()=>[...document.querySelectorAll('[data-profile-schedule]')].find(n=>n.dataset.profileSchedule===uid),()=>inst.includes(x.i)&&x.i.entries.includes(x.e)?x.e.djIntervals:null,djProfileExtras);
+ (globalThis.adcUserStorage||localStorage).setItem('adc_v08',JSON.stringify(data()));
 }
 function djProfileExtras(){
  document.querySelectorAll('[data-dj-extra]').forEach(n=>n.remove());
  djEntries().forEach(x=>{
   const box=$('entries-'+x.i.id);if(!box)return;
-  const card=box.children[x.n];if(!card)return;
+  const card=[...box.children].filter(n=>n.classList.contains('inst'))[x.n];if(!card)return;
   const el=document.createElement('div');el.dataset.djExtra='1';
   el.innerHTML=perfilIntervalosHTML(x);
   // Reinsert inside the existing third-level panel after interval changes.
@@ -623,6 +624,7 @@ function djProfileExtras(){
   adcBind24Clocks(el);
   adcPaintIntervalIssues(el);
  });
+ adcProfileUndo.mount();
 }
 function djRender(){if(!$('dj')||$('dj').classList.contains('hide'))return;djEnsureExtraDom();djSyncTra01SideMode();djRenderLiveProfileStrip();if(djSub==='history'){djRenderHistory();return}if(djSub==='drafts'){djRenderDrafts();return}const all=djOrderedEntries();const side=$('djCargoList');
 const presented=$('djPresentedAt');
@@ -960,10 +962,10 @@ function djRecordHistoryEntry(action='print'){
  return djHistory[0];
 }
 
-function djSaveDeclaration(){
- const rows=djSnapshotRows();if(!rows.length)return alert('Seleccioná al menos un cargo.');
+async function djSaveDeclaration(){
+ const rows=djSnapshotRows();if(!rows.length)return window.adcDialogs.alert('Seleccioná al menos un cargo.');
  const state=adcDeclarationState();
- if(!confirm(`¿Guardar ${state.ready?'esta declaración lista para presentar':'este borrador'} en Mi historial? Los datos faltantes podrán completarse posteriormente en una nueva declaración.`))return;
+ if(!await window.adcDialogs.confirm(`¿Guardar ${state.ready?'esta declaración lista para presentar':'este borrador'} en Mi historial? Los datos faltantes podrán completarse posteriormente en una nueva declaración.`))return;
  djRecordHistoryEntry('manual');
  djToast(state.ready?'Declaración guardada en Mi historial.':'Copia guardada en Mi historial.');
  djSubtab('history');

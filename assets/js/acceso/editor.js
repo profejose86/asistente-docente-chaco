@@ -349,7 +349,7 @@
  window.addEventListener('resize',positionSettings);
  if(typeof ResizeObserver==='function')new ResizeObserver(positionSettings).observe(panel);
  positionSettings();
- document.addEventListener('click',event => {
+ document.addEventListener('click',async event => {
    if (panel.hidden || event.target.closest('#adcDesignContext,[data-adc-studio-ui]') || event.target.closest('#adcThemeSwitch') || panel.contains(event.target) || gear.contains(event.target)||marks.contains(event.target)) return;
    if(suppressClick){event.preventDefault();event.stopImmediatePropagation();return}
    const node = event.target.closest(selector);
@@ -362,7 +362,7 @@
      else say('Elegí una sección creada con el editor.');
      return;
    }
-   if(toolClick(node,event))return;
+   if(await toolClick(node,event))return;
    select(node);
  },true);
  document.addEventListener('keydown',event => {
@@ -431,7 +431,7 @@
    } catch { say('Elegí un JSON exportado desde esta versión de ADC.'); }
    importer.value = '';
  };
- panel.onclick = event => {
+ panel.onclick = async event => {
    const button = event.target.closest('button');
    if (!button) return;
    if (button.dataset.format) { format(button.dataset.format); return; }
@@ -487,7 +487,7 @@
    if (act === 'group') { setTool('group'); grouping = target; say('Ahora seleccioná la sección de destino.'); }
    if (act === 'text') commit({kind:'text',target,html:editor.innerHTML});
    if (act === 'link') {
-     const url = prompt('URL https:// o ancla de ADC (#nombre)');
+     const url = await window.adcDialogs.prompt('URL https:// o ancla de ADC (#nombre)');
      if (safeHref(url)) format('createLink',url);
    }
    if(act==='background'){setTool('');paletteBox.hidden=false;say('Elegí un fondo de la paleta.');}
@@ -721,7 +721,7 @@
      guide.textContent=gap(event)?'✂ '+Math.round(y-r.top)+' px desde arriba':'✂ Mové la línea al espacio entre dos elementos';
    }
  });
- document.addEventListener('pointerup',event=>{
+ document.addEventListener('pointerup',async event=>{
    if(!drag)return;
    const d=drag;drag=null;const {r}=alignedGesture(d,event),base=d.base;
    scheduleMarks();
@@ -734,7 +734,7 @@
      if(r.left<base.left-1||r.right>base.right+1||r.top<base.top-1||r.bottom>base.bottom+1){say('Dibujá dentro del área de trabajo.');return}
      const annotation=['note','rectangle','ellipse','line'].includes(d.kind);
      const placeholder={note:'Nota',section:'Nueva sección',button:'Nuevo botón',box:'Nueva caja'};
-     const title=placeholder[d.kind]?prompt('Escribí el texto.',placeholder[d.kind]):'';
+     const title=placeholder[d.kind]?await window.adcDialogs.prompt('Escribí el texto.',placeholder[d.kind]):'';
      if(title===null)return;
      const key=id();
      const shape=annotation?{shape:d.kind,color:document.getElementById('adcAnnotationColor').value,
@@ -802,13 +802,13 @@
    if(operations.some(op=>op.target===keyFor(node)&&op.kind==='style'))return {node,kind:'restoreStyle',label:'los ajustes de este bloque'};
    return null;
  }
- function eraseSelected(node,ask){
+ async function eraseSelected(node,ask){
    const item=eraseCandidate(node);
    if(ask&&node.closest('summary')){
      const details=node.closest('details');
      if(details&&item?.kind==='always'){
-       const choice=prompt('1. Dejar siempre visible · 2. Cambiar cómo se abre · 3. Restaurar el original','1');
-       if(choice==='2'){commit({kind:'detailsOpen',target:keyFor(details),open:confirm('¿Empieza abierta?')});return}
+       const choice=await window.adcDialogs.prompt('1. Dejar siempre visible · 2. Cambiar cómo se abre · 3. Restaurar el original','1');
+       if(choice==='2'){commit({kind:'detailsOpen',target:keyFor(details),open:await window.adcDialogs.confirm('¿Empieza abierta?')});return}
        if(choice==='3'){commit({kind:'detailsOpen',target:keyFor(details),open:originalDetailsOpen.get(details)===true});return}
        if(choice!=='1')return;
        ask=false;
@@ -816,10 +816,10 @@
    }
    if(!item){say(node.closest('input,select,textarea')?'Este campo pertenece al trámite.':'Este elemento está protegido o no tiene ajustes para quitar.');return}
    if(ask&&item.background){
-     const choice=prompt('1. Eliminar elemento · 2. Quitar solo el fondo','1');
+     const choice=await window.adcDialogs.prompt('1. Eliminar elemento · 2. Quitar solo el fondo','1');
      if(choice==='2'){commit({kind:'removeBackground',target:keyFor(item.background)});return}
      if(choice!=='1')return;
-   }else if(ask&&!confirm('¿Querés quitar '+item.label+'?'))return;
+   }else if(ask&&!await window.adcDialogs.confirm('¿Querés quitar '+item.label+'?'))return;
    if(commit({kind:item.kind,target:keyFor(item.node)})){previewErase(null);select(null);say('Eliminado. Podés recuperarlo con Deshacer.')}
  }
  document.addEventListener('pointerover',event=>{
@@ -843,7 +843,7 @@
    if(!node||!canEditText(node))return;
    select(node);formatting.open=true;editor.focus();
  });
- function toolClick(node,event){
+ async function toolClick(node,event){
    if(tool==='center-screen'||tool==='center-area')return true;
    if(tool==='center-peer'){
      const reference=node.closest(blocks);
@@ -874,26 +874,26 @@
    }
    if(tool==='fold'){
      const section=node.closest('section,article,aside');
-     if(section&&usable(section))commit({kind:'fold',target:keyFor(section),open:confirm('¿La sección empieza abierta?')});
+     if(section&&usable(section))commit({kind:'fold',target:keyFor(section),open:await window.adcDialogs.confirm('¿La sección empieza abierta?')});
      return true;
    }
    const kind=tool;
    const place=kind==='bubble'?placement(event):null;
    const host=place?.host||(kind==='dropdown'?node:null);
    if(!host)return true;
-   const title=prompt('Escribí el mensaje.');
+   const title=await window.adcDialogs.prompt('Escribí el mensaje.');
    if(!title?.trim())return true;
    const op={kind,target:keyFor(host),id:id(),title:title.trim().slice(0,180)};
    if(place){op.left=place.r.left-place.base.left;op.top=place.r.top-place.base.top;}
    if(kind==='bubble'){
-     const type=prompt('Información, Atención o Confirmación','Información');
+     const type=await window.adcDialogs.prompt('Información, Atención o Confirmación','Información');
      if(type===null)return true;
      op.tone=/atenci/i.test(type)?'aviso':/confirm/i.test(type)?'confirmacion':'claro';
-     op.popup=confirm('¿Mostrar el mensaje al tocar un ícono?');
+     op.popup=await window.adcDialogs.confirm('¿Mostrar el mensaje al tocar un ícono?');
    }
    if(kind==='dropdown'){
      const available=directions(host.getBoundingClientRect(),240,85);
-     const side=prompt('¿Dónde querés que se abra? Escribí auto, arriba, abajo, izquierda o derecha.','auto');
+     const side=await window.adcDialogs.prompt('¿Dónde querés que se abra? Escribí auto, arriba, abajo, izquierda o derecha.','auto');
      if(side===null)return true;
      op.direction=['arriba','abajo','izquierda','derecha'].includes(side.trim().toLowerCase())?side.trim().toLowerCase():available[0]||'abajo';
    }
@@ -924,9 +924,9 @@
        if(canEditText(message)&&!message.matches('.rectangle,.ellipse,.line')){select(message);formatting.open=true;editor.focus();say('Editá el texto y pulsá Aplicar texto.')}
        else {setTool('size');say('Arrastrá el centro para mover o un borde para ajustar.')}
      }],
-     ['Eliminar',()=>{
+     ['Eliminar',async()=>{
        if(node.matches('.adc-design-created'))eraseSelected(node,true);
-       else if(confirm('¿Ocultar este elemento? Podés recuperarlo con Deshacer.')){
+       else if(await window.adcDialogs.confirm('¿Ocultar este elemento? Podés recuperarlo con Deshacer.')){
          commit({kind:'hideOriginal',target:keyFor(node)});select(null);
        }
      }],

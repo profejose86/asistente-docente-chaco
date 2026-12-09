@@ -8,7 +8,7 @@ test('Largo tratamiento: cambio de institucion desde DJ-01',{timeout:150000},asy
  try{
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('dialog',d=>d.accept());
+  await require('./support/dialogos.cjs').autoDialogs(page);
   await page.route(/^https:\/\//,r=>r.abort());
   await page.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1`);
 

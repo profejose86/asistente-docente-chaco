@@ -14,7 +14,7 @@ for(const [screen,scope] of [['ADC_Ingreso_Editable.html','ingreso'],['index.htm
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try{
-    const page=await browser.newPage({viewport:{width:1600,height:1200}}),errors=[];page.on('pageerror',error=>errors.push(error.stack));page.on('dialog',dialog=>dialog.accept());
+    const page=await browser.newPage({viewport:{width:1600,height:1200}}),errors=[];page.on('pageerror',error=>errors.push(error.stack));await require('./support/dialogos.cjs').autoDialogs(page);
     await page.goto(`http://127.0.0.1:${server.address().port}/${screen}`);
     await require('./support/ajustes.cjs').clickGear(page);
     await page.locator('[data-image-import]').setInputFiles({name:'test.png',mimeType:'image/png',buffer:png});

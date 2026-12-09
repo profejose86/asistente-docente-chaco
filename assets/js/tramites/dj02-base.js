@@ -161,10 +161,10 @@ function dj02RenderPending(){
   root.append(line);
  }
 }
-function dj02ConfirmDL01(button,draft){
- if(dj02ExcludedPending(draft))return alert('Las inasistencias justificadas quedan fuera del DJ-02.');
- if(adcPersonalDigits(draft.dni)!==adcPersonalDigits($('dni').value))return alert('El perfil cambió. Volvé a generar el DL-01.');
- if(!confirm('¿Confirmás que esta licencia fue otorgada? Se guardará en los antecedentes del DJ-02.'))return;
+async function dj02ConfirmDL01(button,draft){
+ if(dj02ExcludedPending(draft))return window.adcDialogs.alert('Las inasistencias justificadas quedan fuera del DJ-02.');
+ if(adcPersonalDigits(draft.dni)!==adcPersonalDigits($('dni').value))return window.adcDialogs.alert('El perfil cambió. Volvé a generar el DL-01.');
+ if(!await window.adcDialogs.confirm('¿Confirmás que esta licencia fue otorgada? Se guardará en los antecedentes del DJ-02.'))return;
  dj02Open();
  const fields=Object.fromEntries(dj02Fields.map(k=>[k,dj02Val(k)]));
  const rows=[...dj02Records];
@@ -175,13 +175,13 @@ function dj02ConfirmDL01(button,draft){
   const stored=dj02Stored();
   const pending=(stored.pending||[]).filter(item=>item.id!==draft.id);
   (globalThis.adcUserStorage||localStorage).setItem('adc_dj02_v1',JSON.stringify({...stored,fields,rows,pending}));
- }catch(e){return alert('No se pudo guardar el antecedente en este navegador.')}
+ }catch(e){return window.adcDialogs.alert('No se pudo guardar el antecedente en este navegador.')}
  dj02Records=rows;
  dj02Render();
  button.disabled=true;
  button.textContent='Licencia otorgada · guardada en DJ-02';
 }
 function dj02Preview(){const el=document.getElementById('dj02Preview');if(!el)return;const safe=v=>esc(v||'');const names=dj02Fields.map(k=>'<strong>'+({Dni:'DNI',Titulo:'Título',Otorgado:'Otorgado por',Registro:'N.º de registro',Antiguedad:'Antigüedad',Presentada:'Presentada ante'}[k]||k)+':</strong> '+safe(dj02Val(k))).join(' &nbsp; | &nbsp; ');el.innerHTML='<div style="text-align:center"><strong>PROVINCIA DEL CHACO — FORMULARIO DJ-02</strong><h3>DECLARACIÓN JURADA DE LICENCIAS</h3><p>DECLARO BAJO JURAMENTO QUE LOS DATOS CONSIGNADOS SEGUIDAMENTE SON CIERTOS</p></div><p style="line-height:2">'+names+'</p><table><thead><tr><th>Artículo</th><th>Descripción</th><th>Motivos de la licencia</th><th>Desde</th><th>Hasta</th><th>Resolución / Disposición N.º</th><th>Unidad educativa</th></tr></thead><tbody>'+dj02Records.map(r=>'<tr>'+['articulo','inciso','motivo','desde','hasta','disposicion','unidad'].map(k=>'<td>'+safe(r[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table><p style="margin-top:45px;text-align:center">____________________________<br>FIRMA DEL DOCENTE</p>'}
-function dj02Save(){const fields=Object.fromEntries(dj02Fields.map(k=>[k,dj02Val(k)]));try{(globalThis.adcUserStorage||localStorage).setItem('adc_dj02_v1',JSON.stringify({...dj02Stored(),fields,rows:dj02Records}));alert('DJ-02 guardado en este navegador.')}catch(e){alert('No se pudo guardar el DJ-02. Exportá tus datos por otro medio.')}}
+function dj02Save(){const fields=Object.fromEntries(dj02Fields.map(k=>[k,dj02Val(k)]));try{(globalThis.adcUserStorage||localStorage).setItem('adc_dj02_v1',JSON.stringify({...dj02Stored(),fields,rows:dj02Records}));window.adcDialogs.alert('DJ-02 guardado en este navegador.')}catch(e){window.adcDialogs.alert('No se pudo guardar el DJ-02. Exportá tus datos por otro medio.')}}
 function dj02Print(){dj02Preview();if(!adcCheckDJ02Print())return;document.body.classList.add('dj02-print-mode');window.print();setTimeout(()=>document.body.classList.remove('dj02-print-mode'),1200)}
 window.addEventListener('afterprint',()=>document.body.classList.remove('dj02-print-mode'));

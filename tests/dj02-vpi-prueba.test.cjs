@@ -12,7 +12,7 @@ test('DJ02-VPI-01: prueba aislada, gestos protegidos, ciclo de licencias y salid
   const browser=await chromium.launch({channel:'chrome',headless:true}),output=fs.mkdtempSync(path.join(os.tmpdir(),'adc-dj02-vpi-'));
   try{
     const context=await browser.newContext({viewport:{width:1440,height:1000},hasTouch:true}),page=await context.newPage(),errors=[];
-    page.on('pageerror',error=>errors.push(error.message));page.on('dialog',dialog=>dialog.accept());
+    page.on('pageerror',error=>errors.push(error.message));await require('./support/dialogos.cjs').autoDialogs(page);
     await context.route(/^https:\/\//,route=>route.abort());await context.route('**/assets/datos/ajustes-pagina.json',route=>route.fulfill({json:require('../assets/js/editor/ajustes-proyecto-datos.js').empty()}));
     const base=`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1`;
     await page.goto(base+'&adc-dj02-vpi=1');await page.evaluate(seed);await page.evaluate(()=>adcMT2Documents.open('dj02'));
@@ -100,7 +100,7 @@ test('DJ02-VPI-02: con ajustes-pagina.json real mantiene ancho completo y sin de
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try{
     const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage(),errors=[];
-    page.on('pageerror',error=>errors.push(error.message));page.on('dialog',dialog=>dialog.accept());
+    page.on('pageerror',error=>errors.push(error.message));await require('./support/dialogos.cjs').autoDialogs(page);
     await context.route(/^https:\/\//,route=>route.abort());
     const url=`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1&adc-dj02-vpi=1`;
     await page.goto(url,{waitUntil:'networkidle'});

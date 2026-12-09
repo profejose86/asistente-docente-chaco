@@ -899,7 +899,7 @@
     }
     syncPreparedInstitution();
   }
-  function markNotApplicable(path) {
+  async function markNotApplicable(path) {
     const field = formFields().find(item => item.path === path);
     const input = fieldControl(path);
     if (!field || !input) return;
@@ -912,7 +912,7 @@
       const content=String(input.value||'');
       if(next&&(typeof rule==='string'||content.trim())){
         const context=typeof rule==='string'?`¿Confirmás que ${rule}? `:'';
-        if(!window.confirm(context+`¿Querés marcar «No corresponde» en ${field.label}?`+(content.trim()?' Se retirará el texto y quedará guardado para recuperarlo al desmarcar.':'')))return;
+        if(!await window.adcDialogs.confirm(context+`¿Querés marcar «No corresponde» en ${field.label}?`+(content.trim()?' Se retirará el texto y quedará guardado para recuperarlo al desmarcar.':'')))return;
       }
       if(next){if(typeof rule==='string')md01MncConfirmed.add(path);md01MncValues[path]=field.academicPart&&content===String(presented(field,values[path])??'')?String(values[path]??''):content;input.value='';}
       else{restoredMncValue=md01MncValues[path]??'';input.value=String(presented(field,restoredMncValue)??'');delete md01MncValues[path];md01MncConfirmed.delete(path);}

@@ -10,3 +10,18 @@
 .adc-schedule-day-recommend[hidden]{display:none!important}
 html[data-theme=dark] .adc-schedule-day-recommend{background:#182c47;border-color:#4b79b4;color:#d8e9ff}
 @media print{.adc-friendly-mark,.adc-hour-jump,#adc-hour-notices,.adc-schedule-day-recommend{display:none!important}}
+
+/* Deshacer contextual: misma escala, botones y radios del perfil ADC. */
+#profile .adc-profile-undo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:10px 14px;border:1px solid #b7cbdc;border-left:3px solid #5686ac;border-radius:9px;background:#f0f6fb;color:#25445e;font-size:13px;line-height:1.5}
+#profile .adc-profile-undo>span{flex:1 1 140px}
+#profile .adc-profile-undo button{min-height:36px;padding:6px 12px;margin:0;font-weight:700}
+#profile .adc-profile-undo .adc-profile-undo-close{padding:4px 10px;font-size:20px}
+#profile .adc-profile-undo button:focus-visible{outline:2px solid #3977aa;outline-offset:3px}
+#profile [data-pa]{display:inline-flex;align-items:center;gap:9px}
+.adc-schedule-plus{position:relative;display:inline-block;flex:none;width:22px;height:22px;border:1px solid #397b23;border-radius:5px;background:linear-gradient(#c6ec9e 0%,#87ce52 47%,#58aa30 49%,#459326 100%);box-shadow:inset 0 1px 1px #ffffffb3,0 1px 2px #234a2326}
+.adc-schedule-plus:before,.adc-schedule-plus:after{content:'';position:absolute;background:white;border-radius:1px;box-shadow:0 1px 1px #2a661866}
+.adc-schedule-plus:before{width:12px;height:3px;left:4px;top:9px}
+.adc-schedule-plus:after{width:3px;height:12px;left:9px;top:4px}
+html[data-theme=dark] #profile .adc-profile-undo{background:#1b2e40;border-color:#52718d;color:#e0ecf7}
+@media(max-width:480px){#profile .adc-profile-undo{gap:6px;padding:9px 10px}}
+@media print{.adc-profile-undo{display:none!important}}

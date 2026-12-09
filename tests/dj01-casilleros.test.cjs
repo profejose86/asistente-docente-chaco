@@ -73,14 +73,8 @@ test('DJ01-CAS-01 Prueba A: autoajuste, centrado, Shift+Enter, rayas -------, ag
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
     const errors = [];
-    let dialogDecision = true;
-    const dialogMessages = [];
     page.on('pageerror', err => errors.push(err.message));
-    page.on('dialog', async d => {
-      dialogMessages.push(d.message());
-      if (dialogDecision) await d.accept();
-      else await d.dismiss();
-    });
+    await require('./support/dialogos.cjs').autoDialogs(page);
     await context.route(/^https:\/\//, route => route.abort());
     await context.route('**/assets/datos/ajustes-pagina.json', route =>
       route.fulfill({ json: require('../assets/js/editor/ajustes-proyecto-datos.js').empty() })
@@ -213,28 +207,27 @@ test('DJ01-CAS-01 Prueba A: autoajuste, centrado, Shift+Enter, rayas -------, ag
     assert.equal(await page.locator('#djSheet1 [data-dj01-box]').count(), 121, '11 filas = 121 casilleros');
 
     // Eliminar fila 11 vacía sin diálogo de confirmación
-    const beforeEmptyRemove = dialogMessages.length;
+    const beforeEmptyRemove = await page.evaluate(()=>__adcDialogMessages.length);
     await removeRowBtn.click();
-    assert.equal(dialogMessages.length, beforeEmptyRemove, 'Fila vacía se elimina directamente sin confirmación');
+    assert.equal(await page.evaluate(()=>__adcDialogMessages.length), beforeEmptyRemove, 'Fila vacía se elimina directamente sin confirmación');
     assert.equal(await page.locator('#djSheet1 [data-dj01-box]').count(), 110, 'Volvió a 10 filas');
     assert.equal(await removeRowBtn.isVisible(), true);
 
     // Con datos en fila 10: cancelar confirmación conserva la fila y sus datos
     const r10Input = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r10-institucion"]');
     await r10Input.fill('Escuela Extra 10');
-    dialogDecision = false;
-    const beforeDismiss = dialogMessages.length;
+    await page.evaluate(()=>__adcDialogDecisions.push(false));
+    const beforeDismiss = (await page.evaluate(()=>__adcDialogMessages)).length;
     await removeRowBtn.click();
-    assert.equal(dialogMessages.length, beforeDismiss + 1, 'Solicita confirmación cuando la última fila tiene datos');
-    assert.match(dialogMessages.at(-1), /fila N\.º 10/i);
+    assert.equal(await page.evaluate(()=>__adcDialogMessages.length), beforeDismiss + 1, 'Solicita confirmación cuando la última fila tiene datos');
+    assert.match(await page.evaluate(()=>__adcDialogMessages.at(-1)), /fila N\.º 10/i);
     assert.equal(await page.locator('#djSheet1 [data-dj01-box]').count(), 110, 'Al cancelar confirmación no elimina fila 10');
     assert.equal(await r10Input.inputValue(), 'Escuela Extra 10');
 
     // Aceptar confirmación elimina fila 10, limpia su borrador y oculta el botón al volver a 9 filas
-    dialogDecision = true;
-    const beforeAccept = dialogMessages.length;
+    const beforeAccept = (await page.evaluate(()=>__adcDialogMessages)).length;
     await removeRowBtn.click();
-    assert.equal(dialogMessages.length, beforeAccept + 1);
+    assert.equal(await page.evaluate(()=>__adcDialogMessages.length), beforeAccept + 1);
     assert.equal(await page.locator('#djSheet1 [data-dj01-box]').count(), 99, 'Volvió a las 9 filas predeterminadas');
     assert.equal(await removeRowBtn.count(), 0, 'Desaparece al regresar a 9 filas');
     const storeAfterRemove = await page.evaluate(() => JSON.parse(localStorage.getItem('adc_dj01_casilleros_v1') || '{}'));
