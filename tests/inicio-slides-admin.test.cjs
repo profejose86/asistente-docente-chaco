@@ -5,7 +5,7 @@ const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222
 test('Inicio: selección editorial sólo admin, borrador, publicación CAS y lectura docente',{timeout:120000},async()=>{
  const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!file.startsWith(root+path.sep))return res.writeHead(403).end();fs.readFile(file,(error,data)=>{if(error)return res.writeHead(404).end();res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'})[path.extname(file)]||'application/octet-stream');res.end(data)})});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const browser=await chromium.launch({channel:'chrome',headless:true});
- let published=contract.empty(),sha='base',puts=0,reject=false;const errors=[];
+ let published=contract.validate(JSON.parse(fs.readFileSync(path.join(root,'assets/datos/ajustes-pagina.json'),'utf8'))),sha='base',puts=0,reject=false;const errors=[];
  published.pages.ingreso.operations.push({kind:'text',target:'project:#adcLoginTitle',html:'Ingreso preservado'});published.pages.ingreso.targets['project:#adcLoginTitle']={tag:'h1',id:'adcLoginTitle'};
  async function pageFor(role,email,{legacyDraft=false}={}){
   const id=role==='admin'?A:B,user={id,aud:'authenticated',role:'authenticated',email:email||(role==='admin'?'prof.josemiguelgomez@gmail.com':'tester@example.test'),app_metadata:role==='admin'?{adc_role:'admin'}:{},user_metadata:{}};
@@ -27,6 +27,8 @@ test('Inicio: selección editorial sólo admin, borrador, publicación CAS y lec
  }
  try{
   const pc=await pageFor('admin');await pc.locator('[data-slides-admin=pay]').waitFor({state:'visible'});
+  assert.equal(await pc.evaluate(()=>adcStudioPolicy.locked(document.getElementById('adcInicio'))),true,'El diseño real conserva candados en Inicio');
+  assert.equal(await pc.evaluate(()=>adcStudioPolicy.allows({kind:'style',target:'project:#adcInicio',x:1},adcProjectLayout.resolve)),false,'Los candados siguen bloqueando cambios estructurales');
   const initial=await pc.evaluate(()=>adcInicioDay.payments.length);assert.ok(initial>1);
   await pc.locator('[data-slides-admin=pay]').click();const dialog=pc.locator('.adc-slides-dialog');await dialog.locator('input').first().uncheck();await dialog.getByRole('button',{name:'Guardar selección',exact:true}).click();
   assert.equal(await pc.evaluate(()=>adcInicioDay.payments.length),initial-1);assert.equal(puts,0);await dialog.getByRole('button',{name:'Cerrar',exact:true}).click();
@@ -36,12 +38,17 @@ test('Inicio: selección editorial sólo admin, borrador, publicación CAS y lec
    await pc.reload();await pc.waitForSelector('[data-slides-admin=pay]:not([hidden])');await pc.waitForFunction(n=>adcInicioDay.payments.length===n,initial-1);
   const before=await pageFor('teacher');assert.equal(await before.locator('[data-slides-admin]:visible').count(),0);assert.equal(await before.evaluate(()=>adcInicioDay.payments.length),initial);
   assert.equal(await before.evaluate(()=>{try{adcProjectLayout.saveHomeSlides('pay',[]);return false}catch{return true}}),true);
+  await pc.locator('[data-slides-admin=holiday]').click();const holidayChecks=pc.locator('.adc-slides-dialog input');assert.ok(await holidayChecks.count()>1);
+  const selectedHoliday=await holidayChecks.first().inputValue();for(const checkbox of await holidayChecks.all())await checkbox.uncheck();await holidayChecks.first().check();
+  await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Guardar selección',exact:true}).click();assert.equal(await pc.evaluate(()=>adcInicioDay.milestones.length),1);await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Cerrar',exact:true}).click();
   await pc.evaluate(id=>localStorage.setItem('adc-auth-github-token:'+id,'fixture-token'),A);
   await pc.locator('[data-slides-admin=pay]').click();await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Publicar selección',exact:true}).click();await pc.waitForFunction(()=>document.querySelector('[data-push-github]')?.dataset.saveState==='saved');
   assert.equal(puts,1);assert.equal(published.pages.ingreso.operations[0].html,'Ingreso preservado');assert.ok(published.pages.pagina.operations.some(op=>op.kind==='homeSlides'));
   assert.equal(JSON.stringify(published).includes('fixture-token'),false);
   await pc.locator('#adcDesignGear').click();
   const teacher=await pageFor('teacher');await teacher.waitForFunction(n=>adcInicioDay.payments.length===n,initial-1);assert.equal(await teacher.locator('[data-slides-admin]:visible').count(),0);
+  await teacher.waitForFunction(()=>adcInicioDay.milestones.length===1);assert.equal(await teacher.evaluate(()=>adcInicioDay.slideId('holiday',adcInicioDay.milestones[0])),selectedHoliday);
+  await teacher.reload();await teacher.waitForSelector('#adcSessionBar');await teacher.waitForFunction(()=>adcInicioDay.milestones.length===1);
   const historical=await pageFor('teacher',undefined,{legacyDraft:true});await historical.waitForFunction(n=>adcInicioDay.payments.length===n,initial-1);
   // Empty selection is intentional; a later new slide does not bypass editorial approval.
   await pc.evaluate(()=>{adcProjectLayout.saveHomeSlides('pay',[]);adcInicioDay.setPayments([{id:'new-payment',start:'2026-12-20',headline:'Nuevo cobro'}]);});assert.equal(await pc.evaluate(()=>adcInicioDay.payments.length),0);

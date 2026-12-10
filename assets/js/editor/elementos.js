@@ -186,8 +186,8 @@
     return result;
   }
   function defer(op,resolve,apply){
-    const homeSlides=op.kind==='homeSlides'&&op.target==='project:#adcInicio';
-    if((!homeSlides&&!/^new-[a-z0-9-]+(?:\/\d+)*$/i.test(op.target))||resolve(op.target))return;
+    const projectTarget=typeof op.target==='string'&&op.target.startsWith('project:')&&op.target.length>8&&op.target.length<=2000;
+    if((!projectTarget&&!/^new-[a-z0-9-]+(?:\/\d+)*$/i.test(op.target))||resolve(op.target))return;
     let reverse;
     const observer=new MutationObserver(()=>{if(resolve(op.target)){reverse=apply(op);observer.disconnect();}});
     observer.observe(document.body,{childList:true,subtree:true});

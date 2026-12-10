@@ -1167,8 +1167,8 @@
     },
     {
       "file": "assets/datos/ajustes-pagina.json",
-      "bytes": 26802,
-      "lines": 951,
+      "bytes": 55958,
+      "lines": 1906,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1768,7 +1768,7 @@
     },
     {
       "file": "assets/js/editor/elementos.js",
-      "bytes": 16867,
+      "bytes": 16922,
       "lines": 198,
       "generated": false,
       "functions": [
@@ -1873,8 +1873,8 @@
     },
     {
       "file": "assets/js/editor/studio-politicas.js",
-      "bytes": 2152,
-      "lines": 28,
+      "bytes": 2372,
+      "lines": 30,
       "generated": false,
       "functions": [
         "anchored",
@@ -3907,8 +3907,8 @@
     },
     {
       "file": "docs/inicio-slides.md",
-      "bytes": 3984,
-      "lines": 16,
+      "bytes": 4717,
+      "lines": 18,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4865,8 +4865,8 @@
     },
     {
       "file": "tests/inicio-slides-admin.test.cjs",
-      "bytes": 9919,
-      "lines": 66,
+      "bytes": 11298,
+      "lines": 73,
       "generated": false,
       "functions": [
         "pageFor"

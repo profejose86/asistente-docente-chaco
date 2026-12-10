@@ -247,7 +247,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/editor/studio-directo.js` | 101 | 5 | `adcStudioDirect` |
 | `assets/js/editor/studio-guias.js` | 97 | 5 | `adcStudioGuides` |
 | `assets/js/editor/studio-operaciones.js` | 115 | 3 | `adcStudioOperations` |
-| `assets/js/editor/studio-politicas.js` | 28 | 2 | `adcStudioPolicy` |
+| `assets/js/editor/studio-politicas.js` | 30 | 2 | `adcStudioPolicy` |
 | `assets/js/editor/studio-texto.js` | 74 | 3 | `adcStudioText` |
 | `assets/js/editor/studio.js` | 219 | 15 | `adcStudio` |
 | `assets/js/editor/tijera.js` | 241 | 8 | `adcEditorTijera` |
@@ -365,7 +365,7 @@ Hojas de estilo en orden de carga:
 | `tests/ingreso.test.cjs` | 63 | 0 |  |
 | `tests/inicio-clima.test.cjs` | 64 | 0 | `setInterval`, `__adcWeatherInterval`, `__adcWeatherRefresh` |
 | `tests/inicio-dia.test.cjs` | 91 | 0 |  |
-| `tests/inicio-slides-admin.test.cjs` | 66 | 1 | `adcConfig` |
+| `tests/inicio-slides-admin.test.cjs` | 73 | 1 | `adcConfig` |
 | `tests/inicio-slides-rotacion.test.cjs` | 32 | 0 |  |
 | `tests/inicio.test.cjs` | 69 | 0 | `inicioStore`, `adcUserStorage` |
 | `tests/interinos-pdf.test.cjs` | 67 | 0 | `draws`, `open`, `printCalled`, `realStore`, `adcUserStorage` |

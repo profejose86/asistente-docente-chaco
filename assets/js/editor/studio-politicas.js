@@ -12,6 +12,8 @@
  const canDuplicate=node=>node instanceof Element&&!anchored(node)&&!node.matches('input,select,textarea,form,main,body,html')&&!node.querySelector('input,select,textarea,form');
  function allows(op,resolve){
   const node=resolve(op.target);if(!node)return true;
+  // La selección editorial no modifica la geometría ni los textos anclados de Inicio.
+  if(op.kind==='homeSlides')return node.id==='adcInicio'&&op.target==='project:#adcInicio'&&['holiday','pay'].includes(op.card);
   if(['replacePdfBackground','backgroundOffset'].includes(op.kind))return !node.closest('[data-adc-studio-locked]')&&!anchored(node);
   if(op.kind!=='studioLock'&&locked(node))return false;
   if(op.destination&&locked(resolve(op.destination)))return false;
