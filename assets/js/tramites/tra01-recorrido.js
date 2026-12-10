@@ -2,6 +2,8 @@
 // para formularios ADC y documentación externa, persistencia local por gestión y panel lateral.
 (() => {
   const STORAGE_KEY = 'adc_tra01_gestiones_v1'; // adcUserStorage: sólo local; nunca syncable.
+  const SESSION_KEY = 'adc_tra01_session_v1';   // adcUserStorage: última gestión abierta en este dispositivo.
+  let accountLocked = false, storageError = '';
   const svg = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
   const ICONS = Object.freeze({
     clipboard: svg('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>'),
@@ -267,22 +269,73 @@
   }
 
   function readStore() {
+    if (accountLocked) return { version: 1, activeId: null, items: {} };
     const store = window.adcUserStorage || localStorage;
     try {
-      const parsed = JSON.parse(store.getItem(STORAGE_KEY) || 'null');
-      if (parsed && parsed.version === 1 && parsed.items && typeof parsed.items === 'object') return parsed;
-    } catch {}
+      const raw = store.getItem(STORAGE_KEY);
+      if (raw === null) { storageError = ''; return { version: 1, activeId: null, items: {} }; }
+      const parsed = JSON.parse(raw);
+      if (!parsed || parsed.version !== 1 || !parsed.items || typeof parsed.items !== 'object' || Array.isArray(parsed.items)) throw Error('Formato de gestiones incompatible.');
+      storageError = '';return parsed;
+    } catch (error) { storageError = 'No se pudieron leer las gestiones guardadas. Los originales se conservan. '+error.message; }
     return { version: 1, activeId: null, items: {} };
   }
 
   function writeStore(db) {
+    if (accountLocked || storageError) return false;
     const store = window.adcUserStorage || localStorage;
     try {
-      store.setItem(STORAGE_KEY, JSON.stringify(db));
-      return true;
+      const raw = JSON.stringify(db);
+      store.setItem(STORAGE_KEY, raw);
+      return store.getItem(STORAGE_KEY) === raw;
     } catch {
       return false;
     }
+  }
+
+  function readSession() {
+    if (accountLocked) return null;
+    const store = window.adcUserStorage || localStorage;
+    try {
+      const parsed = JSON.parse(store.getItem(SESSION_KEY) || 'null');
+      if (parsed && parsed.version === 1 && parsed.id && parsed.source) return parsed;
+    } catch {}
+    return null;
+  }
+
+  function writeSession(session) {
+    if (accountLocked) return false;
+    const store = window.adcUserStorage || localStorage;
+    try {
+      if (!session) {
+        store.removeItem(SESSION_KEY);
+        return store.getItem(SESSION_KEY) === null;
+      }
+      const raw = JSON.stringify({ version: 1, ...session, updatedAt: new Date().toISOString() });
+      store.setItem(SESSION_KEY, raw);
+      return store.getItem(SESSION_KEY) === raw;
+    } catch {
+      return false;
+    }
+  }
+
+  function setActiveSession({ source = 'tra01', id, step = '', open = true } = {}) {
+    if (!id) return false;
+    const ok = writeSession({ source, id: String(id), step: String(step || ''), open: Boolean(open) });
+    window.dispatchEvent(new Event('adc-tra01-gestiones-change'));
+    return ok;
+  }
+
+  function clearOpenSession() {
+    const current = readSession();
+    if (!current) return true;
+    const ok = writeSession({ ...current, open: false });
+    window.dispatchEvent(new Event('adc-tra01-gestiones-change'));
+    return ok;
+  }
+
+  function notifyGestionesChange() {
+    window.dispatchEvent(new Event('adc-tra01-gestiones-change'));
   }
 
   function iconForKind(kind) {
@@ -376,8 +429,8 @@
     return [...mountedPanels].find(panel => panel.isConnected && !panel.closest('[hidden], .hide') && panel._tra01Institution)?._tra01Institution;
   }
 
-  function persistActiveManagement() {
-    if (!activeManagement?.id) return;
+  function persistActiveManagement({ touch = true } = {}) {
+    if (!activeManagement?.id) return false;
     const steps = getSharedSteps().map(item => normalizeStepState({ ...item }));
     const applicable = countableSteps(steps);
     const doneCount = applicable.filter(item => item.done).length;
@@ -386,8 +439,10 @@
     activeManagement.preparationState = applicable.length && doneCount === applicable.length
       ? 'Documentación preparada'
       : anyActive ? 'En preparación' : 'Pendiente';
+    activeManagement.status = activeManagement.status === 'finished' ? 'finished' : 'active';
     activeManagement.resolutionState = activeManagement.resolutionState || 'Solicitud pendiente';
-    activeManagement.updatedAt = new Date().toISOString();
+    activeManagement.activeStep = activeFormId || activeManagement.activeStep || steps.find(s => s.formId)?.formId || 'ol01';
+    if (touch) activeManagement.updatedAt = new Date().toISOString();
     const db = readStore();
     db.activeId = activeManagement.id;
     db.items[activeManagement.id] = {
@@ -402,16 +457,24 @@
       revistasByPost: Array.isArray(activeManagement.revistasByPost) ? activeManagement.revistasByPost : [],
       dl01: activeManagement.dl01 || {},
       posts: activeManagement.posts || {},
+      illnessSnapshot: activeManagement.illnessSnapshot || null,
       draftKeys: activeManagement.draftKeys || { ol01: `tra01:${activeManagement.id}` },
+      activeStep: activeManagement.activeStep,
+      status: activeManagement.status,
+      finishedAt: activeManagement.finishedAt || null,
       steps,
       preparationState: activeManagement.preparationState,
       resolutionState: activeManagement.resolutionState,
       updatedAt: activeManagement.updatedAt
     };
-    writeStore(db);
+    const saved = writeStore(db);
+    if (saved) notifyGestionesChange();
+    return saved;
   }
 
   function startManagement(config = {}) {
+    if (accountLocked) throw Error('La cuenta cambió. Recargá antes de continuar.');
+    const previous = { activeManagement, sharedSteps, lastContext, activeFormId };
     const reason = config.reason || 'Enfermedad o lesión común';
     const requestKind = config.requestKind || config.kind || 'first';
     const id = String(config.id || `tra01:${reason}:${config.institutionId || 'general'}:${requestKind}`);
@@ -427,6 +490,7 @@
     }));
 
     const ol01Status = config.ol01Status || window.adcOL01ExplorerCatalog?.resolve?.(reason)?.state || 'CONFIRMADO';
+    const defaultStep = config.activeStep || existing?.activeStep || (reason === 'Enfermedad o lesión común' ? 'dl01' : 'ol01');
     activeManagement = {
       id,
       reason,
@@ -440,11 +504,15 @@
       revistasByPost: Array.isArray(config.revistasByPost) ? config.revistasByPost : (existing?.revistasByPost || []),
       dl01: config.dl01 || existing?.dl01 || {},
       posts: config.posts || existing?.posts || {},
+      illnessSnapshot: config.illnessSnapshot || existing?.illnessSnapshot || null,
       draftKeys: { ol01: `tra01:${id}`, ...(existing?.draftKeys || {}), ...(config.draftKeys || {}) },
+      activeStep: defaultStep,
+      status: config.status || existing?.status || 'active',
+      finishedAt: existing?.finishedAt || null,
       steps: mergedSteps,
       preparationState: existing?.preparationState || 'Pendiente',
       resolutionState: existing?.resolutionState || 'Solicitud pendiente',
-      updatedAt: new Date().toISOString()
+      updatedAt: config.resume && existing ? existing.updatedAt : new Date().toISOString()
     };
 
     sharedSteps = mergedSteps;
@@ -458,7 +526,14 @@
       institutionName: activeManagement.institutionName,
       period: activeManagement.period
     };
-    persistActiveManagement();
+    activeFormId = defaultStep;
+    if (!persistActiveManagement({ touch: !config.resume })) {
+      ({ activeManagement, sharedSteps, lastContext, activeFormId } = previous);
+      throw Error(storageError || 'No se pudo confirmar el guardado de la gestión. Conservá la pantalla abierta.');
+    }
+    if (config.markOpen !== false) {
+      setActiveSession({ source: 'tra01', id, step: defaultStep, open: true });
+    }
     syncAllPanels();
     return activeManagement;
   }
@@ -470,6 +545,7 @@
     if (!step) return false;
     // Abrir un formulario o iniciar descarga/impresión nunca marca «Preparado» ni sube el progreso automáticamente.
     if (nextState === 'En preparación' && step.state !== 'Pendiente') return false;
+    const previous = { ...step };
     if (nextState === 'Descarga iniciada' || nextState === 'Impresión solicitada') {
       step.outputState = nextState;
       if (step.state !== 'Preparado') {
@@ -480,7 +556,7 @@
       step.state = nextState;
       step.done = nextState === 'Preparado';
     }
-    persistActiveManagement();
+    if (!persistActiveManagement()) { Object.assign(step,previous); return false; }
     syncAllPanels();
     return true;
   }
@@ -759,23 +835,33 @@
     }
   }
 
-  function openStepTarget(step, trigger) {
+  function openStepTarget(step, trigger, { resume = false } = {}) {
     if (step.formId) {
       const management = activeManagement || lastContext.management || null;
       const reason = lastContext.reason || management?.reason || 'Enfermedad o lesión común';
+      activeFormId = step.formId;
       markFormActivity(step.formId, 'En preparación');
+      if (management?.id) {
+        management.activeStep = step.formId;
+        if (!persistActiveManagement({ touch: !resume })) throw Error('No se pudo guardar el paso actual.');
+        setActiveSession({ source: 'tra01', id: management.id, step: step.formId, open: true });
+      }
       if (step.formId === 'dl01' && reason === 'Enfermedad o lesión común') {
         const ws = document.getElementById('adcMT2DL01Workspace');
         if (ws && !ws.hidden && !ws.closest('[hidden], .hide')) {
           ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
           ws.querySelector('h2')?.focus({ preventScroll: true });
-          return;
+          return true;
+        }
+        if (management?.illnessSnapshot && window.adcMT2Documents?.openIllness) {
+          activeFormId = 'dl01';
+          syncOlPanel();
+          return window.adcMT2Documents.openIllness({ savedSnapshot: management.illnessSnapshot, managementId: management.id }).then(()=>true);
         }
         if (window.adcMT2Documents?.getIllnessDraft?.()) {
           activeFormId = 'dl01';
           syncOlPanel();
-          window.adcMT2Documents.openPendingIllness?.();
-          return;
+          return window.adcMT2Documents.openPendingIllness?.();
         }
       }
       openingFromTra01 = true;
@@ -785,17 +871,220 @@
           if (step.formId === 'dj01' && typeof window.djRender === 'function') window.djRender();
           syncOlPanel();
           syncAllPanels();
-          return;
+          return true;
         }
         activeFormId = null;
         syncOlPanel();
       } finally {
         openingFromTra01 = false;
       }
+      return false;
     }
     if (step.refImage || step.refPdf || step.refText || step.kind !== 'form') {
       openSimpleViewer(step, trigger);
+      return true;
     }
+  }
+
+  function saveOpenDocument() {
+    try {
+    if (accountLocked) return false;
+    if (window.adcNavigation?.current?.() !== 'ol01') return true;
+    window.adcOLSaveDraft?.();
+    if (typeof adcOLDraftKey === 'undefined' || adcOLDraftKey === null) return false;
+    const draft = JSON.parse((window.adcUserStorage || localStorage).getItem('adc-ol01-draft-'+adcOLDraftKey)||'null');
+    const form = document.querySelector('#adcOL form');
+    const posts = [...document.querySelectorAll('#adcOLPosts input:checked')].map(input=>input.dataset.postKey);
+    if (JSON.stringify(draft?.posts)!==JSON.stringify(posts)) return false;
+    if (typeof adcOLFamilyStage!=='undefined' && draft?.stage!==adcOLFamilyStage.value) return false;
+    if (typeof adcOLRequestStage!=='undefined' && draft?.requestStage!==adcOLRequestStage.value) return false;
+    return Boolean(draft?.values && form && [...form.elements].filter(control=>control.name&&!['post','mode'].includes(control.name)&&!['radio','checkbox'].includes(control.type)).every(control=>String(draft.values[control.name]??'')===control.value));
+    } catch { return false; }
+  }
+
+  function saveAndExitToHub(statusTarget = null) {
+    try {
+      if (!saveOpenDocument()) throw Error('No se pudo confirmar el guardado del documento.');
+      const saved = activeManagement ? persistActiveManagement() : true;
+      if (!saved) {
+        if (statusTarget) statusTarget.textContent = 'No se pudo confirmar el guardado en este dispositivo. La gestión permanece abierta para proteger tu trabajo.';
+        return false;
+      }
+      const previousFormId = activeFormId, previousSession = readSession();
+      if (!clearOpenSession()) throw Error('No se pudo guardar el cierre de la gestión.');
+      let navigated;
+      if (window.adcTramiteNavigation?.navigate) {
+        navigated = window.adcTramiteNavigation.navigate('guided', { openAssistant: false });
+      } else {
+        navigated = window.tab?.('tramites2');
+        if (navigated !== false) window.adcMT2Tabs?.select?.('guided');
+      }
+      if (navigated === false) {
+        activeFormId = previousFormId;writeSession(previousSession);syncOlPanel();
+        throw Error('La salida fue cancelada. La gestión permanece abierta.');
+      }
+      activeFormId = null;syncOlPanel();
+      return true;
+    } catch (error) {
+      if (statusTarget) statusTarget.textContent = `No se pudo guardar antes de salir. ${error.message || ''}`.trim();
+      return false;
+    }
+  }
+
+  async function resumeManagement(id, source = 'tra01') {
+    if (source === 'long') {
+      return Boolean(window.adcLongTreatment?.resumeManagement?.(id));
+    }
+    const db = readStore();
+    const record = db.items[id];
+    if (!record) return false;
+    const resumed = startManagement({
+      ...record,
+      resume: true,
+      title: `${record.reason}${record.requestKind === 'extension' ? ' · Prórroga' : ''}`,
+      markOpen: true
+    });
+    const targetForm = record.activeStep || (record.reason === 'Enfermedad o lesión común' ? 'dl01' : 'ol01');
+    if (targetForm === 'dl01' && record.reason === 'Enfermedad o lesión común') {
+      if (record.illnessSnapshot && window.adcMT2Documents?.openIllness) {
+        await window.adcMT2Documents.openIllness({ savedSnapshot: record.illnessSnapshot, managementId: record.id });
+        activeFormId = 'dl01';
+        setActiveSession({ source: 'tra01', id: resumed.id, step: 'dl01', open: true });
+        return true;
+      }
+      if (window.adcMT2Documents?.getIllnessDraft?.()) {
+        await window.adcMT2Documents.openPendingIllness();
+        activeFormId = 'dl01';
+        setActiveSession({ source: 'tra01', id: resumed.id, step: 'dl01', open: true });
+        return true;
+      }
+    }
+    const targetStep = getSharedSteps().find(item => item.formId === targetForm) || getSharedSteps().find(item => item.formId);
+    if (!targetStep) return false;
+    return Boolean(await openStepTarget(targetStep, null, { resume: true }));
+  }
+
+  function hasOpenSession() {
+    const session = readSession();
+    if (!session || !session.open || !session.id) return false;
+    if (session.source === 'long') {
+      return Boolean(window.adcLongTreatment?.listManagements?.()?.some(item => item.id === session.id && item.status !== 'finished'));
+    }
+    const item = readStore().items[session.id];
+    return Boolean(item && item.status !== 'finished');
+  }
+
+  async function resumeOpenSession() {
+    const session = readSession();
+    if (!session || !session.open || !session.id) return false;
+    return resumeManagement(session.id, session.source);
+  }
+
+  function setManagementFinished(id, finished, source = 'tra01') {
+    if (source === 'long') {
+      const ok = Boolean(window.adcLongTreatment?.setFinished?.(id, finished));
+      if (ok && finished) {
+        const s = readSession();
+        if (s?.source === 'long' && s.id === id) clearOpenSession();
+      }
+      if (ok) notifyGestionesChange();
+      return ok;
+    }
+    const db = readStore();
+    const item = db.items[id];
+    if (!item) return false;
+    item.status = finished ? 'finished' : 'active';
+    item.finishedAt = finished ? new Date().toISOString() : null;
+    item.updatedAt = new Date().toISOString();
+    const ok = writeStore(db);
+    if (ok) {
+      if (activeManagement?.id === id) Object.assign(activeManagement,{status:item.status,finishedAt:item.finishedAt,updatedAt:item.updatedAt});
+      const session = readSession();
+      if (finished && session?.source === 'tra01' && session.id === id) clearOpenSession();
+      notifyGestionesChange();
+      syncAllPanels();
+    }
+    return ok;
+  }
+
+  function deleteManagement(id, source = 'tra01') {
+    if (source === 'long') {
+      const removed = window.adcLongTreatment?.deleteManagement?.(id) || null;
+      if (removed) {
+        const s = readSession();
+        if (s?.source === 'long' && s.id === id) writeSession(null);
+        notifyGestionesChange();
+      }
+      return removed ? { source: 'long', record: removed, scope: window.adcUserStorage?.scope?.() ?? null } : null;
+    }
+    const db = readStore();
+    const existing = db.items[id];
+    if (!existing) return null;
+    const backup = structuredClone(existing);
+    delete db.items[id];
+    if (db.activeId === id) db.activeId = null;
+    if (!writeStore(db)) return null;
+    if (activeManagement?.id === id) {
+      activeManagement = null;
+      activeFormId = null;
+      syncOlPanel();
+    }
+    const s = readSession();
+    if (s?.source === 'tra01' && s.id === id) writeSession(null);
+    notifyGestionesChange();
+    return { source: 'tra01', record: backup, scope: window.adcUserStorage?.scope?.() ?? null };
+  }
+
+  function restoreManagement(snapshot) {
+    if (accountLocked || !snapshot?.record || snapshot.scope !== (window.adcUserStorage?.scope?.() ?? null)) return false;
+    if (snapshot.source === 'long') {
+      const ok = Boolean(window.adcLongTreatment?.restoreManagement?.(snapshot.record));
+      if (ok) notifyGestionesChange();
+      return ok;
+    }
+    const db = readStore();
+    if (db.items[snapshot.record.id]) return false;
+    db.items[snapshot.record.id] = structuredClone(snapshot.record);
+    const ok = writeStore(db);
+    if (ok) notifyGestionesChange();
+    return ok;
+  }
+
+  function findSimilarActive(reason, institutionId = '') {
+    const all = listAllUnified().filter(item => item.status !== 'finished');
+    const targetInst = String(institutionId || '');
+    return all.find(item => item.reason === reason && (!targetInst || String(item.institutionId || '') === targetInst)) || null;
+  }
+
+  function listAllUnified() {
+    const traItems = Object.values(readStore().items).map(item => {
+      const steps = Array.isArray(item.steps) ? item.steps : [];
+      const applicable = countableSteps(steps);
+      const completed = applicable.filter(s => s.done).length;
+      const total = applicable.length;
+      const percent = total ? Math.round((completed / total) * 100) : 0;
+      const stepObj = steps.find(s => s.formId === item.activeStep || s.id === item.activeStep);
+      return {
+        id: item.id,
+        source: 'tra01',
+        reason: item.reason || 'Trámite docente',
+        title: `${item.reason || 'Trámite'}${item.period ? ` · ${item.period}` : item.requestKind === 'extension' ? ' · Prórroga' : ''}`,
+        institutionId: String(item.institutionId || ''),
+        institutionName: item.institutionName || 'Institución pendiente',
+        period: item.period || '',
+        requestKind: item.requestKind || 'first',
+        activeStep: item.activeStep || 'ol01',
+        activeStepLabel: stepObj?.code || stepObj?.label || (item.activeStep || '').toUpperCase(),
+        completedSteps: completed,
+        totalSteps: total,
+        percent,
+        status: item.status === 'finished' ? 'finished' : 'active',
+        preparationState: item.preparationState || (total && completed === total ? 'Documentación preparada' : 'En preparación'),
+        updatedAt: item.updatedAt || new Date(0).toISOString()
+      };
+    });
+    const longItems = window.adcLongTreatment?.listManagements?.() || [];
+    return [...traItems, ...longItems].sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
   }
 
   function ensure({ region = null, recentPanel = null, container = null, context = null, titleId = 'adcTra01Title', workflow = null } = {}) {
@@ -845,9 +1134,21 @@
         </div>
         <p class="mt2-tra01-count" data-tra01-count role="status" aria-live="polite"></p>
         <p class="mt2-tra01-breakdown" data-tra01-breakdown hidden></p>
-        <ul class="mt2-tra01-list" data-tra01-list></ul>`;
+        <ul class="mt2-tra01-list" data-tra01-list></ul>
+        <div class="mt2-tra01-footer-actions">
+          <button type="button" class="mt2-tra01-exit-btn" data-tra01-save-exit>Guardar y volver a mis gestiones</button>
+          <p class="mt2-tra01-exit-status" data-tra01-exit-status role="status" aria-live="polite"></p>
+        </div>`;
 
       panel.addEventListener('click', event => {
+        const exitBtn = event.target.closest('[data-tra01-save-exit]');
+        if (exitBtn) {
+          const statusEl = panel.querySelector('[data-tra01-exit-status]');
+          if (statusEl) statusEl.textContent = '';
+          if (panel._tra01SaveExit) panel._tra01SaveExit(statusEl);
+          else saveAndExitToHub(statusEl);
+          return;
+        }
         const toggle = event.target.closest('[data-tra01-step-toggle]');
         if (toggle) {
           const step = scopedSteps().find(item => item.id === toggle.dataset.tra01StepToggle);
@@ -855,6 +1156,7 @@
           if (workflow) {
             workflow.toggle(step);
           } else {
+            const previous = { ...step };
             if (step.kind === 'form') {
               step.done = !step.done;
               step.state = step.done ? 'Preparado' : (step.outputState || 'Pendiente');
@@ -862,7 +1164,11 @@
               step.done = !step.done;
               step.state = step.done ? 'Confirmado por el docente' : 'Pendiente';
             }
-            persistActiveManagement();
+            if (!persistActiveManagement()) {
+              Object.assign(step,previous);
+              panel.querySelector('[data-tra01-exit-status]').textContent='No se pudo guardar el avance. Intentá nuevamente.';
+              return;
+            }
           }
           syncAllPanels();
           panel.querySelector(`[data-tra01-step-toggle="${step.id}"]`)?.focus({ preventScroll: true });
@@ -873,7 +1179,10 @@
           const step = scopedSteps().find(item => item.id === openBtn.dataset.tra01StepOpen);
           if (step) {
             if (workflow) workflow.open(step, openBtn);
-            else openStepTarget(step, openBtn);
+            else {
+              const report = error => { panel.querySelector('[data-tra01-exit-status]').textContent=error.message||'No se pudo abrir el paso.'; };
+              try { const result=openStepTarget(step,openBtn);if(result?.catch)result.catch(report); } catch(error) { report(error); }
+            }
           }
         }
       });
@@ -881,6 +1190,7 @@
 
     mountedPanels.add(panel);
     panel._tra01Steps = steps;
+    panel._tra01SaveExit = workflow?.saveAndExit || null;
     if (workflow) {
       panel.querySelector('[data-tra01-sample-note]').textContent = workflow.notice;
       const headTitle = panel.querySelector('.mt2-tra01-head h3');
@@ -1110,6 +1420,7 @@
     });
   }
   bindNavigationReset();
+  window.addEventListener('adc:account-locked',()=>{accountLocked=true;activeManagement=null;activeFormId=null;sharedSteps=null;lastContext={};syncOlPanel();for(const panel of mountedPanels){panel.hidden=true;panel.replaceChildren();}mountedPanels.clear();notifyGestionesChange();});
   window.addEventListener('adc:ol01-output', event => {
     if (activeFormId !== 'ol01') return;
     const action = event.detail?.action || 'preview';
@@ -1139,6 +1450,20 @@
     startManagement,
     markFormActivity,
     syncOlPanel,
+    saveAndExitToHub,
+    saveOpenDocument,
+    getStorageError: () => storageError,
+    resumeManagement,
+    resumeOpenSession,
+    hasOpenSession,
+    getActiveSession: () => readSession(),
+    setActiveSession,
+    clearOpenSession,
+    setManagementFinished,
+    deleteManagement,
+    restoreManagement,
+    findSimilarActive,
+    listAllUnified,
     getActiveManagement: () => activeManagement ? structuredClone(activeManagement) : null,
     getManagement: id => {
       const item = readStore().items[id];

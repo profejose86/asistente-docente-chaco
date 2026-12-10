@@ -18,7 +18,10 @@
   let context={origin:root.dataset.mt2View||'new',category:null,reason:null,form:null,draft:null},queued=false,signature='',hadDocument=false;
   const breadcrumb=node('nav');breadcrumb.className='adc-tramites-breadcrumbs';breadcrumb.setAttribute('aria-label','Ubicación en Mis trámites');wrap.prepend(menu,breadcrumb);
   const modalBreadcrumb=node('nav');modalBreadcrumb.className=breadcrumb.className;modalBreadcrumb.setAttribute('aria-label','Ubicación del asistente de trámites');
-  trigger.addEventListener('click',()=>{navigate(context.origin,{openAssistant:false});});
+  trigger.addEventListener('click',()=>{
+   if(window.adcTra01Panel?.hasOpenSession?.()){navigate('guided',{openAssistant:true});return;}
+   navigate(context.origin,{openAssistant:false});
+  });
   trigger.addEventListener('keydown',event=>{if(event.key==='ArrowDown'){event.preventDefault();if(navigate(context.origin,{openAssistant:false}))options.find(option=>option.dataset.adcTramitesSection===context.origin)?.focus();}});
   menu.addEventListener('keydown',event=>{
    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
@@ -28,14 +31,21 @@
   });
   function navigate(section,{category=null,openAssistant=true}={}){
    if(!sections[section])return false;
+   // El adaptador de la gestión aplica sus guardas y restaura el documento.
+   // Navegar primero al catálogo cambiaría el último paso de Largo tratamiento.
+   if(section==='guided'&&openAssistant&&window.adcTra01Panel?.hasOpenSession?.()){
+    context={origin:'guided',category:null,reason:null,form:null,draft:null};schedule();
+    Promise.resolve(window.adcTra01Panel.resumeOpenSession()).then(ok=>{if(ok===false)throw Error('No se pudo recuperar la gestión.');}).catch(error=>{tabs.select('guided');const status=root.querySelector('.mt2-guided-status');if(status)status.textContent=error.message;});
+    return true;
+   }
    // Las guardas deciden antes de cerrar visores o cambiar la sección.
    if(nav.go('tramites2')===false)return false;
    if(document.body.dataset.adcMt2Dl01Ready){const back=document.querySelector('.adc-mt2-document-back:not([hidden])');back?.click();}
    if(section==='catalog'&&window.adcMotor01Maestro?.getDiagnostics?.()?.activeId)window.adcMotor01Maestro.close();
    const dialog=root.querySelector('dialog.mt2-dialog');if(dialog?.open)dialog.close();
-   tabs.select(section==='guided'?'new':section);tabs.category?.(category);
+   tabs.select(section);tabs.category?.(category);
    context={origin:section,category,reason:null,form:null,draft:null};schedule();
-   if(section==='guided'&&openAssistant)tabs.guided(options.find(option=>option.dataset.adcTramitesSection==='guided'));
+   if(section==='guided'&&openAssistant&&!tabs.hasGestiones?.())tabs.guided(options.find(option=>option.dataset.adcTramitesSection==='guided'));
    else document.getElementById('adcTramites2Title')?.focus({preventScroll:true});return true;
   }
   function formRecord(){
@@ -73,7 +83,7 @@
    for(const option of options){const active=visible&&option.dataset.adcTramitesSection===context.origin;if(active)option.setAttribute('aria-current','page');else option.removeAttribute('aria-current');}
   }
   function schedule(){if(!queued){queued=true;queueMicrotask(render);}}
-  tabs.onChange(section=>{context={origin:section==='new'&&context.origin==='guided'?'guided':section,category:null,reason:null,form:null,draft:null};schedule();});
+  tabs.onChange(section=>{context={origin:section,category:null,reason:null,form:null,draft:null};schedule();});
   nav.onNavigate(next=>{if(next!=='tramites2'&&!['official','dj','dj02','ol01','sc01','bd02','license'].includes(next))context={origin:root.dataset.mt2View||'new',category:null,reason:null,form:null,draft:null};schedule();});
   new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['data-adc-mt2-document','data-adc-mt2-reason','data-adc-mt2-dl01-ready','data-adc-long-active','data-adc-long-doc-code','data-adc-long-doc-desc']});
   new MutationObserver(schedule).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['open','aria-pressed','data-adc-form-id']});

@@ -218,14 +218,14 @@
     db=null;readError=true;status.textContent='No se pudo leer el seguimiento. '+error.message;return false;
    }
   }
-  function update(change,{silentRender=false,statusMsg=''}={}){
+  function update(change,{silentRender=false,statusMsg='',touch=true}={}){
    if(locked||readError||!load())return false;
    const before=structuredClone(db);
    try{
     change();
     const cur=current();
     if(cur&&cur.workflowVersion===3){
-     cur.updatedAt=new Date().toISOString();
+     if(touch)cur.updatedAt=new Date().toISOString();
      syncTasksFromDocs(cur);
     }
     const raw=JSON.stringify(db);
@@ -494,6 +494,7 @@
      },{silentRender:true});
      renderExternalDocActions(docDef);
      renderSidebar();
+     window.adcTra01Panel?.setActiveSession?.({source:'long',id:cur.id,step:docDef.id,open:true});
      show();
      return true;
     }finally{opening=false;}
@@ -514,6 +515,7 @@
      s.documents.dl01={...(s.documents.dl01||{}),state:'En preparación',updatedAt:new Date().toISOString()};
     }
    },{silentRender:true});
+   window.adcTra01Panel?.setActiveSession?.({source:'long',id:cur.id,step:docDef.id,open:true});
    show();
    render();
    return true;
@@ -581,6 +583,13 @@
   function renderSidebar(){
    const s=currentHydrated();
    if(!s){if(panel)panel.hidden=true;return;}
+   if(active&&screenMode==='workspace'){
+    const sess=window.adcTra01Panel?.getActiveSession?.();
+    const curStep=currentExternalForm||s.activeStep||'dl01';
+    if(!sess||!sess.open||sess.source!=='long'||sess.id!==s.id||sess.step!==curStep){
+     window.adcTra01Panel?.setActiveSession?.({source:'long',id:s.id,step:curStep,open:true});
+    }
+   }
    const origin=s.originId?db?.items.find(x=>x.id===s.originId):null;
    const periodLabel=s.kind==='extension'
     ?(origin?`Prórroga vinculada (${new Date(origin.createdAt).toLocaleDateString('es-AR')})`:s.originPending?'Prórroga · origen pendiente':'Prórroga')
@@ -593,6 +602,19 @@
      heading:'Tu trámite paso a paso',
      subtitle:'Enfermedad por largo tratamiento',
      notice:'Relevamiento de ADC pendiente de validación normativa integral. «Preparado» no equivale a «Presentado» ni a «Aprobado».',
+     saveAndExit:statusEl=>{
+      if(!window.adcTra01Panel.saveOpenDocument()){if(statusEl)statusEl.textContent='No se pudo guardar el documento. Conservá la pantalla abierta.';return false;}
+      const ok=update(()=>{ensureUpgradedCurrent(current());},{silentRender:true});
+      if(!ok){
+       if(statusEl)statusEl.textContent='No se pudo confirmar el guardado en este dispositivo. La gestión permanece abierta.';
+       return false;
+      }
+      if(!window.adcTra01Panel.clearOpenSession()){if(statusEl)statusEl.textContent='No se pudo guardar el cierre. Conservá la pantalla abierta.';return false;}
+      deactivate();
+      if(window.adcTramiteNavigation?.navigate)window.adcTramiteNavigation.navigate('guided',{openAssistant:false});
+      else {window.tab?.('tramites2');window.adcMT2Tabs?.select?.('guided');}
+      return true;
+     },
      institution:{
       key:()=>current()?.id,
       name:()=>profileSchools().find(school=>school.id===String(currentHydrated()?.dl01?.institutionId))?.name||'Sin institución',
@@ -1866,6 +1888,101 @@
     heading.focus({preventScroll:true});
     return true;
    },
+   listManagements(){
+    if(locked||!load()||!db?.items?.length)return [];
+    const schools=profileSchools();
+    return db.items.map(raw=>{
+     const s=ensureHydrated(raw);
+     const applicable=DOCUMENTS.filter(d=>effectiveDocState(s,d)!=='No corresponde');
+     const completed=applicable.filter(d=>effectiveDocState(s,d)==='Preparado').length;
+     const total=applicable.length;
+     const percent=total?Math.round((completed/total)*100):0;
+     const schoolName=schools.find(sc=>sc.id===String(s.dl01?.institutionId))?.name||'Sin institución';
+     const period=validDateStr(s.dl01?.desde)&&validDateStr(s.dl01?.hasta)?`${fmtIso(s.dl01.desde)} al ${fmtIso(s.dl01.hasta)}`:'';
+     const stepDef=DOCUMENTS.find(d=>d.id===s.activeStep)||DOCUMENTS[0];
+     return {
+      id:s.id,
+      source:'long',
+      reason,
+      title:`${title}${period?` · ${period}`:s.kind==='extension'?' · Prórroga':''}`,
+      institutionId:String(s.dl01?.institutionId||''),
+      institutionName:schoolName,
+      period,
+      requestKind:s.kind||'first',
+      activeStep:s.activeStep||'dl01',
+      activeStepLabel:stepDef.code||stepDef.label,
+      completedSteps:completed,
+      totalSteps:total,
+      percent,
+      status:s.finished?'finished':'active',
+      preparationState:total&&completed===total?'Documentación preparada':'En preparación',
+      updatedAt:s.updatedAt||s.createdAt||new Date(0).toISOString()
+     };
+    });
+   },
+   resumeManagement(id){
+    if(locked||!load())return false;
+    const target=db?.items?.find(x=>x.id===id);
+    if(!target)return false;
+    const ok=update(()=>{db.current=target.id;ensureUpgradedCurrent(current());},{silentRender:true,touch:false});
+    if(!ok)return false;
+    const step=ensureHydrated(current()).activeStep||'dl01';
+    active=true;
+    screenMode='workspace';
+    window.adcTramiteNavigation?.reason(reason);
+    if(step==='ol01'||step==='dj01'){
+     return openStep(step);
+    }
+    if(window.adcNavigation.go('tramites2')===false)return false;
+    currentExternalForm=null;
+    window.adcTra01Panel?.setActiveSession?.({source:'long',id:target.id,step,open:true});
+    render();
+    show();
+    return true;
+   },
+   setFinished(id,finished){
+    if(locked||!load())return false;
+    const target=db?.items?.find(x=>x.id===id);
+    if(!target)return false;
+    return update(()=>{
+     target.finished=Boolean(finished);
+     target.finishedAt=target.finished?new Date().toISOString():null;
+     target.updatedAt=new Date().toISOString();
+    },{silentRender:true,touch:false});
+   },
+   deleteManagement(id){
+    if(locked||!load())return null;
+    const idx=db?.items?.findIndex(x=>x.id===id)??-1;
+    if(idx<0)return null;
+    const backup=structuredClone(db.items[idx]);
+    const before=structuredClone(db);
+    try{
+     db.items.splice(idx,1);
+     if(db.current===id)db.current=db.items[0]?.id||'';
+     const raw=JSON.stringify(db);
+     (window.adcUserStorage||localStorage).setItem(key,raw);
+     if((window.adcUserStorage||localStorage).getItem(key)!==raw)throw Error('No se confirmó el guardado.');
+     if(active&&!current())deactivate();
+     return backup;
+    }catch{
+     db=before;
+     return null;
+    }
+   },
+   restoreManagement(record){
+    if(locked||!record?.id||!load())return false;
+    const before=structuredClone(db);
+    try{
+     if(!db.items.some(x=>x.id===record.id))db.items.unshift(structuredClone(record));
+     const raw=JSON.stringify(db);
+     (window.adcUserStorage||localStorage).setItem(key,raw);
+     if((window.adcUserStorage||localStorage).getItem(key)!==raw)throw Error('No se confirmó el guardado.');
+     return true;
+    }catch{
+     db=before;
+     return false;
+    }
+   },
    showChooser,
    openStep,
    deactivate
@@ -1890,7 +2007,12 @@
    show();
   });
   window.adcMT2Tabs?.onChange(()=>{if(!opening)deactivate();});
-  document.addEventListener('click',event=>{if(active&&event.target.closest('[data-adc-tramites-section]'))deactivate();});
+  document.addEventListener('click',event=>{
+   const btn=event.target.closest('[data-adc-tramites-section]');
+   if(!active||!btn)return;
+   if(btn.dataset.adcTramitesSection==='guided'&&window.adcTra01Panel?.getActiveSession?.()?.source==='long'&&window.adcTra01Panel?.getActiveSession?.()?.open)return;
+   deactivate();
+  });
   window.addEventListener('adc:account-locked',()=>{
    if(finalDialog.open){suppressNextClose=true;finalDialog.close();}
    finalSection.hidden=true;

@@ -281,7 +281,7 @@
     workspace.style.scrollMarginTop=((document.querySelector('.adc-start-header')?.offsetHeight||0)+16)+'px';
     title.focus({preventScroll:true});workspace.scrollIntoView({block:'start'});return true;
   }
-  async function openIllness({institutionId,from,until,presentation='',presentationMode='automatic',savedSnapshot=null,onStart=()=>{},onBackToStep3=()=>{}}){
+  async function openIllness({institutionId,from,until,presentation='',presentationMode='automatic',savedSnapshot=null,managementId=null,onStart=()=>{},onBackToStep3=()=>{}}){
     const reason='Enfermedad o lesión común';
     let snapshot;
     if(savedSnapshot){
@@ -305,6 +305,8 @@
       if(rows.some(({e})=>!mapping(e,reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01CodigoCargo(e,institution,reason)))throw Error('Completá turno, situación de revista y código de cargo/nivel en los cargos de esta institución del perfil docente.');
       snapshot=structuredClone({fields,institution,rows,reason});
     }
+    managementId=managementId||snapshot.managementId||`illness:${snapshot.institution.id}:${from}:${until}`;
+    snapshot.managementId=managementId;
     const priorDraft=getDL01IllnessDraft();
     const draftStatus=savedSnapshot?priorDraft?.status||'in-progress':'in-progress';
     const persisted=saveDL01IllnessDraft(snapshot,draftStatus,presentationMode);
@@ -351,19 +353,22 @@
       }
     };
     const illnessMgmt=window.adcTra01Panel?.startManagement?.({
-      id:`illness:${snapshot.institution.id}:${from}:${until}`,
+      id:managementId||`illness:${snapshot.institution.id}:${from}:${until}`,
+      resume:Boolean(savedSnapshot),
       reason,
       ol01Status:'CONFIRMADO',
       requestKind:'first',
       title:'Enfermedad o lesión común · DL-01',
+      activeStep:'dl01',
       institutionId:String(snapshot.institution.id),
       institutionName:snapshot.institution.name,
       period:`${fmt(from)} al ${fmt(until)}`,
       dl01:{institutionId:snapshot.institution.id,desde:from,hasta:until,presentacion:snapshot.fields.presentacion||'',pago:snapshot.fields.pago||'con'},
       posts:illnessPosts,
+      illnessSnapshot:structuredClone(snapshot),
       revistasByPost:illnessRevistas,
       institution:illnessInstitutionAdapter
-    })||{id:`illness:${snapshot.institution.id}:${from}:${until}`,reason,dl01:{institutionId:snapshot.institution.id,desde:from,hasta:until,presentacion:snapshot.fields.presentacion||'',pago:snapshot.fields.pago||'con'},posts:illnessPosts};
+    })||{id:`illness:${snapshot.institution.id}:${from}:${until}`,reason,dl01:{institutionId:snapshot.institution.id,desde:from,hasta:until,presentacion:snapshot.fields.presentacion||'',pago:snapshot.fields.pago||'con'},posts:illnessPosts,illnessSnapshot:structuredClone(snapshot)};
     const {sidebar,main}=ensureDL01WorkspaceLayout(workspace,{
       title:'Enfermedad o lesión común · DL-01',
       reason,

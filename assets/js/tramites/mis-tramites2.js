@@ -22,10 +22,11 @@
     const draftsPanel=el('section',undefined,'mt2-dl01-drafts-area');
     const draftStatus=el('p','');draftStatus.setAttribute('role','status');draftStatus.setAttribute('aria-live','polite');draftStatus.className='mt2-drafts-status';
     const newPanel=el('section',undefined,'mt2-view-panel');newPanel.id='adcMT2ViewNew';newPanel.setAttribute('role','tabpanel');
+    const guidedPanel=el('section',undefined,'mt2-view-panel mt2-guided-hub');guidedPanel.id='adcMT2ViewGuided';guidedPanel.setAttribute('role','tabpanel');
     const catalogPanel=el('section',undefined,'mt2-view-panel');catalogPanel.id='adcMT2ViewCatalog';catalogPanel.setAttribute('role','tabpanel');
     const savedPanel=el('section',undefined,'mt2-view-panel');savedPanel.id='adcMT2ViewDrafts';savedPanel.setAttribute('role','tabpanel');
     const viewTabs=el('div',undefined,'mt2-view-tabs');viewTabs.setAttribute('role','tablist');viewTabs.setAttribute('aria-label','Secciones de Mis trámites');
-    const viewDefinitions=[['new','Trámite Nuevo',newPanel],['catalog','Catálogo de Formularios',catalogPanel],['drafts','Mis Borradores',savedPanel]];
+    const viewDefinitions=[['new','Trámite Nuevo',newPanel],['guided','Trámite paso a paso',guidedPanel],['catalog','Catálogo de Formularios',catalogPanel],['drafts','Mis Borradores',savedPanel]];
     const viewButtons=new Map();
     for(const [id,label,panel] of viewDefinitions){
       const tab=button(label,'mt2-view-tab');tab.id=`adcMT2Tab${id}`;tab.dataset.mt2View=id;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panel.id);
@@ -33,15 +34,167 @@
       viewTabs.append(tab);viewButtons.set(id,tab);
     }
     const layout=root.querySelector('.mt2-layout'),startStatus=root.querySelector('[data-adc-start-status]');
-    root.querySelector('.mt2-heading').after(processPanel,viewTabs,newPanel,catalogPanel,savedPanel);
+    root.querySelector('.mt2-heading').after(processPanel,viewTabs,newPanel,guidedPanel,catalogPanel,savedPanel);
     newPanel.append(layout,startStatus);
     savedPanel.append(draftStatus,draftsPanel);
+    let guidedFilter='all',guidedUndoTimer=null,guidedUndoBackup=null;
+    let undoRemaining=20000,undoStarted=0,undoHover=false,undoFocus=false;
+    const guidedStatus=el('p','','mt2-guided-status');guidedStatus.setAttribute('role','status');
+    const guidedUndoBar=el('div',undefined,'mt2-guided-undo-toast');guidedUndoBar.hidden=true;guidedUndoBar.setAttribute('role','status');guidedUndoBar.setAttribute('aria-live','polite');
+    guidedPanel.append(guidedUndoBar);
+    function formatRelativeTime(iso){
+      if(!iso)return 'Recién';
+      const d=new Date(iso);if(!Number.isFinite(d.getTime()))return 'Recién';
+      const diffMs=Date.now()-d.getTime();
+      const mins=Math.floor(diffMs/60000);
+      if(mins<1)return 'Hace instantes';
+      if(mins<60)return `Hace ${mins} min`;
+      const time=new Intl.DateTimeFormat('es-AR',{hour:'2-digit',minute:'2-digit'}).format(d);
+      const today=new Date();
+      if(d.toDateString()===today.toDateString())return `Hoy · ${time}`;
+      const yest=new Date(today);yest.setDate(today.getDate()-1);
+      if(d.toDateString()===yest.toDateString())return `Ayer · ${time}`;
+      return new Intl.DateTimeFormat('es-AR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).format(d);
+    }
+    function armGuidedUndo(){clearTimeout(guidedUndoTimer);if(!undoHover&&!undoFocus){undoStarted=Date.now();guidedUndoTimer=setTimeout(()=>{guidedUndoBackup=null;guidedUndoBar.hidden=true;},undoRemaining);}}
+    function pauseGuidedUndo(kind,value){if(!undoHover&&!undoFocus)undoRemaining=Math.max(0,undoRemaining-(Date.now()-undoStarted));if(kind==='hover')undoHover=value;else undoFocus=value;armGuidedUndo();}
+    guidedUndoBar.addEventListener('mouseenter',()=>pauseGuidedUndo('hover',true));guidedUndoBar.addEventListener('mouseleave',()=>pauseGuidedUndo('hover',false));
+    guidedUndoBar.addEventListener('focusin',()=>pauseGuidedUndo('focus',true));guidedUndoBar.addEventListener('focusout',event=>{if(!guidedUndoBar.contains(event.relatedTarget))pauseGuidedUndo('focus',false);});
+    function showGuidedUndo(label,backup){
+      clearTimeout(guidedUndoTimer);
+      guidedUndoBackup=backup;
+      guidedUndoBar.replaceChildren();
+      const msg=el('span',`Se eliminó «${label}».`);
+      const undoBtn=button('Deshacer','mt2-open');
+      undoBtn.onclick=()=>{
+        clearTimeout(guidedUndoTimer);
+        if(guidedUndoBackup&&!window.adcTra01Panel?.restoreManagement?.(guidedUndoBackup)){guidedStatus.textContent='No se pudo restaurar la gestión. Podés intentar nuevamente.';return;}
+        const restoredId=guidedUndoBackup?.record?.id;
+        guidedUndoBackup=null;guidedUndoBar.hidden=true;renderGuidedHub();focusGuidedRow(restoredId);
+      };
+      const closeBtn=button('×','mt2-dialog-close');closeBtn.setAttribute('aria-label','Cerrar aviso');
+      closeBtn.onclick=()=>{clearTimeout(guidedUndoTimer);guidedUndoBackup=null;guidedUndoBar.hidden=true;};
+      guidedUndoBar.append(msg,undoBtn,closeBtn);
+      guidedUndoBar.hidden=false;
+      undoRemaining=20000;undoHover=guidedUndoBar.matches(':hover');undoFocus=guidedUndoBar.contains(document.activeElement);armGuidedUndo();
+      undoBtn.focus({preventScroll:true});
+    }
+    function focusGuidedRow(id){const row=[...guidedPanel.querySelectorAll('[data-mt2-guided-row]')].find(node=>node.dataset.mt2GuidedRow===id);(row?.querySelector('button')||guidedPanel.querySelector('[aria-pressed=true]'))?.focus({preventScroll:true});}
+    async function resumeFromHub(item){try{if(!await window.adcTra01Panel.resumeManagement(item.id,item.source))throw Error('La gestión no pudo abrirse.');}catch(error){guidedStatus.textContent='No se pudo continuar. '+error.message;}}
+    window.addEventListener('adc:account-locked',()=>{clearTimeout(guidedUndoTimer);guidedUndoBackup=null;guidedUndoBar.hidden=true;guidedStatus.textContent='La cuenta cambió. Recargá para continuar.';guidedPanel.replaceChildren(guidedStatus);});
+    function renderGuidedHub(){
+      let items;try{items=window.adcTra01Panel?.listAllUnified?.()||[];const error=window.adcTra01Panel?.getStorageError?.();if(error)throw Error(error);}catch(error){guidedStatus.textContent=error.message;guidedPanel.replaceChildren(guidedStatus);return;}
+      const activeItems=items.filter(item=>item.status!=='finished');
+      const finishedItems=items.filter(item=>item.status==='finished');
+      const visibleItems=guidedFilter==='active'?activeItems:guidedFilter==='finished'?finishedItems:items;
+
+      const wrap=el('div',undefined,'mt2-guided-content');
+      const head=el('div',undefined,'mt2-guided-head');
+      const headCopy=el('div',undefined,'mt2-guided-head-copy');
+      const titleRow=el('div',undefined,'mt2-guided-title-row');
+      titleRow.append(el('h2','Mis trámites paso a paso'),el('span','Guardado en este dispositivo','mt2-guided-local-pill'));
+      headCopy.append(titleRow,el('p','Retomá tus gestiones donde las dejaste, revisá las finalizadas o iniciá una nueva. Los datos se conservan en este navegador.','mt2-muted'));
+      const newBtn=button('+ Nuevo trámite paso a paso','mt2-open');
+      newBtn.dataset.mt2GuidedNew='';
+      newBtn.onclick=()=>openGuided(newBtn);
+      head.append(headCopy,newBtn);
+      wrap.append(head);
+
+      const lastSession=window.adcTra01Panel?.getActiveSession?.();
+      const latestActive=activeItems.find(item=>item.id===lastSession?.id&&item.source===lastSession?.source)||activeItems[0]||null;
+      if(latestActive){
+        const hero=el('article',undefined,'mt2-guided-hero');
+        hero.dataset.mt2GuidedHero=latestActive.id;
+        const heroCopy=el('div',undefined,'mt2-guided-hero-copy');
+        heroCopy.append(
+          el('span','Seguí donde quedaste','mt2-guided-kicker'),
+          el('h3',latestActive.title),
+          el('p',`${latestActive.institutionName} · Último paso: ${latestActive.activeStepLabel} · ${latestActive.completedSteps} de ${latestActive.totalSteps} pasos (${latestActive.percent} %) · ${formatRelativeTime(latestActive.updatedAt)}`,'mt2-muted')
+        );
+        const bar=el('div',undefined,'mt2-guided-progress');
+        const fill=el('span',undefined,'mt2-guided-progress-fill');fill.style.width=`${latestActive.percent}%`;
+        bar.append(fill);heroCopy.append(bar);
+        const contBtn=button('Continuar','mt2-open');
+        contBtn.onclick=()=>resumeFromHub(latestActive);
+        hero.append(heroCopy,contBtn);
+        wrap.append(hero);
+      }
+
+      const filters=el('div',undefined,'mt2-guided-filters');
+      filters.setAttribute('role','group');filters.setAttribute('aria-label','Filtrar gestiones');
+      for(const [key,label,cnt] of [['all','Todas',items.length],['active','En curso',activeItems.length],['finished','Finalizadas',finishedItems.length]]){
+        const fbtn=button(`${label} (${cnt})`,'mt2-guided-filter-btn');
+        fbtn.dataset.mt2GuidedFilter=key;
+        fbtn.setAttribute('aria-pressed',String(guidedFilter===key));
+        fbtn.onclick=()=>{guidedFilter=key;renderGuidedHub();guidedPanel.querySelector(`[data-mt2-guided-filter="${key}"]`)?.focus({preventScroll:true});};
+        filters.append(fbtn);
+      }
+      wrap.append(filters);
+
+      if(!visibleItems.length){
+        const empty=el('div',undefined,'mt2-guided-empty');
+        empty.append(
+          el('h3',items.length?'No hay gestiones en este filtro':'Todavía no iniciaste ningún trámite paso a paso'),
+          el('p',items.length?'Probá cambiar el filtro para ver tus otras gestiones guardadas en este dispositivo.':'Cuando inicies un trámite con seguimiento paso a paso, aparecerá acá para que puedas salir y volver sin perder tu avance.','mt2-muted')
+        );
+        const cta=button(items.length?'Ver todas las gestiones':'Iniciar mi primer trámite paso a paso','mt2-open');
+        cta.onclick=()=>{if(items.length){guidedFilter='all';renderGuidedHub();}else openGuided(cta);};
+        empty.append(cta);
+        wrap.append(empty);
+      }else{
+        const tableWrap=el('div',undefined,'mt2-guided-list-wrap');
+        const table=el('table',undefined,'mt2-guided-table');
+        table.innerHTML='<thead><tr><th scope="col">Gestión</th><th scope="col">Institución</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>';
+        const tbody=el('tbody');
+        for(const item of visibleItems){
+          const tr=el('tr');tr.dataset.mt2GuidedRow=item.id;tr.dataset.mt2GuidedStatus=item.status;
+          const tdTitle=el('td');tdTitle.dataset.label='Gestión';
+          const titleStrong=el('strong',item.title);
+          const timeSmall=el('small',`Último paso: ${item.activeStepLabel} · ${formatRelativeTime(item.updatedAt)}`);
+          tdTitle.append(titleStrong,timeSmall);
+
+          const tdInst=el('td',item.institutionName);tdInst.dataset.label='Institución';
+
+          const tdState=el('td');tdState.dataset.label='Estado';
+          const isFinished=item.status==='finished';
+          const badgeText=isFinished?'Finalizada':item.preparationState==='Documentación preparada'?'Documentación preparada':`En curso · ${item.completedSteps} de ${item.totalSteps} pasos`;
+          const badge=el('span',badgeText,'mt2-guided-status-pill');
+          badge.dataset.mt2GuidedBadge=isFinished?'finished':item.preparationState==='Documentación preparada'?'ready':'active';
+          const miniBar=el('div',undefined,'mt2-guided-progress');
+          const miniFill=el('span',undefined,'mt2-guided-progress-fill');miniFill.style.width=`${item.percent}%`;
+          miniBar.append(miniFill);
+          tdState.append(badge,miniBar);
+
+          const tdActions=el('td',undefined,'mt2-guided-row-actions');tdActions.dataset.label='Acciones';
+          const openBtn=button(isFinished?'Revisar':'Continuar','mt2-open');
+          openBtn.onclick=()=>resumeFromHub(item);
+          const finishBtn=button(isFinished?'Reabrir':'Marcar como finalizada','mt2-secondary');
+          finishBtn.onclick=()=>{if(!window.adcTra01Panel?.setManagementFinished?.(item.id,!isFinished,item.source))guidedStatus.textContent='No se pudo guardar el estado. Intentá nuevamente.';renderGuidedHub();focusGuidedRow(item.id);};
+          const delBtn=button('Eliminar','mt2-secondary mt2-guided-del');
+          delBtn.onclick=async()=>{
+            if(!window.adcDialogs?.confirm){guidedStatus.textContent='No se pudo abrir la confirmación. La gestión se conserva.';return;}
+            const ok=await window.adcDialogs.confirm(`¿Querés eliminar la gestión «${item.title}» de este dispositivo? Podrás deshacer esta acción durante 20 segundos.`,{title:'Eliminar gestión',acceptLabel:'Sí, eliminar',cancelLabel:'Conservar',danger:true});
+            if(!ok)return;
+            const backup=window.adcTra01Panel?.deleteManagement?.(item.id,item.source);
+            if(backup){renderGuidedHub();showGuidedUndo(item.title,backup);}
+            else guidedStatus.textContent='No se pudo eliminar la gestión. Los datos se conservan.';
+          };
+          tdActions.append(openBtn,finishBtn,delBtn);
+          tr.append(tdTitle,tdInst,tdState,tdActions);
+          tbody.append(tr);
+        }
+        table.append(tbody);tableWrap.append(table);wrap.append(tableWrap);
+      }
+
+      guidedPanel.replaceChildren(guidedStatus,wrap,guidedUndoBar);
+    }
     const viewChangeListeners=new Set();
     function selectView(id,focus=false){
       if(!viewButtons.has(id))return false;
       for(const [key,tab] of viewButtons){const selected=key===id;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;viewDefinitions.find(([view])=>view===key)[2].hidden=!selected;}
       root.dataset.mt2View=id;
       if(id==='drafts')renderDrafts();
+      if(id==='guided')renderGuidedHub();
       for(const listener of viewChangeListeners)listener(id);
       if(focus)viewButtons.get(id).focus();
       return true;
@@ -53,7 +206,8 @@
       const next=event.key==='Home'?0:event.key==='End'?viewDefinitions.length-1:(current+(event.key==='ArrowRight'?1:-1)+viewDefinitions.length)%viewDefinitions.length;
       event.preventDefault();selectView(viewDefinitions[next][0],true);
     });
-    window.adcMT2Tabs=Object.freeze({select:selectView,category:selectReasonCategory,guided:openGuided,panel:id=>viewDefinitions.find(([key])=>key===id)?.[2]||null,onChange:fn=>{
+    window.addEventListener('adc-tra01-gestiones-change',()=>{if(root.dataset.mt2View==='guided'&&!root.classList.contains('hide'))renderGuidedHub();});
+    window.adcMT2Tabs=Object.freeze({select:selectView,category:selectReasonCategory,guided:openGuided,renderGuided:renderGuidedHub,hasGestiones:()=>Boolean(window.adcTra01Panel?.listAllUnified?.().length),panel:id=>viewDefinitions.find(([key])=>key===id)?.[2]||null,onChange:fn=>{
       if(typeof fn!=='function')return ()=>{};
       viewChangeListeners.add(fn);
       return ()=>viewChangeListeners.delete(fn);
@@ -421,12 +575,49 @@
       const distinctRevistas=[...new Set(revistasByPost.map(item=>item.revista).filter(Boolean))];
       return {posts,revistasByPost,distinctRevistas};
     }
-    function launchTra01WithOL01({reason,ol01Status,requestKind='first',school=null,trigger=returnFocus}){
+    function askDuplicateChoice(existing){
+      return new Promise(resolve=>{
+        const d=el('dialog',undefined,'adc-dialog mt2-duplicate-dialog');
+        d.dataset.adcStudioUi='';
+        d.setAttribute('aria-labelledby','adcMT2DupTitle');
+        const brand=el('p','ADC · Asistente Docente Chaco','adc-dialog-brand');
+        const h=el('h2','Ya tenés una gestión en curso');h.id='adcMT2DupTitle';
+        const p=el('p',`Encontramos «${existing.title}» en ${existing.institutionName} (${existing.completedSteps} de ${existing.totalSteps} pasos · ${formatRelativeTime(existing.updatedAt)}). ¿Querés continuar esa gestión o crear una nueva?`,'adc-dialog-message');
+        const actions=el('div',undefined,'adc-dialog-actions mt2-dup-actions');
+        const cancel=button('Cancelar','alt');
+        const createNew=button('Crear una nueva gestión','alt');
+        const cont=button('Continuar la gestión existente','');
+        let done=false;
+        const account=window.adcUserStorage?.scope?.();
+        const onLock=()=>finish('cancel');
+        const finish=choice=>{if(done)return;done=true;window.removeEventListener('adc:account-locked',onLock);d.close();d.remove();resolve(account===(window.adcUserStorage?.scope?.())?choice:'cancel');};
+        window.addEventListener('adc:account-locked',onLock,{once:true});
+        cancel.onclick=()=>finish('cancel');
+        createNew.onclick=()=>finish('new');
+        cont.onclick=()=>finish('continue');
+        d.addEventListener('cancel',e=>{e.preventDefault();finish('cancel');});
+        actions.append(cancel,createNew,cont);d.append(brand,h,p,actions);
+        document.body.append(d);d.showModal();cont.focus();
+      });
+    }
+    async function launchTra01WithOL01({reason,ol01Status,requestKind='first',school=null,trigger=returnFocus}){
       const excludeSuplente=reason==='Exámenes';
       const profileInfo=buildProfilePostsForSchool(school,{excludeSuplente});
       const instId=school?String(school.id):'';
       const instName=school?.name||'';
-      const managementId=`tra01:${reason}:${instId||'general'}:${requestKind}`;
+      let managementId=`tra01:${reason}:${instId||'general'}:${requestKind}`;
+      const existing=window.adcTra01Panel?.findSimilarActive?.(reason,instId);
+      if(existing){
+        closeAssistant();
+        const choice=await askDuplicateChoice(existing);
+        if(choice==='cancel')return;
+        if(choice==='continue'){
+          window.adcTra01Panel?.resumeManagement?.(existing.id,existing.source);
+          return;
+        }
+        managementId=`tra01:${reason}:${instId||'general'}:${requestKind}:${Date.now()}`;
+      }
+      if(window.adcTra01Panel?.getManagement?.(managementId))managementId+=':'+crypto.randomUUID();
       const management=window.adcTra01Panel?.startManagement?.({
         id:managementId,
         reason,
@@ -438,7 +629,8 @@
         period:'',
         dl01:{institutionId:instId,desde:'',hasta:'',presentacion:'',pago:'con'},
         posts:profileInfo.posts,
-        revistasByPost:profileInfo.revistasByPost
+        revistasByPost:profileInfo.revistasByPost,
+        activeStep:'ol01'
       })||{id:managementId,reason,kind:requestKind,dl01:{institutionId:instId},posts:profileInfo.posts};
       closeAssistant();
       if(!adcMT2Documents.open('ol01',{reason,trigger,fromTra01:true,management})){
@@ -750,10 +942,17 @@
           form.onsubmit=async event=>{
             event.preventDefault();if(!presentationStep){follow.click();return;}if(!form.reportValidity()||!hasPresentation())return;
             if(until.value<from.value){until.setCustomValidity('Hasta debe ser igual o posterior a Desde.');until.reportValidity();return;}
+            let managementId=resumeState?.snapshot?.managementId||null;
+            if(!resumeState){
+              const similar=window.adcTra01Panel?.findSimilarActive?.(record.reason,school.value);
+              if(similar){const choice=await askDuplicateChoice(similar);if(choice==='cancel')return;if(choice==='continue'){closeAssistant();await resumeFromHub(similar);return;}managementId='illness:'+school.value+':'+from.value+':'+until.value+':'+crypto.randomUUID();}
+              const canonical='illness:'+school.value+':'+from.value+':'+until.value;
+              if(!managementId&&window.adcTra01Panel?.getManagement?.(canonical))managementId=canonical+':'+crypto.randomUUID();
+            }
             submit.disabled=true;feedback.textContent='Preparando DL-01 con los datos de tu perfil docente…';
             try{
               await adcMT2Documents.openIllness({
-                institutionId:school.value,from:from.value,until:until.value,
+                institutionId:school.value,from:from.value,until:until.value,managementId,
                 presentation:manualDate.value||presentationDate.dataset.date||'',
                 presentationMode:manualDate.value?'manual':'automatic',
                 onStart:()=>{if(!resumeState?.snapshot)window.adcTra01Panel?.resetSteps?.();dialog.close();},

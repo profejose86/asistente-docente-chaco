@@ -291,6 +291,7 @@
     "docs/formulario-6-pdf-original.md",
     "docs/formularios-pdf-preparados.md",
     "docs/funciones-respaldo.md",
+    "docs/gestiones-paso-a-paso.md",
     "docs/google-y-recuperacion-staging.md",
     "docs/incapacidad-pdf-piloto.md",
     "docs/inicio-fachada.md",
@@ -430,6 +431,8 @@
     "tests/support/md01-server.cjs",
     "tests/sync-sandbox.test.cjs",
     "tests/sync-staging.test.cjs",
+    "tests/tra01-gestiones-hub.test.cjs",
+    "tests/tra01-gestiones-store.test.cjs",
     "tests/tra01-institucion.test.cjs",
     "tests/tra01-paso-a-paso.test.cjs",
     "tests/tramites-navegacion.test.cjs",
@@ -1128,8 +1131,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 67003,
-      "lines": 531,
+      "bytes": 75652,
+      "lines": 613,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2115,8 +2118,8 @@
     },
     {
       "file": "assets/js/interfaz/tramites-navegacion.js",
-      "bytes": 9699,
-      "lines": 86,
+      "bytes": 10382,
+      "lines": 96,
       "generated": false,
       "functions": [
         "navigate",
@@ -3200,8 +3203,8 @@
     },
     {
       "file": "assets/js/tramites/largo-tratamiento.js",
-      "bytes": 106435,
-      "lines": 1901,
+      "bytes": 111760,
+      "lines": 2023,
       "generated": false,
       "functions": [
         "profilePersonal",
@@ -3271,8 +3274,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 50637,
-      "lines": 672,
+      "bytes": 50973,
+      "lines": 677,
       "generated": false,
       "functions": [
         "getDL01IllnessDraft",
@@ -3351,10 +3354,17 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2.js",
-      "bytes": 73542,
-      "lines": 868,
+      "bytes": 88575,
+      "lines": 1067,
       "generated": false,
       "functions": [
+        "formatRelativeTime",
+        "armGuidedUndo",
+        "pauseGuidedUndo",
+        "showGuidedUndo",
+        "focusGuidedRow",
+        "resumeFromHub",
+        "renderGuidedHub",
         "selectView",
         "selectReasonCategory",
         "confirmDiscard",
@@ -3376,6 +3386,7 @@
         "steps",
         "answer",
         "buildProfilePostsForSchool",
+        "askDuplicateChoice",
         "launchTra01WithOL01",
         "startConditionalOL01",
         "refreshPostsSummary",
@@ -3539,8 +3550,8 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 53928,
-      "lines": 1153,
+      "bytes": 69469,
+      "lines": 1478,
       "generated": false,
       "functions": [
         "buildBlueprintSteps",
@@ -3550,6 +3561,11 @@
         "nextPendingFormStep",
         "readStore",
         "writeStore",
+        "readSession",
+        "writeSession",
+        "setActiveSession",
+        "clearOpenSession",
+        "notifyGestionesChange",
         "iconForKind",
         "openSimpleViewer",
         "institutionAdapter",
@@ -3568,6 +3584,16 @@
         "ensureOlMount",
         "syncOlPanel",
         "openStepTarget",
+        "saveOpenDocument",
+        "saveAndExitToHub",
+        "resumeManagement",
+        "hasOpenSession",
+        "resumeOpenSession",
+        "setManagementFinished",
+        "deleteManagement",
+        "restoreManagement",
+        "findSimilarActive",
+        "listAllUnified",
         "ensure",
         "render",
         "bindNavigationReset"
@@ -3576,7 +3602,9 @@
         "djRender",
         "adcTra01Panel"
       ],
-      "storageKeys": []
+      "storageKeys": [
+        "adc-ol01-draft-"
+      ]
     },
     {
       "file": "config/publicacion.json",
@@ -3733,8 +3761,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 56286,
-      "lines": 321,
+      "bytes": 56891,
+      "lines": 323,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -3771,6 +3799,15 @@
       "file": "docs/funciones-respaldo.md",
       "bytes": 7633,
       "lines": 451,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "docs/gestiones-paso-a-paso.md",
+      "bytes": 3950,
+      "lines": 18,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4003,8 +4040,8 @@
     },
     {
       "file": "docs/sincronizacion-usuarios.md",
-      "bytes": 13237,
-      "lines": 83,
+      "bytes": 13571,
+      "lines": 84,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5349,6 +5386,36 @@
       "functions": [],
       "globals": [],
       "storageKeys": []
+    },
+    {
+      "file": "tests/tra01-gestiones-hub.test.cjs",
+      "bytes": 13162,
+      "lines": 208,
+      "generated": false,
+      "functions": [],
+      "globals": [
+        "originalHubStore",
+        "adcUserStorage"
+      ],
+      "storageKeys": [
+        "adc_v08",
+        "adc_tra01_largo_v1"
+      ]
+    },
+    {
+      "file": "tests/tra01-gestiones-store.test.cjs",
+      "bytes": 3857,
+      "lines": 46,
+      "generated": false,
+      "functions": [
+        "fixture"
+      ],
+      "globals": [
+        "adcTramiteNavigation"
+      ],
+      "storageKeys": [
+        "adc_tra01_gestiones_v1"
+      ]
     },
     {
       "file": "tests/tra01-institucion.test.cjs",
@@ -8643,6 +8710,18 @@
     {
       "from": "tests/sync-staging.test.cjs",
       "to": "tools/sync-staging.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/tra01-gestiones-hub.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/tra01-gestiones-hub.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
       "kind": "literal-module",
       "exists": true
     },
@@ -14464,9 +14543,9 @@
     ]
   },
   "summary": {
-    "files": 444,
-    "ownTextModules": 348,
-    "ownJavaScript": 226,
+    "files": 447,
+    "ownTextModules": 351,
+    "ownJavaScript": 228,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,
