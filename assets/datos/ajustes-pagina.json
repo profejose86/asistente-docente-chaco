@@ -418,6 +418,556 @@
         },
         {
           "kind": "front",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+          "level": 647
+        },
+        {
+          "kind": "style",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+          "x": 1191.8886953492422,
+          "y": 147
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcTramitesNavMenu",
+          "level": 648
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcTramitesNavMenu",
+          "x": -29,
+          "y": -98
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcTramitesNavMenu",
+          "x": 29,
+          "y": 2
+        },
+        {
+          "kind": "front",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(2) > ol:nth-of-type(1) > li:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(1)",
+          "level": 649
+        },
+        {
+          "kind": "front",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(2)",
+          "level": 650
+        },
+        {
+          "kind": "style",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(2)",
+          "x": 0,
+          "y": -103
+        },
+        {
+          "kind": "front",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+          "level": 651
+        },
+        {
+          "kind": "style",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+          "x": -855.0106797596237,
+          "y": -1
+        },
+        {
+          "kind": "front",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+          "level": 652
+        },
+        {
+          "kind": "style",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+          "x": -1.9361575455060092,
+          "y": -22
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOL > section:nth-of-type(3)",
+          "level": 653
+        },
+        {
+          "kind": "hideOriginal",
+          "target": "project:#adcOL > section:nth-of-type(3)"
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 654
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01NextBox",
+          "x": 11,
+          "y": 143.74800273910066
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOLPresentationNote",
+          "level": 655
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcOLPresentationNote",
+          "x": 0,
+          "y": 158
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 657
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 659
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 661
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 663
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01NextBox",
+          "x": -11,
+          "y": -272.041268396298
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOLPresentationNote",
+          "level": 664
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcOLPresentationNote",
+          "x": 0,
+          "y": 71
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 665
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01NextBox",
+          "x": 0,
+          "y": 32.00485510544682
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOL > section:nth-of-type(1) > div:nth-of-type(1)",
+          "level": 666
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcOL > section:nth-of-type(1) > div:nth-of-type(1)",
+          "x": 0,
+          "y": 0,
+          "width": 1331,
+          "height": 24.32151741293532
+        },
+        {
+          "kind": "front",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(2)",
+          "level": 667
+        },
+        {
+          "kind": "style",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(2)",
+          "x": 22,
+          "y": 0
+        },
+        {
+          "kind": "style",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(2)",
+          "x": -10,
+          "y": 3
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOL > div:nth-of-type(1)",
+          "level": 670
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcOL > div:nth-of-type(1)",
+          "x": 58,
+          "y": 396
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 671
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01NextBox",
+          "x": 23,
+          "y": -429.0650887573965
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 673
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01NextBox",
+          "x": -54,
+          "y": -500.0758610226066
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 675
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01NextBox",
+          "x": 31,
+          "y": 27.643817204301076
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOL > section:nth-of-type(1)",
+          "level": 676
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOL > section:nth-of-type(1) > div:nth-of-type(1)",
+          "level": 677
+        },
+        {
+          "kind": "hideOriginal",
+          "target": "project:#adcOL > section:nth-of-type(1) > div:nth-of-type(1)"
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 678
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 680
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01NextBox",
+          "x": 0,
+          "y": 0,
+          "width": 1041,
+          "height": 130.99314912080385
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01NextBox",
+          "x": 0,
+          "y": 0,
+          "width": 1041,
+          "height": 139.0009543122987
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOLSheet",
+          "level": 681
+        },
+        {
+          "kind": "documentTransform",
+          "target": "project:#adcOLSheet",
+          "x": 1.9375,
+          "y": 52.988871624742785,
+          "scale": 1
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 682
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01NextBox",
+          "x": 0,
+          "y": 12.9619140625
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOLSheet",
+          "level": 683
+        },
+        {
+          "kind": "documentTransform",
+          "target": "project:#adcOLSheet",
+          "x": 1.9375,
+          "y": 71.98488007128459,
+          "scale": 1
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 688
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01NextBox",
+          "x": 0,
+          "y": 3,
+          "width": 1041,
+          "height": 136
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 700
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01NextBox",
+          "x": 0,
+          "y": 0,
+          "width": 1041,
+          "height": 112
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01NextBox",
+          "x": 0,
+          "y": 16,
+          "width": 1041,
+          "height": 96
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOLSheet",
+          "level": 707
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOLSheet",
+          "level": 708
+        },
+        {
+          "kind": "documentTransform",
+          "target": "project:#adcOLSheet",
+          "x": 0,
+          "y": 43.99095405405404,
+          "scale": 1
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOL > section:nth-of-type(1)",
+          "level": 709
+        },
+        {
+          "kind": "hideOriginal",
+          "target": "project:#adcOL > section:nth-of-type(1)"
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcTramitesNavMenu",
+          "level": 711
+        },
+        {
+          "kind": "studioLock",
+          "target": "project:#adcTramitesNavMenu",
+          "locked": true
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOL > div:nth-of-type(1) > button:nth-of-type(3)",
+          "level": 712
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcOL > div:nth-of-type(1) > button:nth-of-type(3)",
+          "x": 4,
+          "y": -2
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOL > div:nth-of-type(1)",
+          "level": 713
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcOL > div:nth-of-type(1)",
+          "x": -56.0625,
+          "y": 503
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOL > div:nth-of-type(1)",
+          "level": 714
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcOL > div:nth-of-type(1)",
+          "x": 0,
+          "y": -10
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOLSheet",
+          "level": 715
+        },
+        {
+          "kind": "front",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+          "level": 716
+        },
+        {
+          "kind": "style",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+          "x": 21.950182894966034,
+          "y": -2
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOL > div:nth-of-type(1)",
+          "level": 717
+        },
+        {
+          "kind": "style",
+          "target": "project:#adcOL > div:nth-of-type(1)",
+          "x": 0,
+          "y": 103
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 718
+        },
+        {
+          "kind": "front",
+          "target": "project:#adcOL > div:nth-of-type(1)",
+          "level": 719
+        },
+        {
+          "kind": "hideOriginal",
+          "target": "project:#adcOL > div:nth-of-type(1)"
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 720
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01NextBox",
+          "x": 12,
+          "y": 54
+        },
+        {
+          "kind": "front",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+          "level": 721
+        },
+        {
+          "kind": "style",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+          "x": 5.986413516808918,
+          "y": -35
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 722
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01NextBox",
+          "x": -10.0625,
+          "y": -46
+        },
+        {
+          "kind": "front",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(2)",
+          "level": 724
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01Mount",
+          "level": 725
+        },
+        {
+          "kind": "style",
+          "target": "project:#olTra01Mount",
+          "x": 0,
+          "y": -59.030125835884625
+        },
+        {
+          "kind": "front",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+          "level": 726
+        },
+        {
+          "kind": "style",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+          "x": -5.986413516808918,
+          "y": -8.65625
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 728
+        },
+        {
+          "kind": "duplicate",
+          "target": "project:#olTra01NextBox",
+          "id": "new-mxhioa31-txw7f3vw"
+        },
+        {
+          "kind": "front",
+          "target": "new-mxhioa31-txw7f3vw",
+          "level": 729
+        },
+        {
+          "kind": "style",
+          "target": "new-mxhioa31-txw7f3vw",
+          "x": 108,
+          "y": -242
+        },
+        {
+          "kind": "style",
+          "target": "new-mxhioa31-txw7f3vw",
+          "x": -97,
+          "y": 622
+        },
+        {
+          "kind": "front",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+          "level": 730
+        },
+        {
+          "kind": "style",
+          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
+          "x": -9.977355861348196,
+          "y": 0
+        },
+        {
+          "kind": "front",
+          "target": "project:#olTra01NextBox",
+          "level": 731
+        },
+        {
+          "kind": "front",
+          "target": "new-mxhioa31-txw7f3vw",
+          "level": 733
+        },
+        {
+          "kind": "hideOriginal",
+          "target": "new-mxhioa31-txw7f3vw"
+        },
+        {
+          "kind": "front",
           "target": "project:#adcProfileBtn > span:nth-of-type(1)",
           "level": 566
         },
@@ -604,6 +1154,18 @@
           "kind": "front",
           "target": "project:#adcProfileBtn > span:nth-of-type(1)",
           "level": 630
+        },
+        {
+          "kind": "homeSlides",
+          "target": "project:#adcInicio",
+          "card": "holiday",
+          "selection": "[\"slide-2cec9838b3dd2d04\",\"slide-df260bdfe605b197\",\"slide-93b339b3fc8a6295\",\"slide-652693ccbbcc837a\"]"
+        },
+        {
+          "kind": "homeSlides",
+          "target": "project:#adcInicio",
+          "card": "holiday",
+          "selection": "[\"slide-2cec9838b3dd2d04\",\"slide-df260bdfe605b197\",\"slide-93b339b3fc8a6295\",\"slide-652693ccbbcc837a\"]"
         },
         {
           "kind": "front",
@@ -795,120 +1357,13 @@
         },
         {
           "kind": "front",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
-          "level": 647
-        },
-        {
-          "kind": "style",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
-          "x": 1191.8886953492422,
-          "y": 147
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcTramitesNavMenu",
-          "level": 648
-        },
-        {
-          "kind": "style",
-          "target": "project:#adcTramitesNavMenu",
-          "x": -29,
-          "y": -98
-        },
-        {
-          "kind": "style",
-          "target": "project:#adcTramitesNavMenu",
-          "x": 29,
-          "y": 2
-        },
-        {
-          "kind": "front",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(2) > ol:nth-of-type(1) > li:nth-of-type(1) > button:nth-of-type(1) > span:nth-of-type(1)",
-          "level": 649
-        },
-        {
-          "kind": "front",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(2)",
-          "level": 650
-        },
-        {
-          "kind": "style",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(2)",
-          "x": 0,
-          "y": -103
-        },
-        {
-          "kind": "front",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
-          "level": 651
-        },
-        {
-          "kind": "style",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
-          "x": -855.0106797596237,
-          "y": -1
-        },
-        {
-          "kind": "front",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
-          "level": 652
-        },
-        {
-          "kind": "style",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
-          "x": -1.9361575455060092,
-          "y": -22
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOL > section:nth-of-type(3)",
-          "level": 653
-        },
-        {
-          "kind": "hideOriginal",
-          "target": "project:#adcOL > section:nth-of-type(3)"
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 654
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01NextBox",
-          "x": 11,
-          "y": 143.74800273910066
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOLPresentationNote",
-          "level": 655
-        },
-        {
-          "kind": "style",
-          "target": "project:#adcOLPresentationNote",
-          "x": 0,
-          "y": 158
-        },
-        {
-          "kind": "front",
           "target": "project:#adcTra01OlNextTitle",
           "level": 656
         },
         {
           "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 657
-        },
-        {
-          "kind": "front",
           "target": "project:#olTra01NextBox > div:nth-of-type(1)",
           "level": 658
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 659
         },
         {
           "kind": "front",
@@ -925,76 +1380,8 @@
         },
         {
           "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 661
-        },
-        {
-          "kind": "front",
           "target": "project:#olTra01NextBox > div:nth-of-type(1)",
           "level": 662
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 663
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01NextBox",
-          "x": -11,
-          "y": -272.041268396298
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOLPresentationNote",
-          "level": 664
-        },
-        {
-          "kind": "style",
-          "target": "project:#adcOLPresentationNote",
-          "x": 0,
-          "y": 71
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 665
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01NextBox",
-          "x": 0,
-          "y": 32.00485510544682
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOL > section:nth-of-type(1) > div:nth-of-type(1)",
-          "level": 666
-        },
-        {
-          "kind": "style",
-          "target": "project:#adcOL > section:nth-of-type(1) > div:nth-of-type(1)",
-          "x": 0,
-          "y": 0,
-          "width": 1331,
-          "height": 24.32151741293532
-        },
-        {
-          "kind": "front",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(2)",
-          "level": 667
-        },
-        {
-          "kind": "style",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(2)",
-          "x": 22,
-          "y": 0
-        },
-        {
-          "kind": "style",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(2)",
-          "x": -10,
-          "y": 3
         },
         {
           "kind": "front",
@@ -1028,41 +1415,8 @@
         },
         {
           "kind": "front",
-          "target": "project:#adcOL > div:nth-of-type(1)",
-          "level": 670
-        },
-        {
-          "kind": "style",
-          "target": "project:#adcOL > div:nth-of-type(1)",
-          "x": 58,
-          "y": 396
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 671
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01NextBox",
-          "x": 23,
-          "y": -429.0650887573965
-        },
-        {
-          "kind": "front",
           "target": "project:#olTra01NextBox > div:nth-of-type(1)",
           "level": 672
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 673
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01NextBox",
-          "x": -54,
-          "y": -500.0758610226066
         },
         {
           "kind": "front",
@@ -1075,98 +1429,12 @@
         },
         {
           "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 675
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01NextBox",
-          "x": 31,
-          "y": 27.643817204301076
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOL > section:nth-of-type(1)",
-          "level": 676
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOL > section:nth-of-type(1) > div:nth-of-type(1)",
-          "level": 677
-        },
-        {
-          "kind": "hideOriginal",
-          "target": "project:#adcOL > section:nth-of-type(1) > div:nth-of-type(1)"
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 678
-        },
-        {
-          "kind": "front",
           "target": "project:#olTra01NextBox > div:nth-of-type(3)",
           "level": 679
         },
         {
           "kind": "hideOriginal",
           "target": "project:#olTra01NextBox > div:nth-of-type(3)"
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 680
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01NextBox",
-          "x": 0,
-          "y": 0,
-          "width": 1041,
-          "height": 130.99314912080385
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01NextBox",
-          "x": 0,
-          "y": 0,
-          "width": 1041,
-          "height": 139.0009543122987
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOLSheet",
-          "level": 681
-        },
-        {
-          "kind": "documentTransform",
-          "target": "project:#adcOLSheet",
-          "x": 1.9375,
-          "y": 52.988871624742785,
-          "scale": 1
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 682
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01NextBox",
-          "x": 0,
-          "y": 12.9619140625
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOLSheet",
-          "level": 683
-        },
-        {
-          "kind": "documentTransform",
-          "target": "project:#adcOLSheet",
-          "x": 1.9375,
-          "y": 71.98488007128459,
-          "scale": 1
         },
         {
           "kind": "front",
@@ -1195,19 +1463,6 @@
           "kind": "front",
           "target": "project:#olTra01NextBox > div:nth-of-type(1)",
           "level": 687
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 688
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01NextBox",
-          "x": 0,
-          "y": 3,
-          "width": 1041,
-          "height": 136
         },
         {
           "kind": "front",
@@ -1324,27 +1579,6 @@
         },
         {
           "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 700
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01NextBox",
-          "x": 0,
-          "y": 0,
-          "width": 1041,
-          "height": 112
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01NextBox",
-          "x": 0,
-          "y": 16,
-          "width": 1041,
-          "height": 96
-        },
-        {
-          "kind": "front",
           "target": "project:#olTra01NextBox > div:nth-of-type(2) > button:nth-of-type(1)",
           "level": 701
         },
@@ -1411,32 +1645,6 @@
         },
         {
           "kind": "front",
-          "target": "project:#adcOLSheet",
-          "level": 707
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOLSheet",
-          "level": 708
-        },
-        {
-          "kind": "documentTransform",
-          "target": "project:#adcOLSheet",
-          "x": 0,
-          "y": 43.99095405405404,
-          "scale": 1
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOL > section:nth-of-type(1)",
-          "level": 709
-        },
-        {
-          "kind": "hideOriginal",
-          "target": "project:#adcOL > section:nth-of-type(1)"
-        },
-        {
-          "kind": "front",
           "target": "project:#olTra01NextBox > div:nth-of-type(2) > button:nth-of-type(4)",
           "level": 710
         },
@@ -1445,123 +1653,6 @@
           "target": "project:#olTra01NextBox > div:nth-of-type(2) > button:nth-of-type(4)",
           "x": 10.000568214103074,
           "y": 2
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcTramitesNavMenu",
-          "level": 711
-        },
-        {
-          "kind": "studioLock",
-          "target": "project:#adcTramitesNavMenu",
-          "locked": true
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOL > div:nth-of-type(1) > button:nth-of-type(3)",
-          "level": 712
-        },
-        {
-          "kind": "style",
-          "target": "project:#adcOL > div:nth-of-type(1) > button:nth-of-type(3)",
-          "x": 4,
-          "y": -2
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOL > div:nth-of-type(1)",
-          "level": 713
-        },
-        {
-          "kind": "style",
-          "target": "project:#adcOL > div:nth-of-type(1)",
-          "x": -56.0625,
-          "y": 503
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOL > div:nth-of-type(1)",
-          "level": 714
-        },
-        {
-          "kind": "style",
-          "target": "project:#adcOL > div:nth-of-type(1)",
-          "x": 0,
-          "y": -10
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOLSheet",
-          "level": 715
-        },
-        {
-          "kind": "front",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
-          "level": 716
-        },
-        {
-          "kind": "style",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
-          "x": 21.950182894966034,
-          "y": -2
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOL > div:nth-of-type(1)",
-          "level": 717
-        },
-        {
-          "kind": "style",
-          "target": "project:#adcOL > div:nth-of-type(1)",
-          "x": 0,
-          "y": 103
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 718
-        },
-        {
-          "kind": "front",
-          "target": "project:#adcOL > div:nth-of-type(1)",
-          "level": 719
-        },
-        {
-          "kind": "hideOriginal",
-          "target": "project:#adcOL > div:nth-of-type(1)"
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 720
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01NextBox",
-          "x": 12,
-          "y": 54
-        },
-        {
-          "kind": "front",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
-          "level": 721
-        },
-        {
-          "kind": "style",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
-          "x": 5.986413516808918,
-          "y": -35
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 722
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01NextBox",
-          "x": -10.0625,
-          "y": -46
         },
         {
           "kind": "front",
@@ -1576,92 +1667,13 @@
         },
         {
           "kind": "front",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(2)",
-          "level": 724
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01Mount",
-          "level": 725
-        },
-        {
-          "kind": "style",
-          "target": "project:#olTra01Mount",
-          "x": 0,
-          "y": -59.030125835884625
-        },
-        {
-          "kind": "front",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
-          "level": 726
-        },
-        {
-          "kind": "style",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
-          "x": -5.986413516808918,
-          "y": -8.65625
-        },
-        {
-          "kind": "front",
           "target": "project:#olTra01NextBox > div:nth-of-type(2)",
           "level": 727
         },
         {
           "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 728
-        },
-        {
-          "kind": "duplicate",
-          "target": "project:#olTra01NextBox",
-          "id": "new-mxhioa31-txw7f3vw"
-        },
-        {
-          "kind": "front",
-          "target": "new-mxhioa31-txw7f3vw",
-          "level": 729
-        },
-        {
-          "kind": "style",
-          "target": "new-mxhioa31-txw7f3vw",
-          "x": 108,
-          "y": -242
-        },
-        {
-          "kind": "style",
-          "target": "new-mxhioa31-txw7f3vw",
-          "x": -97,
-          "y": 622
-        },
-        {
-          "kind": "front",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
-          "level": 730
-        },
-        {
-          "kind": "style",
-          "target": "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)",
-          "x": -9.977355861348196,
-          "y": 0
-        },
-        {
-          "kind": "front",
-          "target": "project:#olTra01NextBox",
-          "level": 731
-        },
-        {
-          "kind": "front",
           "target": "project:#olTra01NextBox > div:nth-of-type(2)",
           "level": 732
-        },
-        {
-          "kind": "front",
-          "target": "new-mxhioa31-txw7f3vw",
-          "level": 733
-        },
-        {
-          "kind": "hideOriginal",
-          "target": "new-mxhioa31-txw7f3vw"
         },
         {
           "kind": "front",
@@ -1766,37 +1778,6 @@
           "tag": "p",
           "id": "adcInicioGreeting"
         },
-        "project:#adcProfileBtn > span:nth-of-type(1)": {
-          "tag": "span"
-        },
-        "project:#adcProfileBtn": {
-          "tag": "button",
-          "id": "adcProfileBtn",
-          "type": "button"
-        },
-        "project:#adcProfileBtn > span:nth-of-type(2)": {
-          "tag": "span"
-        },
-        "project:#adcMT2DL01Region": {
-          "tag": "div",
-          "id": "adcMT2DL01Region"
-        },
-        "project:#adcMT2DL01Workspace": {
-          "tag": "section",
-          "id": "adcMT2DL01Workspace"
-        },
-        "project:#adcMT2DL01Region > aside:nth-of-type(1) > h3:nth-of-type(1)": {
-          "tag": "h3"
-        },
-        "project:#adcMT2DL01Region > aside:nth-of-type(1) > div:nth-of-type(1) > table:nth-of-type(1)": {
-          "tag": "table"
-        },
-        "project:#adcMT2DL01Region > aside:nth-of-type(1) > div:nth-of-type(1)": {
-          "tag": "div"
-        },
-        "project:#adcMT2DL01Region > aside:nth-of-type(1)": {
-          "tag": "aside"
-        },
         "project:html > body:nth-of-type(1) > div:nth-of-type(1) > button:nth-of-type(1)": {
           "tag": "button",
           "type": "button"
@@ -1822,14 +1803,67 @@
           "tag": "p",
           "id": "adcOLPresentationNote"
         },
+        "project:#adcOL > section:nth-of-type(1) > div:nth-of-type(1)": {
+          "tag": "div"
+        },
+        "project:#adcOL > div:nth-of-type(1)": {
+          "tag": "div"
+        },
+        "project:#adcOL > section:nth-of-type(1)": {
+          "tag": "section"
+        },
+        "project:#adcOLSheet": {
+          "tag": "section",
+          "id": "adcOLSheet"
+        },
+        "project:#adcOL > div:nth-of-type(1) > button:nth-of-type(3)": {
+          "tag": "button",
+          "type": "submit"
+        },
+        "project:#olTra01Mount": {
+          "tag": "div",
+          "id": "olTra01Mount"
+        },
+        "project:#adcProfileBtn > span:nth-of-type(1)": {
+          "tag": "span"
+        },
+        "project:#adcProfileBtn": {
+          "tag": "button",
+          "id": "adcProfileBtn",
+          "type": "button"
+        },
+        "project:#adcProfileBtn > span:nth-of-type(2)": {
+          "tag": "span"
+        },
+        "project:#adcInicio": {
+          "tag": "section",
+          "id": "adcInicio"
+        },
+        "project:#adcMT2DL01Region": {
+          "tag": "div",
+          "id": "adcMT2DL01Region"
+        },
+        "project:#adcMT2DL01Workspace": {
+          "tag": "section",
+          "id": "adcMT2DL01Workspace"
+        },
+        "project:#adcMT2DL01Region > aside:nth-of-type(1) > h3:nth-of-type(1)": {
+          "tag": "h3"
+        },
+        "project:#adcMT2DL01Region > aside:nth-of-type(1) > div:nth-of-type(1) > table:nth-of-type(1)": {
+          "tag": "table"
+        },
+        "project:#adcMT2DL01Region > aside:nth-of-type(1) > div:nth-of-type(1)": {
+          "tag": "div"
+        },
+        "project:#adcMT2DL01Region > aside:nth-of-type(1)": {
+          "tag": "aside"
+        },
         "project:#adcTra01OlNextTitle": {
           "tag": "h3",
           "id": "adcTra01OlNextTitle"
         },
         "project:#olTra01NextBox > div:nth-of-type(1)": {
-          "tag": "div"
-        },
-        "project:#adcOL > section:nth-of-type(1) > div:nth-of-type(1)": {
           "tag": "div"
         },
         "project:#olTra01NextBox > div:nth-of-type(2) > button:nth-of-type(4)": {
@@ -1840,21 +1874,11 @@
           "tag": "button",
           "type": "button"
         },
-        "project:#adcOL > div:nth-of-type(1)": {
-          "tag": "div"
-        },
         "project:#olTra01NextBox > p:nth-of-type(1)": {
           "tag": "p"
         },
-        "project:#adcOL > section:nth-of-type(1)": {
-          "tag": "section"
-        },
         "project:#olTra01NextBox > div:nth-of-type(3)": {
           "tag": "div"
-        },
-        "project:#adcOLSheet": {
-          "tag": "section",
-          "id": "adcOLSheet"
         },
         "project:#olTra01NextBox > div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(1)": {
           "tag": "p"
@@ -1873,14 +1897,6 @@
         },
         "project:#olTra01NextBox > div:nth-of-type(2)": {
           "tag": "div"
-        },
-        "project:#adcOL > div:nth-of-type(1) > button:nth-of-type(3)": {
-          "tag": "button",
-          "type": "submit"
-        },
-        "project:#olTra01Mount": {
-          "tag": "div",
-          "id": "olTra01Mount"
         },
         "project:#adcOfficialForm[data-adc-form-id=\"acta-designacion\"] > div:nth-of-type(6) > div:nth-of-type(1) > div:nth-of-type(1) > form:nth-of-type(1)": {
           "tag": "form"
