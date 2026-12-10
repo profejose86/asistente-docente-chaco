@@ -1,7 +1,7 @@
 (() => {
  if(window.adcConfig?.authMode!=='supabase')return;
  const store=window.adcUserStorage;let panel,bar,account,accepted=false,timer,staged=false;
- const engine=adcUserSync.create({store,remote:adcAuth.syncRecords,onState:()=>render()});
+ const engine=adcUserSync.create({store,remote:adcAuth.syncRecords,onState:()=>{render();window.dispatchEvent(new Event('adc:sync-state'));}});
  const node=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n};
  function button(label,run,parent=panel){const n=node('button',label);n.type='button';n.onclick=()=>Promise.resolve().then(run).catch(error=>{const p=node('p',error.message);p.setAttribute('role','alert');panel.append(p)});parent.append(n);return n}
  function render(){
@@ -10,25 +10,29 @@
   const message=node('p',state.message);message.setAttribute('role','status');message.dataset.adcSyncStatus=state.status;panel.append(message);
   if(state.verified)panel.append(node('small','Registros verificados en esta comprobación: '+state.verified+'.'));
   const label=bar?.querySelector('[data-sync-label]');if(label)label.textContent=state.status==='saved'?'Datos sincronizados y verificados':state.status==='pending'?'Guardado remoto pendiente':state.status==='error'?'Error de sincronización; copia local conservada':state.status==='conflict'?'Datos con conflictos por revisar':'Datos sólo en este dispositivo';
+  if(label&&state.status==='saved'&&store.metadata().consent?.gestionesVersion!==1)label.textContent='Datos autorizados sincronizados · gestiones sólo en este dispositivo';
   const legacy=store.legacy(),eligible=!legacy.owner||legacy.owner===account.id;
   if(legacy.count&&eligible&&!store.metadata().legacyStaged){
    panel.append(node('p',`Este navegador conserva datos anteriores. Se detectaron ${legacy.compatible} registros compatibles para copiar. Los originales no se borrarán.`));
    button('Usar mis datos anteriores sólo en este dispositivo',()=>{store.stageLegacy();location.reload()});
   }else if(legacy.count&&!eligible)panel.append(node('p','Este navegador conserva datos anteriores de otra cuenta. No se mostrarán ni importarán en esta cuenta.'));
-  panel.append(node('p','Al activar la sincronización se guardarán en tu cuenta de Supabase: perfil y domicilio, instituciones y horarios, historiales, borradores y adjuntos de trámites (pueden incluir información médica y de familiares), marcas MNC y calendario personal. Límite de 2 MiB por registro. Los ajustes de diseño, imágenes del editor, preferencias y cachés quedan sólo en este dispositivo. No se afirma cumplimiento legal sin una revisión específica.'));
-  if(store.metadata().consent?.version!==1){
+  panel.append(node('p','Al activar la sincronización se guardarán en tu cuenta de Supabase: perfil y domicilio, instituciones y horarios, historiales, borradores y adjuntos de trámites, gestiones comenzadas y finalizadas, último paso abierto y correcciones de los formularios (pueden incluir información médica y de familiares), marcas MNC y calendario personal. Límite de 2 MiB por registro. Los ajustes de diseño, imágenes del editor, preferencias y cachés quedan sólo en este dispositivo.'));
+  if(store.metadata().consent?.version!==1||store.metadata().consent?.gestionesVersion!==1){
+   const extending=store.metadata().consent?.version===1;
+   if(extending)panel.append(node('p','Tu autorización anterior no incluye las gestiones ni el último paso abierto. Podés ampliarla para continuar el trabajo desde otro dispositivo; mientras tanto, estas gestiones siguen guardándose sólo aquí.'));
    const consent=node('label'),check=node('input');check.type='checkbox';check.id='adcSyncConsent';check.checked=accepted;consent.append(check,document.createTextNode(' Confirmo que los datos anteriores que importe me pertenecen y autorizo guardar estas categorías, incluidos los datos sensibles que haya completado, en mi cuenta de Supabase.'));
    panel.append(consent);
-   const enable=button('Autorizar e importar los datos compatibles',async()=>{
+   const enable=button(extending?'Autorizar la sincronización de mis gestiones':'Autorizar e importar los datos compatibles',async()=>{
     if(!accepted)return;
     if(eligible){staged=store.stageLegacy()||staged;}
     const wrap=document.querySelector('.wrap');if(wrap)wrap.inert=true;
     try{await engine.enable();}finally{if(wrap&&!staged)wrap.inert=false;render();}
    });enable.disabled=!accepted||state.status==='pending';check.onchange=()=>{accepted=check.checked;enable.disabled=!accepted};
    button('Ahora no; conservar sólo localmente',()=>{store.metadataSet({...store.metadata(),declinedAt:new Date().toISOString()});panel.open=false});
-  }else{
+  }
+  if(store.metadata().consent?.version===1){
    button('Comprobar y sincronizar ahora',()=>engine.run()).disabled=state.status==='pending';
-   button('Pausar sincronización',()=>engine.disable());
+   button('Pausar sincronización',()=>{accepted=false;engine.disable()});
   }
   if(staged)button('Abrir los datos importados / recargar',()=>location.reload());
   for(const conflict of state.conflicts.filter(item=>item.kind!=='local')){
@@ -53,6 +57,8 @@
   }
  }
  window.adcSyncUI={
+  open(){if(panel)panel.open=true;},
+  gestionesStatus(keys){if(store.metadata().consent?.gestionesVersion!==1)return 'local';return engine.statusFor(keys);},
   async prepare(user){account=user;return engine.prepare(user.id)},
   mount(sessionBar){
    bar=sessionBar;
@@ -69,7 +75,7 @@
   if(event.detail.type==='locked')return;
   clearTimeout(timer);
   if(store.metadata().consent?.version===1){
-   if(event.detail.type==='change'&&store.syncable(event.detail.key))engine.pending();
+   if(event.detail.type==='change'&&(store.syncable(event.detail.key)||['adc_tra01_gestiones_v1','adc_tra01_largo_v1'].includes(event.detail.key)))engine.pending();
    timer=setTimeout(()=>engine.run(),1000);
   }
   else if(panel){if(event.detail.type==='local-conflict')panel.open=true;render();}

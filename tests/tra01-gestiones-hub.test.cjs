@@ -23,7 +23,7 @@ test('TRA-01 Espacio «Mis trámites paso a paso»: reanudación, guardar y volv
 
     const url = `http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1&adc-motor01=incapacidad`;
     await page.goto(url);
-    assert.equal(await page.evaluate(()=>adcUserStorage.syncable('adc_tra01_session_v1')),false);
+    assert.equal(await page.evaluate(()=>adcUserStorage.syncable('adc_tra01_session_v1')),true);
 
     await page.evaluate(() => {
       adcSetSharedField('perfilApellidos', 'RUIZ');

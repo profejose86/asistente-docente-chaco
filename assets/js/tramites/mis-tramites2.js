@@ -40,6 +40,17 @@
     let guidedFilter='all',guidedUndoTimer=null,guidedUndoBackup=null;
     let undoRemaining=20000,undoStarted=0,undoHover=false,undoFocus=false;
     const guidedStatus=el('p','','mt2-guided-status');guidedStatus.setAttribute('role','status');
+    const syncLabels={local:'Guardado en este dispositivo',pending:'Cambios pendientes de sincronizar',saved:'Sincronizado con tu cuenta',conflict:'Hay versiones para revisar',error:'No se pudo sincronizar · copia local conservada'};
+    function paintGestionesSync(){
+      for(const badge of guidedPanel.querySelectorAll('[data-gestion-sync]')){
+        let state='local';
+        try{const keys=badge.dataset.gestionSyncId?window.adcUserStorage?.managementSyncKeys?.(badge.dataset.gestionSyncSource,badge.dataset.gestionSyncId):undefined;state=window.adcSyncUI?.gestionesStatus?.(keys)||'local';}catch{state='error';}
+        const label=syncLabels[state]||syncLabels.local;if(badge.textContent!==label)badge.textContent=label;badge.dataset.syncState=state;
+      }
+    }
+    function syncBadge(item=null){const badge=el('span','','mt2-guided-local-pill');badge.dataset.gestionSync='';if(item){badge.dataset.gestionSyncId=item.id;badge.dataset.gestionSyncSource=item.source;}else{badge.setAttribute('role','status');badge.setAttribute('aria-live','polite');}return badge;}
+    window.addEventListener('adc:sync-state',paintGestionesSync);
+    window.addEventListener('adc:user-storage',paintGestionesSync);
     const guidedUndoBar=el('div',undefined,'mt2-guided-undo-toast');guidedUndoBar.hidden=true;guidedUndoBar.setAttribute('role','status');guidedUndoBar.setAttribute('aria-live','polite');
     guidedPanel.append(guidedUndoBar);
     function formatRelativeTime(iso){
@@ -92,13 +103,17 @@
       const head=el('div',undefined,'mt2-guided-head');
       const headCopy=el('div',undefined,'mt2-guided-head-copy');
       const titleRow=el('div',undefined,'mt2-guided-title-row');
-      titleRow.append(el('h2','Trámites comenzados'),el('span','Guardado en este dispositivo','mt2-guided-local-pill'));
-      headCopy.append(titleRow,el('p','Seguí gestionando el trámite que ya empezaste, revisá los finalizados o iniciá uno nuevo. Los datos se conservan en este navegador.','mt2-muted'));
+      titleRow.append(el('h2','Trámites comenzados'),syncBadge());
+      headCopy.append(titleRow,el('p','Seguí gestionando el trámite que ya empezaste, revisá los finalizados o iniciá uno nuevo. Podés conservarlos aquí o sincronizarlos con tu cuenta para continuar en otro equipo.','mt2-muted'));
       const newBtn=button('+ Nuevo trámite paso a paso','mt2-open');
       newBtn.dataset.mt2GuidedNew='';
       newBtn.onclick=()=>openGuided(newBtn);
       head.append(headCopy,newBtn);
       wrap.append(head);
+      if(window.adcConfig?.authMode==='supabase'){
+        const syncAction=button('Ver sincronización de mi cuenta','mt2-secondary');syncAction.onclick=()=>window.adcSyncUI?.open?.();
+        wrap.append(el('p','Para seguir desde otro equipo con tu misma cuenta, esperá a ver «Sincronizado con tu cuenta».','mt2-muted'),syncAction);
+      }
 
       const lastSession=window.adcTra01Panel?.getActiveSession?.();
       const latestActive=activeItems.find(item=>item.id===lastSession?.id&&item.source===lastSession?.source)||activeItems[0]||null;
@@ -114,6 +129,7 @@
         const bar=el('div',undefined,'mt2-guided-progress');
         const fill=el('span',undefined,'mt2-guided-progress-fill');fill.style.width=`${latestActive.percent}%`;
         bar.append(fill);heroCopy.append(bar);
+        heroCopy.append(syncBadge(latestActive));
         const contBtn=button('Continuar','mt2-open');
         contBtn.onclick=()=>resumeFromHub(latestActive);
         hero.append(heroCopy,contBtn);
@@ -163,7 +179,7 @@
           const miniBar=el('div',undefined,'mt2-guided-progress');
           const miniFill=el('span',undefined,'mt2-guided-progress-fill');miniFill.style.width=`${item.percent}%`;
           miniBar.append(miniFill);
-          tdState.append(badge,miniBar);
+          tdState.append(badge,miniBar,syncBadge(item));
 
           const tdActions=el('td',undefined,'mt2-guided-row-actions');tdActions.dataset.label='Acciones';
           const openBtn=button(isFinished?'Revisar':'Continuar','mt2-open');
@@ -187,6 +203,7 @@
       }
 
       guidedPanel.replaceChildren(guidedStatus,wrap,guidedUndoBar);
+      paintGestionesSync();
     }
     const viewChangeListeners=new Set();
     function selectView(id,focus=false){

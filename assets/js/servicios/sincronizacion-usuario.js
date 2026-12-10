@@ -3,12 +3,20 @@
  function create({store,remote,onState=()=>{}}){
   let owner=null,epoch=0,busy=null,state={status:'local',message:'Datos guardados sólo en este dispositivo.',conflicts:[],verified:0};
   const emit=patch=>{state={...state,...patch};onState(state);return state};
+  const enabledFor=key=>store.syncEnabledFor?store.syncEnabledFor(key):store.metadata().consent?.version===1;
   function compatible(key,raw){
    if(raw===null)return true;
    if(typeof raw!=='string'||new TextEncoder().encode(raw).length>2*1024*1024)return false;
    if(key==='adc_dj_presented_at')return true;
    try{
     const data=JSON.parse(raw);
+    if(/^adc-gestion-(?:tra01|largo)-v1:/.test(key)){
+     const id=decodeURIComponent(key.slice(key.indexOf(':')+1));
+     if(!data||typeof data!=='object'||Array.isArray(data)||data.id!==id)return false;
+     if(key.startsWith('adc-gestion-tra01-')&&(typeof data.reason!=='string'||!Array.isArray(data.steps)))return false;
+     if(key.startsWith('adc-gestion-largo-')&&(!['first','extension','continue'].includes(data.kind)||!data.tasks||!data.posts||typeof data.createdAt!=='string'))return false;
+    }
+    if(key==='adc_tra01_session_v1'&&(!data||data.version!==1||!['tra01','long'].includes(data.source)||typeof data.id!=='string'||!data.id||typeof data.step!=='string'||typeof data.open!=='boolean'))return false;
     if(key==='adc_v08'){
      if(!data||typeof data!=='object'||!Array.isArray(data.inst)||!data.inst.every(i=>i&&typeof i==='object'&&(i.entries==null||Array.isArray(i.entries))))return false;
      if(typeof globalThis.validateProfileBackup==='function')globalThis.validateProfileBackup(data);
@@ -24,7 +32,9 @@
    const token=epoch,account=owner;
    busy=(async()=>{
     emit({status:'pending',message:'Comprobando datos de tu cuenta…',conflicts:[],verified:0});
+    store.prepareSync?.();
     const rows=await remote.list(account);active(token);
+    store.prepareSync?.();
     if(rows.some(row=>!valid(row)))throw Error('Hay registros remotos de una versión no compatible. No se reemplazó ningún dato.');
     const cloud=new Map(rows.map(row=>[row.record_key,{...row,revision:Number(row.revision)}])),local=new Map(store.entries().map(row=>[row.key,row]));
     const conflicts=store.candidates().filter(item=>store.syncable(item.key)).map(item=>({key:item.key,kind:'local',candidateId:item.id})),issues=[];let changed=false,verified=0;
@@ -39,6 +49,7 @@
     for(const row of local.values())if(!cloud.has(row.key)&&row.baseRevision>0)conflicts.push({key:row.key,local:row.value,remote:null,kind:'remote-missing'});
     if(store.metadata().consent?.version===1){
      for(const snapshot of store.entries()){
+      if(!enabledFor(snapshot.key))continue;
       active(token);if(store.metadata().consent?.version!==1)throw Error('La sincronización se pausó.');if(conflicts.some(item=>item.key===snapshot.key))continue;
       const existing=cloud.get(snapshot.key);if(existing&&same(snapshot,existing))continue;
       if(!snapshot.dirty&&existing)continue;
@@ -55,7 +66,9 @@
      }
      // Relectura: no anunciar copia completa sólo porque los POST respondieron bien.
      const confirmed=await remote.list(account);active(token);const checked=new Map(confirmed.map(row=>[row.record_key,row]));
+     store.prepareSync?.();
      for(const snapshot of store.entries()){
+      if(!enabledFor(snapshot.key))continue;
       if(conflicts.some(item=>item.key===snapshot.key)||issues.includes(snapshot.key))continue;
       const row=checked.get(snapshot.key);
       if(!row||!valid(row)||!same(snapshot,row)){
@@ -67,7 +80,7 @@
     }
     active(token);
     const enabled=store.metadata().consent?.version===1;
-    const dirty=store.entries().some(row=>row.dirty);
+    const dirty=store.entries().some(row=>enabledFor(row.key)&&row.dirty);
     const status=issues.length?'error':conflicts.length?'conflict':enabled?(dirty?'pending':'saved'):'local';
     if(enabled&&!issues.length&&!conflicts.length&&!dirty)store.metadataSet({...store.metadata(),lastVerifiedAt:new Date().toISOString(),migrationComplete:true});
     emit({status,conflicts,verified,message:issues.length?'Copia parcial: se verificaron los registros compatibles, pero no se subieron estos registros por formato incompatible o tamaño mayor de 2 MiB: '+issues.join(', ')+'. Se conservan localmente.':conflicts.length?'Hay versiones distintas. Elegí cómo resolverlas; no se sobrescribieron silenciosamente.':enabled?(dirty?'Hay cambios locales pendientes de sincronizar.':'Copia remota completa verificada. Los originales locales se conservan.'):'Sincronización desactivada. Los datos de este dispositivo no se suben.'});
@@ -77,12 +90,22 @@
   }
   return {
    state:()=>state,
+   statusFor(keys){
+    const wanted=keys||store.entries().map(row=>row.key);
+    if(!owner||store.scope()!==owner||wanted.some(key=>!enabledFor(key)))return 'local';
+    if(state.conflicts.some(item=>wanted.includes(item.key)))return 'conflict';
+    if(state.status==='error')return 'error';
+    if(state.status==='pending'||wanted.some(key=>store.projectionPending?.(key)))return 'pending';
+    const entries=new Map(store.entries().map(row=>[row.key,row]));
+    if(wanted.some(key=>!entries.get(key)||entries.get(key).dirty||!entries.get(key).baseRevision))return 'pending';
+    return 'saved';
+   },
    pending(){if(owner)emit({status:'pending',verified:0,message:'Cambio guardado localmente; pendiente de verificar en Supabase.'})},
    localError(message){emit({status:'error',message})},
    async prepare(id){owner=id;epoch++;return run({boot:true})},
    run:()=>run(),
    stop(){owner=null;epoch++;emit({status:'locked',message:'La sesión cambió. Recargá antes de continuar.',conflicts:[]})},
-   async enable(){if(!owner)throw Error('Iniciá sesión.');store.metadataSet({...store.metadata(),consent:{version:1,at:new Date().toISOString(),categories:['perfil','historiales','borradores incluidos datos sensibles','calendario']}});return run()},
+   async enable(){if(!owner)throw Error('Iniciá sesión.');store.metadataSet({...store.metadata(),consent:{version:1,gestionesVersion:1,at:new Date().toISOString(),categories:['perfil','historiales','borradores incluidos datos sensibles','calendario','gestiones y último paso abierto','correcciones de formularios']}});return run()},
    disable(){epoch++;store.metadataSet({...store.metadata(),consent:null});emit({status:'local',message:'Sincronización pausada. La copia remota existente no se elimina.'})},
    resolve(key,choice){
     const conflict=state.conflicts.find(item=>item.key===key);if(!conflict)throw Error('El conflicto ya cambió. Volvé a comprobar.');

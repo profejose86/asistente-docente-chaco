@@ -607,6 +607,13 @@ html[data-theme=dark] #adcTramites2 .mt2-guided-del{color:#ffb3b6;border-color:#
 #adcTramites2[data-mt2-view=guided]>.mt2-dl01-process-area{display:none}
 #adcTramites2 .mt2-guided-status:empty{display:none}
 @media(max-width:760px){
+#adcTramites2 [data-gestion-sync]{margin-top:6px;white-space:normal;line-height:1.5}
+#adcTramites2 [data-sync-state=saved]{background:#e8f8ed;color:#12612d;border-color:#90c9a0}
+#adcTramites2 [data-sync-state=pending]{background:#fff3e6;color:#85420e;border-color:#deb18c}
+#adcTramites2 :is([data-sync-state=conflict],[data-sync-state=error]){background:#fff0ed;color:#963b2b;border-color:#d5a193}
+html[data-theme=dark] #adcTramites2 [data-sync-state=saved]{background:#123821;color:#a8e9be;border-color:#41875a}
+html[data-theme=dark] #adcTramites2 [data-sync-state=pending]{background:#392918;color:#f2cc9e;border-color:#9d754a}
+html[data-theme=dark] #adcTramites2 :is([data-sync-state=conflict],[data-sync-state=error]){background:#3a211d;color:#ffc9b9;border-color:#a96a58}
   #adcTramites2 .mt2-guided-table td.mt2-guided-row-actions{display:flex;flex-wrap:wrap;gap:8px}
   #adcTramites2 .mt2-guided-table td.mt2-guided-row-actions::before{flex-basis:100%}
 }
