@@ -383,6 +383,7 @@
     "tests/inicio-clima.test.cjs",
     "tests/inicio-dia.test.cjs",
     "tests/inicio-slides-admin.test.cjs",
+    "tests/inicio-slides-rotacion.test.cjs",
     "tests/inicio.test.cjs",
     "tests/interinos-pdf.test.cjs",
     "tests/largo-tratamiento-institucion.test.cjs",
@@ -887,8 +888,8 @@
     },
     {
       "file": "assets/css/interfaz/inicio-dia.css",
-      "bytes": 15496,
-      "lines": 163,
+      "bytes": 15545,
+      "lines": 164,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2029,8 +2030,8 @@
     },
     {
       "file": "assets/js/interfaz/inicio-dia.js",
-      "bytes": 44100,
-      "lines": 568,
+      "bytes": 45530,
+      "lines": 588,
       "generated": false,
       "functions": [
         "nextClasses",
@@ -2050,6 +2051,9 @@
         "slideId",
         "missing",
         "openCalendar",
+        "createRotation",
+        "stop",
+        "refresh",
         "renderPay",
         "renderHoliday",
         "refresh",
@@ -3903,8 +3907,8 @@
     },
     {
       "file": "docs/inicio-slides.md",
-      "bytes": 2803,
-      "lines": 12,
+      "bytes": 3984,
+      "lines": 16,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4850,7 +4854,7 @@
     },
     {
       "file": "tests/inicio-dia.test.cjs",
-      "bytes": 10243,
+      "bytes": 10264,
       "lines": 91,
       "generated": false,
       "functions": [],
@@ -4876,6 +4880,15 @@
         "adc-user-v1:",
         "adc-auth-github-token:"
       ]
+    },
+    {
+      "file": "tests/inicio-slides-rotacion.test.cjs",
+      "bytes": 4785,
+      "lines": 32,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
     },
     {
       "file": "tests/inicio.test.cjs",
@@ -8230,6 +8243,12 @@
     {
       "from": "tests/inicio-slides-admin.test.cjs",
       "to": "assets/js/editor/ajustes-proyecto-datos.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/inicio-slides-rotacion.test.cjs",
+      "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
       "exists": true
     },
@@ -14711,9 +14730,9 @@
     ]
   },
   "summary": {
-    "files": 454,
-    "ownTextModules": 357,
-    "ownJavaScript": 233,
+    "files": 455,
+    "ownTextModules": 358,
+    "ownJavaScript": 234,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

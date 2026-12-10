@@ -54,7 +54,7 @@ test('Inicio nuevo: cálculo, coincidencias, vigencia, cierres, noticias, navega
  const firstDate=await page.locator('[data-day-holiday] .adc-holiday-date').innerText();
  assert.ok(firstDate.length>4);
  if(await page.locator('[data-day-holiday-nav] button').count()>=2){
-  await page.locator('[data-day-holiday-nav] button').nth(1).click();
+  await page.getByRole('button',{name:'Siguiente evento',exact:true}).click();
   const secondCounter=await page.locator('[data-day-holiday-nav] span').innerText();
   assert.ok(secondCounter.startsWith('2/'));
  }
@@ -70,7 +70,7 @@ test('Inicio nuevo: cálculo, coincidencias, vigencia, cierres, noticias, navega
  const futureSchedule=await page.evaluate(()=>adcInicioDay.upcomingPayments(new Date('2027-06-05T12:00:00Z')));
  assert.ok(futureSchedule.some(p=>p.kind==='bonificacion')&&futureSchedule.some(p=>p.kind==='aguinaldo')&&futureSchedule.some(p=>p.kind==='salario'),'Respaldo mensual automático para salario, bonificación y aguinaldo');
  if(await page.locator('[data-day-pay-nav] button').count()>=2){
-  await page.locator('[data-day-pay-nav] button').nth(1).click();
+  await page.getByRole('button',{name:'Siguiente cobro',exact:true}).click();
   assert.ok((await page.locator('[data-day-pay-nav] span').innerText()).startsWith('2/'));
  }
  await page.locator('[data-day-drafts]').click();assert.equal(await page.locator('#adcMT2ViewDrafts').isVisible(),true);await page.locator('#adcTabInicio').click();

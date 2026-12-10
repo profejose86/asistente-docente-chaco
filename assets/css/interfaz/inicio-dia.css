@@ -124,6 +124,7 @@ html[data-theme=dark] .adc-day-holiday h2{color:#dbeafe}
 html[data-theme=dark] .adc-holiday-cal-icon{color:#7dd3fc}
 .adc-holiday-cal-icon svg{width:19px;height:19px;display:block}
 .adc-holiday-nav{display:inline-flex;align-items:center;gap:4px;font-size:.74rem;color:var(--start-muted);flex-shrink:0}
+.adc-holiday-nav[hidden]{display:none!important}
 .adc-holiday-nav button{min-width:22px;min-height:22px;padding:0 6px;border-radius:999px;border:1px solid #c5dcf7;background:#ffffffcc;color:#0d2f6e;font-weight:700;cursor:pointer;line-height:1;margin:0}
 html[data-theme=dark] .adc-holiday-nav button{background:#1d3557;border-color:#3b5f8f;color:#e0f2fe}
 .adc-day-holiday>:is([data-day-holiday],[data-day-pay]){position:relative;z-index:1;padding-right:68px;min-height:0;flex:1;display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;column-gap:8px;row-gap:2px}
