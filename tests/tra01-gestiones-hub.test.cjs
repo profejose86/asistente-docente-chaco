@@ -92,16 +92,22 @@ test('TRA-01 Espacio «Mis trámites paso a paso»: reanudación, guardar y volv
     assert.equal(await hub.locator('[data-mt2-guided-row]').count(), 1);
 
     // 3. Crear una segunda gestión (Exámenes), guardar y volver: queda arriba de todo por fecha de modificación
+    const runExamsWizard = async () => {
+      await page.locator('#adcMT2ExamSchool').selectOption({ label: 'IES San Fernando Rey' });
+      await dialog.getByRole('button', { name: 'Continuar', exact: true }).click();
+      await dialog.getByRole('button', { name: 'Continuar', exact: true }).click();
+      await page.locator('#adcMT2ExamFrom').fill('2026-12-14');
+      await page.locator('#adcMT2ExamUntil').fill('2026-12-15');
+      await dialog.getByRole('button', { name: 'Seguir', exact: true }).click();
+      await dialog.getByRole('button', { name: 'Aceptar', exact: true }).click();
+    };
     await page.waitForTimeout(30);
     await openMenuSection('new');
     await page.locator('#adcMT2Search').fill('Examen');
     await page.locator('[data-mt2-explorer-reason="Exámenes"]').getByRole('button', { name: 'Iniciar mi trámite paso a paso' }).click();
-    if (await dialog.getByRole('button', { name: 'Titular', exact: true }).isVisible()) {
-      if(await dialog.getByRole('button', { name: 'Titular', exact: true }).isVisible())await dialog.getByRole('button', { name: 'Titular', exact: true }).click();
-    }
-    await dialog.getByRole('button', { name: 'Iniciar recorrido con OL-01', exact: true }).click();
-    await page.waitForSelector('#adcOL:not(.hide)');
-    await page.locator('#olTra01Mount [data-tra01-save-exit]').click();
+    await runExamsWizard();
+    await page.waitForSelector('#adcMT2ExamNote:not([hidden])');
+    await page.locator('#examNoteTra01Mount [data-tra01-save-exit]').click();
     await hub.waitFor({ state: 'visible' });
 
     const rows = hub.locator('[data-mt2-guided-row]');
@@ -113,16 +119,13 @@ test('TRA-01 Espacio «Mis trámites paso a paso»: reanudación, guardar y volv
     await openMenuSection('new');
     await page.locator('#adcMT2Search').fill('Examen');
     await page.locator('[data-mt2-explorer-reason="Exámenes"]').getByRole('button', { name: 'Iniciar mi trámite paso a paso' }).click();
-    if (await dialog.getByRole('button', { name: 'Titular', exact: true }).isVisible()) {
-      if(await dialog.getByRole('button', { name: 'Titular', exact: true }).isVisible())await dialog.getByRole('button', { name: 'Titular', exact: true }).click();
-    }
-    await dialog.getByRole('button', { name: 'Iniciar recorrido con OL-01', exact: true }).click();
+    await runExamsWizard();
     const dupDialog = page.locator('dialog.mt2-duplicate-dialog');
     await dupDialog.waitFor({ state: 'visible' });
     assert.match(await dupDialog.innerText(), /Ya tenés una gestión en curso/);
     await dupDialog.getByRole('button', { name: 'Continuar la gestión existente', exact: true }).click();
-    await page.waitForSelector('#adcOL:not(.hide)');
-    await page.locator('#olTra01Mount [data-tra01-save-exit]').click();
+    await page.waitForSelector('#adcMT2ExamNote:not([hidden])');
+    await page.locator('#examNoteTra01Mount [data-tra01-save-exit]').click();
     await hub.waitFor({ state: 'visible' });
     assert.equal(await rows.count(), 2, 'Elegir continuar existente no crea duplicados');
 

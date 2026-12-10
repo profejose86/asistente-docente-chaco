@@ -1,4 +1,4 @@
-// Adaptador de Inicio. No escribe perfil, borradores ni preferencias.
+// Adaptador de Inicio. La selección editorial usa el registro existente de Studio.
 (()=>{
 'use strict';
 const clock=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -409,7 +409,20 @@ function upcomingPayments(now=new Date()){
  });
  return items;
 }
-window.adcInicioDay={nextClasses,upcomingMilestones,upcomingPayments,resolveSchoolLocality};
+const slideSelections={holiday:null,pay:null};
+function slideId(card,item){
+ const value=JSON.stringify(card==='pay'?[card,item.id||'',item.start,item.typeLine]:[card,item.kind,item.start,item.end,item.label,item.scope,item.locality||'']);
+ let a=2166136261,b=5381;for(const c of value){a=Math.imul(a^c.charCodeAt(0),16777619);b=Math.imul(b,33)^c.charCodeAt(0);}
+ return 'slide-'+[a,b].map(n=>(n>>>0).toString(16).padStart(8,'0')).join('');
+}
+window.adcInicioDay={nextClasses,upcomingMilestones,upcomingPayments,resolveSchoolLocality,slideId,
+ getSlideSelection:card=>slideSelections[card]===null?null:[...slideSelections[card]],
+ setSlideSelection(card,selection){
+  if(!Object.hasOwn(slideSelections,card))throw Error('Tarjeta de Inicio inválida.');
+  slideSelections[card]=window.adcProjectLayoutData.slideSelection(JSON.stringify(selection));
+  window.dispatchEvent(new Event('adc:home-slides'));
+ }
+};
 document.addEventListener('DOMContentLoaded',()=>{
  const home=document.getElementById('adcInicio');if(!home)return;
  const header=document.querySelector('header.adc-start-header');
@@ -417,7 +430,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(header)new ResizeObserver(fitHome).observe(header);window.addEventListener('resize',fitHome);fitHome();
  const gear=document.getElementById('adcDesignGear');if(gear){gear.setAttribute('aria-label','Ajustes');document.querySelector('.adc-start-tools').append(gear);}
  const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
- let current=[],pendingField,milestones=[],holidayIndex=0,payments=[],payIndex=0,lastToday='';
+ let current=[],pendingField,milestones=[],holidayIndex=0,payments=[],payIndex=0,lastToday='',allMilestones=[],allPayments=[],slidesDialog=null;
+ const selected=(card,item)=>slideSelections[card]===null||slideSelections[card].includes(slideId(card,item));
+ let slidesLocked=false;
+ const admin=()=>!slidesLocked&&Boolean(window.adcEditorAccess?.isAdmin?.());
  const profile=document.getElementById('profile');
  const guide=window.adcGuidedValidation.createBlocking({root:profile,collect:()=>pendingField&&!pendingField.value.trim()?[{key:'inicio',message:'Completá este dato para personalizar Inicio.',controls:[pendingField],reveal:()=>{window.tab('profile');for(let p=pendingField.parentElement;p;p=p.parentElement){if(p.hidden)p.hidden=false;if(p.tagName==='DETAILS')p.open=true;}}}]:[]});
  function missing(field){pendingField=field;if(window.tab('profile')===false)return;guide.check();}
@@ -491,8 +507,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   for(const c of current){const article=node('article','');const courseTxt=typeof djCourseOrdinal==='function'?djCourseOrdinal(c.entry.course)||'':c.entry.course||'';article.append(node('h3',c.school.name||'Institución sin nombre'),node('p',c.entry.subject||c.entry.cargoName||'Cargo sin indicar'));if(courseTxt)article.append(node('p',courseTxt));article.append(node('strong',(c.inProgress?'En curso · ':'')+c.date+' · '+c.start+' a '+c.end));if(!c.covered)article.append(node('p','Aplicación del calendario institucional a confirmar.'));const b=node('button','Ver detalle de la clase');b.type='button';b.onclick=()=>openCalendar(c.date,c.school);article.append(b);area.append(article);}
   window.adcInicioDay.current=current;window.dispatchEvent(new CustomEvent('adc:inicio-class',{detail:current[0]||null}));
   const now=new Date(),today=clock.format(now).slice(0,10);
-  milestones=upcomingMilestones(schools,now);
-  payments=upcomingPayments(now);
+  allMilestones=upcomingMilestones(schools,now);allPayments=upcomingPayments(now);
+  milestones=allMilestones.filter(item=>selected('holiday',item));
+  payments=allPayments.filter(item=>selected('pay',item));
   if(today!==lastToday||holidayIndex>=milestones.length)holidayIndex=0;
   if(today!==lastToday||payIndex>=payments.length)payIndex=0;
   lastToday=today;window.adcInicioDay.milestones=milestones;window.adcInicioDay.payments=payments;
@@ -504,7 +521,45 @@ document.addEventListener('DOMContentLoaded',()=>{
  for(const direction of ['prev','next'])home.querySelector('[data-news-'+direction+']').onclick=()=>home.querySelector('[data-day-news]').scrollBy({left:(direction==='prev'?-1:1)*340,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
  // Fuente futura: setNews([{title,source,date,description,url}]). Sólo enlaces https y sin duplicados.
  window.adcInicioDay.setNews=items=>{const track=home.querySelector('[data-day-news]'),seen=new Set();track.replaceChildren();for(const item of items){let url;try{url=new URL(item.url);if(url.protocol!=='https:'||seen.has(url.href))continue;}catch{continue;}seen.add(url.href);const a=node('article',''),link=node('a',item.title);link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';a.append(link,node('p',item.source+' · '+item.date),node('p',item.description||''));track.append(a);}if(!track.children.length)track.append(node('p','Todavía no hay publicaciones.'));};
- window.adcInicioDay.setPayments=items=>{customPayments=Array.isArray(items)?items.filter(x=>x&&typeof x.start==='string'):null;payIndex=0;payments=upcomingPayments(new Date());window.adcInicioDay.payments=payments;renderPay();};
+ window.adcInicioDay.setPayments=items=>{customPayments=Array.isArray(items)?items.filter(x=>x&&typeof x.start==='string'):null;payIndex=0;refresh();};
+ function openSlides(card,trigger){
+  if(!admin())return;
+  slidesDialog?.remove();
+  const dialog=node('dialog','');slidesDialog=dialog;dialog.className='adc-slides-dialog';dialog.dataset.adcStudioUi='';dialog.setAttribute('aria-labelledby','adcSlidesTitle');
+  const heading=node('h2',card==='pay'?'Slides de Próximo cobro':'Slides de Próximo feriado');heading.id='adcSlidesTitle';
+  const intro=node('p','Tildá los slides que querés mostrar. Al guardar una selección, los slides nuevos quedan pendientes hasta que los elijas.');
+  const list=node('fieldset',''),legend=node('legend','Slides disponibles');list.append(legend);
+  const items=card==='pay'?allPayments:allMilestones,checks=[];let automaticChosen=false;
+  for(const item of items){
+   const row=node('label',''),check=node('input',''),copy=node('span','');row.className='adc-slide-option';check.type='checkbox';check.value=slideId(card,item);check.checked=selected(card,item);check.onchange=()=>{automaticChosen=false;};
+   copy.append(node('strong',card==='pay'?(item.headline||formatSpanishDate(item.start)):formatSpanishDate(item.start)),node('small',item.typeLine||item.label||''));row.append(check,copy);list.append(row);checks.push(check);
+  }
+  if(!items.length)list.append(node('p','No hay slides disponibles para este período y perfil.'));
+  const status=node('p','Los cambios se guardan como borrador de Studio. Publicar incluye esta selección y los demás ajustes pendientes de Studio.');status.setAttribute('role','status');
+  const actions=node('div','');actions.className='adc-slides-actions';
+  const cancel=node('button','Cerrar'),save=node('button','Guardar selección'),publish=node('button','Publicar selección'),auto=node('button','Mostrar todos automáticamente');
+  for(const b of [cancel,save,publish,auto])b.type='button';publish.className='adc-slides-primary';
+  const close=()=>{dialog.close();dialog.remove();slidesDialog=null;if(trigger.isConnected&&!trigger.hidden)trigger.focus();};
+  cancel.onclick=close;dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
+  function saveSelection(automatic=automaticChosen){
+   if(!admin())throw Error('La sesión de administrador cambió.');
+   const available=new Set(checks.map(check=>check.value)),previous=slideSelections[card]||[];
+   const selection=automatic?null:[...new Set([...previous.filter(id=>!available.has(id)),...checks.filter(check=>check.checked).map(check=>check.value)])];
+   window.adcProjectLayout.saveHomeSlides(card,selection);
+   status.textContent='Selección guardada en este navegador. Falta publicar para que la vean los docentes.';
+  }
+  save.onclick=()=>{try{saveSelection();}catch(error){status.textContent=error.message;}};
+  publish.onclick=()=>{try{saveSelection();close();window.adcProjectLayout.publishHomeSlides();}catch(error){status.textContent=error.message;}};
+  auto.onclick=()=>{try{saveSelection(true);automaticChosen=true;for(const check of checks)check.checked=true;status.textContent='Modo automático guardado como borrador: se mostrarán todos los slides disponibles, incluidos los nuevos. Falta publicar.';}catch(error){status.textContent=error.message;}};
+  actions.append(cancel,auto,save,publish);dialog.append(heading,intro,list,status,actions);document.body.append(dialog);dialog.showModal();cancel.focus();
+ }
+ const adminControls=[];
+ for(const card of ['holiday','pay']){
+  const title=home.querySelector('[data-day-'+card+'-title]'),control=node('button','☑ Slides');control.type='button';control.className='adc-slides-toggle';control.dataset.adcStudioUi='';control.dataset.slidesAdmin=card;control.hidden=true;control.setAttribute('aria-label',card==='pay'?'Elegir slides de Próximo cobro':'Elegir slides de Próximo feriado');control.setAttribute('aria-haspopup','dialog');control.onclick=()=>openSlides(card,control);title.after(control);adminControls.push(control);
+ }
+ function syncAdminControls(){for(const control of adminControls)control.hidden=!admin();if(!admin()&&slidesDialog){slidesDialog.close();slidesDialog.remove();slidesDialog=null;}}
+ window.addEventListener('adc:editor-admin',syncAdminControls);window.addEventListener('adc:account-locked',()=>{slidesLocked=true;for(const control of adminControls)control.hidden=true;slidesDialog?.close();slidesDialog?.remove();slidesDialog=null;});
+ window.addEventListener('adc:home-slides',refresh);syncAdminControls();
  document.addEventListener('input',()=>queueMicrotask(()=>{guide.refresh();}));
  window.adcNavigation?.onNavigate(view=>{if(view==='inicio')refresh();else guide.cancel();});
  window.addEventListener('adc:user-storage',refresh);window.addEventListener('adc:account-locked',()=>{current=[];milestones=[];holidayIndex=0;payments=upcomingPayments(new Date());payIndex=0;window.adcInicioDay.current=[];window.adcInicioDay.milestones=[];window.adcInicioDay.payments=payments;home.querySelector('[data-day-next]').replaceChildren(node('p','Ingresá a tu cuenta para ver tus clases.'));home.querySelector('[data-day-holiday]').replaceChildren();if(navHost)navHost.hidden=true;renderPay();guide.cancel();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!home.classList.contains('hide'))refresh();},60000);refresh();

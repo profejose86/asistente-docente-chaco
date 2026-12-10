@@ -6,6 +6,13 @@
 })(typeof window==='object'?window:globalThis,()=>{
   const schema='adc-project-layout-v1';
   const studioAllowed={splitBox:['id','axis','ratio','layout','contentSide'],replacePdfBackground:['src'],backgroundOffset:['x','y'],relativeBox:['left','top','width','height'],labelText:['text'],placeholder:['text'],studioLock:['locked'],studioLayer:['direction','level'],studioFormat:['backgroundColor','color','fontFamily','fontSize','fontWeight','fontStyle','textAlign','borderColor','borderStyle','borderWidth','borderRadius'],theme:['primary','accent','stamp'],studioGuide:['id','axis','left','top','length'],preset:['id','variant','title','body','width'],duplicate:['id']};
+  studioAllowed.homeSlides=['card','selection'];
+  function slideSelection(value){
+    if(value==='null')return null;
+    let ids;try{ids=JSON.parse(value);}catch{throw Error('Selección de slides inválida.');}
+    if(!Array.isArray(ids)||ids.length>500||ids.some(id=>typeof id!=='string'||!/^slide-[a-f0-9]{16}$/.test(id))||new Set(ids).size!==ids.length)throw Error('Selección de slides inválida.');
+    return ids;
+  }
   const allowed={
     ...studioAllowed,
     annotation:['id','shape','title','left','top','width','height','color','strokeWidth','reverse','x1','y1','x2','y2','stroke','flip'],
@@ -32,6 +39,10 @@
       }
       for(const op of page.operations){
         if(!op||!Object.hasOwn(allowed,op.kind)||!reference(op.target))throw Error('Acción o destino no admitido. Exportá con el botón del proyecto.');
+        if(op.kind==='homeSlides'){
+          if(scope!=='pagina'||op.target!=='project:#adcInicio'||!['holiday','pay'].includes(op.card)||typeof op.selection!=='string')throw Error('Tarjeta de Inicio inválida.');
+          slideSelection(op.selection);
+        }
         for(const [key,value] of Object.entries(op)){
           if(!['kind','target',...allowed[op.kind]].includes(key)||!['string','number','boolean'].includes(typeof value))throw Error('Propiedad no admitida en un ajuste.');
           if(typeof value==='number'&&(!Number.isFinite(value)||Math.abs(value)>5000))throw Error('Medida fuera de rango.');
@@ -64,5 +75,5 @@
     }
     return document;
   }
-  return Object.freeze({schema,scopes,empty,validate,studioAllowed:Object.freeze(studioAllowed),operationFields:Object.freeze(allowed)});
+  return Object.freeze({schema,scopes,empty,validate,slideSelection,studioAllowed:Object.freeze(studioAllowed),operationFields:Object.freeze(allowed)});
 });

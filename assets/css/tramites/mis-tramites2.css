@@ -112,54 +112,54 @@ body[data-adc-mt2-dl01-ready] #adcTramites2>*:not(#adcMT2DL01Region):not(#adcMT2
 @keyframes mt2-dl01-lilac-pulse{0%,100%{box-shadow:0 0 0 0 #b026ff00}50%{box-shadow:0 0 0 6px #b026ffb8,0 0 24px 8px #d946ef}}
 @media(max-width:900px){#adcMT2DL01Region{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}#adcMT2DL01Region>:is([data-dl01-recent-panel],[data-tra01-panel],#adcMT2DL01Workspace){grid-column:1;grid-row:auto;position:static}#adcMT2DL01Region .mt2-dl01-recent-scroll{max-height:34vh}}
 /* TRA-01: box «Mi trámite paso a paso» y barra verde luminosa estilo Vista */
-:is(#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-panel{--mt2-card:var(--start-card,#fff);--mt2-border:var(--start-border,#dfe5ed);--mt2-muted:var(--start-muted,#566579);--mt2-text:var(--start-text,#17263c);min-width:0;padding:14px;border:1px solid var(--mt2-border);border-radius:12px;background:var(--mt2-card);color:var(--mt2-text)}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-panel{border-top:3px solid #144d9c}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-head{display:flex;align-items:center;gap:8px;margin:0 0 8px}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-head h3{margin:0;color:#144d9c}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-head h3{color:#b9d5ff}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-title-icon{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:8px;background:#edf4ff;color:#144d9c}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-title-icon{background:#203e64;color:#adceff}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-title-icon svg{width:16px;height:16px}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-management{margin:0 0 6px;font-size:13px;font-weight:650;line-height:1.45;color:var(--mt2-text);overflow-wrap:anywhere}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-sample-note{margin:0 0 10px;padding:6px 9px;border-radius:8px;border:1px dashed #d6682480;background:#fff6ed;color:#99430e;font-size:11.5px;line-height:1.4}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-sample-note{background:#342113;border-color:#e58b4c80;color:#ffd0aa}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state[data-tra01-tone=attention]{background:#fff3e6;border:1px solid #d6682466;color:#9c430d}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state[data-tra01-tone=attention]{background:#3a2414;border-color:#e88c4a66;color:#ffbf8a}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state[data-tra01-tone=complete]{background:#e8f8ed;border:1px solid #249e4d66;color:#12612d}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state[data-tra01-tone=complete]{background:#123821;border-color:#44cf7266;color:#8ef2b2}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-percent{font-size:13px;font-weight:750;font-variant-numeric:tabular-nums;color:var(--mt2-text)}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress{position:relative;height:18px;padding:1px;border-radius:999px;border:1px solid #99adbf;background:linear-gradient(180deg,#e4ebf2 0%,#f8fbff 52%,#dde6ef 100%);box-shadow:inset 0 1px 2px #09172a24;overflow:hidden}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress{border-color:#3a5980;background:linear-gradient(180deg,#0b1729 0%,#142843 55%,#0f1f36 100%);box-shadow:inset 0 1px 3px #0008}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress-fill{position:relative;height:100%;min-width:0;width:0;border-radius:999px;background:linear-gradient(180deg,#a6f7b2 0%,#4ae068 46%,#189c36 52%,#28c44c 100%);box-shadow:inset 0 1px 0 #ffffffc7,0 0 8px #26bf4766;transition:width .28s ease;overflow:hidden}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress-fill::before{content:'';position:absolute;inset:1px 2px 52%;border-radius:999px;background:linear-gradient(180deg,#ffffffa8,#ffffff18);pointer-events:none}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress-sheen{position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent 0%,#ffffff80 50%,transparent 100%);transform:translateX(-120%) skewX(-18deg);animation:mt2-tra01-vista-sheen 2.6s ease-in-out infinite;pointer-events:none}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress-fill.is-complete .mt2-tra01-progress-sheen{animation:none;opacity:0}
+:is(#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-panel{--mt2-card:var(--start-card,#fff);--mt2-border:var(--start-border,#dfe5ed);--mt2-muted:var(--start-muted,#566579);--mt2-text:var(--start-text,#17263c);min-width:0;padding:14px;border:1px solid var(--mt2-border);border-radius:12px;background:var(--mt2-card);color:var(--mt2-text)}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-panel{border-top:3px solid #144d9c}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-head{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-head h3{margin:0;color:#144d9c}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-head h3{color:#b9d5ff}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-title-icon{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:8px;background:#edf4ff;color:#144d9c}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-title-icon{background:#203e64;color:#adceff}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-title-icon svg{width:16px;height:16px}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-management{margin:0 0 6px;font-size:13px;font-weight:650;line-height:1.45;color:var(--mt2-text);overflow-wrap:anywhere}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-sample-note{margin:0 0 10px;padding:6px 9px;border-radius:8px;border:1px dashed #d6682480;background:#fff6ed;color:#99430e;font-size:11.5px;line-height:1.4}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-sample-note{background:#342113;border-color:#e58b4c80;color:#ffd0aa}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state[data-tra01-tone=attention]{background:#fff3e6;border:1px solid #d6682466;color:#9c430d}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state[data-tra01-tone=attention]{background:#3a2414;border-color:#e88c4a66;color:#ffbf8a}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state[data-tra01-tone=complete]{background:#e8f8ed;border:1px solid #249e4d66;color:#12612d}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state[data-tra01-tone=complete]{background:#123821;border-color:#44cf7266;color:#8ef2b2}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-percent{font-size:13px;font-weight:750;font-variant-numeric:tabular-nums;color:var(--mt2-text)}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress{position:relative;height:18px;padding:1px;border-radius:999px;border:1px solid #99adbf;background:linear-gradient(180deg,#e4ebf2 0%,#f8fbff 52%,#dde6ef 100%);box-shadow:inset 0 1px 2px #09172a24;overflow:hidden}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress{border-color:#3a5980;background:linear-gradient(180deg,#0b1729 0%,#142843 55%,#0f1f36 100%);box-shadow:inset 0 1px 3px #0008}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress-fill{position:relative;height:100%;min-width:0;width:0;border-radius:999px;background:linear-gradient(180deg,#a6f7b2 0%,#4ae068 46%,#189c36 52%,#28c44c 100%);box-shadow:inset 0 1px 0 #ffffffc7,0 0 8px #26bf4766;transition:width .28s ease;overflow:hidden}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress-fill::before{content:'';position:absolute;inset:1px 2px 52%;border-radius:999px;background:linear-gradient(180deg,#ffffffa8,#ffffff18);pointer-events:none}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress-sheen{position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent 0%,#ffffff80 50%,transparent 100%);transform:translateX(-120%) skewX(-18deg);animation:mt2-tra01-vista-sheen 2.6s ease-in-out infinite;pointer-events:none}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress-fill.is-complete .mt2-tra01-progress-sheen{animation:none;opacity:0}
 @keyframes mt2-tra01-vista-sheen{0%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(280%) skewX(-18deg)}}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-count{margin:7px 0 12px;font-size:12.5px;font-weight:650;color:var(--mt2-muted)}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-list{list-style:none;margin:0;padding:0;display:grid;gap:7px}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-step{display:flex;align-items:stretch;border:1px solid var(--mt2-border);border-radius:10px;background:transparent;overflow:hidden;transition:border-color .16s,background-color .16s}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-step[data-tra01-active=true]{border-color:#d66824;box-shadow:inset 3px 0 0 #d66824}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-step:hover{border-color:#144d9c;background:#edf4ff66}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-step:hover{border-color:#699be0;background:#1c365a}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-step[data-tra01-done=true]{border-color:#26a65066;background:#ecfaf0}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-step[data-tra01-done=true]{border-color:#44cf7266;background:#133522}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-row-btn{display:flex;align-items:flex-start;gap:8px;flex:1 1 auto;min-width:0;margin:0;padding:8px 6px 8px 10px;border:0;border-radius:0;background:transparent;color:var(--mt2-text);text-align:left;font:inherit;cursor:pointer}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-check-btn{display:grid;place-items:center;flex:none;width:44px;min-width:44px;margin:0;padding:0;border:0;border-left:1px solid var(--mt2-border);border-radius:0;background:transparent;cursor:pointer}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-step[data-tra01-done=true] .mt2-tra01-check-btn{border-left-color:#26a65044}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-check-btn:hover{background:#144d9c12}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-check-btn:hover{background:#ffffff12}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) :is(.mt2-tra01-row-btn,.mt2-tra01-check-btn):focus-visible{outline:2px solid #d66824;outline-offset:-2px}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-check{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;border:1.5px solid #6b7f98;background:var(--mt2-card);color:#fff;transition:background-color .15s,border-color .15s}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-check svg{width:14px;height:14px;stroke-width:2.6}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-step[data-tra01-done=true] .mt2-tra01-check{border-color:#1a9140;background:#1ea649}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-kind-icon{display:grid;place-items:center;width:18px;height:18px;margin-top:2px;flex:none;color:#144d9c}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-kind-icon{color:#9fc6ff}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-kind-icon svg{width:15px;height:15px}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-step-copy{display:grid;gap:3px;min-width:0}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-step-copy strong{font-size:12.5px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-step-copy small{font-size:11.5px;line-height:1.35;color:var(--mt2-muted);overflow-wrap:anywhere}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-count{margin:7px 0 12px;font-size:12.5px;font-weight:650;color:var(--mt2-muted)}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-list{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step{display:flex;align-items:stretch;border:1px solid var(--mt2-border);border-radius:10px;background:transparent;overflow:hidden;transition:border-color .16s,background-color .16s}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step[data-tra01-active=true]{border-color:#d66824;box-shadow:inset 3px 0 0 #d66824}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step:hover{border-color:#144d9c;background:#edf4ff66}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step:hover{border-color:#699be0;background:#1c365a}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step[data-tra01-done=true]{border-color:#26a65066;background:#ecfaf0}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step[data-tra01-done=true]{border-color:#44cf7266;background:#133522}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-row-btn{display:flex;align-items:flex-start;gap:8px;flex:1 1 auto;min-width:0;margin:0;padding:8px 6px 8px 10px;border:0;border-radius:0;background:transparent;color:var(--mt2-text);text-align:left;font:inherit;cursor:pointer}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-check-btn{display:grid;place-items:center;flex:none;width:44px;min-width:44px;margin:0;padding:0;border:0;border-left:1px solid var(--mt2-border);border-radius:0;background:transparent;cursor:pointer}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step[data-tra01-done=true] .mt2-tra01-check-btn{border-left-color:#26a65044}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-check-btn:hover{background:#144d9c12}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-check-btn:hover{background:#ffffff12}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) :is(.mt2-tra01-row-btn,.mt2-tra01-check-btn):focus-visible{outline:2px solid #d66824;outline-offset:-2px}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-check{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;border:1.5px solid #6b7f98;background:var(--mt2-card);color:#fff;transition:background-color .15s,border-color .15s}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-check svg{width:14px;height:14px;stroke-width:2.6}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step[data-tra01-done=true] .mt2-tra01-check{border-color:#1a9140;background:#1ea649}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-kind-icon{display:grid;place-items:center;width:18px;height:18px;margin-top:2px;flex:none;color:#144d9c}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-kind-icon{color:#9fc6ff}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-kind-icon svg{width:15px;height:15px}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step-copy{display:grid;gap:3px;min-width:0}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step-copy strong{font-size:12.5px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step-copy small{font-size:11.5px;line-height:1.35;color:var(--mt2-muted);overflow-wrap:anywhere}
 .mt2-tra01-ref-dialog{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-width:none;height:min(88dvh,840px);max-height:calc(100dvh - 24px);margin:auto;padding:18px;border:1px solid var(--start-border,#dfe5ed);border-radius:14px;background:var(--start-card,#fff);color:var(--start-text,#17263c);box-shadow:0 24px 70px #07122066}
 .mt2-tra01-ref-dialog:not([open]){display:none}
 .mt2-tra01-ref-dialog::backdrop{background:#07122099}
@@ -181,7 +181,7 @@ html[data-theme=dark] .mt2-tra01-ref-stage{background:#0f1f34;border-color:#2945
 .mt2-tra01-institution{display:block;margin-top:8px}
 .mt2-tra01-ref-foot{display:flex;justify-content:flex-end;flex:none}
 .mt2-tra01-ref-foot button{min-height:42px;margin:0;padding:10px 18px;border:0;border-radius:9px;background:#144d9c;color:#fff;font-weight:600;cursor:pointer}
-@media(prefers-reduced-motion:reduce){:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress-fill,:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-step,:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-check{transition:none}:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress-sheen{animation:none;display:none}}
+@media(prefers-reduced-motion:reduce){:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress-fill,:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step,:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-check{transition:none}:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-progress-sheen{animation:none;display:none}}
 @media(prefers-reduced-motion:reduce){#adcMT2DL01Workspace .mt2-dl01-institution-pulse{animation:none;outline:3px solid #b026ff;outline-offset:3px}}
 #adcTramites2 .mt2-license-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #adcTramites2 .mt2-license-dates input{min-width:0;width:100%;box-sizing:border-box}
@@ -375,6 +375,7 @@ html[data-theme=dark] #adcTramites2 .mt2-preview-modal-media{border-color:#3a567
 #adcTramites2 .mt2-dialog [hidden]{display:none!important}
 #adcTramites2 .mt2-illness-confirm{border:2px solid var(--mt2-orange);border-radius:12px;background:var(--mt2-card);color:var(--mt2-text);padding:10px 18px;font-weight:700}
 #adcTramites2 .mt2-dialog-footer>.mt2-illness-confirm{margin:auto}
+#adcTramites2 .mt2-dialog-footer>.mt2-secondary+.mt2-illness-confirm{margin:0 0 0 auto}
 #adcTramites2 .mt2-presentation .mt2-illness-confirm{margin-top:16px}
 #adcTramites2 .mt2-illness-summary{margin:16px 0}
 
@@ -473,23 +474,23 @@ html[data-theme=dark] #adcTramites2 .mt2-explorer-badge[data-mt2-state=NO_CORRES
   #adcOL[data-ol-tra01=true] > #olTra01Mount,
   #adcOL[data-ol-tra01=true] > :not(#olTra01Mount){grid-column:1;grid-row:auto}
 }
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-subtitle{margin:0 0 6px;font-size:12.5px;color:var(--mt2-muted)}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-badges{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-code{display:inline-flex;align-items:center;padding:1px 6px;border-radius:5px;background:#edf2f9;color:#144d9c;font-size:10.5px;font-weight:750}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-code{background:#223b5c;color:#c3daff}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;background:#eef2f7;color:#3c4f67;border:1px solid #6b7f9844}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="En preparación"]{background:#fff3e6;color:#99430e;border-color:#d6682466}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Preparado"],
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Confirmado por el docente"]{background:#e8f8ed;color:#12612d;border-color:#1f934866}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Descarga iniciada"],
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Impresión solicitada"]{background:#edf4ff;color:#144d9c;border-color:#144d9c55}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill{background:#223247;color:#d2dfef;border-color:#7c94b555}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="En preparación"]{background:#3a2414;color:#ffbf8a;border-color:#e88c4a66}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Preparado"],
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Confirmado por el docente"]{background:#123821;color:#8ef2b2;border-color:#44cf7266}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Descarga iniciada"],
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Impresión solicitada"]{background:#1b3557;color:#b9d5ff;border-color:#699be066}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-source{font-size:10.5px!important;opacity:.92}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-subtitle{margin:0 0 6px;font-size:12.5px;color:var(--mt2-muted)}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-badges{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-code{display:inline-flex;align-items:center;padding:1px 6px;border-radius:5px;background:#edf2f9;color:#144d9c;font-size:10.5px;font-weight:750}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-code{background:#223b5c;color:#c3daff}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;background:#eef2f7;color:#3c4f67;border:1px solid #6b7f9844}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="En preparación"]{background:#fff3e6;color:#99430e;border-color:#d6682466}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Preparado"],
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Confirmado por el docente"]{background:#e8f8ed;color:#12612d;border-color:#1f934866}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Descarga iniciada"],
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Impresión solicitada"]{background:#edf4ff;color:#144d9c;border-color:#144d9c55}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill{background:#223247;color:#d2dfef;border-color:#7c94b555}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="En preparación"]{background:#3a2414;color:#ffbf8a;border-color:#e88c4a66}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Preparado"],
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Confirmado por el docente"]{background:#123821;color:#8ef2b2;border-color:#44cf7266}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Descarga iniciada"],
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Impresión solicitada"]{background:#1b3557;color:#b9d5ff;border-color:#699be066}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-source{font-size:10.5px!important;opacity:.92}
 .mt2-tra01-ref-info{padding:16px;border-radius:10px;background:var(--start-card,#fff);color:var(--start-text,#17263c);max-width:560px;line-height:1.55}
 #adcTramites2 .mt2-tra01-vars{margin:10px 0 14px;padding:12px;border:1px solid var(--mt2-border);border-radius:10px;background:#f8fafd;font-size:13px;line-height:1.45}
 html[data-theme=dark] #adcTramites2 .mt2-tra01-vars{background:#12233b;border-color:#2a4263}
@@ -501,7 +502,7 @@ html[data-theme=dark] #adcTramites2 .mt2-tra01-vars-alert{background:#3a2414;col
 #adcTramites2 .mt2-tra01-vars-label{margin:12px 0 6px;font-size:14px;font-weight:700;color:var(--mt2-text)}
 
 /* OL01-INT (Fase 3): Panel «¿Qué querés hacer ahora?», botones ACC1, resumen y desglose de avance */
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-breakdown{margin:-6px 0 10px;font-size:11.5px;line-height:1.4;color:var(--mt2-muted);overflow-wrap:anywhere}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-breakdown{margin:-6px 0 10px;font-size:11.5px;line-height:1.4;color:var(--mt2-muted);overflow-wrap:anywhere}
 #olTra01NextBox{--mt2-card:var(--start-card,#fff);--mt2-border:var(--start-border,#dfe5ed);--mt2-muted:var(--start-muted,#566579);--mt2-text:var(--start-text,#17263c);margin-top:16px;padding:16px 18px;border:1px solid var(--mt2-border);border-top:3px solid #d66824;border-radius:14px;background:var(--mt2-card);color:var(--mt2-text);display:grid;gap:12px;min-width:0}
 #olTra01NextBox[hidden]{display:none!important}
 #olTra01NextBox .mt2-tra01-next-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -530,13 +531,13 @@ html[data-theme=dark] #olTra01NextBox .mt2-tra01-summary-disclaimer{background:#
 @media(max-width:650px){#olTra01NextBox .mt2-tra01-next-actions button,#olTra01NextBox [data-tra01-ol-mark]{flex:1 1 100%}}
 
 /* Espacio «Mis trámites paso a paso» + «Guardar y volver a mis gestiones» */
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-footer-actions{margin-top:12px;padding-top:10px;border-top:1px solid var(--mt2-border);display:grid;gap:6px}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-exit-btn{width:100%;min-height:40px;margin:0;padding:9px 12px;border:1px solid #144d9c;border-radius:9px;background:#edf4ff;color:#144d9c;font:650 13px/1.35 system-ui;cursor:pointer;text-align:center}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-exit-btn:hover{background:#dceaff}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-exit-btn{background:#1b3557;border-color:#699be0;color:#cfe2ff}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-exit-btn:hover{background:#23446f}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-exit-status:not(:empty){margin:0;padding:6px 8px;border-radius:7px;background:#fff3e6;color:#99430e;font-size:12px;line-height:1.4}
-html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#adcLongTreatmentSide) .mt2-tra01-exit-status:not(:empty){background:#3a2414;color:#ffbf8a}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-footer-actions{margin-top:12px;padding-top:10px;border-top:1px solid var(--mt2-border);display:grid;gap:6px}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-exit-btn{width:100%;min-height:40px;margin:0;padding:9px 12px;border:1px solid #144d9c;border-radius:9px;background:#edf4ff;color:#144d9c;font:650 13px/1.35 system-ui;cursor:pointer;text-align:center}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-exit-btn:hover{background:#dceaff}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-exit-btn{background:#1b3557;border-color:#699be0;color:#cfe2ff}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-exit-btn:hover{background:#23446f}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-exit-status:not(:empty){margin:0;padding:6px 8px;border-radius:7px;background:#fff3e6;color:#99430e;font-size:12px;line-height:1.4}
+html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-exit-status:not(:empty){background:#3a2414;color:#ffbf8a}
 
 #adcTramites2 .mt2-guided-content{display:grid;gap:18px;min-width:0}
 #adcTramites2 .mt2-guided-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:22px;background:var(--mt2-card);border:1px solid var(--mt2-border);border-radius:16px}
@@ -606,7 +607,6 @@ html[data-theme=dark] #adcTramites2 .mt2-guided-del{color:#ffb3b6;border-color:#
 /* La lista guiada ya contiene el acceso a cada gestión; evita duplicar el aviso DL-01. */
 #adcTramites2[data-mt2-view=guided]>.mt2-dl01-process-area{display:none}
 #adcTramites2 .mt2-guided-status:empty{display:none}
-@media(max-width:760px){
 #adcTramites2 [data-gestion-sync]{margin-top:6px;white-space:normal;line-height:1.5}
 #adcTramites2 [data-sync-state=saved]{background:#e8f8ed;color:#12612d;border-color:#90c9a0}
 #adcTramites2 [data-sync-state=pending]{background:#fff3e6;color:#85420e;border-color:#deb18c}
@@ -614,6 +614,84 @@ html[data-theme=dark] #adcTramites2 .mt2-guided-del{color:#ffb3b6;border-color:#
 html[data-theme=dark] #adcTramites2 [data-sync-state=saved]{background:#123821;color:#a8e9be;border-color:#41875a}
 html[data-theme=dark] #adcTramites2 [data-sync-state=pending]{background:#392918;color:#f2cc9e;border-color:#9d754a}
 html[data-theme=dark] #adcTramites2 :is([data-sync-state=conflict],[data-sync-state=error]){background:#3a211d;color:#ffc9b9;border-color:#a96a58}
+@media(max-width:760px){
   #adcTramites2 .mt2-guided-table td.mt2-guided-row-actions{display:flex;flex-wrap:wrap;gap:8px}
   #adcTramites2 .mt2-guided-table td.mt2-guided-row-actions::before{flex-basis:100%}
 }
+
+/* Exámenes (flujo popup de 4 pasos): tarjeta de días correspondientes según situación de revista */
+#adcTramites2 .mt2-exam-card{display:grid;gap:10px;padding:16px;border:1px solid var(--mt2-border);border-left:4px solid var(--mt2-orange);border-radius:12px;background:#f8fafd;min-width:0}
+html[data-theme=dark] #adcTramites2 .mt2-exam-card{background:#12233b;border-color:#2a4263;border-left-color:var(--mt2-orange)}
+#adcTramites2 .mt2-exam-school{margin:0;font-size:12px;font-weight:750;letter-spacing:.03em;text-transform:uppercase;color:#144d9c;overflow-wrap:anywhere}
+html[data-theme=dark] #adcTramites2 .mt2-exam-school{color:#b9d5ff}
+#adcTramites2 .mt2-exam-card h3{margin:0;font-size:16.5px;line-height:1.35;color:var(--mt2-text);overflow-wrap:anywhere}
+#adcTramites2 .mt2-exam-card>.mt2-muted{margin:0;font-size:13.5px;line-height:1.45}
+#adcTramites2 .mt2-exam-groups{display:grid;gap:10px;min-width:0}
+#adcTramites2 .mt2-exam-group{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--mt2-border);border-radius:10px;background:var(--mt2-card);min-width:0}
+#adcTramites2 .mt2-exam-group.is-eligible{border-left:4px solid #1a8a43}
+#adcTramites2 .mt2-exam-group.is-excluded{border-left:4px solid #c96a21;background:#fffaf5}
+html[data-theme=dark] #adcTramites2 .mt2-exam-group.is-excluded{background:#231b15;border-color:#5a3b24;border-left-color:#e58b4c}
+#adcTramites2 .mt2-exam-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#adcTramites2 .mt2-exam-group-head strong{font-size:14px;line-height:1.35;color:var(--mt2-text)}
+#adcTramites2 .mt2-exam-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.3;background:#e8f8ed;border:1px solid #1f934866;color:#12612d}
+#adcTramites2 .mt2-exam-group.is-excluded .mt2-exam-badge{background:#fff3e6;border-color:#d6682466;color:#99430e}
+html[data-theme=dark] #adcTramites2 .mt2-exam-badge{background:#123821;border-color:#44cf7266;color:#8ef2b2}
+html[data-theme=dark] #adcTramites2 .mt2-exam-group.is-excluded .mt2-exam-badge{background:#3a2414;border-color:#e88c4a66;color:#ffbf8a}
+#adcTramites2 .mt2-exam-norm{display:block;font-size:12px;line-height:1.35;color:var(--mt2-muted)}
+#adcTramites2 .mt2-exam-list{margin:2px 0 0;padding-left:18px;display:grid;gap:4px;font-size:13px;line-height:1.4;color:var(--mt2-text);overflow-wrap:anywhere}
+#adcTramites2 .mt2-exam-note{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:#99430e;font-weight:600}
+html[data-theme=dark] #adcTramites2 .mt2-exam-note{color:#ffbf8a}
+
+/* Recorrido de Exámenes: Nota de solicitud + panel TRA-01 en DL-01 y DJ-02 */
+body[data-adc-exam-note] #adcTramites2>*:not(#adcMT2ExamNote){display:none!important}
+#adcMT2ExamNote{display:grid;grid-template-columns:minmax(270px,315px) minmax(0,1fr);gap:18px;align-items:start;min-width:0}
+#adcMT2ExamNote[hidden]{display:none!important}
+#adcMT2ExamNote .mt2-exam-note-main{display:grid;gap:12px;min-width:0}
+#adcMT2ExamNote .mt2-exam-note-main>h2{margin:0;color:var(--mt2-gold)}
+#adcMT2ExamNote .mt2-exam-note-header{padding:16px 18px;border:1px solid var(--mt2-orange);border-left:5px solid var(--mt2-orange);border-radius:12px;background:#fff7ef;color:var(--mt2-text);display:grid;gap:8px;min-width:0}
+html[data-theme=dark] #adcMT2ExamNote .mt2-exam-note-header{background:#2a1e14}
+#adcMT2ExamNote .mt2-exam-note-header h3{margin:0;font-size:16px;line-height:1.35;color:#99430e}
+html[data-theme=dark] #adcMT2ExamNote .mt2-exam-note-header h3{color:#ffbf8a}
+#adcMT2ExamNote .mt2-exam-note-header ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.45}
+#adcMT2ExamNote .mt2-exam-note-header>.mt2-muted{margin:0;font-size:12.5px}
+#adcMT2ExamNote .mt2-exam-note-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#adcMT2ExamNote .mt2-exam-note-toolbar .adc-long-download-btn,
+#adcMT2ExamNote .mt2-exam-note-toolbar button{min-height:42px;margin:0}
+#adcMT2ExamNote .mt2-exam-note-toolbar [data-exam-note-next]{margin-left:auto}
+@media(max-width:650px){#adcMT2ExamNote .mt2-exam-note-toolbar [data-exam-note-next]{margin-left:0;flex:1 1 100%}}
+@media(max-width:960px){#adcMT2ExamNote{grid-template-columns:minmax(0,1fr)}}
+
+:is(#license,#dj02)[data-doc-tra01=true]:not(.hide){display:grid;grid-template-columns:minmax(270px,315px) minmax(0,1fr);gap:18px;align-items:start}
+:is(#license,#dj02)[data-doc-tra01=true]>.doc-tra01-mount{grid-column:1;grid-row:1 / span 10;min-width:0}
+:is(#license,#dj02)[data-doc-tra01=true]>:not(.doc-tra01-mount){grid-column:2;min-width:0}
+@media(max-width:960px){
+  :is(#license,#dj02)[data-doc-tra01=true]:not(.hide){grid-template-columns:minmax(0,1fr)}
+  :is(#license,#dj02)[data-doc-tra01=true]>.doc-tra01-mount{order:-1}
+  :is(#license,#dj02)[data-doc-tra01=true]>.doc-tra01-mount,
+  :is(#license,#dj02)[data-doc-tra01=true]>:not(.doc-tra01-mount){grid-column:1;grid-row:auto}
+}
+@media print{
+  .doc-tra01-mount{display:none!important}
+  :is(#license,#dj02)[data-doc-tra01=true]{display:block!important}
+}
+#adcMT2DL01Region[data-tra01-clean=true]{grid-template-columns:minmax(270px,315px) minmax(0,1fr)}
+#adcMT2DL01Region[data-tra01-clean=true]>[data-tra01-panel]{grid-row:1}
+#adcMT2DL01Region[data-tra01-clean=true]>#adcMT2DL01Workspace{display:grid;gap:12px}
+#dj02[data-doc-tra01=true]:not(.hide){padding:0}
+@media screen{
+  body.adc-inicio-shell:has(#adcOL[data-ol-tra01=true]:not(.hide),#dj02[data-doc-tra01=true]:not(.hide))>.wrap{max-width:1430px;padding:44px 28px 28px!important}
+}
+@media screen and (max-width:760px){
+  body.adc-inicio-shell:has(#adcOL[data-ol-tra01=true]:not(.hide),#dj02[data-doc-tra01=true]:not(.hide))>.wrap{padding:24px 16px!important}
+}
+@media(max-width:900px){#adcMT2DL01Region[data-tra01-clean=true]{grid-template-columns:minmax(0,1fr)}}
+#adcMT2ExamNote .mt2-exam-note-missing{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid #d66824;border-left:4px solid #d66824;border-radius:10px;background:#fff4e8;color:#7a3309;font-size:13.5px;line-height:1.45}
+html[data-theme=dark] #adcMT2ExamNote .mt2-exam-note-missing{background:#342113;border-color:#e58b4c;color:#ffd0aa}
+#adcMT2ExamNote .mt2-exam-note-missing p{margin:0;flex:1 1 260px}
+#adcMT2ExamNote .mt2-exam-note-missing button{min-height:36px;margin:0;padding:6px 12px;font-size:13px}
+#adcMT2ExamNote .adc-long-note-paper input{font-family:"Times New Roman",Times,serif!important}
+.adc-long-note-paper input.is-missing-field{border-color:#d66824!important;background:#fff8f0!important}
+.adc-long-note-paper input.is-missing-focus{outline:3px solid #d66824!important;z-index:2}
+.adc-long-note-paper select[data-note-field]{position:absolute;box-sizing:border-box;min-height:0!important;margin:0!important;padding:0 1px!important;border:1px solid #83aee0!important;border-radius:2px!important;background:#fff!important;color:#111!important;font-family:"Times New Roman",Times,serif!important;line-height:1!important}
+.adc-long-note-paper .mt2-exam-note-info{position:absolute;z-index:4;transform:translateY(-1px)}
+.adc-long-note-paper .mt2-exam-note-info .dj01-info-popover{left:auto;right:0;width:250px}

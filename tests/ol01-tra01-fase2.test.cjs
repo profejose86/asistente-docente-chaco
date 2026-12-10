@@ -116,18 +116,35 @@ test('OL01-INT Fase 2: TRA-01 incorpora OL-01 sin duplicar, conserva borradores,
     assert.equal(storageCheck.active.resolutionState, 'Solicitud pendiente');
     assert.equal(storageCheck.active.steps.filter(s => s.formId === 'ol01').length, 1);
 
-    // 2. Exámenes (CONFIRMADO): Titular habilita recorrido TRA-01 con OL-01; Suplente sigue bloqueado
+    // 2. Exámenes (CONFIRMADO): flujo popup de 4 pasos abre recorrido TRA-01 con OL-01 precargado
     await page.locator('#adcTabTramites2').click();
     await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
     const input = page.locator('#adcMT2Search');
     await input.fill('Examen');
     await page.locator('[data-mt2-explorer-reason="Exámenes"]').getByRole('button', { name: 'Iniciar mi trámite paso a paso' }).click();
-    await dialog.getByRole('button', { name: 'Titular', exact: true }).click();
-    await dialog.getByRole('button', { name: 'Iniciar recorrido con OL-01', exact: true }).click();
+    assert.equal(await dialog.locator('.mt2-progress').textContent(), 'Paso 1 de 4');
+    await page.locator('#adcMT2ExamSchool').selectOption({ label: 'IES San Fernando Rey' });
+    await dialog.getByRole('button', { name: 'Continuar', exact: true }).click();
+    assert.equal(await dialog.locator('.mt2-progress').textContent(), 'Paso 2 de 4');
+    assert.match(await dialog.locator('[data-mt2-exam-group="Titular"]').innerText(), /30 días laborables/);
+    assert.match(await dialog.locator('[data-mt2-exam-group="Interino"]').innerText(), /16 días laborables/);
+    await dialog.getByRole('button', { name: 'Continuar', exact: true }).click();
+    assert.equal(await dialog.locator('.mt2-progress').textContent(), 'Paso 3 de 4');
+    await page.locator('#adcMT2ExamFrom').fill('2026-12-14');
+    await page.locator('#adcMT2ExamUntil').fill('2026-12-15');
+    await dialog.getByRole('button', { name: 'Seguir', exact: true }).click();
+    assert.equal(await dialog.locator('.mt2-progress').textContent(), 'Paso 4 de 4');
+    await dialog.getByRole('button', { name: 'Aceptar', exact: true }).click();
+    await page.waitForSelector('#adcMT2ExamNote:not([hidden])');
+    const examNotePanel = page.locator('#examNoteTra01Mount');
+    assert.equal(await examNotePanel.locator('[data-tra01-step-id]').count(), 5, 'Exámenes incluye Nota, DL-01, OL-01, DJ-02 y Constancia');
+    await examNotePanel.locator('[data-tra01-step-open="ol01"]').click();
     await page.waitForSelector('#adcOL:not(.hide)');
     assert.equal(await olTraPanel.isVisible(), true);
-    assert.equal(await olTraPanel.locator('[data-tra01-step-id]').count(), 3, 'Exámenes incluye OL-01, DL-01 y Constancia');
+    assert.equal(await olTraPanel.locator('[data-tra01-step-id]').count(), 5, 'Exámenes incluye Nota, DL-01, OL-01, DJ-02 y Constancia');
     assert.equal(await page.locator('#adcOL [name=catalogReason]').inputValue(), 'Exámenes');
+    assert.equal(await page.locator('#adcOL [name=from]').inputValue(), '2026-12-14');
+    assert.equal(await page.locator('#adcOL [name=until]').inputValue(), '2026-12-15');
 
     // 3. Atención de familiar enfermo (CONDICIONAL): muestra revistas distintas por cargo sin modificar el Perfil Docente
     await page.locator('#adcTabTramites2').click();

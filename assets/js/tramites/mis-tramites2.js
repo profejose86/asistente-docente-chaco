@@ -617,11 +617,13 @@
         document.body.append(d);d.showModal();cont.focus();
       });
     }
-    async function launchTra01WithOL01({reason,ol01Status,requestKind='first',school=null,trigger=returnFocus}){
+    async function launchTra01WithOL01({reason,ol01Status,requestKind='first',school=null,desde='',hasta='',presentacion='',dias='',trigger=returnFocus}){
       const excludeSuplente=reason==='Exámenes';
       const profileInfo=buildProfilePostsForSchool(school,{excludeSuplente});
       const instId=school?String(school.id):'';
       const instName=school?.name||'';
+      const fmtIso=iso=>/^\d{4}-\d{2}-\d{2}$/.test(String(iso||''))?String(iso).split('-').reverse().join('/'):'';
+      const period=desde&&hasta?`${fmtIso(desde)} al ${fmtIso(hasta)}`:'';
       let managementId=`tra01:${reason}:${instId||'general'}:${requestKind}`;
       const existing=window.adcTra01Panel?.findSimilarActive?.(reason,instId);
       if(existing){
@@ -635,21 +637,28 @@
         managementId=`tra01:${reason}:${instId||'general'}:${requestKind}:${Date.now()}`;
       }
       if(window.adcTra01Panel?.getManagement?.(managementId))managementId+=':'+crypto.randomUUID();
+      const firstStep=reason==='Exámenes'?'nota-examen':'ol01';
       const management=window.adcTra01Panel?.startManagement?.({
         id:managementId,
         reason,
         ol01Status,
         requestKind,
-        title:`${reason} · OL-01`,
+        title:reason==='Exámenes'?'Exámenes':`${reason} · OL-01`,
         institutionId:instId,
         institutionName:instName,
-        period:'',
-        dl01:{institutionId:instId,desde:'',hasta:'',presentacion:'',pago:'con'},
+        period,
+        dl01:{institutionId:instId,desde,hasta,presentacion,dias,pago:'con'},
         posts:profileInfo.posts,
         revistasByPost:profileInfo.revistasByPost,
-        activeStep:'ol01'
-      })||{id:managementId,reason,kind:requestKind,dl01:{institutionId:instId},posts:profileInfo.posts};
+        activeStep:firstStep
+      })||{id:managementId,reason,kind:requestKind,dl01:{institutionId:instId,desde,hasta,presentacion,dias,pago:'con'},posts:profileInfo.posts};
       closeAssistant();
+      if(firstStep==='nota-examen'){
+        let ok=false;
+        try{ok=Boolean(await window.adcTra01Panel?.openStepById?.('nota-examen',trigger));}catch(error){}
+        if(!ok)root.querySelector('[data-adc-start-status]').textContent='No se pudo abrir la Nota de solicitud. Revisá los avisos de guardado e intentá nuevamente.';
+        return;
+      }
       if(!adcMT2Documents.open('ol01',{reason,trigger,fromTra01:true,management})){
         root.querySelector('[data-adc-start-status]').textContent='No se pudo abrir OL-01 para este recorrido. Revisá los avisos de guardado e intentá nuevamente.';
       }
@@ -805,6 +814,10 @@
       }
       if(record.reason==='Enfermedad o lesión común'){
         startIllness(record,trigger);
+        return;
+      }
+      if(record.reason==='Exámenes'){
+        startExams(record,trigger);
         return;
       }
       if(record.reason==='Enfermedad de un miembro del grupo familiar'||record.reason==='Prórroga de licencia por razones de salud'){
@@ -1002,12 +1015,290 @@
       if(resumeState?.snapshot)continueButton?.click();
       else school.focus();
     }
-    function addIllnessCalendar({form,from,until,institution,submit,presentationDate,presentationHint}){
+    function startExams(record,trigger){
+      window.adcTramiteNavigation?.reason(record.reason);
+      hideSuggestions();returnFocus=trigger;title.textContent=record.title;
+      const schools=(typeof inst!=='undefined'&&Array.isArray(inst)?inst:[]).filter(item=>String(item?.name||'').trim());
+      const state={schoolId:'',days:'',from:'',until:'',manualDate:''};
+      const durations=(typeof adcDurations!=='undefined'&&adcDurations?.[record.reason])||['Hasta 30 días laborables por año','Hasta 16 días laborables por año','No corresponde'];
+      function describeEntry(entry,idx){
+        const course=window.adcAcademic?.course?.(entry)||'';
+        const name=entry.type==='cargo'
+          ?(String(entry.cargoName||'').trim()||`Cargo ${idx+1}`)
+          :([String(entry.subject||'').trim()||`Asignatura ${idx+1}`,course].filter(Boolean).join(' · '));
+        const hrs=entry.type==='cargo'?'Cargo':(Number(entry.hours)>0?`${entry.hours} hs cátedra`:'Horas cátedra');
+        const turno=String(entry.turno||'').trim();
+        return `${name} (${hrs}${turno?` · Turno ${turno}`:''})`;
+      }
+      function renderStep1(){
+        progress.textContent='Paso 1 de 4';
+        const label=el('label','¿Para qué institución es esta gestión?'),school=el('select');
+        school.id='adcMT2ExamSchool';school.required=true;label.htmlFor=school.id;
+        school.append(new Option('Seleccioná una institución',''),...schools.map(item=>new Option(item.name,String(item.id))));
+        if(state.schoolId&&schools.some(item=>String(item.id)===state.schoolId))school.value=state.schoolId;
+        body.replaceChildren(label,school);footer.replaceChildren();
+        if(!schools.length){
+          body.append(el('p','Agregá una institución y sus cargos en tu perfil docente para continuar.','mt2-muted'));
+          const profile=button('Completar perfil docente','mt2-open');
+          profile.onclick=()=>{closeAssistant();tab('profile');};
+          footer.append(profile);
+        }else{
+          const next=button('Continuar','mt2-open');next.disabled=!school.value;
+          school.onchange=()=>{next.disabled=!school.value;};
+          next.onclick=()=>{state.schoolId=school.value;renderStep2();};
+          footer.append(next);
+        }
+        if(!dialog.open)dialog.showModal();
+        school.focus();
+      }
+      function renderStep2(){
+        const institution=schools.find(item=>String(item.id)===state.schoolId);
+        if(!institution){renderStep1();return;}
+        progress.textContent='Paso 2 de 4';
+        body.replaceChildren();footer.replaceChildren();
+        const entries=Array.isArray(institution.entries)?institution.entries:[];
+        const card=el('section',undefined,'mt2-exam-card');
+        card.dataset.mt2ExamCard='';
+        const kicker=el('p',institution.name,'mt2-exam-school');
+        if(!entries.length){
+          const h=el('h3','Falta cargar cargos u horas en esta institución');h.tabIndex=-1;
+          const desc=el('p','Agregá tus asignaturas o cargos con su situación de revista (Titular, Interino o Suplente) en Mi perfil docente para determinar cuántos días te corresponden.','mt2-muted');
+          card.append(kicker,h,desc);body.append(card);
+          const backBtn=button('Volver atrás','mt2-secondary');backBtn.onclick=renderStep1;
+          const profileBtn=button('Completar perfil docente','mt2-open');profileBtn.onclick=()=>{closeAssistant();tab('profile');};
+          footer.append(backBtn,profileBtn);
+          h.focus({preventScroll:true});
+          return;
+        }
+        const indexed=entries.map((entry,idx)=>({entry,idx,revista:String(entry?.revista||'').trim()}));
+        const titularEntries=indexed.filter(item=>item.revista==='Titular');
+        const interinoEntries=indexed.filter(item=>item.revista==='Interino');
+        const suplenteEntries=indexed.filter(item=>item.revista==='Suplente');
+        const otherEntries=indexed.filter(item=>!['Titular','Interino','Suplente'].includes(item.revista));
+        const eligibleEntries=[...titularEntries,...interinoEntries];
+        const distinctGroups=[titularEntries.length,interinoEntries.length,suplenteEntries.length,otherEntries.length].filter(n=>n>0).length;
+        const varies=distinctGroups>1;
+        const titularLegal=mapping({revista:'Titular'},record.reason,'con');
+        const interinoLegal=mapping({revista:'Interino'},record.reason,'con');
+        let headingText='',leadText='';
+        if(!eligibleEntries.length){
+          headingText='Este caso requiere revisión · No corresponde licencia por exámenes';
+          leadText=suplenteEntries.length
+            ?'Según tu Perfil Docente, en esta institución figurás únicamente como Suplente. La licencia por exámenes corresponde a cargos Titulares e Interinos.'
+            :'Completá la situación de revista (Titular, Interino o Suplente) de tus cargos en Mi perfil docente.';
+        }else if(varies){
+          headingText='Días que te corresponden según tu situación de revista';
+          leadText='En tu Perfil Docente varía tu situación de revista en esta institución. Este es el detalle por horas y cargos:';
+        }else{
+          const onlyRev=titularEntries.length?'Titular':'Interino';
+          const onlyDur=titularEntries.length?durations[0]:durations[1];
+          headingText=`Situación ${onlyRev}: ${onlyDur}`;
+          leadText='Determinado automáticamente según tus horas y cargos en Mi Perfil Docente:';
+        }
+        const h=el('h3',headingText);h.tabIndex=-1;
+        const lead=el('p',leadText,'mt2-muted');
+        const groups=el('div',undefined,'mt2-exam-groups');
+        function appendGroup({key,titleText,badgeText,normText='',items,excluded=false,noteText=''}){
+          const g=el('div',undefined,'mt2-exam-group '+(excluded?'is-excluded':'is-eligible'));
+          g.dataset.mt2ExamGroup=key;
+          const head=el('div',undefined,'mt2-exam-group-head');
+          head.append(el('strong',titleText),el('span',badgeText,'mt2-exam-badge'));
+          g.append(head);
+          if(normText)g.append(el('small',normText,'mt2-exam-norm'));
+          const ul=el('ul',undefined,'mt2-exam-list');
+          for(const text of items)ul.append(el('li',text));
+          g.append(ul);
+          if(noteText)g.append(el('p',noteText,'mt2-exam-note'));
+          groups.append(g);
+        }
+        if(titularEntries.length){
+          appendGroup({
+            key:'Titular',
+            titleText:'Horas / cargos como Titular',
+            badgeText:durations[0],
+            normText:`Sí corresponde · Ley 647-E · Art. ${titularLegal[1]} (Cód. ${titularLegal[0]})`,
+            items:titularEntries.map(({entry,idx})=>describeEntry(entry,idx))
+          });
+        }
+        if(interinoEntries.length){
+          appendGroup({
+            key:'Interino',
+            titleText:'Horas / cargos como Interino',
+            badgeText:durations[1],
+            normText:`Sí corresponde · Ley 647-E · Art. ${interinoLegal[1]} (Cód. ${interinoLegal[0]})`,
+            items:interinoEntries.map(({entry,idx})=>describeEntry(entry,idx))
+          });
+        }
+        if(suplenteEntries.length){
+          appendGroup({
+            key:'Suplente',
+            titleText:'Horas / cargos como Suplente',
+            badgeText:'No corresponde',
+            normText:'Ley 647-E · Sin licencia por exámenes en horas o cargos suplentes',
+            items:suplenteEntries.map(({entry,idx})=>describeEntry(entry,idx)),
+            excluded:true,
+            noteText:eligibleEntries.length
+              ?'Estas horas o cargos suplentes no corresponden para Exámenes y se excluyen automáticamente de la solicitud.'
+              :'En esta institución no hay horas titulares ni interinas habilitadas para Exámenes.'
+          });
+        }
+        if(otherEntries.length){
+          appendGroup({
+            key:'SinRevista',
+            titleText:'Horas / cargos sin situación de revista',
+            badgeText:'Pendiente en perfil',
+            items:otherEntries.map(({entry,idx})=>describeEntry(entry,idx)),
+            excluded:true
+          });
+        }
+        card.append(kicker,h,lead,groups);
+        if(titularEntries.length&&interinoEntries.length){
+          card.append(el('p','Se precargarán tus horas Titulares e Interinas sin modificar tu Perfil Docente. Si tu escuela solicita una planilla por encuadre legal, podés tildar cada grupo en el visor del OL-01.','mt2-tra01-vars-norm'));
+        }
+        body.append(card);
+        const backBtn=button(eligibleEntries.length?'Volver atrás':'Elegir otra institución','mt2-secondary');
+        backBtn.onclick=renderStep1;
+        footer.append(backBtn);
+        if(eligibleEntries.length){
+          const nextBtn=button('Continuar','mt2-open');
+          nextBtn.onclick=()=>renderStep3And4(institution,eligibleEntries.map(item=>item.entry));
+          footer.append(nextBtn);
+        }else{
+          const catBtn=button('Volver al catálogo','mt2-open');
+          catBtn.onclick=closeAssistant;
+          footer.append(catBtn);
+        }
+        h.focus({preventScroll:true});
+      }
+      function renderStep3And4(institution,eligibleEntries){
+        progress.textContent='Paso 3 de 4';
+        const form=el('form'),dates=el('div',undefined,'mt2-license-dates');
+        const from=el('input'),until=el('input');
+        from.type=until.type='date';from.required=until.required=true;
+        from.id='adcMT2ExamFrom';until.id='adcMT2ExamUntil';
+        for(const [field,text] of [[from,'Desde'],[until,'Hasta']]){
+          const wrapper=el('label',text);wrapper.htmlFor=field.id;wrapper.append(field);dates.append(wrapper);
+        }
+        const feedback=el('p');feedback.setAttribute('role','status');
+        const submit=button('Abrir Formulario','mt2-open');submit.type='submit';
+        form.append(el('p',institution.name,'mt2-muted'),dates,feedback,submit);
+        body.replaceChildren(form);footer.replaceChildren();
+        const presentation=el('section',undefined,'mt2-presentation'),presentationDate=el('p'),presentationHint=el('p',undefined,'mt2-muted');
+        presentation.id='adcMT2ExamPresentation';presentation.setAttribute('aria-live','polite');
+        presentation.append(el('strong','Fecha generada automática para que presentes esta documentación en esta institución según tu próxima obligación'),presentationDate,presentationHint);
+        const manualLabel=el('label','O querés ingresar manualmente cuando vas a presentar.'),manualDate=el('input'),manualRow=el('div',undefined,'mt2-presentation-manual'),manualCalendar=button('Elegir fecha','mt2-secondary');
+        manualDate.type='date';manualDate.lang='es-AR';manualDate.id='adcMT2ExamPresentationManual';
+        manualDate.setAttribute('form','adcMT2ExamForm');manualLabel.htmlFor=manualDate.id;
+        manualDate.setAttribute('aria-label','O querés ingresar manualmente cuando vas a presentar. (dd/mm/aaaa)');
+        manualCalendar.setAttribute('aria-label','Abrir calendario de fecha de presentación');
+        manualCalendar.onclick=()=>{manualDate.focus();if(typeof manualDate.showPicker==='function')manualDate.showPicker();};
+        manualRow.append(manualDate,manualCalendar);manualLabel.append(manualRow);
+        presentation.append(manualLabel);footer.append(presentation);
+        form.id='adcMT2ExamForm';submit.setAttribute('form',form.id);footer.append(submit);
+        from.onchange=()=>{until.min=from.value;until.setCustomValidity('');};
+        until.oninput=()=>until.setCustomValidity('');
+        const hasEligibleSchedule=eligibleEntries.some(e=>(e.djIntervals||[]).some(slot=>slot.start&&slot.end&&slot.end>slot.start)||(e.schedule||[]).some(n=>Number(n)>0));
+        const scopedInstitution=hasEligibleSchedule?{...institution,entries:eligibleEntries}:institution;
+        addIllnessCalendar({form,from,until,institution:scopedInstitution,submit,presentationDate,presentationHint,idPrefix:'adcMT2Exam'});
+        const daysInput=form.querySelector('#adcMT2ExamDays');
+        const period=el('div'),summary=el('div',undefined,'mt2-illness-summary'),backToStep2=button('Volver atrás','mt2-secondary'),follow=button('Seguir','mt2-illness-confirm'),accept=button('Aceptar','mt2-illness-confirm'),editPeriod=button('Volver atrás','mt2-secondary');
+        for(const node of Array.from(form.children))if(node!==feedback)period.append(node);
+        form.prepend(period);summary.hidden=true;form.append(summary);
+        presentation.hidden=true;submit.hidden=true;submit.disabled=true;
+        footer.prepend(backToStep2,follow);
+        const presentationOptions=el('div',undefined,'mt2-presentation-options');
+        presentationOptions.append(accept,manualLabel);presentation.append(presentationOptions);
+        editPeriod.hidden=true;
+        const presentationActions=el('div',undefined,'mt2-presentation-actions');
+        presentationActions.append(editPeriod,submit);presentation.append(presentationActions);
+        let presentationStep=false,accepted=false;
+        const hasPresentation=()=>Boolean((manualDate.value&&manualDate.checkValidity())||accepted||presentationDate.dataset.date);
+        function validatePeriod(){
+          until.setCustomValidity(until.value&&until.value<from.value?'Hasta debe ser igual o posterior a Desde.':'');
+          return form.reportValidity();
+        }
+        if(state.days&&daysInput)daysInput.value=state.days;
+        if(state.from){from.value=state.from;from.dispatchEvent(new Event('change',{bubbles:true}));}
+        if(state.until){until.value=state.until;until.dispatchEvent(new Event('input',{bubbles:true}));}
+        if(state.manualDate)manualDate.value=state.manualDate;
+        backToStep2.onclick=()=>{
+          state.days=daysInput?.value||'';state.from=from.value;state.until=until.value;state.manualDate=manualDate.value;
+          renderStep2();
+        };
+        follow.onclick=()=>{
+          if(!validatePeriod())return;
+          state.days=daysInput?.value||'';state.from=from.value;state.until=until.value;
+          presentationStep=true;accepted=false;
+          period.hidden=true;summary.hidden=false;presentation.hidden=false;submit.hidden=false;
+          backToStep2.hidden=true;follow.hidden=true;editPeriod.hidden=false;
+          presentation.insertBefore(feedback,presentationActions);feedback.textContent='';
+          const count=daysInput?.value||'';
+          summary.replaceChildren(
+            el('p',institution.name,'mt2-muted'),
+            el('strong',count?`${count} día(s) indicados`:'Período indicado'),
+            el('p',`Desde ${from.value.split('-').reverse().join('/')} al ${until.value.split('-').reverse().join('/')}`)
+          );
+          progress.textContent='Paso 4 de 4';
+          accept.disabled=!presentationDate.dataset.date;
+          submit.disabled=!hasPresentation();
+          accept.setAttribute('aria-pressed','false');
+          (submit.disabled?manualDate:submit).focus();
+        };
+        accept.onclick=()=>{
+          if(!presentationDate.dataset.date)return;
+          manualDate.value='';accepted=true;submit.disabled=false;
+          accept.setAttribute('aria-pressed','true');
+          form.requestSubmit(submit);
+        };
+        const syncManualDate=()=>{
+          accepted=false;accept.setAttribute('aria-pressed','false');
+          state.manualDate=manualDate.value;
+          submit.disabled=!hasPresentation();
+        };
+        manualDate.oninput=syncManualDate;manualDate.onchange=syncManualDate;
+        editPeriod.onclick=()=>{
+          presentationStep=false;form.append(feedback);feedback.textContent='';
+          period.hidden=false;summary.hidden=true;presentation.hidden=true;submit.hidden=true;
+          backToStep2.hidden=false;follow.hidden=false;editPeriod.hidden=true;
+          progress.textContent='Paso 3 de 4';
+          (daysInput||from).focus();
+        };
+        form.onsubmit=async event=>{
+          event.preventDefault();
+          if(!presentationStep){follow.click();return;}
+          if(!form.reportValidity()||!hasPresentation())return;
+          if(until.value<from.value){until.setCustomValidity('Hasta debe ser igual o posterior a Desde.');until.reportValidity();return;}
+          submit.disabled=true;
+          feedback.textContent='Preparando solicitud de licencia por exámenes…';
+          try{
+            await launchTra01WithOL01({
+              reason:record.reason,
+              ol01Status:'CONFIRMADO',
+              requestKind:'first',
+              school:institution,
+              desde:from.value,
+              hasta:until.value,
+              dias:daysInput?.value||'',
+              presentacion:manualDate.value||presentationDate.dataset.date||'',
+              trigger:returnFocus
+            });
+          }catch(error){
+            feedback.textContent=error.message;
+            root.querySelector('[data-adc-start-status]').textContent=error.message;
+          }finally{
+            submit.disabled=!hasPresentation();
+          }
+        };
+        (daysInput||from).focus();
+      }
+      renderStep1();
+    }
+    function addIllnessCalendar({form,from,until,institution,submit,presentationDate,presentationHint,idPrefix='adcMT2Illness'}){
       const calendar=window.adcRequestCalendarView;if(!calendar)return;
-      const daysLabel=el('label','Días indicados (opcional)'),days=el('input');days.type='number';days.min='1';days.max='366';days.step='1';days.id='adcMT2IllnessDays';daysLabel.htmlFor=days.id;daysLabel.append(days);
+      const daysLabel=el('label','Días indicados (opcional)'),days=el('input');days.type='number';days.min='1';days.max='366';days.step='1';days.id=`${idPrefix}Days`;daysLabel.htmlFor=days.id;daysLabel.append(days);
       const estimate=el('p',undefined,'mt2-muted');estimate.setAttribute('role','status');
       const useEstimate=button('Usar fecha estimada','mt2-secondary');useEstimate.hidden=true;
-      const toggle=button('Ver en Mi Agenda Escolar','mt2-secondary'),panel=el('dialog',undefined,'mt2-agenda-picker');panel.id='adcMT2IllnessCalendar';panel.setAttribute('aria-label','Calendario de Agenda Escolar');toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');
+      const toggle=button('Ver en Mi Agenda Escolar','mt2-secondary'),panel=el('dialog',undefined,'mt2-agenda-picker');panel.id=`${idPrefix}Calendar`;panel.setAttribute('aria-label','Calendario de Agenda Escolar');toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');
       const heading=el('div',undefined,'mt2-agenda-heading'),headingText=el('strong','Calendario escolar'),year=el('input');year.type='number';year.min='1900';year.max='2100';year.value=String(typeof adcSchoolYear==='undefined'?2026:adcSchoolYear);year.setAttribute('aria-label','Año del calendario');heading.append(headingText,year);
       const targets=el('div',undefined,'mt2-agenda-targets'),pickFrom=button('Marcar Desde','mt2-secondary'),pickUntil=button('Marcar Hasta','mt2-secondary');targets.append(pickFrom,pickUntil);
       const hint=el('p',undefined,'mt2-muted'),months=el('div',undefined,'mt2-agenda-months'),coverage=el('p',undefined,'mt2-muted'),legend=el('p',undefined,'mt2-agenda-legend'),closeCalendar=button('Cerrar calendario','mt2-secondary');

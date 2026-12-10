@@ -186,7 +186,8 @@
     return result;
   }
   function defer(op,resolve,apply){
-    if(!/^new-[a-z0-9-]+(?:\/\d+)*$/i.test(op.target)||resolve(op.target))return;
+    const homeSlides=op.kind==='homeSlides'&&op.target==='project:#adcInicio';
+    if((!homeSlides&&!/^new-[a-z0-9-]+(?:\/\d+)*$/i.test(op.target))||resolve(op.target))return;
     let reverse;
     const observer=new MutationObserver(()=>{if(resolve(op.target)){reverse=apply(op);observer.disconnect();}});
     observer.observe(document.body,{childList:true,subtree:true});

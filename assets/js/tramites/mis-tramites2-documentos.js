@@ -199,7 +199,7 @@
     document.body.removeAttribute('data-adc-mt2-dl01-ready');document.querySelectorAll('[data-mt2-dl01-aux]').forEach(node=>node.removeAttribute('data-mt2-dl01-aux'));
     owned?.acc1?.destroy?.();
     if(owned?.adapter)owned.adapter.disable();
-    if(owned?.mounted){const {actions,actionsAnchor,pages,workspace,printFrame,url}=owned.mounted;pages.replaceChildren();if(actionsAnchor)actionsAnchor.replaceWith(actions);else actions.remove();printFrame?.remove();if(url)URL.revokeObjectURL(url);workspace.hidden=true;if(workspace.parentElement?.id==='adcMT2DL01Region')workspace.parentElement.hidden=true;if(back){back.textContent='← Volver a Mis trámites';document.querySelector('body > .wrap').prepend(back);}}
+    if(owned?.mounted){const {actions,actionsAnchor,pages,workspace,printFrame,url}=owned.mounted;pages.replaceChildren();if(actionsAnchor)actionsAnchor.replaceWith(actions);else actions?.remove();printFrame?.remove();if(url)URL.revokeObjectURL(url);workspace.hidden=true;const region=workspace.parentElement;if(region?.id==='adcMT2DL01Region'){region.hidden=true;delete region.dataset.tra01Clean;}const recent=region?.querySelector('[data-dl01-recent-panel]');if(recent)recent.hidden=false;if(back){back.textContent='← Volver a Mis trámites';document.querySelector('body > .wrap').prepend(back);}}
     if(owned?.view==='official')adcOfficialForms.releaseViewer();owned=null;if(back)back.hidden=true;document.body.removeAttribute('data-adc-mt2-document');document.body.removeAttribute('data-adc-mt2-reason');
   }
   function open(id,{reason=null,trigger=null,fromTra01=false,management=null}={}){
@@ -208,13 +208,24 @@
     // DL-01 siempre requiere motivo; no reutilizar silenciosamente una solicitud anterior.
     if(id==='dl01'&&(!reason||!adcDL01Ready.has(reason)))return false;
     if(owned&&window.tab('tramites2')===false)return false;
-    if((id==='dj01'||id==='ol01')&&!fromTra01)window.adcTra01Panel?.setActiveForm?.(null);
+    if((id==='dj01'||id==='ol01'||id==='dl01'||id==='dj02')&&!fromTra01)window.adcTra01Panel?.setActiveForm?.(null);
     const previous=owned;
     const result=id==='ol01'&&fromTra01&&management?adcOLStartFromManagement(management,reason)!==false:id==='incapacidad'&&window.adcMotor01Pilot?adcMotor01Pilot.abrir().estado==='abierto':definition?definition.open(reason)!==false:id==='bd02'?adcBD02Open()!==false:adcOfficialForms.open(id,{trigger,smartViewer:true});
     if(!result)return false;
     if(id==='ol01'&&fromTra01&&management){
       window.adcTra01Panel?.setActiveForm?.('ol01');
       window.adcTra01Panel?.markFormActivity?.('ol01','En preparación');
+    }
+    if(id==='dl01'&&fromTra01&&management?.dl01){
+      const d=management.dl01,schoolEl=document.getElementById('escuelaSelect');
+      if(schoolEl&&d.institutionId&&[...schoolEl.options].some(opt=>opt.value===String(d.institutionId))){
+        schoolEl.value=String(d.institutionId);
+        schoolEl.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      for(const [fieldId,val] of [['desde',d.desde],['hasta',d.hasta],['presentacion',d.presentacion],['pago',d.pago]]){
+        const control=document.getElementById(fieldId);
+        if(control&&val){control.value=String(val);control.dispatchEvent(new Event('change',{bubbles:true}));}
+      }
     }
     if(id==='dj01'&&fromTra01&&management){
       const mismatch=management.documents?.dj01?.institutionMismatch || (String(management.id||'').startsWith('illness:')?getDL01IllnessDraft()?.snapshot?.dj01InstitutionName:'');
@@ -672,5 +683,168 @@
     if(id.startsWith('dj01:'))return window.adcDJ01Drafts?.delete?.(id.slice('dj01:'.length))||{ok:false,error:'No está disponible la eliminación de DJ-01.'};
     return {ok:false,error:'Tipo de borrador desconocido.'};
   }
-  window.adcMT2Documents=Object.freeze({records,open,showDL01,openIllness,getIllnessDraft:getDL01IllnessDraft,savePendingIllnessDraft,dismissPendingIllness,openPendingIllness,listDrafts,openDraft,deleteDraft});
+  async function openTra01DL01({management=null,trigger=null}={}){
+    const m=management||window.adcTra01Panel?.getActiveManagement?.();
+    if(!m)throw Error('No hay una gestión activa para abrir DL-01.');
+    const reason=m.reason||'Exámenes';
+    const d=m.dl01||{};
+    const institution=(typeof inst!=='undefined'&&Array.isArray(inst)?inst:[]).find(item=>String(item.id)===String(d.institutionId||m.institutionId||''))||null;
+    if(!institution?.name?.trim())throw Error('Elegí una institución del perfil docente.');
+    const profileField=id=>document.getElementById(id)?.value?.trim()||'';
+    const fullName=profileField('nombre')||[profileField('perfilNombres'),profileField('perfilApellidos')].filter(Boolean).join(' ');
+    const fields={
+      nombre:fullName,
+      dni:profileField('dni'),
+      sexo:profileField('sexo')||'F',
+      desde:d.desde||'',
+      hasta:d.hasta||'',
+      pago:d.pago||'con',
+      presentacion:d.presentacion||'',
+      disposicion:d.disposicion||'',
+      justifica:''
+    };
+    const postsMap=m.posts||{};
+    const eligibleEntries=(institution.entries||[]).filter((entry,idx)=>{
+      const uid=entry.djUid||String(idx);
+      const post=postsMap[`${institution.id}:${uid}`];
+      if(reason==='Exámenes'&&entry.revista==='Suplente')return false;
+      return post?Boolean(post.included):true;
+    });
+    const scopedInstitution={...institution,entries:eligibleEntries};
+    let rows=date(fields.desde)&&date(fields.hasta)&&fields.hasta>=fields.desde?adcDL01Affected(scopedInstitution,fields.desde,fields.hasta):[];
+    if(!rows.length){
+      rows=eligibleEntries.map(e=>({
+        e,
+        h:e.type==='cargo'?'':String(Number(e.hours)||(e.schedule||[]).reduce((sum,v)=>sum+(Number(v)||0),0)||'')
+      }));
+    }
+    const snapshot={fields,institution:scopedInstitution,rows,reason};
+    if(window.tab('tramites2')===false)throw Error('No se pudo confirmar el guardado del documento anterior.');
+    window.adcExamNote?.close?.();
+    if(owned)release();
+    const root=document.getElementById('adcTramites2');
+    let workspace=document.getElementById('adcMT2DL01Workspace');
+    if(!workspace){
+      workspace=document.createElement('section');
+      workspace.id='adcMT2DL01Workspace';
+      workspace.className='adc-mt2-viewer-host';
+      workspace.setAttribute('aria-labelledby','adcMT2DL01Title');
+      root.append(workspace);
+    }
+    workspace.innerHTML='<div class="adc-long-doc-head"><div><h2 id="adcMT2DL01Title" tabindex="-1">DL-01 — Disposición de Licencia</h2><p class="adc-long-doc-sub">Formulario oficial calibrado · Datos precargados desde tu Perfil Docente y esta gestión</p></div></div><section class="adc-long-dl01-controls" data-tra01-dl01-controls></section><section class="adc-long-viewer-card" data-tra01-dl01-viewer></section>';
+    const {sidebar}=ensureDL01WorkspaceLayout(workspace,{
+      title:`${reason} · DL-01`,
+      reason,
+      ol01Status:m.ol01Status||'CONFIRMADO',
+      institutionName:institution.name,
+      management:m,
+      period:date(fields.desde)&&date(fields.hasta)?`${fmt(fields.desde)} al ${fmt(fields.hasta)}`:''
+    });
+    sidebar.hidden=true;
+    const region=document.getElementById('adcMT2DL01Region');
+    if(region)region.dataset.tra01Clean='true';
+
+    const controlsHost=workspace.querySelector('[data-tra01-dl01-controls]');
+    const summaryLine=document.createElement('p');
+    summaryLine.className='mt2-dl01-card-details';
+    summaryLine.textContent=[
+      institution.name,
+      date(fields.desde)?`Desde ${fmt(fields.desde)}`:'',
+      date(fields.hasta)?`Hasta ${fmt(fields.hasta)}`:'',
+      `${rows.length} cargo(s)/espacio(s) incluido(s)`
+    ].filter(Boolean).join(' · ');
+    const presWrap=document.createElement('div');
+    presWrap.className='adc-long-fields-grid';
+    const presField=document.createElement('div');
+    presField.className='adc-long-field';
+    const presLbl=document.createElement('label');
+    presLbl.textContent='Fecha de presentación';
+    presLbl.htmlFor='adcTra01DL01Presentacion';
+    const presInp=document.createElement('input');
+    presInp.type='date';presInp.lang='es-AR';presInp.id='adcTra01DL01Presentacion';
+    presInp.dataset.tra01Dl01Field='presentacion';
+    presInp.value=fields.presentacion;
+    presField.append(presLbl,presInp);
+    presWrap.append(presField);
+    controlsHost.append(summaryLine,presWrap);
+
+    const viewerCard=workspace.querySelector('[data-tra01-dl01-viewer]');
+    const toolbar=document.createElement('div');toolbar.className='adc-long-viewer-toolbar';
+    const download=document.createElement('a');download.className='adc-long-download-btn';download.textContent='Descargar DL-01 (PDF)';download.download=`DL-01-${reason.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.pdf`;download.hidden=true;
+    download.addEventListener('click',()=>window.adcTra01Panel?.markFormActivity?.('dl01','Descarga iniciada'));
+    const print=document.createElement('button');print.type='button';print.className='mt2-secondary';print.textContent='Imprimir DL-01';print.disabled=true;
+    const nextBtn=document.createElement('button');nextBtn.type='button';nextBtn.className='mt2-open';nextBtn.textContent='Continuar a OL-01 →';
+    nextBtn.onclick=()=>window.adcTra01Panel?.openStepById?.('ol01',nextBtn);
+    toolbar.append(download,print,nextBtn);
+
+    const sheetStatus=document.createElement('p');sheetStatus.className='adc-long-sheet-status';sheetStatus.setAttribute('role','status');
+    const pagesScroll=document.createElement('div');pagesScroll.className='adc-long-pages-scroll';
+    const pages=document.createElement('div');pages.id='adcMT2DL01Pages';pages.className='mt2-dl01-pages adc-long-dl01-pages';
+    pagesScroll.append(pages);
+    const normFoot=document.createElement('p');normFoot.className='adc-long-source';
+    normFoot.textContent='Encuadre de referencia aplicado en hoja: Ley 647-E · Arts. 318-H (Tit.) / 333-D (Int.). «Preparado» no equivale a presentado ni aprobado.';
+    const printFrame=document.createElement('iframe');printFrame.hidden=true;printFrame.title='Copia de impresión DL-01';
+    viewerCard.append(toolbar,sheetStatus,pagesScroll,normFoot,printFrame);
+
+    const mounted={actions:toolbar,pages,workspace,printFrame,url:null,snapshot},scope=window.adcUserStorage?.scope?.();
+    owned={id:'dl01',view:'tramites2',adapter:null,mounted};
+    const current=()=>owned?.mounted===mounted&&scope===window.adcUserStorage?.scope?.();
+    document.body.dataset.adcMt2Document='dl01';document.body.dataset.adcMt2Reason=reason;document.body.dataset.adcMt2Dl01Ready='loading';
+    if(back){back.hidden=false;back.textContent='← Volver a Trámites';workspace.prepend(back);}
+    workspace.style.scrollMarginTop=((document.querySelector('.adc-start-header')?.offsetHeight||0)+16)+'px';
+    workspace.querySelector('#adcMT2DL01Title')?.focus({preventScroll:true});
+    workspace.scrollIntoView({block:'start'});
+
+    const renderPdf=async()=>{
+      sheetStatus.textContent='Preparando DL-01 oficial con tus datos precargados…';
+      download.hidden=true;print.disabled=true;
+      if(!fields.nombre||!adcPersonalValid(fields.dni,7,8)){
+        sheetStatus.textContent='Completá tu nombre y DNI válido en Mi perfil docente para generar el PDF de DL-01.';
+        document.body.dataset.adcMt2Dl01Ready='true';
+        return true;
+      }
+      if(!rows.length||rows.some(({e})=>!mapping(e,reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01CodigoCargo(e,institution,reason))){
+        sheetStatus.textContent='Revisá turno, situación de revista y código de cargo/nivel en Mi perfil docente para completar el DL-01.';
+        document.body.dataset.adcMt2Dl01Ready='true';
+        return true;
+      }
+      try{
+        const result=await adcDL01BuildPdf(snapshot);if(!current())return false;
+        if(mounted.url)URL.revokeObjectURL(mounted.url);
+        mounted.url=URL.createObjectURL(new Blob([result.pdf],{type:'application/pdf'}));
+        download.href=mounted.url;download.hidden=false;
+        const ready=await adcDL01ShowPreview(printFrame,result.pdf,mounted,print,sheetStatus,{isCurrent:current});
+        if(!current()||!ready)return false;
+        const originalPrintClick=print.onclick;
+        print.onclick=()=>{
+          window.adcTra01Panel?.markFormActivity?.('dl01','Impresión solicitada');
+          if(typeof originalPrintClick==='function')originalPrintClick();
+        };
+        pages.replaceChildren();
+        for(const [index,source] of [...printFrame.contentDocument.querySelectorAll('canvas')].entries()){
+          const page=document.createElement('div');page.className='mt2-dl01-page adc-long-dl01-page';page.dataset.pageIndex=String(index);
+          const canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;
+          canvas.style.width=source.style.width;canvas.style.height=source.style.height;
+          canvas.setAttribute('role','img');canvas.setAttribute('aria-label',`DL-01 completado · página ${index+1} de ${result.pagesGenerated}`);
+          canvas.getContext('2d').drawImage(source,0,0);page.append(canvas);pages.append(page);
+        }
+        sheetStatus.textContent='DL-01 oficial listo con tus datos precargados. Revisá antes de descargar o imprimir.';
+        document.body.dataset.adcMt2Dl01Ready='true';
+        return true;
+      }catch(error){
+        if(current())sheetStatus.textContent=`No se pudo preparar DL-01: ${error.message}`;
+        return false;
+      }
+    };
+
+    presInp.onchange=()=>{
+      fields.presentacion=presInp.value;
+      snapshot.fields.presentacion=presInp.value;
+      if(m.dl01)m.dl01.presentacion=presInp.value;
+      renderPdf();
+    };
+
+    return renderPdf();
+  }
+  window.adcMT2Documents=Object.freeze({records,open,showDL01,openIllness,openTra01DL01,getIllnessDraft:getDL01IllnessDraft,savePendingIllnessDraft,dismissPendingIllness,openPendingIllness,listDrafts,openDraft,deleteDraft});
 })();

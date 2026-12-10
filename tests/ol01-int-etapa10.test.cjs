@@ -141,16 +141,27 @@ test('OL01-INT Fase 4 · Etapa 10: verificación integral de los 18 puntos oblig
       );
     }
 
-    // Punto 7: Titular, Interino y Suplente (Exámenes)
+    // Punto 7: Titular, Interino y Suplente (Exámenes · flujo popup de 4 pasos por institución)
     await input.fill('Examen');
     await explorer.locator('[data-mt2-explorer-reason="Exámenes"]').getByRole('button', { name: 'Iniciar mi trámite paso a paso' }).click();
-    await dialog.getByRole('button', { name: 'Suplente', exact: true }).click();
-    assert.match(await dialog.innerText(), /requiere revisión/, 'Punto 7: Suplente no habilita Exámenes');
-    assert.equal(await dialog.getByRole('button', { name: 'Iniciar recorrido con OL-01' }).count(), 0);
-    await dialog.getByRole('button', { name: 'Revisar respuestas', exact: true }).click();
-    await dialog.getByRole('button', { name: 'Interino', exact: true }).click();
-    assert.equal(await dialog.getByRole('button', { name: 'Iniciar recorrido con OL-01', exact: true }).count(), 1, 'Punto 7: Interino habilita Exámenes con OL-01');
-    await dialog.getByRole('button', { name: 'Iniciar recorrido con OL-01', exact: true }).click();
+    assert.equal(await dialog.locator('.mt2-progress').textContent(), 'Paso 1 de 4');
+    await page.locator('#adcMT2ExamSchool').selectOption({ label: 'IES San Fernando Rey' });
+    await dialog.getByRole('button', { name: 'Continuar', exact: true }).click();
+    assert.equal(await dialog.locator('.mt2-progress').textContent(), 'Paso 2 de 4');
+    assert.match(await dialog.locator('[data-mt2-exam-group="Titular"]').innerText(), /Hasta 30 días laborables por año/, 'Punto 7: Titular corresponde hasta 30 días');
+    assert.match(await dialog.locator('[data-mt2-exam-group="Interino"]').innerText(), /Hasta 16 días laborables por año/, 'Punto 7: Interino corresponde hasta 16 días');
+    assert.match(await dialog.locator('[data-mt2-exam-group="Suplente"]').innerText(), /No corresponde/, 'Punto 7: Suplente marcado como No corresponde');
+    await dialog.getByRole('button', { name: 'Continuar', exact: true }).click();
+    assert.equal(await dialog.locator('.mt2-progress').textContent(), 'Paso 3 de 4');
+    await page.locator('#adcMT2ExamFrom').fill('2026-12-14');
+    await page.locator('#adcMT2ExamUntil').fill('2026-12-15');
+    await dialog.getByRole('button', { name: 'Seguir', exact: true }).click();
+    assert.equal(await dialog.locator('.mt2-progress').textContent(), 'Paso 4 de 4');
+    await dialog.getByRole('button', { name: 'Aceptar', exact: true }).click();
+    await page.waitForSelector('#adcMT2ExamNote:not([hidden])');
+    const examNotePanel = page.locator('#examNoteTra01Mount');
+    assert.equal(await examNotePanel.locator('[data-tra01-step-id]').count(), 5, 'Exámenes incluye 5 pasos comenzando en la Nota');
+    await examNotePanel.locator('[data-tra01-step-open="ol01"]').click();
     await page.waitForSelector('#adcOL:not(.hide)');
     assert.equal(await page.locator('#adcOL [name=catalogReason]').inputValue(), 'Exámenes', 'Punto 12: abre OL-01 con Exámenes');
     assert.equal(await page.locator('#olTra01Mount [data-tra01-form-id="ol01"]').count(), 1, 'Punto 10/11: OL-01 incorporado sin duplicar');

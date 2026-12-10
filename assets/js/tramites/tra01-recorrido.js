@@ -25,13 +25,14 @@
     if (reason === 'Exámenes') {
       return [
         {
-          id: 'ol01',
+          id: 'nota-examen',
           kind: 'form',
-          formId: 'ol01',
-          code: 'OL-01',
-          label: 'OL-01 · Solicitud de licencia',
-          source: 'Ley 647-E · Arts. 318-F (Tit.) / 333-B (Int.)',
-          note: 'Aplica a cargos Titulares e Interinos; precarga desde esta gestión y tu Perfil Docente',
+          formId: 'nota-examen',
+          code: 'Nota',
+          label: 'Nota de solicitud de licencia',
+          source: 'Ley 647-E · Arts. 318-H (Tit.) / 333-D (Int.) · Relevamiento ADC',
+          note: 'Por triplicado, al menos 48 h antes del inicio; plantilla aportada con datos de tu perfil y de esta gestión',
+          actionHint: 'Abrir nota',
           state: 'Pendiente',
           done: false
         },
@@ -41,8 +42,30 @@
           formId: 'dl01',
           code: 'DL-01',
           label: 'DL-01 · Disposición de Licencia',
-          source: 'Ley 647-E · Arts. 318-F (Tit.) / 333-B (Int.)',
-          note: 'Disposición oficial del establecimiento para licencia por exámenes',
+          source: 'Ley 647-E · Arts. 318-H (Tit.) / 333-D (Int.)',
+          note: 'Disposición oficial del establecimiento; se presenta en tu próxima obligación',
+          state: 'Pendiente',
+          done: false
+        },
+        {
+          id: 'ol01',
+          kind: 'form',
+          formId: 'ol01',
+          code: 'OL-01',
+          label: 'OL-01 · Solicitud de licencia',
+          source: 'Ley 647-E · Arts. 318-H (Tit.) / 333-D (Int.)',
+          note: 'Aplica a cargos Titulares e Interinos; precarga desde esta gestión y tu Perfil Docente',
+          state: 'Pendiente',
+          done: false
+        },
+        {
+          id: 'dj02',
+          kind: 'form',
+          formId: 'dj02',
+          code: 'DJ-02',
+          label: 'DJ-02 · Declaración jurada de licencias',
+          source: 'Relevamiento ADC del procedimiento de Exámenes',
+          note: 'Declaración de licencias anteriores; se presenta en tu próxima obligación',
           state: 'Pendiente',
           done: false
         },
@@ -50,12 +73,12 @@
           id: 'constancia-examen',
           kind: 'external-doc',
           code: '',
-          label: 'Constancia oficial de examen rendido',
-          source: 'Ley 647-E · Arts. 318-F / 333-B',
-          note: 'Documentación externa emitida por la mesa evaluadora; se presenta ante la institución',
-          refTitle: 'Constancia oficial de examen rendido · Documentación externa',
+          label: 'Constancia de examen firmada',
+          source: 'Ley 647-E · Arts. 318-H / 333-D',
+          note: 'Documentación externa emitida por la mesa evaluadora; se presenta en tu próxima obligación',
+          refTitle: 'Constancia de examen firmada · Documentación externa',
           refCaption: 'Documento emitido por la institución educativa o tribunal examinador. ADC no lo genera ni valida su presentación.',
-          refText: 'Solicitá la constancia oficial de examen rendido (con fecha, materia/carrera y firma de autoridad) para presentarla junto a la solicitud en tu establecimiento.',
+          refText: 'Solicitá a la mesa examinadora la constancia de examen firmada (fecha, asignatura/carrera y firma de la autoridad) y presentala en tu establecimiento junto con la documentación.',
           state: 'Pendiente',
           done: false
         }
@@ -457,6 +480,7 @@
       revistasByPost: Array.isArray(activeManagement.revistasByPost) ? activeManagement.revistasByPost : [],
       dl01: activeManagement.dl01 || {},
       posts: activeManagement.posts || {},
+      documents: activeManagement.documents || {},
       illnessSnapshot: activeManagement.illnessSnapshot || null,
       draftKeys: activeManagement.draftKeys || { ol01: `tra01:${activeManagement.id}` },
       activeStep: activeManagement.activeStep,
@@ -504,6 +528,7 @@
       revistasByPost: Array.isArray(config.revistasByPost) ? config.revistasByPost : (existing?.revistasByPost || []),
       dl01: config.dl01 || existing?.dl01 || {},
       posts: config.posts || existing?.posts || {},
+      documents: config.documents || existing?.documents || {},
       illnessSnapshot: config.illnessSnapshot || existing?.illnessSnapshot || null,
       draftKeys: { ol01: `tra01:${id}`, ...(existing?.draftKeys || {}), ...(config.draftKeys || {}) },
       activeStep: defaultStep,
@@ -813,14 +838,63 @@
     return mount;
   }
 
+  const DOC_MOUNTS = [
+    { rootId: 'license', mountId: 'licenseTra01Mount', formId: 'dl01', titleId: 'adcTra01TitleLicense' },
+    { rootId: 'dj02', mountId: 'dj02Tra01Mount', formId: 'dj02', titleId: 'adcTra01TitleDj02' }
+  ];
+
+  function ensureDocMounts() {
+    for (const cfg of DOC_MOUNTS) {
+      const root = document.getElementById(cfg.rootId);
+      if (!root) continue;
+      let mount = document.getElementById(cfg.mountId);
+      if (!mount) {
+        mount = document.createElement('div');
+        mount.id = cfg.mountId;
+        mount.className = 'doc-tra01-mount';
+        mount.hidden = true;
+        root.append(mount);
+      }
+    }
+  }
+
+  function syncDocPanels() {
+    const longSide = document.getElementById('adcLongTreatmentSide');
+    const longActive = Boolean(longSide && !longSide.hidden);
+    const reason = activeManagement?.reason || lastContext.reason;
+    const hasMgmt = Boolean(activeManagement || lastContext.management);
+    for (const cfg of DOC_MOUNTS) {
+      const root = document.getElementById(cfg.rootId);
+      if (!root) continue;
+      ensureDocMounts();
+      const mount = document.getElementById(cfg.mountId);
+      if (!mount) continue;
+      const show = !longActive && activeFormId === cfg.formId && hasMgmt && !(cfg.formId === 'dl01' && reason === 'Enfermedad o lesión común');
+      if (show) {
+        root.dataset.docTra01 = 'true';
+        mount.hidden = false;
+        ensure({ container: mount, titleId: cfg.titleId });
+      } else {
+        root.removeAttribute('data-doc-tra01');
+        mount.hidden = true;
+      }
+    }
+  }
+
   function syncOlPanel() {
     const olRoot = document.getElementById('adcOL');
-    if (!olRoot) return;
+    if (!olRoot) {
+      syncDocPanels();
+      return;
+    }
     const longSide = document.getElementById('adcLongTreatmentSide');
     const longActive = Boolean(longSide && !longSide.hidden);
     const shouldShow = !longActive && activeFormId === 'ol01' && Boolean(activeManagement || lastContext.management);
     const mount = ensureOlMount();
-    if (!mount) return;
+    if (!mount) {
+      syncDocPanels();
+      return;
+    }
     if (shouldShow) {
       olRoot.dataset.olTra01 = 'true';
       mount.hidden = false;
@@ -833,6 +907,7 @@
       olNextStatusMessage = '';
       renderOlNextBox();
     }
+    syncDocPanels();
   }
 
   function openStepTarget(step, trigger, { resume = false } = {}) {
@@ -845,6 +920,27 @@
         management.activeStep = step.formId;
         if (!persistActiveManagement({ touch: !resume })) throw Error('No se pudo guardar el paso actual.');
         setActiveSession({ source: 'tra01', id: management.id, step: step.formId, open: true });
+      }
+      if (step.formId === 'nota-examen') {
+        activeFormId = 'nota-examen';
+        syncOlPanel();
+        if (!window.adcExamNote?.open) throw Error('La nota de exámenes no está disponible.');
+        openingFromTra01 = true;
+        try {
+          const ok = window.adcExamNote.open({ management, trigger });
+          syncAllPanels();
+          return ok;
+        } finally {
+          openingFromTra01 = false;
+        }
+      }
+      if (step.formId === 'dl01' && reason !== 'Enfermedad o lesión común' && window.adcMT2Documents?.openTra01DL01) {
+        activeFormId = 'dl01';
+        syncOlPanel();
+        return window.adcMT2Documents.openTra01DL01({ management, trigger }).then(ok => {
+          syncAllPanels();
+          return ok;
+        });
       }
       if (step.formId === 'dl01' && reason === 'Enfermedad o lesión común') {
         const ws = document.getElementById('adcMT2DL01Workspace');
@@ -1412,7 +1508,7 @@
     navHookBound = true;
     window.adcNavigation.onNavigate(next => {
       if (openingFromTra01) return;
-      if (activeFormId && !((next === 'ol01' && activeFormId === 'ol01') || (next === 'dj' && activeFormId === 'dj01') || (next === 'tramites2' && activeFormId === 'dl01'))) {
+      if (activeFormId && !((next === 'ol01' && activeFormId === 'ol01') || (next === 'dj' && activeFormId === 'dj01') || (next === 'license' && activeFormId === 'dl01') || (next === 'dj02' && activeFormId === 'dj02') || (next === 'tramites2' && (activeFormId === 'dl01' || activeFormId === 'nota-examen')))) {
         activeFormId = null;
         syncOlPanel();
         if (next === 'dj' && typeof window.djRender === 'function') window.djRender();
@@ -1439,14 +1535,42 @@
   document.addEventListener('DOMContentLoaded', () => {
     bindNavigationReset();
     ensureOlMount();
+    ensureDocMounts();
     ensureOlNextBox();
   }, { once: true });
+
+  function openStepById(id, trigger = null) {
+    const step = getSharedSteps().find(item => item.id === id || item.formId === id);
+    if (!step) return false;
+    return openStepTarget(step, trigger);
+  }
+
+  function getDocumentValues(docId) {
+    return structuredClone(activeManagement?.documents?.[docId]?.values || {});
+  }
+
+  function updateDocumentValues(docId, values) {
+    if (!activeManagement?.id || !docId) return false;
+    const prevDocs = activeManagement.documents;
+    activeManagement.documents = {
+      ...(prevDocs || {}),
+      [docId]: { values: { ...values }, updatedAt: new Date().toISOString() }
+    };
+    if (!persistActiveManagement()) {
+      activeManagement.documents = prevDocs;
+      return false;
+    }
+    return true;
+  }
 
   window.adcTra01Panel = Object.freeze({
     changeInstitution,
     ensure,
     resetSteps,
     openSimpleViewer,
+    openStepById,
+    getDocumentValues,
+    updateDocumentValues,
     startManagement,
     markFormActivity,
     syncOlPanel,

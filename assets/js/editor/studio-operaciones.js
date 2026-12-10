@@ -15,6 +15,14 @@
   if(all.length)theme(all.at(-1));
  }
  function apply(op,{node,register}){
+  if(op.kind==='homeSlides'){
+   if(node.id!=='adcInicio'||!window.adcInicioDay?.setSlideSelection)return;
+   const selection=window.adcProjectLayoutData.slideSelection(op.selection);
+   if(!['holiday','pay'].includes(op.card))return;
+   const previous=window.adcInicioDay.getSlideSelection(op.card);
+   window.adcInicioDay.setSlideSelection(op.card,selection);
+   return ()=>window.adcInicioDay.setSlideSelection(op.card,previous);
+  }
   if(op.kind==='splitBox'){
    if(!node.matches('.adc-design-created.adc-design-section')||node.querySelector('input,select,textarea,button,a,form')||!['horizontal','vertical'].includes(op.axis)||!Number.isFinite(op.ratio)||op.ratio<=0||op.ratio>=1||!/^new-[a-z0-9-]+$/i.test(op.id||'')||window.adcStudioPolicy.anchored(node)||window.adcStudioPolicy.locked(node))return;
    const before=node.getAttribute('style'),oldX=node.dataset.adcDesignX,oldY=node.dataset.adcDesignY;

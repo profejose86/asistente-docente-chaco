@@ -3,6 +3,7 @@
   const contract=window.adcProjectLayoutData;
   const source=new URL('../../datos/ajustes-pagina.json',document.currentScript.src);
   const references=new WeakMap(),elements=new Map();
+  let homeApi=null,homeReady=()=>false,homePublish=null;
   function describe(node){
     if(references.has(node))return references.get(node);
     const parts=[];
@@ -42,6 +43,7 @@
   function attach(api){
     const {scope,panel,say}=api;
     let projectPage=null,loaded=false,pendingProject=[];
+    if(scope==='pagina'){homeApi=api;homeReady=()=>loaded;}
     window.adcDocumentEditor?.attach(api);
     window.adcVisualElements?.attach(api);
     window.adcDocumentBackground?.attach(api);
@@ -209,6 +211,7 @@
         setPushState('error','⚠ Reintentar GitHub',error.message||'No se pudo publicar en GitHub.');
       }finally{pushBtn.disabled=false;}
     };
+    if(scope==='pagina')homePublish=()=>{const gear=document.getElementById('adcDesignGear');if(gear?.getAttribute('aria-expanded')!=='true')gear?.click();document.getElementById('adcStudioTab-proyecto')?.click();pushBtn.click();};
     if((globalThis.adcUserStorage||localStorage).getItem('adc-project-backup-'+scope)){
       const restore=document.createElement('button');restore.type='button';restore.textContent='Recuperar borrador anterior';panel.append(restore);
       restore.onclick=event=>{event.stopPropagation();const saved=(globalThis.adcUserStorage||localStorage).getItem('adc-project-backup-'+scope);if(saved){api.restoreDraft(saved);location.reload();}};
@@ -218,6 +221,13 @@
       window.adcStudioOperations?.restoreTheme(configuration);
       if(!projectPage?.operations.length)return;
       if(api.hasDraft()){
+        // Un borrador visual histórico no debe ocultar la selección editorial publicada.
+        // La selección local explícita del admin conserva prioridad por tarjeta.
+        if(scope==='pagina')for(const card of ['holiday','pay']){
+          if(api.operations().some(op=>op.kind==='homeSlides'&&op.card===card))continue;
+          const editorial=projectPage.operations.filter(op=>op.kind==='homeSlides'&&op.card===card).at(-1);
+          if(editorial)api.append(editorial);
+        }
         const use=document.createElement('button');use.type='button';use.textContent='Usar ajustes del proyecto';panel.append(use);
         use.onclick=event=>{
           event.stopPropagation();
@@ -253,5 +263,16 @@
     window.adcStudio?.attach(api);
     syncAdminUi();
   }
-  window.adcProjectLayout={describe,resolve,attach};
+  window.adcProjectLayout={describe,resolve,attach,
+    saveHomeSlides(card,selection){
+      if(!window.adcEditorAccess?.isAdmin?.())throw Error('Requiere sesión de administrador.');
+      if(!homeApi||!homeReady())throw Error('Esperá a que terminen de cargar los ajustes del proyecto.');
+      const serialized=JSON.stringify(selection);contract.slideSelection(serialized);
+      if(!['holiday','pay'].includes(card))throw Error('Tarjeta de Inicio inválida.');
+      const target=document.getElementById('adcInicio');
+      if(!target||homeApi.commit({kind:'homeSlides',target:'project:#adcInicio',card,selection:serialized})===false)throw Error('No se pudo guardar la selección.');
+      homeApi.restoreDraft(homeApi.serialize());
+    },
+    publishHomeSlides(){if(!window.adcEditorAccess?.isAdmin?.())throw Error('Requiere sesión de administrador.');homePublish?.();}
+  };
 })();
