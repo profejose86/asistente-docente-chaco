@@ -951,8 +951,8 @@
     },
     {
       "file": "assets/css/interfaz/tramites-navegacion.css",
-      "bytes": 5014,
-      "lines": 48,
+      "bytes": 5526,
+      "lines": 51,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2118,8 +2118,8 @@
     },
     {
       "file": "assets/js/interfaz/tramites-navegacion.js",
-      "bytes": 10382,
-      "lines": 96,
+      "bytes": 10730,
+      "lines": 106,
       "generated": false,
       "functions": [
         "navigate",
@@ -3354,7 +3354,7 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2.js",
-      "bytes": 88575,
+      "bytes": 88595,
       "lines": 1067,
       "generated": false,
       "functions": [
@@ -5437,8 +5437,8 @@
     },
     {
       "file": "tests/tramites-navegacion.test.cjs",
-      "bytes": 7906,
-      "lines": 54,
+      "bytes": 8065,
+      "lines": 55,
       "generated": false,
       "functions": [],
       "globals": [

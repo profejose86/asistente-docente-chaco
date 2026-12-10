@@ -44,4 +44,7 @@ html[data-theme=dark] .adc-tramites-breadcrumbs button:hover{background:#213e60;
 @media(max-width:360px){#adcTramites2 .mt2-category-tabs button{min-width:0;overflow-wrap:anywhere;padding-inline:6px}}
 body.adc-inicio-shell[data-adc-tramites-navigation]>.wrap{padding-top:0!important}
 #adcTramitesNavMenu{border-radius:0 0 12px 12px}
-@media(max-width:600px){#adcTramitesNavMenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+#adcTramitesNavMenu .adc-tramites-tab-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;text-align:left}
+#adcTramitesNavMenu .adc-tramites-tab-sub{display:block;font-size:11px;font-weight:450;line-height:1.25;color:var(--start-muted,#64748b);overflow-wrap:anywhere}
+html[data-theme=dark] #adcTramitesNavMenu .adc-tramites-tab-sub{color:#9fb2c9}
+@media(max-width:600px){#adcTramitesNavMenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#adcTramitesNavMenu .adc-tramites-tab-copy{align-items:center;text-align:center}#adcTramitesNavMenu .adc-tramites-tab-sub{font-size:10px}}

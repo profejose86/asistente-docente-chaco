@@ -26,7 +26,7 @@
     const catalogPanel=el('section',undefined,'mt2-view-panel');catalogPanel.id='adcMT2ViewCatalog';catalogPanel.setAttribute('role','tabpanel');
     const savedPanel=el('section',undefined,'mt2-view-panel');savedPanel.id='adcMT2ViewDrafts';savedPanel.setAttribute('role','tabpanel');
     const viewTabs=el('div',undefined,'mt2-view-tabs');viewTabs.setAttribute('role','tablist');viewTabs.setAttribute('aria-label','Secciones de Mis trámites');
-    const viewDefinitions=[['new','Trámite Nuevo',newPanel],['guided','Trámite paso a paso',guidedPanel],['catalog','Catálogo de Formularios',catalogPanel],['drafts','Mis Borradores',savedPanel]];
+    const viewDefinitions=[['new','Trámite Nuevo',newPanel],['guided','Trámites comenzados',guidedPanel],['catalog','Catálogo de Formularios',catalogPanel],['drafts','Mis Borradores',savedPanel]];
     const viewButtons=new Map();
     for(const [id,label,panel] of viewDefinitions){
       const tab=button(label,'mt2-view-tab');tab.id=`adcMT2Tab${id}`;tab.dataset.mt2View=id;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panel.id);
@@ -92,8 +92,8 @@
       const head=el('div',undefined,'mt2-guided-head');
       const headCopy=el('div',undefined,'mt2-guided-head-copy');
       const titleRow=el('div',undefined,'mt2-guided-title-row');
-      titleRow.append(el('h2','Mis trámites paso a paso'),el('span','Guardado en este dispositivo','mt2-guided-local-pill'));
-      headCopy.append(titleRow,el('p','Retomá tus gestiones donde las dejaste, revisá las finalizadas o iniciá una nueva. Los datos se conservan en este navegador.','mt2-muted'));
+      titleRow.append(el('h2','Trámites comenzados'),el('span','Guardado en este dispositivo','mt2-guided-local-pill'));
+      headCopy.append(titleRow,el('p','Seguí gestionando el trámite que ya empezaste, revisá los finalizados o iniciá uno nuevo. Los datos se conservan en este navegador.','mt2-muted'));
       const newBtn=button('+ Nuevo trámite paso a paso','mt2-open');
       newBtn.dataset.mt2GuidedNew='';
       newBtn.onclick=()=>openGuided(newBtn);

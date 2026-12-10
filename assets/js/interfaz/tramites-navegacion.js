@@ -5,14 +5,24 @@
   if(!root||!trigger||!tabs||!nav)return;
   // Subsolapas persistentes; la navegación y sus guardas siguen siendo compartidas.
   root.querySelector('.mt2-view-tabs').hidden=true;
-  const sections={new:'Trámite Nuevo',guided:'Trámite paso a paso',catalog:'Catálogo de Formularios',drafts:'Mis Borradores'};
+  const sections={new:'Trámite Nuevo',guided:'Trámites comenzados',catalog:'Catálogo de Formularios',drafts:'Mis Borradores'};
+  const subtitles={guided:'Seguí gestionando el trámite que ya empezaste'};
   const node=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
   const svg=path=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
   const icons={new:svg('<path d="M14 3H6v18h12V7zM14 3v4h4M9 14h6m-3-3v6"/>'),catalog:svg('<path d="M8 3h9l4 4v13H8zM17 3v4h4M4 7H2v15h14"/>'),drafts:svg('<path d="M3 6h7l2 3h9v11H3z"/>')};
   const chevron=svg('<path d="m9 5 7 7-7 7"/>');
   const menu=node('nav');menu.id='adcTramitesNavMenu';menu.className='adc-tramites-menu';menu.hidden=true;menu.setAttribute('aria-label','Mis trámites');
   const options=[];
-  for(const [id,label] of Object.entries(sections)){const option=node('button');option.type='button';option.dataset.adcTramitesSection=id;option.innerHTML=icons[id]||icons.new;option.append(node('span',label));option.onclick=()=>{if(!navigate(id))option.focus()};menu.append(option);options.push(option);}
+  for(const [id,label] of Object.entries(sections)){
+   const option=node('button');option.type='button';option.dataset.adcTramitesSection=id;option.innerHTML=icons[id]||icons.new;
+   if(subtitles[id]){
+    const copy=node('span');copy.className='adc-tramites-tab-copy';
+    copy.append(node('span',label));
+    const sub=node('small',subtitles[id]);sub.className='adc-tramites-tab-sub';
+    copy.append(sub);option.append(copy);
+   }else option.append(node('span',label));
+   option.onclick=()=>{if(!navigate(id))option.focus()};menu.append(option);options.push(option);
+  }
   const wrap=document.querySelector('body > .wrap');
   trigger.removeAttribute('aria-haspopup');trigger.removeAttribute('aria-expanded');trigger.setAttribute('aria-controls',menu.id);
   let context={origin:root.dataset.mt2View||'new',category:null,reason:null,form:null,draft:null},queued=false,signature='',hadDocument=false;
