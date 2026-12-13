@@ -92,7 +92,23 @@
    if(signature!==next){signature=next;paint(breadcrumb,list);if(dialog?.open){dialog.prepend(modalBreadcrumb);paint(modalBreadcrumb,list);}else modalBreadcrumb.remove();}
    for(const option of options){const active=visible&&option.dataset.adcTramitesSection===context.origin;if(active)option.setAttribute('aria-current','page');else option.removeAttribute('aria-current');}
   }
-  function schedule(){if(!queued){queued=true;queueMicrotask(render);}}
+  function schedule(){if(!queued){queued=true;queueMicrotask(()=>{render();syncHeader();});}}
+   // Desplazamiento escalonado: la subnavegación pasa por debajo del encabezado fijo y,
+   // cuando terminó de ocultarse, el encabezado acompaña el desplazamiento hacia arriba.
+   const header=document.querySelector('body > header.adc-start-header');let headerFrame=0,headerOffset=-1;
+   function syncHeader(){
+    headerFrame=0;if(!header)return;
+    let offset=0;
+    if(!menu.hidden){
+     // Borde inferior de la subnavegación: al quedar debajo del encabezado, éste se desplaza.
+     const height=header.offsetHeight,limit=menu.getBoundingClientRect().bottom;
+     offset=Math.max(0,Math.min(height+24,height-limit));
+    }
+    offset=Math.round(offset);if(offset===headerOffset)return;headerOffset=offset;
+    header.style.transform=offset?`translateY(${-offset}px)`:'';
+   }
+   const requestHeader=()=>{if(!headerFrame)headerFrame=requestAnimationFrame(syncHeader);};
+   window.addEventListener('scroll',requestHeader,{passive:true});window.addEventListener('resize',requestHeader,{passive:true});
   tabs.onChange(section=>{context={origin:section,category:null,reason:null,form:null,draft:null};schedule();});
   nav.onNavigate(next=>{if(next!=='tramites2'&&!['official','dj','dj02','ol01','sc01','bd02','license'].includes(next))context={origin:root.dataset.mt2View||'new',category:null,reason:null,form:null,draft:null};schedule();});
   new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['data-adc-mt2-document','data-adc-mt2-reason','data-adc-mt2-dl01-ready','data-adc-long-active','data-adc-long-doc-code','data-adc-long-doc-desc']});

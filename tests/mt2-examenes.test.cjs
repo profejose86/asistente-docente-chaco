@@ -272,6 +272,8 @@ test('Exámenes (popup de 4 pasos): institución, tarjeta por situación de revi
     await page.waitForTimeout(150);
     assert.equal(await noteRegion.locator('select[data-note-field="examenTipo"]').inputValue(), '__LINE__');
 
+    await noteRegion.locator('[data-exam-note-print]:not([disabled])').waitFor({ state: 'visible' });
+    await page.waitForTimeout(600);
     const careerInput = noteRegion.locator('[data-note-field="carrera1"]');
     await careerInput.click();
     await careerInput.pressSequentially('Profesorado para la Educación Secundaria en Matemática del IES San Fernando Rey');

@@ -620,7 +620,9 @@
             const c2 = paper.querySelector('[data-note-field="carrera2"]');
             const nextC2 = tail ? [tail, c2?.value || ''].filter(Boolean).join(' ') : (c2?.value || '');
             if (saveFieldValues({ carrera1: head, carrera2: nextC2 })) {
-              renderNote(window.adcTra01Panel?.getActiveManagement?.() || m);
+              // Si el texto continúa en la línea siguiente, el docente sigue escribiendo:
+              // se vuelve a dibujar recién cuando termine (change de esa caja), para no perder letras.
+              if (!tail) renderNote(window.adcTra01Panel?.getActiveManagement?.() || m);
             }
             return;
           }
