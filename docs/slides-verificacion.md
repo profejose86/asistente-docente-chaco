@@ -2,6 +2,8 @@
 
 La tarea de Pages ejecuta la revisión todos los días a las 07:00, 12:00 y 18:00 de Argentina y en cada publicación. GitHub puede demorar el inicio: se registra la hora efectiva, no se inventa una revisión a las 07:00 exactas. `tools/revisar-slides.cjs` genera `dist/assets/datos/slides-revision.json` después del control existente de PDFs del calendario. Se publica el informe sin hacer commits automáticos ni modificar fechas aprobadas. Inicio consulta el informe cada cinco minutos y al ingresar, no los sitios externos desde cada navegador.
 
+Las consultas de fuentes se ejecutan en el job Linux `fuentes`; el build existente sigue en Windows y recibe ambos informes como artefactos del mismo workflow. El transporte HTTPS es compartido con el calendario: si Node no puede consultar la fuente, se prueba curl con los certificados del sistema. No se desactiva TLS y cada redirección se valida antes de solicitarla. Los timeouts y bloqueos persistentes se publican como errores de verificación.
+
 ## Qué se comprueba
 
 Se reutiliza el catálogo real de Inicio para enumerar los slides públicos, incluidos los ocultos, las localidades y los niveles disponibles. Se comparan encabezado, concepto, detalle, fuente, texto del enlace, fecha inicial, fin de vigencia, fecha del calendario y alcance. Los borradores personales y eventos privados de los docentes no se suben al monitor; una ficha sin contexto público queda sin confirmar.

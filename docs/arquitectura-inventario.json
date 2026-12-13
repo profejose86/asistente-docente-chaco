@@ -679,8 +679,8 @@
   "modules": [
     {
       "file": ".github/workflows/pages.yml",
-      "bytes": 2127,
-      "lines": 67,
+      "bytes": 3116,
+      "lines": 93,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4162,8 +4162,8 @@
     },
     {
       "file": "docs/slides-verificacion.md",
-      "bytes": 5338,
-      "lines": 31,
+      "bytes": 5791,
+      "lines": 33,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4414,8 +4414,8 @@
     },
     {
       "file": "tests/calendario-revision.test.cjs",
-      "bytes": 2384,
-      "lines": 19,
+      "bytes": 3408,
+      "lines": 29,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5852,12 +5852,14 @@
     },
     {
       "file": "tools/revisar-calendario.cjs",
-      "bytes": 5759,
-      "lines": 67,
+      "bytes": 7062,
+      "lines": 84,
       "generated": false,
       "functions": [
         "readData",
         "discover",
+        "parseCurl",
+        "systemRequest",
         "download",
         "review"
       ],
@@ -5866,8 +5868,8 @@
     },
     {
       "file": "tools/revisar-slides.cjs",
-      "bytes": 11594,
-      "lines": 103,
+      "bytes": 11145,
+      "lines": 97,
       "generated": false,
       "functions": [
         "text",
@@ -7839,6 +7841,12 @@
       "exists": true
     },
     {
+      "from": "tests/calendario-revision.test.cjs",
+      "to": "tools/revisar-calendario.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
       "from": "tests/cf01-pdf.test.cjs",
       "to": "tests/support/demo-config.cjs",
       "kind": "literal-module",
@@ -9197,6 +9205,12 @@
     {
       "from": "tools/revisar-slides.cjs",
       "to": "assets/js/servicios/revision-slides.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tools/revisar-slides.cjs",
+      "to": "tools/revisar-calendario.cjs",
       "kind": "literal-module",
       "exists": true
     },

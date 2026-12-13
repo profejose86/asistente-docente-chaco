@@ -16,3 +16,13 @@ test('Monitor: dominio fijo, normalización y cron de las 07:00 de Argentina',()
  assert.deepEqual(discover('<a href="a.pdf#page=1">A</a><a href="https://otro.example/a.pdf">B</a><a href="a.pdf">A</a>',base),[pdf]);
  const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/pages.yml'),'utf8');assert.match(workflow,/cron: '0 10,15,21 \* \* \*'/);assert.match(workflow,/node tools\/revisar-calendario\.cjs --publish-report/);
 });
+
+test('Transporte de fuentes: alternativa del sistema con TLS y validación de cada redirección',async()=>{
+ const {download,parseCurl}=require('../tools/revisar-calendario.cjs');
+ const raw=Buffer.from('HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 200 OK\r\ncontent-type: application/pdf\r\n\r\n%PDF-prueba');
+ assert.equal(parseCurl(raw,100).bytes.toString(),'%PDF-prueba');assert.throws(()=>parseCurl(raw,2),/grande/);
+ let fallbackCalls=0;const bytes=await download(pdf,100,{fetcher:async()=>{throw Error('CERT simulado');},fallback:async()=>{fallbackCalls++;return parseCurl(raw,100);}});
+ assert.equal(bytes.toString(),'%PDF-prueba');assert.equal(fallbackCalls,1);
+ await assert.rejects(download(pdf,100,{fetcher:async()=>{throw Error('CERT');},fallback:async()=>({status:302,location:'http://127.0.0.1/private',bytes:Buffer.alloc(0)})}),/dominio oficial/);
+ await assert.rejects(download(pdf,100,{fetcher:async()=>{throw Error('CERT');},fallback:async()=>({status:200,bytes:Buffer.alloc(101)})}),/grande/);
+});

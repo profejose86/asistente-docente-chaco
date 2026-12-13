@@ -331,7 +331,7 @@ Hojas de estilo en orden de carga:
 | `tests/bd02-estandares.test.cjs` | 270 | 0 | `bd02Store`, `adcUserStorage` |
 | `tests/bd07-pdf.test.cjs` | 49 | 0 | `bd07Lines` |
 | `tests/calendario-niveles.test.cjs` | 54 | 0 |  |
-| `tests/calendario-revision.test.cjs` | 19 | 0 |  |
+| `tests/calendario-revision.test.cjs` | 29 | 0 |  |
 | `tests/cf01-pdf.test.cjs` | 52 | 0 |  |
 | `tests/contact-icon-web.test.cjs` | 107 | 0 | `adcAuth`, `logoutCalls` |
 | `tests/contact-icon.test.cjs` | 38 | 0 |  |
@@ -446,8 +446,8 @@ Hojas de estilo en orden de carga:
 | `tools/local-editor-bridge.cjs` | 45 | 1 |  |
 | `tools/motor01-preview.cjs` | 64 | 2 |  |
 | `tools/publicar.cjs` | 38 | 2 |  |
-| `tools/revisar-calendario.cjs` | 67 | 4 |  |
-| `tools/revisar-slides.cjs` | 103 | 8 | `adcSchoolCalendar2026` |
+| `tools/revisar-calendario.cjs` | 84 | 6 |  |
+| `tools/revisar-slides.cjs` | 97 | 8 | `adcSchoolCalendar2026` |
 | `tools/supabase-auth-settings.cjs` | 21 | 1 |  |
 | `tools/sync-sandbox.cjs` | 79 | 3 | `adcConfig` |
 | `tools/sync-staging-browser.cjs` | 36 | 2 |  |
@@ -693,7 +693,7 @@ Hojas de estilo en orden de carga:
 | `tools/local-editor-bridge.cjs` | `tests/documento-fondo.test.cjs`, `tests/local-editor-bridge.test.cjs`, `tests/local-editor-ui.test.cjs`, `tools/dev-server.cjs` |
 | `tools/motor01-preview.cjs` | `tests/actividad-admin-browser.test.cjs`, `tests/calendario-niveles.test.cjs`, `tests/cuenta-menu.test.cjs`, `tests/dialogos-adc.test.cjs`, `tests/dj01-casilleros.test.cjs`, `tests/dj01-continuar-contexto.test.cjs`, `tests/dj01-orden-cargos.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/inicio-clima.test.cjs`, `tests/inicio-dia.test.cjs`, `tests/inicio-slides-rotacion.test.cjs`, `tests/inicio.test.cjs`, `tests/largo-tratamiento-institucion.test.cjs`, `tests/largo-tratamiento.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/mt2-examenes.test.cjs`, `tests/mt2-justificada.test.cjs`, `tests/navegacion.test.cjs`, `tests/notificaciones-campana.test.cjs`, `tests/ol01-columnas.test.cjs`, `tests/ol01-explorador.test.cjs`, `tests/ol01-int-etapa10.test.cjs`, `tests/ol01-recorrido-contexto.test.cjs`, `tests/ol01-tra01-fase2.test.cjs`, `tests/ol01-tra01-fase3.test.cjs`, `tests/perfil-deshacer.test.cjs`, `tests/perfil-horarios-prestacion.test.cjs`, `tests/tra01-gestiones-hub.test.cjs`, `tests/tra01-institucion.test.cjs`, `tests/tra01-paso-a-paso.test.cjs`, `tests/tramites-navegacion.test.cjs`, `tests/tramites-subnav-scroll.test.cjs`, `tools/inicio-capturas.cjs`, `tools/inicio-preview.cjs` |
 | `tools/publicar.cjs` | `tests/publicacion.test.cjs` |
-| `tools/revisar-calendario.cjs` | `tests/calendario-revision.test.cjs` |
+| `tools/revisar-calendario.cjs` | `tests/calendario-revision.test.cjs`, `tools/revisar-slides.cjs` |
 | `tools/revisar-slides.cjs` | `tests/slides-revision.test.cjs` |
 | `tools/supabase-auth-settings.cjs` | `tests/publicacion.test.cjs`, `tools/configurar-supabase.cjs`, `tools/sync-staging.cjs` |
 | `tools/sync-sandbox.cjs` | `tests/sync-sandbox.test.cjs` |

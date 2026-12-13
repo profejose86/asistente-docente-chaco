@@ -11,25 +11,42 @@ function discover(html,base){
  }
  return [...urls].sort();
 }
-async function download(url,limit){
- const target=canonical(url);
- let response;
- try{response=await fetch(target,{signal:AbortSignal.timeout(45000),headers:{'User-Agent':'ADC-Calendario/1.0 (revision de fuentes publicas)'}});}
- catch(error){
-  // curl usa el almacén de certificados del sistema y conserva la verificación HTTPS.
-  const execFile=require('node:util').promisify(require('node:child_process').execFile);
+function parseCurl(raw,limit){
+ let offset=0;
+ for(let n=0;n<5;n++){
+  const end=raw.indexOf(Buffer.from('\r\n\r\n'),offset);if(end<0||end-offset>65536)throw Error('Cabecera HTTPS incompleta');
+  const header=raw.subarray(offset,end).toString('utf8'),status=Number(header.match(/^HTTP\/[\d.]+\s+(\d+)/i)?.[1]);
+  if(!status)throw Error('Respuesta HTTPS incompatible');offset=end+4;
+  if(status<200||/connection established/i.test(header.split('\r\n')[0]))continue;
+  const bytes=raw.subarray(offset);if(bytes.length>limit)throw Error('Documento demasiado grande');
+  return {status,location:header.match(/^location:\s*(.+)$/im)?.[1].trim(),bytes};
+ }throw Error('Demasiadas cabeceras HTTPS');
+}
+async function systemRequest(target,limit,timeout){
+ // Sin --location: cada salto se valida antes de consultarlo. TLS nunca se desactiva.
+ const execFile=require('node:util').promisify(require('node:child_process').execFile);
+ const {stdout}=await execFile(process.platform==='win32'?'curl.exe':'curl',['--fail','--silent','--show-error','--proto','=https','--max-time',String(timeout/1000),'--max-filesize',String(limit),'--dump-header','-',target],{encoding:'buffer',maxBuffer:limit+65536,timeout:timeout+2000});
+ return parseCurl(stdout,limit);
+}
+async function download(url,limit,{check=canonical,timeout=45000,fetcher=global.fetch,fallback=systemRequest}={}){
+ let target=check(url);
+ for(let redirect=0;redirect<5;redirect++){
+  target=check(target);let result;
   try{
-   const {stdout}=await execFile(process.platform==='win32'?'curl.exe':'curl',['--fail','--silent','--show-error','--location','--proto','=https','--proto-redir','=https','--max-time','45','--max-filesize',String(limit),'--write-out','\n%{url_effective}',target],{encoding:'buffer',maxBuffer:limit+4096,timeout:50000});
-   const split=stdout.lastIndexOf(10);if(split<0)throw Error('Respuesta incompleta de curl');canonical(stdout.subarray(split+1).toString('utf8'));
-   const bytes=stdout.subarray(0,split);if(bytes.length>limit)throw Error('Documento demasiado grande');return bytes;
-  }catch(fallback){throw Error(describeError(error)+'; curl: '+fallback.message);}
- }
- if(!response.ok)throw Error('HTTP '+response.status);
- canonical(response.url);
- if(Number(response.headers.get('content-length'))>limit)throw Error('Documento demasiado grande');
- const chunks=[];let size=0;
- for await(const chunk of response.body){size+=chunk.length;if(size>limit)throw Error('Documento demasiado grande');chunks.push(chunk);}
- return Buffer.concat(chunks);
+   const response=await fetcher(target,{redirect:'manual',signal:AbortSignal.timeout(timeout),headers:{'User-Agent':'ADC-Fuentes/1.0'}});
+   const location=response.headers.get('location');
+   if([301,302,303,307,308].includes(response.status)){await response.body?.cancel();result={status:response.status,location};}
+   else{
+    if(!response.ok)throw Error('HTTP '+response.status);
+    if(Number(response.headers.get('content-length'))>limit)throw Error('Documento demasiado grande');
+    const chunks=[];let size=0;for await(const chunk of response.body){size+=chunk.length;if(size>limit)throw Error('Documento demasiado grande');chunks.push(chunk);}
+    result={status:response.status,bytes:Buffer.concat(chunks)};
+   }
+  }catch(error){try{result=await fallback(target,limit,timeout);}catch(failure){throw Error(describeError(error)+'; sistema: '+failure.message);}}
+  if([301,302,303,307,308].includes(result.status)){if(!result.location)throw Error('Redirección sin destino');target=check(new URL(result.location,target).href);continue;}
+  if(result.status<200||result.status>=300)throw Error('HTTP '+result.status);
+  if(!result.bytes||result.bytes.length>limit)throw Error('Documento demasiado grande o incompleto');return result.bytes;
+ }throw Error('Demasiadas redirecciones');
 }
 async function review({data=readData(),index=JSON.parse(fs.readFileSync(path.join(root,'assets/datos/calendario-fuentes-2026.json'),'utf8').replace(/^\uFEFF/,'')),get=download,now=new Date()}={}){
  const report={schemaVersion:1,year:2026,checkedAt:now.toISOString(),schedule:'Todos los días a las 07:00 · Argentina',reviewedDataAt:data.reviewedAt,status:'ok',changed:[],added:[],removed:[],errors:[],checkedSources:0};
@@ -63,4 +80,4 @@ if(require.main===module){
   console.log(JSON.stringify({status:report.status,checkedAt:report.checkedAt,checkedSources:report.checkedSources,changed:report.changed.length,added:report.added.length,removed:report.removed.length,errors:report.errors.length}));
  }).catch(error=>{console.error(error.message);process.exitCode=1;});
 }
-module.exports={review,discover,canonical};
+module.exports={review,discover,canonical,download,parseCurl};

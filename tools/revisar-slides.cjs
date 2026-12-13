@@ -1,6 +1,7 @@
 // Consulta fuentes públicas; nunca sustituye datos ni interpreta una norma como aprobada.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const model=require('../assets/js/servicios/revision-slides.js');
+const {download}=require('./revisar-calendario.cjs');
 const root=path.resolve(__dirname,'..');
 let snapshotFn=null;
 const SITE='https://profejose86.github.io/asistente-docente-chaco/assets/datos/slides-revision.json';
@@ -11,14 +12,7 @@ function facts(content){const result=[];const regex=/\b\d{1,2}\s+de\s+(?:enero|f
 async function getPublic(url){
  if(!model.official(url))throw Error('Fuente no autorizada');let last;
  for(let attempt=0;attempt<2;attempt++)try{
-  let target=url,response;
-  for(let redirect=0;redirect<4;redirect++){
-   if(!model.official(target))throw Error('Redirección fuera de fuentes oficiales');
-   response=await fetch(target,{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{'User-Agent':'ADC-Slides/1.0'}});
-   if([301,302,303,307,308].includes(response.status)){await response.body?.cancel();target=new URL(response.headers.get('location'),target).href;continue;}break;
-  }
-  if(!response.ok)throw Error('HTTP '+response.status);
-  const chunks=[];let size=0;for await(const chunk of response.body){size+=chunk.length;if(size>2*1024*1024)throw Error('Fuente mayor de 2 MiB');chunks.push(chunk);}return Buffer.concat(chunks).toString('utf8');
+  const bytes=await download(url,2*1024*1024,{timeout:12000,check:value=>{if(!model.official(value))throw Error('Redirección fuera de fuentes oficiales');return new URL(value).href;}});return bytes.toString('utf8');
  }catch(error){last=error;}throw last;
 }
 function catalogue(now=new Date()){
