@@ -44,6 +44,20 @@ test('MT2 justificada: escuela, fecha única y presentación sin consultar revis
     assert.match(await dialog.innerText(),/Paso 3 de 3/);
     assert.match(await dialog.innerText(),/Fecha de presentación/);
     assert.equal(await dialog.getByRole('button',{name:'Abrir DL-01',exact:true}).isDisabled(),true);
+    // Fecha de presentación → se abre directamente el DL-01 precargado, con el panel «Mi trámite paso a paso».
+    await page.locator('#adcMT2JustifiedPresentation').fill('2026-12-02');
+    await dialog.getByRole('button',{name:'Abrir DL-01',exact:true}).click();
+    await page.waitForSelector('#adcMT2DL01Pages canvas',{timeout:30000});
+    assert.equal(await page.evaluate(()=>document.body.dataset.adcMt2Dl01Ready),'true');
+    assert.equal(await page.evaluate(()=>document.getElementById('license').classList.contains('hide')),true,'No se muestra la pantalla de carga manual del DL-01');
+    assert.match(await page.locator('#adcMT2DL01Title').innerText(),/DL-01/);
+    assert.match(await page.locator('#adcMT2DL01Workspace').innerText(),/IES Elegida · Desde 01\/12\/2026 · Hasta 01\/12\/2026/);
+    assert.equal(await page.locator('#adcTra01Presentacion, #adcTra01DL01Presentacion').first().inputValue(),'2026-12-02');
+    const steps=await page.locator('[data-tra01-step-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.tra01StepId));
+    assert.deepEqual([...new Set(steps)],['dl01'],'La justificada solo incluye el DL-01 (sin OL-01 ni DJ-02)');
+    assert.equal(await page.locator('#adcMT2DL01Workspace').getByRole('button',{name:/Continuar a OL-01/}).count(),0);
+    assert.equal(await page.locator('#adcMT2DL01Workspace').getByRole('link',{name:/Descargar DL-01/}).isVisible(),true);
+    assert.match(await page.locator('#adcMT2DL01Workspace').innerText(),/no constituye licencia/);
   }finally{
     await browser.close();
     await new Promise(resolve=>server.close(resolve));

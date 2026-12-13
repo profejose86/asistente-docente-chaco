@@ -3363,8 +3363,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 61765,
-      "lines": 851,
+      "bytes": 62874,
+      "lines": 863,
       "generated": false,
       "functions": [
         "getDL01IllnessDraft",
@@ -3444,8 +3444,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2.js",
-      "bytes": 108517,
-      "lines": 1375,
+      "bytes": 109324,
+      "lines": 1390,
       "generated": false,
       "functions": [
         "paintGestionesSync",
@@ -3649,8 +3649,8 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 73936,
-      "lines": 1602,
+      "bytes": 74557,
+      "lines": 1619,
       "generated": false,
       "functions": [
         "buildBlueprintSteps",
@@ -3865,8 +3865,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 59212,
-      "lines": 329,
+      "bytes": 59833,
+      "lines": 331,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5165,8 +5165,8 @@
     },
     {
       "file": "tests/mt2-justificada.test.cjs",
-      "bytes": 3358,
-      "lines": 52,
+      "bytes": 4874,
+      "lines": 66,
       "generated": false,
       "functions": [],
       "globals": [],

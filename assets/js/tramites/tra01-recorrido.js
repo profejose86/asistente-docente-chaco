@@ -188,6 +188,23 @@
       ];
     }
 
+    if (reason === 'Inasistencias (justificada)') {
+      // La inasistencia justificada no constituye licencia: el recorrido relevado se limita al DL-01.
+      return [
+        {
+          id: 'dl01',
+          kind: 'form',
+          formId: 'dl01',
+          code: 'DL-01',
+          label: 'DL-01 · Disposición de Licencia',
+          source: 'Ley 647-E · Inasistencia justificada (no constituye licencia) · Relevamiento ADC',
+          note: 'Formulario oficial con tus cargos y la fecha elegida, precargado desde tu Perfil Docente',
+          state: 'Pendiente',
+          done: false
+        }
+      ];
+    }
+
     // Recorrido verificado por defecto: Enfermedad o lesión común (CONFIRMADO)
     return [
       {

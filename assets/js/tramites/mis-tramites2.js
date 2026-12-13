@@ -910,17 +910,32 @@
           presentationInput.onchange=presentationInput.oninput;
           const open=button('Abrir DL-01','mt2-open');open.disabled=true;
           footer.append(open);
-          open.onclick=()=>{
+          open.onclick=async()=>{
             if(!selectedPresentation||!presentationInput.checkValidity())return;
-            const toDate=selectedPresentation;
-            const fields=['desde','hasta','presentacion','escuelaSelect','justifica','pago'];
-            if(fields.some(id=>!$(id)))return;
-            choose(record.reason);
-            $('escuelaSelect').value=school.value;
-            $('desde').value=dateInput.value;$('hasta').value=dateInput.value;$('presentacion').value=toDate;$('justifica').value='si';$('pago').value='con';
-            $('escuelaSelect').dispatchEvent(new Event('change',{bubbles:true}));
+            const day=dateInput.value;
+            // Se abre directamente el DL-01 oficial precargado (como en Exámenes), sin pasar por la pantalla de carga manual.
+            const managementId=`tra01:${record.reason}:${institution.id}:${day}`;
+            let management;
+            try{
+              management=window.adcTra01Panel?.startManagement?.({
+                id:managementId,
+                reason:record.reason,
+                requestKind:'first',
+                title:'Inasistencia justificada · DL-01',
+                institutionId:String(institution.id),
+                institutionName:institution.name,
+                period:day.split('-').reverse().join('/'),
+                dl01:{institutionId:String(institution.id),desde:day,hasta:day,presentacion:selectedPresentation,pago:'con'},
+                activeStep:'dl01'
+              });
+            }catch(error){
+              root.querySelector('[data-adc-start-status]').textContent=`No se pudo iniciar la gestión. ${error.message}`;return;
+            }
+            if(!management){root.querySelector('[data-adc-start-status]').textContent='No se pudo iniciar la gestión de la justificada.';return;}
             closeAssistant();
-            if(!adcMT2Documents.open('dl01',{reason:record.reason,trigger:returnFocus}))root.querySelector('[data-adc-start-status]').textContent='No se pudo abrir el formulario con los datos indicados.';
+            let ok=false;
+            try{ok=Boolean(await window.adcTra01Panel?.openStepById?.('dl01',returnFocus));}catch(error){}
+            if(!ok)root.querySelector('[data-adc-start-status]').textContent='No se pudo abrir el DL-01 con los datos indicados. Revisá los avisos de guardado e intentá nuevamente.';
           };
         };
       };

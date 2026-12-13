@@ -687,6 +687,7 @@
     const m=management||window.adcTra01Panel?.getActiveManagement?.();
     if(!m)throw Error('No hay una gestión activa para abrir DL-01.');
     const reason=m.reason||'Exámenes';
+    const isJustified=reason==='Inasistencias (justificada)';
     const d=m.dl01||{};
     const institution=(typeof inst!=='undefined'&&Array.isArray(inst)?inst:[]).find(item=>String(item.id)===String(d.institutionId||m.institutionId||''))||null;
     if(!institution?.name?.trim())throw Error('Elegí una institución del perfil docente.');
@@ -701,7 +702,7 @@
       pago:d.pago||'con',
       presentacion:d.presentacion||'',
       disposicion:d.disposicion||'',
-      justifica:''
+      justifica:isJustified?'si':''
     };
     const postsMap=m.posts||{};
     const eligibleEntries=(institution.entries||[]).filter((entry,idx)=>{
@@ -771,18 +772,28 @@
     const viewerCard=workspace.querySelector('[data-tra01-dl01-viewer]');
     const toolbar=document.createElement('div');toolbar.className='adc-long-viewer-toolbar';
     const download=document.createElement('a');download.className='adc-long-download-btn';download.textContent='Descargar DL-01 (PDF)';download.download=`DL-01-${reason.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.pdf`;download.hidden=true;
-    download.addEventListener('click',()=>window.adcTra01Panel?.markFormActivity?.('dl01','Descarga iniciada'));
+    // La justificada conserva su salida en el historial local: de ahí se valida que no sea consecutiva a otra.
+    const recordJustifiedOutput=output=>{
+      if(!isJustified)return;
+      try{writeDL01Recent({institutionId:String(institution.id),institutionName:institution.name,from:fields.desde,until:fields.hasta,reason,output,createdAt:new Date().toISOString()});}
+      catch(error){sheetStatus.textContent=`El PDF está listo, pero no se pudo guardar la salida en el historial local. ${error.message}`;}
+    };
+    download.addEventListener('click',()=>{window.adcTra01Panel?.markFormActivity?.('dl01','Descarga iniciada');recordJustifiedOutput('download');});
     const print=document.createElement('button');print.type='button';print.className='mt2-secondary';print.textContent='Imprimir DL-01';print.disabled=true;
     const nextBtn=document.createElement('button');nextBtn.type='button';nextBtn.className='mt2-open';nextBtn.textContent='Continuar a OL-01 →';
     nextBtn.onclick=()=>window.adcTra01Panel?.openStepById?.('ol01',nextBtn);
-    toolbar.append(download,print,nextBtn);
+    // Si el recorrido no incluye OL-01 (p. ej. justificada) no se ofrece un paso inexistente.
+    const hasOl01Step=!Array.isArray(m.steps)||m.steps.some(step=>step.id==='ol01');
+    if(hasOl01Step)toolbar.append(download,print,nextBtn);else toolbar.append(download,print);
 
     const sheetStatus=document.createElement('p');sheetStatus.className='adc-long-sheet-status';sheetStatus.setAttribute('role','status');
     const pagesScroll=document.createElement('div');pagesScroll.className='adc-long-pages-scroll';
     const pages=document.createElement('div');pages.id='adcMT2DL01Pages';pages.className='mt2-dl01-pages adc-long-dl01-pages';
     pagesScroll.append(pages);
     const normFoot=document.createElement('p');normFoot.className='adc-long-source';
-    normFoot.textContent='Encuadre de referencia aplicado en hoja: Ley 647-E · Arts. 318-H (Tit.) / 333-D (Int.). «Preparado» no equivale a presentado ni aprobado.';
+    normFoot.textContent=isJustified
+      ?'Inasistencia justificada: no constituye licencia y tiene tope anual propio según tu situación de revista. «Preparado» no equivale a presentado ni aprobado.'
+      :'Encuadre de referencia aplicado en hoja: Ley 647-E · Arts. 318-H (Tit.) / 333-D (Int.). «Preparado» no equivale a presentado ni aprobado.';
     const printFrame=document.createElement('iframe');printFrame.hidden=true;printFrame.title='Copia de impresión DL-01';
     viewerCard.append(toolbar,sheetStatus,pagesScroll,normFoot,printFrame);
 
@@ -818,6 +829,7 @@
         const originalPrintClick=print.onclick;
         print.onclick=()=>{
           window.adcTra01Panel?.markFormActivity?.('dl01','Impresión solicitada');
+          recordJustifiedOutput('print');
           if(typeof originalPrintClick==='function')originalPrintClick();
         };
         pages.replaceChildren();
