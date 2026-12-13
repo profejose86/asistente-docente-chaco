@@ -234,8 +234,8 @@ Hojas de estilo en orden de carga:
 | `assets/js/documentos/visor-pdf.js` | 266 | 13 | `adcPdfViewer` |
 | `assets/js/documentos/zip-store.js` | 30 | 3 | `adcZipStore` |
 | `assets/js/editor/acceso-ajustes.js` | 67 | 3 | `adcEditorAccess` |
-| `assets/js/editor/ajustes-proyecto-datos.js` | 80 | 4 |  |
-| `assets/js/editor/ajustes-proyecto.js` | 279 | 4 | `adcProjectLayout` |
+| `assets/js/editor/ajustes-proyecto-datos.js` | 94 | 5 |  |
+| `assets/js/editor/ajustes-proyecto.js` | 281 | 4 | `adcProjectLayout` |
 | `assets/js/editor/comun.js` | 91 | 8 | `adcEditorCommon` |
 | `assets/js/editor/documento-fondo.js` | 90 | 13 | `adcDocumentBackground` |
 | `assets/js/editor/documentos.js` | 101 | 4 | `adcDocumentEditor` |
@@ -246,7 +246,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/editor/studio-alineacion.js` | 53 | 5 |  |
 | `assets/js/editor/studio-directo.js` | 101 | 5 | `adcStudioDirect` |
 | `assets/js/editor/studio-guias.js` | 97 | 5 | `adcStudioGuides` |
-| `assets/js/editor/studio-operaciones.js` | 115 | 3 | `adcStudioOperations` |
+| `assets/js/editor/studio-operaciones.js` | 117 | 3 | `adcStudioOperations` |
 | `assets/js/editor/studio-politicas.js` | 30 | 2 | `adcStudioPolicy` |
 | `assets/js/editor/studio-texto.js` | 74 | 3 | `adcStudioText` |
 | `assets/js/editor/studio.js` | 219 | 15 | `adcStudio` |
@@ -256,7 +256,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/interfaz/dialogos.js` | 45 | 4 | `adcDialogs` |
 | `assets/js/interfaz/espacio-trabajo.js` | 92 | 3 |  |
 | `assets/js/interfaz/inicio-clima.js` | 311 | 6 |  |
-| `assets/js/interfaz/inicio-dia.js` | 588 | 26 | `adcInicioDay` |
+| `assets/js/interfaz/inicio-dia.js` | 616 | 26 | `adcInicioDay` |
 | `assets/js/interfaz/inicio-local.js` | 19 | 0 | `adcUserStorage` |
 | `assets/js/interfaz/inicio.js` | 122 | 0 | `tab` |
 | `assets/js/interfaz/navegacion.js` | 70 | 6 | `tab`, `adcNavigation` |
@@ -365,7 +365,7 @@ Hojas de estilo en orden de carga:
 | `tests/ingreso.test.cjs` | 63 | 0 |  |
 | `tests/inicio-clima.test.cjs` | 64 | 0 | `setInterval`, `__adcWeatherInterval`, `__adcWeatherRefresh` |
 | `tests/inicio-dia.test.cjs` | 91 | 0 |  |
-| `tests/inicio-slides-admin.test.cjs` | 73 | 1 | `adcConfig` |
+| `tests/inicio-slides-admin.test.cjs` | 83 | 1 | `adcConfig` |
 | `tests/inicio-slides-rotacion.test.cjs` | 32 | 0 |  |
 | `tests/inicio.test.cjs` | 69 | 0 | `inicioStore`, `adcUserStorage` |
 | `tests/interinos-pdf.test.cjs` | 67 | 0 | `draws`, `open`, `printCalled`, `realStore`, `adcUserStorage` |

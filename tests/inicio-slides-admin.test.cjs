@@ -30,7 +30,7 @@ test('Inicio: selección editorial sólo admin, borrador, publicación CAS y lec
   assert.equal(await pc.evaluate(()=>adcStudioPolicy.locked(document.getElementById('adcInicio'))),true,'El diseño real conserva candados en Inicio');
   assert.equal(await pc.evaluate(()=>adcStudioPolicy.allows({kind:'style',target:'project:#adcInicio',x:1},adcProjectLayout.resolve)),false,'Los candados siguen bloqueando cambios estructurales');
   const initial=await pc.evaluate(()=>adcInicioDay.payments.length);assert.ok(initial>1);
-  await pc.locator('[data-slides-admin=pay]').click();const dialog=pc.locator('.adc-slides-dialog');await dialog.locator('input').first().uncheck();await dialog.getByRole('button',{name:'Guardar selección',exact:true}).click();
+  await pc.locator('[data-slides-admin=pay]').click();const dialog=pc.locator('.adc-slides-dialog');await dialog.locator('input[type=checkbox]').first().uncheck();await dialog.getByRole('button',{name:'Guardar selección',exact:true}).click();
   assert.equal(await pc.evaluate(()=>adcInicioDay.payments.length),initial-1);assert.equal(puts,0);await dialog.getByRole('button',{name:'Cerrar',exact:true}).click();
   await pc.evaluate(()=>document.querySelector('[data-act=undo]').click());assert.equal(await pc.evaluate(()=>adcInicioDay.payments.length),initial);
   await pc.evaluate(()=>document.querySelector('[data-act=redo]').click());assert.equal(await pc.evaluate(()=>adcInicioDay.payments.length),initial-1);
@@ -38,29 +38,39 @@ test('Inicio: selección editorial sólo admin, borrador, publicación CAS y lec
    await pc.reload();await pc.waitForSelector('[data-slides-admin=pay]:not([hidden])');await pc.waitForFunction(n=>adcInicioDay.payments.length===n,initial-1);
   const before=await pageFor('teacher');assert.equal(await before.locator('[data-slides-admin]:visible').count(),0);assert.equal(await before.evaluate(()=>adcInicioDay.payments.length),initial);
   assert.equal(await before.evaluate(()=>{try{adcProjectLayout.saveHomeSlides('pay',[]);return false}catch{return true}}),true);
-  await pc.locator('[data-slides-admin=holiday]').click();const holidayChecks=pc.locator('.adc-slides-dialog input');assert.ok(await holidayChecks.count()>1);
+  await pc.locator('[data-slides-admin=holiday]').click();const holidayChecks=pc.locator('.adc-slides-dialog input[type=checkbox]');assert.ok(await holidayChecks.count()>1);
   const selectedHoliday=await holidayChecks.first().inputValue();for(const checkbox of await holidayChecks.all())await checkbox.uncheck();await holidayChecks.first().check();
+  const holidayEditor=pc.locator('.adc-slide-editor').first();await holidayEditor.locator('summary').click();await holidayEditor.locator('[data-slide-field=headline]').fill('Feriado editado por admin');await holidayEditor.locator('[data-slide-field=detail]').fill('Detalle manual <script>sin ejecutar</script>');await holidayEditor.locator('[data-slide-field=source]').fill('https://example.test/feriado');
   await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Guardar selección',exact:true}).click();assert.equal(await pc.evaluate(()=>adcInicioDay.milestones.length),1);await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Cerrar',exact:true}).click();
   await pc.evaluate(id=>localStorage.setItem('adc-auth-github-token:'+id,'fixture-token'),A);
-  await pc.locator('[data-slides-admin=pay]').click();await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Publicar selección',exact:true}).click();await pc.waitForFunction(()=>document.querySelector('[data-push-github]')?.dataset.saveState==='saved');
+  await pc.locator('[data-slides-admin=pay]').click();const payEditor=pc.locator('.adc-slide-editor').nth(1);await payEditor.locator('summary').click();await payEditor.locator('[data-slide-field=headline]').fill('Cobro corregido: $120.000');await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Publicar selección',exact:true}).click();await pc.waitForFunction(()=>document.querySelector('[data-push-github]')?.dataset.saveState==='saved');
   assert.equal(puts,1);assert.equal(published.pages.ingreso.operations[0].html,'Ingreso preservado');assert.ok(published.pages.pagina.operations.some(op=>op.kind==='homeSlides'));
   assert.equal(JSON.stringify(published).includes('fixture-token'),false);
   await pc.locator('#adcDesignGear').click();
   const teacher=await pageFor('teacher');await teacher.waitForFunction(n=>adcInicioDay.payments.length===n,initial-1);assert.equal(await teacher.locator('[data-slides-admin]:visible').count(),0);
+  assert.equal(await teacher.evaluate(()=>adcInicioDay.payments.some(item=>item.headline==='Cobro corregido: $120.000')),true);
   await teacher.waitForFunction(()=>adcInicioDay.milestones.length===1);assert.equal(await teacher.evaluate(()=>adcInicioDay.slideId('holiday',adcInicioDay.milestones[0])),selectedHoliday);
-  await teacher.reload();await teacher.waitForSelector('#adcSessionBar');await teacher.waitForFunction(()=>adcInicioDay.milestones.length===1);
+  assert.match(await teacher.locator('[data-day-holiday]').innerText(),/Feriado editado por admin/);assert.match(await teacher.locator('[data-day-holiday]').innerText(),/<script>sin ejecutar<\/script>/);assert.equal(await teacher.locator('[data-day-holiday] a').getAttribute('href'),'https://example.test/feriado');
+  await teacher.reload();await teacher.waitForSelector('#adcSessionBar');await teacher.waitForFunction(()=>adcInicioDay.milestones.length===1);assert.match(await teacher.locator('[data-day-holiday]').innerText(),/Feriado editado por admin/);
   const historical=await pageFor('teacher',undefined,{legacyDraft:true});await historical.waitForFunction(n=>adcInicioDay.payments.length===n,initial-1);
   // Empty selection is intentional; a later new slide does not bypass editorial approval.
   await pc.evaluate(()=>{adcProjectLayout.saveHomeSlides('pay',[]);adcInicioDay.setPayments([{id:'new-payment',start:'2026-12-20',headline:'Nuevo cobro'}]);});assert.equal(await pc.evaluate(()=>adcInicioDay.payments.length),0);
-  await pc.locator('[data-slides-admin=holiday]').click();for(const checkbox of await pc.locator('.adc-slides-dialog input').all())await checkbox.uncheck();await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Guardar selección',exact:true}).click();assert.equal(await pc.evaluate(()=>adcInicioDay.milestones.length),0);
+  await pc.locator('[data-slides-admin=holiday]').click();await pc.locator('.adc-slide-editor').first().locator('summary').click();await pc.locator('.adc-slide-editor').first().getByRole('button',{name:'Restaurar información original'}).click();await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Guardar selección',exact:true}).click();assert.notEqual(await pc.evaluate(()=>adcInicioDay.milestones[0].headline),'Feriado editado por admin');
+  for(const checkbox of await pc.locator('.adc-slides-dialog input[type=checkbox]').all())await checkbox.uncheck();await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Guardar selección',exact:true}).click();assert.equal(await pc.evaluate(()=>adcInicioDay.milestones.length),0);
   await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Cerrar',exact:true}).click();
   await pc.locator('[data-slides-admin=pay]').click();await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Mostrar todos automáticamente',exact:true}).click();assert.equal(await pc.evaluate(()=>adcInicioDay.payments.length),1);
   reject=true;await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Publicar selección',exact:true}).click();await pc.waitForFunction(()=>document.querySelector('[data-push-github]')?.dataset.saveState==='error');assert.equal(puts,1);
-  await pc.locator('#adcDesignGear').click();await pc.locator('[data-slides-admin=pay]').click();await pc.setViewportSize({width:390,height:844});fs.mkdirSync('output/inicio-slides',{recursive:true});for(const theme of ['light','dark']){await pc.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);await pc.screenshot({path:`output/inicio-slides/${theme}.png`});}
+  await pc.locator('#adcDesignGear').click();await pc.locator('[data-slides-admin=pay]').click();await pc.locator('.adc-slide-editor').first().locator('summary').click();await pc.setViewportSize({width:390,height:844});fs.mkdirSync('output/inicio-slides',{recursive:true});for(const theme of ['light','dark']){await pc.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);await pc.screenshot({path:`output/inicio-slides/${theme}.png`});}
   await pc.evaluate(()=>window.dispatchEvent(new CustomEvent('adc:auth-changed',{detail:{event:'SIGNED_OUT'}})));await pc.waitForFunction(()=>!document.querySelector('.adc-slides-dialog'));assert.equal(await pc.locator('[data-slides-admin]:visible').count(),0);
   const wrong=await pageFor('admin','otro@example.test');assert.equal(await wrong.locator('[data-slides-admin]:visible').count(),0);
   assert.deepEqual(errors,[]);
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+});
+
+test('Edición de slides: campos limitados, fuentes HTTPS y formato anterior compatible',()=>{
+ const id='slide-0123456789abcdef';assert.deepEqual(contract.slideEdits(),{});
+ const valid=JSON.stringify({[id]:{headline:'Cobro manual',detail:'<b>Texto literal</b>',source:'https://example.test/fuente'}});assert.equal(contract.slideEdits(valid)[id].headline,'Cobro manual');
+ for(const bad of [{[id]:{source:'javascript:alert(1)'}},{[id]:{source:'http://example.test'}},{[id]:{source:'https://user:pass@example.test'}},{[id]:{detail:'x'.repeat(1001)}},{[id]:{id:'otro'}},{malformed:{headline:'X'}}])assert.throws(()=>contract.slideEdits(JSON.stringify(bad)));
 });
 
 test('Contrato de slides: listas acotadas, sin duplicados ni campos de publicación arbitrarios',()=>{

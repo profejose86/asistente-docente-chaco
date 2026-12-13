@@ -113,6 +113,12 @@ html[data-theme=dark] .adc-day-advice.adc-day-holiday{border-left-color:#2a4870}
 .adc-slide-option input{width:19px;height:19px;flex:none;margin:2px 0;accent-color:#1a8b40}
 .adc-slide-option span{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
 .adc-slide-option strong{font-size:14px}.adc-slide-option small{font-size:12px;line-height:1.4}
+.adc-slide-editor>details{margin:4px 0 10px;padding:10px 12px;border:1px solid var(--start-border,#dfe5ed);border-radius:9px}
+.adc-slide-editor summary{font-size:13px;font-weight:700;cursor:pointer}
+.adc-slide-editor details>label{display:grid;gap:5px;margin:12px 0;font-size:13px;font-weight:600}
+.adc-slide-editor :is(input:not([type=checkbox]),textarea){box-sizing:border-box;width:100%;min-width:0;padding:8px;border:1px solid var(--start-border,#c5dcf7);border-radius:7px;background:var(--start-card,#fff);color:var(--start-text,#17263c);font:inherit}
+.adc-slide-editor textarea{min-height:80px;resize:vertical}.adc-slide-editor details>small{display:block;font-size:12px;line-height:1.4}
+.adc-slide-editor details>button{margin-top:10px;padding:8px;border:1px solid var(--start-border,#c5dcf7);border-radius:7px;background:var(--start-card,#fff);color:inherit;cursor:pointer}
 .adc-slides-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 .adc-slides-actions button{margin:0;padding:10px 12px;min-height:42px;border:1px solid var(--start-border,#c5dcf7);border-radius:9px;background:var(--start-card,#fff);color:inherit;cursor:pointer}
 .adc-slides-actions .adc-slides-primary{background:#144d9c;color:#fff;border-color:#144d9c}

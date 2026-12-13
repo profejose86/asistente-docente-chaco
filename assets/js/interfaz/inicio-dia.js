@@ -410,16 +410,20 @@ function upcomingPayments(now=new Date()){
  return items;
 }
 const slideSelections={holiday:null,pay:null};
+const slideEdits={holiday:{},pay:{}};
 function slideId(card,item){
+ if(/^slide-[a-f0-9]{16}$/.test(item.editorialSlideId||''))return item.editorialSlideId;
  const value=JSON.stringify(card==='pay'?[card,item.id||'',item.start,item.typeLine]:[card,item.kind,item.start,item.end,item.label,item.scope,item.locality||'']);
  let a=2166136261,b=5381;for(const c of value){a=Math.imul(a^c.charCodeAt(0),16777619);b=Math.imul(b,33)^c.charCodeAt(0);}
  return 'slide-'+[a,b].map(n=>(n>>>0).toString(16).padStart(8,'0')).join('');
 }
 window.adcInicioDay={nextClasses,upcomingMilestones,upcomingPayments,resolveSchoolLocality,slideId,
  getSlideSelection:card=>slideSelections[card]===null?null:[...slideSelections[card]],
- setSlideSelection(card,selection){
+ getSlideEdits:card=>JSON.parse(JSON.stringify(slideEdits[card]||{})),
+ setSlideSelection(card,selection,edits=slideEdits[card]){
   if(!Object.hasOwn(slideSelections,card))throw Error('Tarjeta de Inicio inválida.');
-  slideSelections[card]=window.adcProjectLayoutData.slideSelection(JSON.stringify(selection));
+  const nextSelection=window.adcProjectLayoutData.slideSelection(JSON.stringify(selection)),nextEdits=window.adcProjectLayoutData.slideEdits(JSON.stringify(edits));
+  slideSelections[card]=nextSelection;slideEdits[card]=nextEdits;
   window.dispatchEvent(new Event('adc:home-slides'));
  }
 };
@@ -432,6 +436,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
  let current=[],pendingField,milestones=[],holidayIndex=0,payments=[],payIndex=0,lastToday='',allMilestones=[],allPayments=[],slidesDialog=null;
  const selected=(card,item)=>slideSelections[card]===null||slideSelections[card].includes(slideId(card,item));
+ const edited=(card,item)=>{const id=slideId(card,item);return {...item,...slideEdits[card][id],editorialSlideId:id};};
  let slidesLocked=false;
  const admin=()=>!slidesLocked&&Boolean(window.adcEditorAccess?.isAdmin?.());
  const profile=document.getElementById('profile');
@@ -507,11 +512,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(titleText)titleText.textContent=item?(KIND_META[item.kind]?.heading||'Próximo día no laborable'):'Próximo día no laborable';
   rotations.holiday.refresh();
   if(!item){target.append(node('p','Sin próximos eventos en el calendario disponible.'));return;}
-  const dateEl=node('p',formatSpanishDate(item.start));dateEl.className='adc-holiday-date';
+  const dateEl=node('p',item.headline||formatSpanishDate(item.start));dateEl.className='adc-holiday-date';
   const typeEl=node('p',item.typeLine||item.label);typeEl.className='adc-holiday-type';
   const detailEl=node('p',item.detail||'');detailEl.className='adc-holiday-detail';
   const b=node('button','Ver en calendario');b.type='button';b.className='adc-holiday-btn';b.onclick=()=>openCalendar(item.start,current[0]?.school||{name:item.scope||'Calendario general'});
-  const link=node('a','Resolución / Calendario');link.className='adc-holiday-link';
+  const link=node('a',item.sourceLabel||'Resolución / Calendario');link.className='adc-holiday-link';
   try{const url=new URL(item.source||MECCYT_CALENDAR_URL);if(url.protocol==='https:')link.href=url.href;}catch{}
   link.target='_blank';link.rel='noopener noreferrer';
   target.append(dateEl,typeEl);
@@ -526,8 +531,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   window.adcInicioDay.current=current;window.dispatchEvent(new CustomEvent('adc:inicio-class',{detail:current[0]||null}));
   const now=new Date(),today=clock.format(now).slice(0,10);
   allMilestones=upcomingMilestones(schools,now);allPayments=upcomingPayments(now);
-  milestones=allMilestones.filter(item=>selected('holiday',item));
-  payments=allPayments.filter(item=>selected('pay',item));
+  milestones=allMilestones.filter(item=>selected('holiday',item)).map(item=>edited('holiday',item));
+  payments=allPayments.filter(item=>selected('pay',item)).map(item=>edited('pay',item));
   if(today!==lastToday||holidayIndex>=milestones.length)holidayIndex=0;
   if(today!==lastToday||payIndex>=payments.length)payIndex=0;
   lastToday=today;window.adcInicioDay.milestones=milestones;window.adcInicioDay.payments=payments;
@@ -547,10 +552,23 @@ document.addEventListener('DOMContentLoaded',()=>{
   const heading=node('h2',card==='pay'?'Slides de Próximo cobro':'Slides de Próximo feriado');heading.id='adcSlidesTitle';
   const intro=node('p','Tildá los slides que querés mostrar. Al guardar una selección, los slides nuevos quedan pendientes hasta que los elijas.');
   const list=node('fieldset',''),legend=node('legend','Slides disponibles');list.append(legend);
-  const items=card==='pay'?allPayments:allMilestones,checks=[];let automaticChosen=false;
+  const items=card==='pay'?allPayments:allMilestones,checks=[],editors=[];let automaticChosen=false;
   for(const item of items){
+   const id=slideId(card,item),shown=edited(card,item),container=node('div','');container.className='adc-slide-editor';
    const row=node('label',''),check=node('input',''),copy=node('span','');row.className='adc-slide-option';check.type='checkbox';check.value=slideId(card,item);check.checked=selected(card,item);check.onchange=()=>{automaticChosen=false;};
-   copy.append(node('strong',card==='pay'?(item.headline||formatSpanishDate(item.start)):formatSpanishDate(item.start)),node('small',item.typeLine||item.label||''));row.append(check,copy);list.append(row);checks.push(check);
+   copy.append(node('strong',shown.headline||formatSpanishDate(item.start)),node('small',shown.typeLine||shown.label||''));row.append(check,copy);container.append(row);checks.push(check);
+   const details=node('details',''),summary=node('summary','Editar información');details.append(summary);const fields={};
+   for(const [key,label,max] of [['headline','Fecha o encabezado visible',200],['typeLine','Título / concepto',400],['detail','Información adicional',1000],['source','Enlace de la fuente (HTTPS)',2000],['sourceLabel','Texto del enlace',80]]){
+    const wrap=node('label',label),field=node(key==='detail'?'textarea':'input','');field.dataset.slideField=key;field.maxLength=max;
+    if(key!=='detail')field.type=key==='source'?'url':'text';
+    field.value=shown[key]??(key==='headline'?formatSpanishDate(item.start):key==='sourceLabel'?(card==='holiday'?'Resolución / Calendario':'Fuente oficial'):'');
+    wrap.append(field);details.append(wrap);fields[key]=field;
+   }
+   const original=node('button','Restaurar información original');original.type='button';
+   const editor={id,item,fields,original:false};editors.push(editor);
+   for(const field of Object.values(fields))field.addEventListener('input',()=>{editor.original=false;});
+   original.onclick=()=>{editor.original=true;for(const [key,field] of Object.entries(fields))field.value=item[key]??(key==='headline'?formatSpanishDate(item.start):key==='sourceLabel'?(card==='holiday'?'Resolución / Calendario':'Fuente oficial'):'');};
+   details.append(node('small','Editás la información visible de esta tarjeta. El calendario y la fecha de vencimiento original del slide se conservan.'),original);container.append(details);list.append(container);
   }
   if(!items.length)list.append(node('p','No hay slides disponibles para este período y perfil.'));
   const status=node('p','Los cambios se guardan como borrador de Studio. Publicar incluye esta selección y los demás ajustes pendientes de Studio.');status.setAttribute('role','status');
@@ -563,7 +581,17 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(!admin())throw Error('La sesión de administrador cambió.');
    const available=new Set(checks.map(check=>check.value)),previous=slideSelections[card]||[];
    const selection=automatic?null:[...new Set([...previous.filter(id=>!available.has(id)),...checks.filter(check=>check.checked).map(check=>check.value)])];
-   window.adcProjectLayout.saveHomeSlides(card,selection);
+   const edits=window.adcInicioDay.getSlideEdits(card);
+   for(const editor of editors){
+    const patch={};
+    for(const [key,field] of Object.entries(editor.fields)){
+     const value=field.value.trim(),base=editor.item[key]??(key==='headline'?formatSpanishDate(editor.item.start):key==='sourceLabel'?(card==='holiday'?'Resolución / Calendario':'Fuente oficial'):'');
+     if(!editor.original&&value!==base)patch[key]=value;
+     if(key==='source'&&value&&!field.checkValidity()){field.reportValidity();field.focus();throw Error('Revisá el enlace de la fuente.');}
+    }
+    if(Object.keys(patch).length)edits[editor.id]=patch;else delete edits[editor.id];
+   }
+   window.adcProjectLayout.saveHomeSlides(card,selection,edits);
    status.textContent='Selección guardada en este navegador. Falta publicar para que la vean los docentes.';
   }
   save.onclick=()=>{try{saveSelection();}catch(error){status.textContent=error.message;}};
