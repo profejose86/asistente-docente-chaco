@@ -372,7 +372,7 @@ function upcomingPayments(now=new Date()){
   if(!p||!p.start)continue;
   const end=p.end||p.start;
   if(end<today||p.start>limit)continue;
-  items.push({...p,end,calendarDate:p.calendarDate===undefined?(p.confirmed?p.start:''):p.calendarDate,flag:'chaco'});
+  items.push({...p,end,headline:p.confirmed===false?'Fecha pendiente de confirmación · '+(p.kind==='aguinaldo'?'Aguinaldo':p.kind==='salario'?'Haberes':'Bonificación / Refrigerio'):p.headline,calendarDate:p.confirmed?(p.calendarDate??p.start):'',flag:'chaco'});
  }
  let storedCalEvents=[];
  try{storedCalEvents=JSON.parse(window.adcUserStorage?.getItem?.('adc.calendar.v1')||'{}')?.events||[];}catch{}
@@ -398,7 +398,7 @@ function upcomingPayments(now=new Date()){
   if((m===6||m===12)&&today<=`${yStr}-${mStr}-24`){
    items.push({id:'auto-sac-'+yStr+mStr,kind:'aguinaldo',start:`${yStr}-${mStr}-18`,end:`${yStr}-${mStr}-24`,confirmed:false,priority:3,calendarDate:`${yStr}-${mStr}-18`,headline:(m===6?'Junio ':'Diciembre ')+yStr+' · Medio Aguinaldo (SAC)',typeLine:'Aguinaldo · Sueldo Anual Complementario',detail:'Docentes y activos provinciales · Fecha oficial según Ministerio de Hacienda',source:CHACO_GOB_URL,sourceLabel:'Fuente oficial',flag:'chaco'});
   }
-  items.push({id:'auto-sal-'+yStr+mStr,kind:'salario',start:nextMonthStart,end:plus(nextMonthStart,4),confirmed:false,priority:4,calendarDate:'',headline:'Primeros días hábiles de '+MONTHS[nextMonth-1],typeLine:'Salario · Haberes docentes de '+monthName,detail:'Cajeros NBCH desde las 21:00 h · Fecha exacta según Ministerio de Hacienda',source:CHACO_GOB_URL,sourceLabel:'Fuente oficial',flag:'chaco'});
+  items.push({id:'auto-sal-'+yStr+mStr,kind:'salario',start:nextMonthStart,end:plus(nextMonthStart,4),confirmed:false,priority:4,calendarDate:'',headline:'Fecha pendiente de confirmación · Haberes',typeLine:'Salario · Haberes docentes de '+monthName,detail:'Se requiere el cronograma oficial vigente del Ministerio de Hacienda.',source:CHACO_GOB_URL,sourceLabel:'Fuente oficial',flag:'chaco'});
  }
  items.sort((a,b)=>{
   const sameMonth=a.start.slice(0,7)===b.start.slice(0,7);
@@ -407,10 +407,11 @@ function upcomingPayments(now=new Date()){
   if(d!==0)return d;
   return (a.priority??5)-(b.priority??5);
  });
- return items;
+  return items.map(item=>item.confirmed===false?{...item,headline:'Fecha pendiente de confirmación · '+(item.kind==='aguinaldo'?'Aguinaldo':item.kind==='salario'?'Haberes':'Bonificación / Refrigerio'),calendarDate:''}:item);
 }
 const slideSelections={holiday:null,pay:null};
 const slideEdits={holiday:{},pay:{}};
+const slideReviews={holiday:{},pay:{}};
 function slideId(card,item){
  if(/^slide-[a-f0-9]{16}$/.test(item.editorialSlideId||''))return item.editorialSlideId;
  const value=JSON.stringify(card==='pay'?[card,item.id||'',item.start,item.typeLine]:[card,item.kind,item.start,item.end,item.label,item.scope,item.locality||'']);
@@ -418,12 +419,18 @@ function slideId(card,item){
  return 'slide-'+[a,b].map(n=>(n>>>0).toString(16).padStart(8,'0')).join('');
 }
 window.adcInicioDay={nextClasses,upcomingMilestones,upcomingPayments,resolveSchoolLocality,slideId,
+ verificationSnapshot(card,item){return window.adcSlideReview.snapshot({...item,headline:item.headline||formatSpanishDate(item.start),sourceLabel:item.sourceLabel||(card==='holiday'?'Resolución / Calendario':'Fuente oficial')});},
+ verificationItems(now=new Date()){
+  const contexts=CHACO_LOCALITY_EVENTS.map(item=>({localidad:item.locality})).concat(['Inicial','Primario','Secundario','Superior'].map(level=>({level})));
+  return [['holiday',upcomingMilestones(contexts,now)],['pay',upcomingPayments(now)]].flatMap(([card,items])=>items.map(item=>({id:slideId(card,item),card,item:window.adcInicioDay.verificationSnapshot(card,item)})));
+ },
  getSlideSelection:card=>slideSelections[card]===null?null:[...slideSelections[card]],
  getSlideEdits:card=>JSON.parse(JSON.stringify(slideEdits[card]||{})),
- setSlideSelection(card,selection,edits=slideEdits[card]){
+ getSlideReviews:card=>JSON.parse(JSON.stringify(slideReviews[card]||{})),
+ setSlideSelection(card,selection,edits=slideEdits[card],reviews=slideReviews[card]){
   if(!Object.hasOwn(slideSelections,card))throw Error('Tarjeta de Inicio inválida.');
-  const nextSelection=window.adcProjectLayoutData.slideSelection(JSON.stringify(selection)),nextEdits=window.adcProjectLayoutData.slideEdits(JSON.stringify(edits));
-  slideSelections[card]=nextSelection;slideEdits[card]=nextEdits;
+  const nextSelection=window.adcProjectLayoutData.slideSelection(JSON.stringify(selection)),nextEdits=window.adcProjectLayoutData.slideEdits(JSON.stringify(edits)),nextReviews=window.adcProjectLayoutData.slideReviews(JSON.stringify(reviews));
+  slideSelections[card]=nextSelection;slideEdits[card]=nextEdits;slideReviews[card]=nextReviews;
   window.dispatchEvent(new Event('adc:home-slides'));
  }
 };
@@ -484,6 +491,29 @@ document.addEventListener('DOMContentLoaded',()=>{
   holiday:createRotation('holiday',navHost,home.querySelector('[data-day-holiday]'),()=>milestones.length,direction=>{holidayIndex=(holidayIndex+direction+milestones.length)%milestones.length;renderHoliday();})
  };
  const refreshRotations=()=>{rotations.pay.refresh();rotations.holiday.refresh();};
+ let reviewReport=null,reviewRequest=0;
+ const reviewLabels={verified:'Verificado',changed:'Cambio detectado',unconfirmed:'No confirmado',unavailable:'No se pudo verificar'};
+ function paintReview(card,target,item){
+  target.querySelector('.adc-slide-check')?.remove();if(!item)return;
+  const badge=node('small','No confirmado');badge.className='adc-slide-check';badge.dataset.reviewStatus='unconfirmed';target.prepend(badge);
+  const report=reviewReport,id=slideId(card,item),snapshot=window.adcInicioDay.verificationSnapshot(card,item);
+  badge.title=report?'Comprobando el respaldo de cada dato.':'Todavía no hay una revisión de fuentes disponible.';
+  window.adcSlideReview.hash(snapshot).then(claimsHash=>{
+   if(!badge.isConnected)return;
+   const state=window.adcSlideReview.state({report,item:{...item,reviewCard:card,editorialSlideId:id},approval:slideReviews[card][id],claimsHash});
+   badge.textContent=reviewLabels[state.status];badge.dataset.reviewStatus=state.status;
+   const last=state.lastVerifiedAt||report?.records?.find(row=>row.id===id)?.lastVerifiedAt;
+   badge.title=state.message+(last?' · Última verificación exitosa: '+new Date(last).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'}):' · Sin verificación exitosa registrada');
+   if(last)badge.textContent+=' · '+new Date(last).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  }).catch(()=>{badge.textContent='No se pudo verificar';badge.dataset.reviewStatus='unavailable';});
+ }
+ async function loadReview(){
+  const ticket=++reviewRequest;
+  try{const response=await fetch(new URL('assets/datos/slides-revision.json',document.baseURI),{cache:'no-store'});if(!response.ok)throw Error('Revisión no disponible');const result=await response.json();if(result.schemaVersion!==1||!Array.isArray(result.records)||!result.sources)throw Error('Revisión incompatible');if(ticket!==reviewRequest||slidesLocked)return;reviewReport=result;}
+  catch{if(ticket!==reviewRequest)return;reviewReport=null;}
+  const pay=home.querySelector('[data-day-pay]'),holiday=home.querySelector('[data-day-holiday]');paintReview('pay',pay,payments[payIndex]);paintReview('holiday',holiday,milestones[holidayIndex]);window.dispatchEvent(new Event('adc:slide-review'));
+ }
+ window.adcInicioDay.refreshVerification=loadReview;
  function renderPay(){
   const target=home.querySelector('[data-day-pay]');if(!target)return;
   target.replaceChildren();
@@ -493,7 +523,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(!item){target.append(node('p','Sin próximos cobros informados en el cronograma vigente.'));return;}
   const dateEl=node('p',item.headline||formatSpanishDate(item.start));dateEl.className='adc-holiday-date';
   const typeEl=node('p',item.typeLine||'Cobro docente');typeEl.className='adc-holiday-type';
-  const detailEl=node('p',item.detail||'');detailEl.className='adc-holiday-detail';
+  const detailEl=node('p',(item.detail||'').replace(/^Confirmado\s*/i,''));detailEl.className='adc-holiday-detail';
   target.append(dateEl,typeEl);
   if(item.detail)target.append(detailEl);
   if(item.calendarDate){
@@ -504,6 +534,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   try{const url=new URL(item.source||CHACO_GOB_URL);if(url.protocol==='https:')link.href=url.href;}catch{}
   link.target='_blank';link.rel='noopener noreferrer';
   target.append(link,createFlagSvg('chaco'));
+  paintReview('pay',target,item);
  }
  function renderHoliday(){
   const target=home.querySelector('[data-day-holiday]');
@@ -522,6 +553,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   target.append(dateEl,typeEl);
   if(item.detail)target.append(detailEl);
   target.append(b,link,createFlagSvg(item.flag||KIND_META[item.kind]?.flag||'chaco'));
+  paintReview('holiday',target,item);
  }
  function refresh(){
   const schools=typeof inst==='undefined'?[]:inst;current=nextClasses(schools);const area=home.querySelector('[data-day-next]');area.replaceChildren();
@@ -552,12 +584,52 @@ document.addEventListener('DOMContentLoaded',()=>{
   const heading=node('h2',card==='pay'?'Slides de Próximo cobro':'Slides de Próximo feriado');heading.id='adcSlidesTitle';
   const intro=node('p','Tildá los slides que querés mostrar. Al guardar una selección, los slides nuevos quedan pendientes hasta que los elijas.');
   const list=node('fieldset',''),legend=node('legend','Slides disponibles');list.append(legend);
-  const items=card==='pay'?allPayments:allMilestones,checks=[],editors=[];let automaticChosen=false;
+  const items=card==='pay'?allPayments:allMilestones,checks=[],editors=[],panels=[],pendingReviews=window.adcInicioDay.getSlideReviews(card);let automaticChosen=false;
+  function reviewPanel(editor){
+   const box=node('details',''),summary=node('summary','Corroborar datos y revisar novedades'),body=node('div','');box.className='adc-slide-review-panel';box.append(summary,body);
+   const draw=()=>{
+    if(!box.open)return;body.replaceChildren();const record=reviewReport?.records?.find(row=>row.id===editor.id);
+    body.append(node('p',reviewReport?.checkedAt?'Último intento: '+new Date(reviewReport.checkedAt).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'}):'Todavía no hay informe de fuentes.'));
+    body.append(node('p','La revisión está programada a las 07:00, 12:00 y 18:00 de Argentina. La ejecución puede demorarse. Ningún cambio se publica sin tu revisión.'));
+    const sourceSelect=node('select',''),options=[{url:editor.fields.source.value,title:'Fuente del slide'},...(reviewReport?.discovery?.[card]?.candidates||[])];
+    const unique=[...new Map(options.filter(row=>window.adcSlideReview.official(row.url)).map(row=>[row.url,row])).values()];
+    sourceSelect.setAttribute('aria-label','Fuente oficial para contrastar el slide');for(const row of unique){const option=node('option',row.title||row.url);option.value=row.url;sourceSelect.append(option);}body.append(sourceSelect);
+    const evidence=node('div','');body.append(evidence);
+    function showEvidence(){
+     const source=reviewReport?.sources?.[sourceSelect.value];evidence.replaceChildren();
+     const link=node('a','Abrir fuente oficial completa');if(sourceSelect.value)link.href=sourceSelect.value;link.target='_blank';link.rel='noopener noreferrer';evidence.append(link);
+     evidence.append(node('p',source?.ok?'Fuente consultada correctamente. Eso no confirma por sí solo los datos del slide.':source?.error||'La fuente no está disponible en este informe.'));
+     if(source?.excerpt){const extract=node('details','');extract.append(node('summary','Texto consultado'),node('pre',source.excerpt));evidence.append(extract);}
+     if(source?.facts?.length){const ul=node('ul','');for(const fact of source.facts)ul.append(node('li',fact.context));evidence.append(node('strong','Fechas, importes y eventualidades detectados para revisar'),ul);}
+     if(record){const compare=node('details','');compare.append(node('summary','Datos publicados → datos que vas a guardar'));for(const [key,field] of Object.entries(editor.fields))compare.append(node('p',window.adcSlideReview.labels[key]+': '+(record.claims[key]||'(vacío)')+' → '+field.value));for(const field of record.fields||[])if(!editor.fields[field.key])compare.append(node('p',field.label+': '+(field.value||'(sin dato)')));evidence.append(compare);}
+    }
+    sourceSelect.onchange=showEvidence;showEvidence();
+    const confirmation=node('label',''),check=node('input','');check.type='checkbox';confirmation.append(check,document.createTextNode(' Revisé cada fecha, importe, destinatario y condición del slide en la fuente completa y en las novedades listadas.'));body.append(confirmation);
+    const accept=node('button','Confirmar datos revisados'),discard=node('button','Descartar cambio y mantener advertencia');accept.type=discard.type='button';
+    const result=node('p','');result.setAttribute('role','status');
+    async function decision(value){
+     try{
+      if(!admin())throw Error('La sesión de administrador cambió.');
+      const source=reviewReport?.sources?.[sourceSelect.value];
+      if(!record||!window.adcSlideReview.fresh(reviewReport)||!source?.ok||!window.adcSlideReview.specific(sourceSelect.value))throw Error('Necesitás una fuente oficial específica consultada en un informe vigente.');
+      if(value==='accepted'&&!check.checked)throw Error('Confirmá que revisaste los datos y las novedades.');
+      if(value==='accepted'){editor.fields.source.value=sourceSelect.value;editor.original=false;}
+      const candidate={...editor.item,...Object.fromEntries(Object.entries(editor.fields).map(([key,field])=>[key,field.value.trim()]))};
+      pendingReviews[editor.id]={sourceHash:source.hash,claimsHash:await window.adcSlideReview.hash(window.adcInicioDay.verificationSnapshot(card,candidate)),alertsHash:record.alertsHash||await window.adcSlideReview.hash([]),at:new Date().toISOString(),decision:value};
+      if(!admin()||!dialog.isConnected)return;
+      saveSelection();result.textContent=value==='accepted'?'Revisión guardada como borrador. Publicá para compartirla. Si alguna consulta falló, el slide seguirá sin verificación completa.':'Decisión guardada; la advertencia se mantiene y los datos no se anuncian como verificados.';
+     }catch(error){result.textContent=error.message;}
+    }
+    accept.onclick=()=>decision('accepted');discard.onclick=()=>decision('dismissed');body.append(accept,discard,result);
+    if(reviewReport?.history?.length){const history=node('details','');history.append(node('summary','Historial reciente de esta ficha'));for(const entry of reviewReport.history.filter(entry=>entry.changes.some(change=>change.id===editor.id)).slice(-10)){const version=node('details',''),change=entry.changes.find(change=>change.id===editor.id);version.append(node('summary',entry.at+' · '+change.status),node('pre',JSON.stringify(change.claims,null,2)));history.append(version);}body.append(history);}
+   };
+   box.addEventListener('toggle',draw);panels.push(draw);return box;
+  }
   for(const item of items){
    const id=slideId(card,item),shown=edited(card,item),container=node('div','');container.className='adc-slide-editor';
    const row=node('label',''),check=node('input',''),copy=node('span','');row.className='adc-slide-option';check.type='checkbox';check.value=slideId(card,item);check.checked=selected(card,item);check.onchange=()=>{automaticChosen=false;};
    copy.append(node('strong',shown.headline||formatSpanishDate(item.start)),node('small',shown.typeLine||shown.label||''));row.append(check,copy);container.append(row);checks.push(check);
-   const details=node('details',''),summary=node('summary','Editar información');details.append(summary);const fields={};
+   const details=node('details',''),summary=node('summary','Editar información');details.className='adc-slide-edit-fields';details.append(summary);const fields={};
    for(const [key,label,max] of [['headline','Fecha o encabezado visible',200],['typeLine','Título / concepto',400],['detail','Información adicional',1000],['source','Enlace de la fuente (HTTPS)',2000],['sourceLabel','Texto del enlace',80]]){
     const wrap=node('label',label),field=node(key==='detail'?'textarea':'input','');field.dataset.slideField=key;field.maxLength=max;
     if(key!=='detail')field.type=key==='source'?'url':'text';
@@ -568,7 +640,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    const editor={id,item,fields,original:false};editors.push(editor);
    for(const field of Object.values(fields))field.addEventListener('input',()=>{editor.original=false;});
    original.onclick=()=>{editor.original=true;for(const [key,field] of Object.entries(fields))field.value=item[key]??(key==='headline'?formatSpanishDate(item.start):key==='sourceLabel'?(card==='holiday'?'Resolución / Calendario':'Fuente oficial'):'');};
-   details.append(node('small','Editás la información visible de esta tarjeta. El calendario y la fecha de vencimiento original del slide se conservan.'),original);container.append(details);list.append(container);
+   details.append(node('small','Editás la información visible de esta tarjeta. El calendario y la fecha de vencimiento original del slide se conservan.'),original);container.append(details,reviewPanel(editor));list.append(container);
   }
   if(!items.length)list.append(node('p','No hay slides disponibles para este período y perfil.'));
   const status=node('p','Los cambios se guardan como borrador de Studio. Publicar incluye esta selección y los demás ajustes pendientes de Studio.');status.setAttribute('role','status');
@@ -591,25 +663,28 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
     if(Object.keys(patch).length)edits[editor.id]=patch;else delete edits[editor.id];
    }
-   window.adcProjectLayout.saveHomeSlides(card,selection,edits);
+   window.adcProjectLayout.saveHomeSlides(card,selection,edits,pendingReviews);
    status.textContent='Selección guardada en este navegador. Falta publicar para que la vean los docentes.';
   }
   save.onclick=()=>{try{saveSelection();}catch(error){status.textContent=error.message;}};
   publish.onclick=()=>{try{saveSelection();close();window.adcProjectLayout.publishHomeSlides();}catch(error){status.textContent=error.message;}};
   auto.onclick=()=>{try{saveSelection(true);automaticChosen=true;for(const check of checks)check.checked=true;status.textContent='Modo automático guardado como borrador: se mostrarán todos los slides disponibles, incluidos los nuevos. Falta publicar.';}catch(error){status.textContent=error.message;}};
+  const updatePanels=()=>panels.forEach(draw=>draw());window.addEventListener('adc:slide-review',updatePanels);dialog.addEventListener('close',()=>window.removeEventListener('adc:slide-review',updatePanels));
   actions.append(cancel,auto,save,publish);dialog.append(heading,intro,list,status,actions);document.body.append(dialog);dialog.showModal();cancel.focus();
  }
  const adminControls=[];
  for(const card of ['holiday','pay']){
   const title=home.querySelector('[data-day-'+card+'-title]'),control=node('button','☑ Slides');control.type='button';control.className='adc-slides-toggle';control.dataset.adcStudioUi='';control.dataset.slidesAdmin=card;control.hidden=true;control.setAttribute('aria-label',card==='pay'?'Elegir slides de Próximo cobro':'Elegir slides de Próximo feriado');control.setAttribute('aria-haspopup','dialog');control.onclick=()=>openSlides(card,control);title.after(control);adminControls.push(control);
  }
- function syncAdminControls(){for(const control of adminControls)control.hidden=!admin();if(!admin()&&slidesDialog){slidesDialog.close();slidesDialog.remove();slidesDialog=null;}}
+ function syncAdminControls(){for(const control of adminControls){control.hidden=!admin();const count=reviewReport?.records?.filter(row=>row.card===control.dataset.slidesAdmin&&['changed','unavailable'].includes(row.status)).length||0;control.textContent='☑ Slides'+(count?' · '+count+' avisos':'');}if(!admin()&&slidesDialog){slidesDialog.close();slidesDialog.remove();slidesDialog=null;}}
+ window.addEventListener('adc:slide-review',syncAdminControls);
  window.addEventListener('adc:editor-admin',syncAdminControls);window.addEventListener('adc:account-locked',()=>{slidesLocked=true;for(const control of adminControls)control.hidden=true;slidesDialog?.close();slidesDialog?.remove();slidesDialog=null;});
  window.addEventListener('adc:home-slides',()=>{rotations.pay.stop();rotations.holiday.stop();refresh();});syncAdminControls();
  document.addEventListener('input',()=>queueMicrotask(()=>{guide.refresh();}));
  window.adcNavigation?.onNavigate(view=>{if(view==='inicio')refresh();else guide.cancel();refreshRotations();});
  document.addEventListener('visibilitychange',refreshRotations);
  window.addEventListener('adc:account-locked',()=>{rotations.pay.stop();rotations.holiday.stop();});
+ setInterval(loadReview,300000);loadReview();
  window.addEventListener('adc:user-storage',refresh);window.addEventListener('adc:account-locked',()=>{current=[];milestones=[];holidayIndex=0;payments=upcomingPayments(new Date());payIndex=0;window.adcInicioDay.current=[];window.adcInicioDay.milestones=[];window.adcInicioDay.payments=payments;home.querySelector('[data-day-next]').replaceChildren(node('p','Ingresá a tu cuenta para ver tus clases.'));home.querySelector('[data-day-holiday]').replaceChildren();if(navHost)navHost.hidden=true;renderPay();guide.cancel();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!home.classList.contains('hide'))refresh();},60000);refresh();
 },{once:true});
 })();

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": null,
+  "schedule": "07:00, 12:00 y 18:00 · Argentina",
+  "sources": {},
+  "records": [],
+  "discovery": {},
+  "history": [],
+  "errors": ["Todavía no se ejecutó la revisión de fuentes."]
+}

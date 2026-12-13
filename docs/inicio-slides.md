@@ -1,5 +1,7 @@
 # Selección editorial de slides de Inicio
 
+La corroboración diaria por dato, los estados de cada tarjeta, las fuentes consultadas y los límites de cobertura se describen en [verificación de slides](slides-verificacion.md). El monitor no sobrescribe la edición manual ni aprueba automáticamente cambios de fechas o importes.
+
 Los títulos de las tarjetas de feriados y cobros ofrecen «☑ Slides» sólo a la cuenta administradora verificada por `adcEditorAccess`. El control abre un diálogo ADC con los slides vigentes para el período y el contexto del perfil. Cerrar o Escape descartan los casilleros que todavía no se guardaron y devuelven el foco al control. Cambiar o bloquear la cuenta oculta los controles y cierra el diálogo.
 
 «Guardar selección» conserva una lista explícita de identificadores en el borrador visual existente de Studio. Los slides nuevos requieren selección cuando existe esa lista; una lista vacía es válida y deja la tarjeta sin próximos slides. «Mostrar todos automáticamente» vuelve al comportamiento anterior, incluidos los slides futuros. La navegación y la lista pública contienen únicamente los slides habilitados. No se modifican los cronogramas de origen, el calendario personal ni los datos de perfil.

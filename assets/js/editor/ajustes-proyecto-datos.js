@@ -6,7 +6,14 @@
 })(typeof window==='object'?window:globalThis,()=>{
   const schema='adc-project-layout-v1';
   const studioAllowed={splitBox:['id','axis','ratio','layout','contentSide'],replacePdfBackground:['src'],backgroundOffset:['x','y'],relativeBox:['left','top','width','height'],labelText:['text'],placeholder:['text'],studioLock:['locked'],studioLayer:['direction','level'],studioFormat:['backgroundColor','color','fontFamily','fontSize','fontWeight','fontStyle','textAlign','borderColor','borderStyle','borderWidth','borderRadius'],theme:['primary','accent','stamp'],studioGuide:['id','axis','left','top','length'],preset:['id','variant','title','body','width'],duplicate:['id']};
-  studioAllowed.homeSlides=['card','selection','edits'];
+  studioAllowed.homeSlides=['card','selection','edits','reviews'];
+  function slideReviews(value='{}'){
+    let data;try{data=JSON.parse(value);}catch{throw Error('Revisión de slides inválida.');}
+    if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length>500)throw Error('Revisión de slides inválida.');
+    for(const [id,review] of Object.entries(data)){
+      if(!/^slide-[a-f0-9]{16}$/.test(id)||!review||!['accepted','dismissed'].includes(review.decision)||!['sourceHash','claimsHash','alertsHash'].every(key=>/^[a-f0-9]{64}$/.test(review[key]||''))||!Number.isFinite(Date.parse(review.at))||Object.keys(review).some(key=>!['sourceHash','claimsHash','alertsHash','at','decision'].includes(key)))throw Error('Revisión de slide inválida.');
+    }return data;
+  }
   function slideEdits(value='{}'){
     let data;try{data=JSON.parse(value);}catch{throw Error('Información de slides inválida.');}
     if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length>500)throw Error('Información de slides inválida.');
@@ -56,6 +63,7 @@
           if(scope!=='pagina'||op.target!=='project:#adcInicio'||!['holiday','pay'].includes(op.card)||typeof op.selection!=='string')throw Error('Tarjeta de Inicio inválida.');
           slideSelection(op.selection);
           if(op.edits!==undefined){if(typeof op.edits!=='string')throw Error('Información de slides inválida.');slideEdits(op.edits);}
+          if(op.reviews!==undefined){if(typeof op.reviews!=='string')throw Error('Revisión de slides inválida.');slideReviews(op.reviews);}
         }
         for(const [key,value] of Object.entries(op)){
           if(!['kind','target',...allowed[op.kind]].includes(key)||!['string','number','boolean'].includes(typeof value))throw Error('Propiedad no admitida en un ajuste.');
@@ -89,5 +97,5 @@
     }
     return document;
   }
-  return Object.freeze({schema,scopes,empty,validate,slideSelection,slideEdits,studioAllowed:Object.freeze(studioAllowed),operationFields:Object.freeze(allowed)});
+  return Object.freeze({schema,scopes,empty,validate,slideSelection,slideEdits,slideReviews,studioAllowed:Object.freeze(studioAllowed),operationFields:Object.freeze(allowed)});
 });

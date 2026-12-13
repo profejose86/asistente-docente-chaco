@@ -264,15 +264,16 @@
     syncAdminUi();
   }
   window.adcProjectLayout={describe,resolve,attach,
-    saveHomeSlides(card,selection,edits=window.adcInicioDay.getSlideEdits(card)){
+    saveHomeSlides(card,selection,edits=window.adcInicioDay.getSlideEdits(card),reviews=window.adcInicioDay.getSlideReviews(card)){
       if(!window.adcEditorAccess?.isAdmin?.())throw Error('Requiere sesión de administrador.');
       if(!homeApi||!homeReady())throw Error('Esperá a que terminen de cargar los ajustes del proyecto.');
       const serialized=JSON.stringify(selection);contract.slideSelection(serialized);
       const serializedEdits=JSON.stringify(edits);contract.slideEdits(serializedEdits);
+      const serializedReviews=JSON.stringify(reviews);contract.slideReviews(serializedReviews);
       if(!['holiday','pay'].includes(card))throw Error('Tarjeta de Inicio inválida.');
       const target=document.getElementById('adcInicio');
-      if(serializedEdits.length>30000)throw Error('La información editada supera el límite por operación.');
-      if(!target||homeApi.commit({kind:'homeSlides',target:'project:#adcInicio',card,selection:serialized,edits:serializedEdits})===false)throw Error('No se pudo guardar la selección.');
+      if(serializedEdits.length>30000||serializedReviews.length>30000)throw Error('La información editada supera el límite por operación.');
+      if(!target||homeApi.commit({kind:'homeSlides',target:'project:#adcInicio',card,selection:serialized,edits:serializedEdits,reviews:serializedReviews})===false)throw Error('No se pudo guardar la selección.');
       homeApi.restoreDraft(homeApi.serialize());
     },
     publishHomeSlides(){if(!window.adcEditorAccess?.isAdmin?.())throw Error('Requiere sesión de administrador.');homePublish?.();}

@@ -21,9 +21,11 @@
    if(!['holiday','pay'].includes(op.card))return;
    const previous=window.adcInicioDay.getSlideSelection(op.card);
    const previousEdits=window.adcInicioDay.getSlideEdits(op.card);
+   const previousReviews=window.adcInicioDay.getSlideReviews(op.card);
    const edits=window.adcProjectLayoutData.slideEdits(op.edits);
-   window.adcInicioDay.setSlideSelection(op.card,selection,edits);
-   return ()=>window.adcInicioDay.setSlideSelection(op.card,previous,previousEdits);
+   const reviews=window.adcProjectLayoutData.slideReviews(op.reviews);
+   window.adcInicioDay.setSlideSelection(op.card,selection,edits,reviews);
+   return ()=>window.adcInicioDay.setSlideSelection(op.card,previous,previousEdits,previousReviews);
   }
   if(op.kind==='splitBox'){
    if(!node.matches('.adc-design-created.adc-design-section')||node.querySelector('input,select,textarea,button,a,form')||!['horizontal','vertical'].includes(op.axis)||!Number.isFinite(op.ratio)||op.ratio<=0||op.ratio>=1||!/^new-[a-z0-9-]+$/i.test(op.id||'')||window.adcStudioPolicy.anchored(node)||window.adcStudioPolicy.locked(node))return;

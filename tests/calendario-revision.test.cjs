@@ -14,5 +14,5 @@ test('Revisión diaria: sin cambios, nuevas resoluciones, PDF cambiado y errores
 test('Monitor: dominio fijo, normalización y cron de las 07:00 de Argentina',()=>{
  assert.throws(()=>canonical('https://otro.example/a.pdf'));assert.throws(()=>canonical('http://dirdocumentacion.educacion.chaco.gob.ar/a.pdf'));
  assert.deepEqual(discover('<a href="a.pdf#page=1">A</a><a href="https://otro.example/a.pdf">B</a><a href="a.pdf">A</a>',base),[pdf]);
- const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/pages.yml'),'utf8');assert.match(workflow,/cron: '0 10 \* \* \*'/);assert.match(workflow,/node tools\/revisar-calendario\.cjs --publish-report/);
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/pages.yml'),'utf8');assert.match(workflow,/cron: '0 10,15,21 \* \* \*'/);assert.match(workflow,/node tools\/revisar-calendario\.cjs --publish-report/);
 });
