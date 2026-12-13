@@ -41,3 +41,35 @@ test('Mis trámites: la subnavegación se oculta bajo el encabezado y luego se d
     }
   }finally{await browser.close();server.close();}
 });
+
+test('Mis trámites: apilado en todas las subsolapas y adaptadores, incluida Justificada y OL-01 guiado',{timeout:180000},async()=>{
+ const server=require('../tools/motor01-preview.cjs').createMotor01Server();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{
+  for(const width of [1440,390]){
+   const page=await browser.newPage({viewport:{width,height:1000}}),errors=[];page.on('pageerror',error=>errors.push(error.message));await page.route(/^https:\/\//,route=>route.abort());
+   await page.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1`);
+   await page.evaluate(()=>{inst=[];addInst({name:'Escuela de prueba',office:'1438',level:'Secundario',entries:[{type:'asignatura',subject:'Historia',revista:'Titular',turno:'Mañana',schedule:[2,2,2,2,2,0,0],djIntervals:[0,1,2,3,4].map(day=>({day,start:'08:00',end:'10:00'}))}]});document.body.style.minHeight='5000px';});
+   async function measure(y){await page.evaluate(top=>scrollTo(0,top),y);await page.waitForTimeout(180);return page.evaluate(()=>{const h=document.querySelector('body>header.adc-start-header').getBoundingClientRect(),m=document.getElementById('adcTramitesNavMenu').getBoundingClientRect();return {ht:h.top,hb:h.bottom,hh:h.height,mt:m.top,mb:m.bottom,mh:m.height,first:document.querySelector('body>.wrap').firstElementChild.id};});}
+   async function check(label){
+    const first=await measure(0);assert.equal(first.first,'adcTramitesNavMenu',label+' · subnav primero');assert.equal(first.ht,0,label+' · barra principal arriba');assert.ok(Math.abs(first.mt-first.hb)<2,label+' · sin espacio entre barras '+JSON.stringify(first));
+    const half=await measure(first.mh/2);assert.equal(half.ht,0,label+' · primero se oculta subnav');assert.ok(half.mt<half.hb,label+' · subnav pasa debajo');
+    const next=await measure(first.mh+first.hh/2);assert.ok(next.ht<0&&next.hb>0,label+' · luego se oculta topnav '+JSON.stringify(next));
+    const end=await measure(first.mh+first.hh+35);assert.ok(end.hb<=0,label+' · barras fuera de vista '+JSON.stringify(end));
+    await measure(0);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,label+' · ancho adaptable');
+   }
+   for(const section of ['new','guided','catalog','drafts']){await page.evaluate(section=>adcTramiteNavigation.navigate(section,{openAssistant:false}),section);await check(section+' '+width);}
+   for(const form of ['dl01','dj01','dj02','ol01','sc01','bd02','dp01']){
+    await page.evaluate(()=>adcTramiteNavigation.navigate('catalog',{openAssistant:false}));
+    const opened=await page.evaluate(form=>adcMT2Documents.open(form,{reason:form==='dl01'?'Inasistencias (justificada)':null}),form);assert.equal(opened,true,'Apertura real de '+form);
+    await check(form+' '+width);
+   }
+   await page.evaluate(()=>{
+    adcTramiteNavigation.navigate('guided',{openAssistant:false});
+    const m=adcTra01Panel.startManagement({id:'scroll-guided',reason:'Inasistencias (justificada)',institutionId:String(inst[0].id),institutionName:inst[0].name,activeStep:'ol01',dl01:{institutionId:String(inst[0].id),desde:'2026-12-17',hasta:'2026-12-17'}});
+    adcMT2Documents.open('ol01',{reason:m.reason,fromTra01:true,management:m});
+   });
+   await check('OL-01 guiado '+width);
+   assert.deepEqual(errors,[]);await page.close();
+  }
+ }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+});

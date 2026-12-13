@@ -967,8 +967,8 @@
     },
     {
       "file": "assets/css/interfaz/tramites-navegacion.css",
-      "bytes": 5996,
-      "lines": 54,
+      "bytes": 6452,
+      "lines": 60,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2158,8 +2158,8 @@
     },
     {
       "file": "assets/js/interfaz/tramites-navegacion.js",
-      "bytes": 11884,
-      "lines": 122,
+      "bytes": 12285,
+      "lines": 126,
       "generated": false,
       "functions": [
         "navigate",
@@ -5658,10 +5658,13 @@
     },
     {
       "file": "tests/tramites-subnav-scroll.test.cjs",
-      "bytes": 3498,
-      "lines": 44,
+      "bytes": 7021,
+      "lines": 76,
       "generated": false,
-      "functions": [],
+      "functions": [
+        "measure",
+        "check"
+      ],
       "globals": [],
       "storageKeys": []
     },
@@ -9079,6 +9082,12 @@
     {
       "from": "tests/tramites-subnav-scroll.test.cjs",
       "to": "assets/js/editor/ajustes-proyecto-datos.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/tramites-subnav-scroll.test.cjs",
+      "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
       "exists": true
     },

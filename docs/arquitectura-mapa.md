@@ -263,7 +263,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/interfaz/navegacion.js` | 70 | 6 | `tab`, `adcNavigation` |
 | `assets/js/interfaz/sesion.js` | 45 | 2 |  |
 | `assets/js/interfaz/sincronizacion.js` | 89 | 2 | `adcSyncUI` |
-| `assets/js/interfaz/tramites-navegacion.js` | 122 | 7 | `adcTramiteNavigation` |
+| `assets/js/interfaz/tramites-navegacion.js` | 126 | 7 | `adcTramiteNavigation` |
 | `assets/js/motor01/acc1-motor.js` | 354 | 12 | `adcMotor01Acc1` |
 | `assets/js/motor01/estado-borrador.js` | 76 | 6 | `adcMotor01Drafts` |
 | `assets/js/motor01/registro-experimental.js` | 54 | 1 | `adcMotor01Registry` |
@@ -430,7 +430,7 @@ Hojas de estilo en orden de carga:
 | `tests/tra01-institucion.test.cjs` | 95 | 0 |  |
 | `tests/tra01-paso-a-paso.test.cjs` | 253 | 0 |  |
 | `tests/tramites-navegacion.test.cjs` | 55 | 0 | `rejectTrail`, `navOriginalStore`, `adcUserStorage` |
-| `tests/tramites-subnav-scroll.test.cjs` | 44 | 0 |  |
+| `tests/tramites-subnav-scroll.test.cjs` | 76 | 2 |  |
 | `tests/traslado-pdf.test.cjs` | 50 | 0 |  |
 | `tools/ajustes-store.cjs` | 39 | 5 |  |
 | `tools/auditar-arquitectura.cjs` | 115 | 4 |  |

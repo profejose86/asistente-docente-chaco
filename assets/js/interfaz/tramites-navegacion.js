@@ -87,6 +87,9 @@
    const dialog=root.querySelector('dialog.mt2-dialog'),hasDocument=Boolean(document.body.hasAttribute('data-adc-long-active')||document.body.dataset.adcMt2Document||window.adcMotor01Maestro?.getDiagnostics?.()?.activeId||['official','dj','dj02','ol01','sc01','bd02','license'].includes(view));
    if(hadDocument&&!hasDocument&&!dialog?.open){context.form=null;context.reason=null;context.draft=null;}hadDocument=hasDocument;
    document.body.toggleAttribute('data-adc-tramites-navigation',visible);
+   // Algunos adaptadores anteponen «Volver» al abrir un documento. Las dos barras
+   // de navegación conservan siempre el primer lugar antes de ese contenido.
+   if(visible&&(wrap.firstElementChild!==menu||menu.nextElementSibling!==breadcrumb))wrap.prepend(menu,breadcrumb);
    menu.hidden=!visible;breadcrumb.hidden=!visible;const list=entries();
    const next=JSON.stringify([visible,Boolean(dialog?.open),list.map(entry=>[entry.key,entry.label,entry.description])]);
    if(signature!==next){signature=next;paint(breadcrumb,list);if(dialog?.open){dialog.prepend(modalBreadcrumb);paint(modalBreadcrumb,list);}else modalBreadcrumb.remove();}
@@ -109,6 +112,7 @@
    }
    const requestHeader=()=>{if(!headerFrame)headerFrame=requestAnimationFrame(syncHeader);};
    window.addEventListener('scroll',requestHeader,{passive:true});window.addEventListener('resize',requestHeader,{passive:true});
+   const headerSize=new ResizeObserver(requestHeader);if(header)headerSize.observe(header);headerSize.observe(menu);
   tabs.onChange(section=>{context={origin:section,category:null,reason:null,form:null,draft:null};schedule();});
   nav.onNavigate(next=>{if(next!=='tramites2'&&!['official','dj','dj02','ol01','sc01','bd02','license'].includes(next))context={origin:root.dataset.mt2View||'new',category:null,reason:null,form:null,draft:null};schedule();});
   new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['data-adc-mt2-document','data-adc-mt2-reason','data-adc-mt2-dl01-ready','data-adc-long-active','data-adc-long-doc-code','data-adc-long-doc-desc']});

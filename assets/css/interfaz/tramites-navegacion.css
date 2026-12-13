@@ -51,3 +51,9 @@ html[data-theme=dark] #adcTramitesNavMenu .adc-tramites-tab-sub{color:#9fb2c9}
 /* Subnavegación apilada inmediatamente debajo del encabezado principal; al desplazarse pasa por debajo de él. */
 body.adc-inicio-shell[data-adc-tramites-navigation]>.wrap>:is(#adcTramitesNavMenu,.adc-tramites-breadcrumbs){translate:none!important;transform:none!important;top:auto!important;z-index:1!important}
 body.adc-inicio-shell[data-adc-tramites-navigation]>.wrap>#adcTramitesNavMenu{margin-top:0!important}
+/* Las vistas guiadas pueden definir padding con :has(#formulario). Esta regla
+   conserva el apilado común también en esas pantallas, sin cambiar sus laterales. */
+@media screen{
+ body.adc-inicio-shell[data-adc-tramites-navigation]>.wrap:has(>#adcTramitesNavMenu:not([hidden])){padding-top:0!important;margin-top:0!important}
+ body.adc-inicio-shell[data-adc-tramites-navigation]>header.adc-start-header{translate:none!important;top:0!important}
+}
