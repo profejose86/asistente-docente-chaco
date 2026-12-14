@@ -309,7 +309,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/formularios-oficiales.js` | 1539 | 57 | `adcOfficialForms`, `tab`, `adcMotor01Pilot` |
 | `assets/js/tramites/interinos-revision.js` | 60 | 5 | `adcInterinosReview` |
 | `assets/js/tramites/largo-tratamiento.js` | 2023 | 58 | `adcDL01ShowPreview`, `adcLongTreatment` |
-| `assets/js/tramites/mis-tramites2-documentos.js` | 863 | 34 | `tab`, `adcMT2Documents` |
+| `assets/js/tramites/mis-tramites2-documentos.js` | 866 | 34 | `tab`, `adcMT2Documents` |
 | `assets/js/tramites/mis-tramites2-vista-previa.js` | 787 | 22 | `adcMT2Preview` |
 | `assets/js/tramites/mis-tramites2.js` | 1390 | 54 | `adcMT2Tabs` |
 | `assets/js/tramites/mnc-adaptadores.js` | 49 | 1 |  |
@@ -386,7 +386,7 @@ Hojas de estilo en orden de carga:
 | `tests/motor01-piloto.test.cjs` | 116 | 0 | `originalPilotStore`, `adcUserStorage` |
 | `tests/motor01-tij01.test.cjs` | 46 | 0 |  |
 | `tests/motor01-vpi-fase1.test.cjs` | 388 | 0 | `adcConfig` |
-| `tests/mt2-enfermedad.test.cjs` | 283 | 0 | `mt2Navigation`, `tab` |
+| `tests/mt2-enfermedad.test.cjs` | 289 | 0 | `mt2Navigation`, `tab` |
 | `tests/mt2-examenes.test.cjs` | 362 | 0 |  |
 | `tests/mt2-justificada.test.cjs` | 66 | 0 |  |
 | `tests/navegacion.test.cjs` | 179 | 1 |  |

@@ -5,6 +5,7 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
   const browser=await chromium.launch({channel:'chrome',headless:true}),output=fs.mkdtempSync(path.join(os.tmpdir(),'adc-mt2-enfermedad-'));
   try{
     const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
+    await page.clock.setFixedTime(new Date('2026-11-01T12:00:00-03:00'));
     page.on('pageerror',error=>errors.push(error.message));await page.route(/^https:\/\//,route=>route.abort());
     await page.route('**/assets/datos/ajustes-pagina.json',route=>route.fulfill({json:require('../assets/js/editor/ajustes-proyecto-datos.js').empty()}));
     await page.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1&adc-motor01=incapacidad`);
@@ -36,6 +37,7 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     assert.equal(await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).isDisabled(),false,'Abrir Formulario habilitado cuando ya existe fecha estimada');
     await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).click();
     await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
+    assert.equal(await page.evaluate(()=>adcMotor01Drafts.load('dl01-mt2').state.snapshot.presentationMode),'automatic','Aceptar la fecha sugerida conserva el modo automático');
     assert.equal(await dialog.isVisible(),false,'Abrir Formulario abre el documento con la fecha estimada');
     await page.locator('#adcMT2DL01Workspace .mt2-dl01-navigation').getByRole('button',{name:'Volver atrás'}).click();
     await dialog.getByRole('button',{name:'Aceptar',exact:true}).click();
@@ -125,6 +127,8 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     previousPdf=await page.locator('#adcMT2DL01Workspace a[download]').getAttribute('href');
     await page.locator('#adcMT2DL01Workspace .mt2-dl01-editor-overlay[type=date]').first().fill('2026-12-07');
     await page.waitForFunction(old=>document.body.dataset.adcMt2Dl01Ready==='true'&&document.querySelector('#adcMT2DL01Workspace a[download]')?.href!==old,previousPdf);
+    assert.equal(await page.evaluate(()=>adcMotor01Drafts.load('dl01-mt2').state.presentationMode),'manual');
+    assert.equal(await page.evaluate(()=>adcTra01Panel.getActiveManagement().illnessSnapshot.presentationMode),'manual','El recorrido conserva que la fecha fue elegida manualmente');
     assert.equal(await page.locator('#adcMT2DL01Region').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2,'Historial a la izquierda del VPI en escritorio');
     assert.equal(await page.locator('#adcMT2DL01Region > [data-dl01-recent-panel]').count(),1);
     assert.equal(await page.locator('#adcMT2DL01Region > #adcMT2DL01Workspace').count(),1,'El historial es hermano del visor, no un elemento dentro de éste');
@@ -152,6 +156,7 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     assert.equal(await dialog.isVisible(),true);
     assert.match(await dialog.innerText(),/Paso 3 de 3/);
     assert.equal(await page.locator('#adcMT2IllnessPresentationManual').inputValue(),'2026-12-07');
+    assert.equal(await page.evaluate(()=>adcMotor01Drafts.load('dl01-mt2').state.presentationMode),'manual','Retomar no convierte la fecha manual en automática');
     await dialog.getByRole('button',{name:'Cerrar asistente'}).click();
     await processCard.getByRole('button',{name:'Abrir formulario'}).click();
     await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
@@ -262,6 +267,7 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     await page.locator('#adcMT2IllnessSchool').selectOption({label:'IES Elegida'});await dialog.getByRole('button',{name:'Continuar',exact:true}).click();
     await page.locator('#adcMT2IllnessFrom').fill('2026-11-26');await page.locator('#adcMT2IllnessUntil').fill('2026-11-27');
     await dialog.getByRole('button',{name:'Seguir',exact:true}).click();await dialog.getByRole('button',{name:'Aceptar',exact:true}).click();
+    await page.locator('.mt2-duplicate-dialog').getByRole('button',{name:'Crear una nueva gestión',exact:true}).click();
     await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
     assert.equal(await page.locator('#adcMT2DL01Workspace').count(),1,'Reutiliza el espacio, sin duplicados');
     assert.match(await page.locator('[data-mt2-dl01-context]').innerText(),/26\/11\/2026.*27\/11\/2026/);

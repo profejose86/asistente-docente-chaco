@@ -3374,8 +3374,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 62861,
-      "lines": 863,
+      "bytes": 63202,
+      "lines": 866,
       "generated": false,
       "functions": [
         "getDL01IllnessDraft",
@@ -3876,8 +3876,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 60340,
-      "lines": 333,
+      "bytes": 60857,
+      "lines": 335,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5164,8 +5164,8 @@
     },
     {
       "file": "tests/mt2-enfermedad.test.cjs",
-      "bytes": 29200,
-      "lines": 283,
+      "bytes": 30038,
+      "lines": 289,
       "generated": false,
       "functions": [],
       "globals": [

@@ -292,7 +292,7 @@
     workspace.style.scrollMarginTop=((document.querySelector('.adc-start-header')?.offsetHeight||0)+16)+'px';
     title.focus({preventScroll:true});workspace.scrollIntoView({block:'start'});return true;
   }
-  async function openIllness({institutionId,from,until,presentation='',presentationMode='automatic',savedSnapshot=null,managementId=null,onStart=()=>{},onBackToStep3=()=>{}}){
+  async function openIllness({institutionId,from,until,presentation='',presentationMode=null,savedSnapshot=null,managementId=null,onStart=()=>{},onBackToStep3=()=>{}}){
     const reason='Enfermedad o lesión común';
     let snapshot;
     if(savedSnapshot){
@@ -319,6 +319,9 @@
     managementId=managementId||snapshot.managementId||`illness:${snapshot.institution.id}:${from}:${until}`;
     snapshot.managementId=managementId;
     const priorDraft=getDL01IllnessDraft();
+    const samePresentation=savedSnapshot&&priorDraft?.snapshot?.managementId===managementId&&priorDraft.snapshot.fields.presentacion===snapshot.fields.presentacion;
+    presentationMode=presentationMode||snapshot.presentationMode||(samePresentation?priorDraft.presentationMode:null)||'automatic';
+    snapshot.presentationMode=presentationMode;
     const draftStatus=savedSnapshot?priorDraft?.status||'in-progress':'in-progress';
     const persisted=saveDL01IllnessDraft(snapshot,draftStatus,presentationMode);
     if(!persisted.ok)throw Error(`No se pudo conservar el trámite en este dispositivo. ${persisted.error||''}`.trim());
