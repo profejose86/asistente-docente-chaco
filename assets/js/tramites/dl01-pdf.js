@@ -104,7 +104,7 @@ async function adcDL01BuildPdf({fields,institution,rows,reason,dueloRelation=nul
   }
   let pagesGenerated=0,warnings=[];
   for(let start=0;start<Math.max(1,r.rows.length);start+=5){
-   let batch=r.rows.slice(start,start+5),two=batch.length>2;
+   let batch=r.rows.slice(start,start+5),two=r.rows.length>2; // 1-2 materias: formato de 1 hoja; 3 o más: formato de 2 hojas en todos los grupos
    let template=await PDFDocument.load(bytes(two?TEMPLATE_TWO:TEMPLATE_ONE));
    let copied=await out.copyPages(template,two?[0,1]:[0]);let pgs=copied.map(p=>out.addPage(p));
    let p=pgs[0];

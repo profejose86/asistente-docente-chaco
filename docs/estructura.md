@@ -1,5 +1,7 @@
 # Estructura y ejecución
 
+El generador compartido `tramites/dl01-pdf.js` elige la plantilla DL-01 de una hoja para 1 o 2 materias/cargos afectados y la de dos hojas desde 3. Si se necesitan grupos adicionales de hasta 5 registros, todos conservan el formato doble; cada grupo incluye la fecha y aclaración en su segunda hoja. Los controles del visor de Mis Trámites y Largo tratamiento usan el mismo criterio. `tests/dl01-formato-hojas.test.cjs` verifica la cantidad de páginas para 1 a 7 materias con datos ficticios locales.
+
 En Mis Trámites, `interfaz/tramites-navegacion.js` conserva la subnavegación y su recorrido antes del contenido y del botón Volver de cada adaptador. Su CSS elimina el espacio superior de las vistas guiadas sin alterar sus márgenes laterales. Al desplazar la página, primero la subnavegación pasa debajo del encabezado y luego éste sale de la pantalla; volver arriba restaura ambas barras. El cálculo responde también a cambios de tamaño de las barras. `tests/tramites-subnav-scroll.test.cjs` verifica las cuatro secciones, los adaptadores de formularios y OL-01 guiado a 1440 y 390 px con fixtures locales.
 
 Inicio permite al administrador elegir los slides publicados de feriados y cobros mediante casilleros junto a los títulos. Reutiliza el contrato y la publicación de ADC Studio, con borrador local y selección pública por tarjeta. Ver [selección editorial de slides](inicio-slides.md).

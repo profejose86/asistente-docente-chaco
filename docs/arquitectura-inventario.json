@@ -15,6 +15,7 @@
     ".gitattributes",
     ".github/workflows/pages.yml",
     ".gitignore",
+    "ADC_distribucion_60 (1).json",
     "ADC_Ingreso_Editable.html",
     "AGENTS.md",
     "assets/css/acceso/autenticacion.css",
@@ -363,6 +364,7 @@
     "tests/dj01-validacion.test.cjs",
     "tests/dj01-vpi-maestro.test.cjs",
     "tests/dj02-vpi-prueba.test.cjs",
+    "tests/dl01-formato-hojas.test.cjs",
     "tests/dl01-interfaz.test.cjs",
     "tests/dl02-pdf.test.cjs",
     "tests/documento-fondo.test.cjs",
@@ -681,6 +683,15 @@
       "file": ".github/workflows/pages.yml",
       "bytes": 3116,
       "lines": 93,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "ADC_distribucion_60 (1).json",
+      "bytes": 36024,
+      "lines": 1661,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -3115,7 +3126,7 @@
     },
     {
       "file": "assets/js/tramites/dl01-pdf.js",
-      "bytes": 18137,
+      "bytes": 18223,
       "lines": 232,
       "generated": false,
       "functions": [
@@ -3292,7 +3303,7 @@
     },
     {
       "file": "assets/js/tramites/largo-tratamiento.js",
-      "bytes": 111760,
+      "bytes": 111764,
       "lines": 2023,
       "generated": false,
       "functions": [
@@ -3363,7 +3374,7 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 62874,
+      "bytes": 62861,
       "lines": 863,
       "generated": false,
       "functions": [
@@ -3865,8 +3876,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 59833,
-      "lines": 331,
+      "bytes": 60340,
+      "lines": 333,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4603,6 +4614,15 @@
       "storageKeys": [
         "adc_dj02_v1"
       ]
+    },
+    {
+      "file": "tests/dl01-formato-hojas.test.cjs",
+      "bytes": 2933,
+      "lines": 38,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
     },
     {
       "file": "tests/dl01-interfaz.test.cjs",
@@ -8026,6 +8046,18 @@
     {
       "from": "tests/dj02-vpi-prueba.test.cjs",
       "to": "tests/support/dialogos.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/dl01-formato-hojas.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/dl01-formato-hojas.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
       "kind": "literal-module",
       "exists": true
     },
@@ -14891,9 +14923,9 @@
     ]
   },
   "summary": {
-    "files": 461,
-    "ownTextModules": 364,
-    "ownJavaScript": 238,
+    "files": 463,
+    "ownTextModules": 366,
+    "ownJavaScript": 239,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

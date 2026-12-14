@@ -804,7 +804,7 @@
    const totalRows=Math.max(1,snap.rows.length);
    let pageIdx=0;
    for(let start=0;start<totalRows;start+=5){
-    const batch=snap.rows.slice(start,start+5),two=batch.length>2;
+    const batch=snap.rows.slice(start,start+5),two=snap.rows.length>2;
     if(schools.length>1){
      addOverlay(pageIdx,{
       left:two?143.8:129.1,top:two?238.2:243.8,width:two?212:167.8,

@@ -84,7 +84,7 @@
   function dl01FooterPageLayouts(rows){
     const result=new Map();let page=0;
     for(let start=0;start<rows.length;start+=5){
-      const two=rows.slice(start,start+5).length>2;
+      const two=rows.length>2;
       if(two){result.set(page+1,true);page+=2}
       else{result.set(page,false);page++}
     }
@@ -483,7 +483,7 @@
       const options=dl01InstitutionOptions(snapshot);
       let pageIndex=0;
       for(let start=0;start<snapshot.rows.length;start+=5){
-        const batch=snapshot.rows.slice(start,start+5),two=batch.length>2;
+        const batch=snapshot.rows.slice(start,start+5),two=snapshot.rows.length>2;
         const institutionPage=pages.querySelector(`[data-page-index="${pageIndex}"]`);
         if(institutionPage){
           const control=editorOverlay(pageIndex,{left:two?143.8:129.1,top:two?238.2:243.8,width:two?212:167.8,label:'Unidad Educativa',type:'select',value:snapshot.institution.id,options,onChange:(value,input)=>{
