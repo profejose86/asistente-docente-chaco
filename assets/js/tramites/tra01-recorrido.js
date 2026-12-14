@@ -345,6 +345,10 @@
 
   function writeSession(session) {
     if (accountLocked) return false;
+    if (window.adcNavigation?.current?.() === 'dj') {
+      const saved=window.adcDJ01Drafts?.saveDraft?.('manual');
+      return Boolean(saved?.id&&window.adcDJ01Drafts.list().some(draft=>draft.id===saved.id&&JSON.stringify(draft.snapshot)===JSON.stringify(saved.snapshot)));
+    }
     const store = window.adcUserStorage || localStorage;
     try {
       if (!session) {

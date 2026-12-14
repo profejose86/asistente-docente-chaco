@@ -1,5 +1,7 @@
 const adcPDFRequestFields=['desde','hasta','escuelaSelect','presentacion','pago','justifica','disposicion','adcDueloRelation','nombre','dni','sexo'];
 let adcPDFRequest=null;
+let adcDL01ObligationDraft={key:null,fields:{}};
+window.addEventListener('adc:account-locked',()=>{adcDL01ObligationDraft={key:null,fields:{}};});
 
 function adcPDFRequestKey(){
  const values=adcPDFRequestFields.map(id=>$(id).value);
@@ -16,6 +18,7 @@ function adcInvalidatePDF(force=false){
 
 // Constructor compartido sin acceso al DOM: mantiene las plantillas y coordenadas calibradas.
 async function adcDL01BuildPdf({fields,institution,rows,reason,dueloRelation=null,calendarSnapshot=null}){
+ const obligation=window.adcSchoolObligation?.description({fields,institution,rows,reason})||'';
  const $=key=>({value:String(fields[key]??'')});
  const selected=reason,r={i:institution,rows};
   const {PDFDocument,StandardFonts,rgb}=PDFLib, ink=rgb(0,0,0);
@@ -57,7 +60,7 @@ async function adcDL01BuildPdf({fields,institution,rows,reason,dueloRelation=nul
    const cargo=e.type==='cargo',codigoCargo=dl01CodigoCargo(e,r.i,selected);
    function courseField(box,value){
     if(cargo)dash(page,box);
-    else text(page,box,value);
+    else text(page,box,obligation?'---':value);
    }
    const y=slot.y,dx=slot.dx||0; // each row has its own measured offset
    if(two){
@@ -67,7 +70,7 @@ async function adcDL01BuildPdf({fields,institution,rows,reason,dueloRelation=nul
     courseField(rect(229.4+dx,y+19.2,92.8),ordinalDL01(c.division,'division'));
     text(page,rect(376.5+dx,y+19.2,70.7),turnoNormalizado(e.turno)||'Sin definir',9);
     courseField(rect(532.1+dx,y+19.2,43.2),obj.h);
-    text(page,rect(113.7+dx,y+39,392.1),cargo?e.cargoName:e.subject,9.5,cargo||selected==='Asuntos particulares');
+    text(page,rect(113.7+dx,y+39,392.1),cargo?e.cargoName:obligation||e.subject,9.5,cargo||selected==='Asuntos particulares');
     let status={Titular:[227.6,61.5],Interino:[316.1,62.2],Suplente:[413.7,61.5]};
     if(status[e.revista])crossBox(page,rect(status[e.revista][0]+dx,y+status[e.revista][1],14.4));
     const rows={licencia:[77.7,78.2],permiso:[95.7,97.6],inasistencia:[118.5,118.5]};
@@ -89,7 +92,7 @@ async function adcDL01BuildPdf({fields,institution,rows,reason,dueloRelation=nul
     courseField(rect(198.2+dx,y+18.2,81.4),ordinalDL01(c.division,'division'));
     text(page,rect(318+dx,y+17.4,65.5),turnoNormalizado(e.turno)||'Sin definir',9);
     courseField(rect(448.9+dx,y+18.2,43.2),obj.h);
-    text(page,rect(96+dx,y+35.4,392.1),cargo?e.cargoName:e.subject,9.5,cargo||selected==='Asuntos particulares');
+    text(page,rect(96+dx,y+35.4,392.1),cargo?e.cargoName:obligation||e.subject,9.5,cargo||selected==='Asuntos particulares');
     let status={Titular:196.1,Interino:268.5,Suplente:350.4};if(status[e.revista]!==undefined)crossBox(page,rect(status[e.revista]+dx,y+56.7,14.4));
     const row=kind==='licencia'?70:kind==='permiso'?88:105;
     text(page,rect((kind==='inasistencia'?145.6:138.6)+dx,y+row,49.6),legal[0]);text(page,rect((kind==='inasistencia'?233.8:226.1)+dx,y+row,kind==='inasistencia'?47.2:47.4),legal[1]);text(page,rect((kind==='inasistencia'?337.1:333.9)+dx,y+row,kind==='inasistencia'?90.9:153.4),description,kind==='permiso'&&description==='Duelo'?12:description==='Asuntos particulares'?10.5:8.5);
@@ -169,6 +172,14 @@ async function generatePDF(){
  if(selected==='Asuntos particulares'&&r.messages.some(x=>x.includes('Asuntos particulares')))return window.adcDialogs.alert('Asuntos particulares: corregí la situación de revista y la forma de pago antes de generar el DL-01.');
  if(($('dni').value&&!adcPersonalValid($('dni').value,7,8))||(['desde','hasta'].some(id=>$(id).value&&!date($(id).value)))||($('desde').value&&$('hasta').value&&$('hasta').value<$('desde').value))return window.adcDialogs.alert('Corregí los datos inválidos indicados antes de generar.');
  r.i=r.i||{};
+ const obligationKey=JSON.stringify([selected,r.i.id,$('desde').value,$('hasta').value,globalThis.adcUserStorage?.scope?.()]);
+ if(adcDL01ObligationDraft.key!==obligationKey)adcDL01ObligationDraft={key:obligationKey,fields:{}};
+ const outputFields={...Object.fromEntries(adcPDFRequestFields.map(id=>[id,$(id).value])),...adcDL01ObligationDraft.fields};
+ const obligation=window.adcSchoolObligation?.mount({host:$('license'),snapshot:{fields:outputFields,institution:r.i,rows:r.rows,reason:selected},onApply:async()=>{
+  adcDL01ObligationDraft.fields={obligacion:outputFields.obligacion,periodoClases:outputFields.periodoClases,periodoClasesContext:outputFields.periodoClasesContext};
+  adcInvalidatePDF(true);await generatePDF();
+ }});
+ if(obligation&&!obligation.ready){adcInvalidatePDF(true);return;}
  const dueloRelation=selected==='Duelo'?adcDueloRelation():null;
  if(selected==='Duelo'&&(!dueloRelation||$('pago').value!=='con'||r.rows.some(({e})=>!adcDueloCode(e.revista,dueloRelation)[0])))
   return window.adcDialogs.alert('Revisá el parentesco, la situación de revista y la forma de pago antes de generar el permiso por Duelo.');
@@ -185,7 +196,7 @@ async function generatePDF(){
   return {articulo,inciso,motivo:dj02Motivo(historyReason),...historyDates,unidad:historyUnit,disposicion:''};
  });
  try{
-  const {pdf,pagesGenerated,warnings}=await adcDL01BuildPdf({fields:Object.fromEntries(adcPDFRequestFields.map(id=>[id,$(id).value])),institution:r.i,rows:r.rows,reason:selected,dueloRelation,calendarSnapshot});
+  const {pdf,pagesGenerated,warnings}=await adcDL01BuildPdf({fields:outputFields,institution:r.i,rows:r.rows,reason:selected,dueloRelation,calendarSnapshot});
   adcInvalidatePDF();
   if(adcPDFRequest!==request)return;
   const url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));

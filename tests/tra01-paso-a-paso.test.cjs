@@ -4,7 +4,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { chromium } = require(path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
 
-test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recientes, barra verde Vista, claro/oscuro, movimiento reducido y móvil', { timeout: 90000 }, async () => {
+test('TRA-01: panel paso a paso sin tarjeta de recientes, barra verde Vista, claro/oscuro, movimiento reducido y móvil', { timeout: 90000 }, async () => {
   const server = require('../tools/motor01-preview.cjs').createMotor01Server();
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -56,23 +56,25 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     await dialog.getByRole('button', { name: 'Seguir', exact: true }).click();
     await dialog.getByRole('button', { name: 'Aceptar', exact: true }).click();
     await page.waitForFunction(() => document.body.dataset.adcMt2Dl01Ready === 'true');
+    const obligation=page.locator('[data-adc-obligation]:visible');
+    await obligation.locator('textarea').fill('Mesas de diciembre');
+    await obligation.getByRole('button',{name:'Aplicar al formulario'}).click();
+    await page.waitForSelector('#adcMT2DL01Pages canvas');
 
     const recentPanel = page.locator('#adcMT2DL01Region > [data-dl01-recent-panel]');
     const tra01Panel = page.locator('#adcMT2DL01Region > [data-tra01-panel]');
     const workspace = page.locator('#adcMT2DL01Region > #adcMT2DL01Workspace');
 
-    // Ubicación exacta en columna izquierda, inmediatamente debajo de «Trámites realizados recientemente», fuera del PDF
-    assert.equal(await recentPanel.isVisible(), true);
+    // El panel paso a paso encabeza la columna izquierda, sin tarjeta de recientes.
+    assert.equal(await recentPanel.isVisible(), false);
     assert.equal(await tra01Panel.isVisible(), true);
     assert.equal(await workspace.locator('[data-tra01-panel]').count(), 0, 'TRA-01 no está dentro de la caja del PDF');
 
-    const [recentBox, traBox, wsBox] = await Promise.all([
-      recentPanel.boundingBox(),
+    const [traBox, wsBox] = await Promise.all([
       tra01Panel.boundingBox(),
       workspace.boundingBox()
     ]);
-    assert.ok(traBox.y >= recentBox.y + recentBox.height - 1, `TRA-01 debajo de recientes (${recentBox.y}+${recentBox.height} <= ${traBox.y})`);
-    assert.ok(Math.abs(traBox.x - recentBox.x) <= 4, 'TRA-01 alineado en la misma columna izquierda');
+    assert.ok(Math.abs(traBox.y-wsBox.y)<=4,'TRA-01 comienza a la altura del documento');
     assert.ok(traBox.x + traBox.width <= wsBox.x + 2, 'TRA-01 no invade ni superpone el visor/ACC1');
 
     // Contenido inicial: todos los pasos sin tildar para que el docente los marque a medida que avanza
@@ -176,17 +178,16 @@ test('TRA-01 Segunda ejecución: box «Mi trámite paso a paso» debajo de recie
     await page.emulateMedia({ reducedMotion: 'reduce' });
     assert.equal(await sheen.evaluate(el => getComputedStyle(el).display), 'none', 'Respeta prefers-reduced-motion');
 
-    // Móvil 390px: apilamiento debajo de recientes y sobre el documento sin desborde horizontal
+    // Móvil 390px: panel paso a paso sobre el documento, sin tarjeta de recientes.
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.setViewportSize({ width: 390, height: 900 });
     await page.waitForTimeout(100);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Sin desborde horizontal en 390px');
-    const [mRecent, mTra, mWs] = await Promise.all([
-      recentPanel.boundingBox(),
+    const [mTra, mWs] = await Promise.all([
       tra01Panel.boundingBox(),
       workspace.boundingBox()
     ]);
-    assert.ok(mTra.y >= mRecent.y + mRecent.height - 1, 'En móvil TRA-01 va debajo de recientes');
+    assert.equal(await recentPanel.isVisible(),false);
     assert.ok(mWs.y >= mTra.y + mTra.height - 1, 'En móvil el visor queda debajo de TRA-01 sin superposición');
 
     // Presionar fila de «DJ-01 · Declaración jurada de cargos» abre DJ-01 y conserva el borrador de DL-01

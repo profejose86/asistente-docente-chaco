@@ -330,6 +330,7 @@
     onStart();
     const root=document.getElementById('adcTramites2');let workspace=document.getElementById('adcMT2DL01Workspace');
     if(!workspace){workspace=document.createElement('section');workspace.id='adcMT2DL01Workspace';workspace.className='adc-mt2-viewer-host';workspace.setAttribute('aria-labelledby','adcMT2DL01Title');workspace.innerHTML='<h2 id="adcMT2DL01Title" tabindex="-1">DL-01 · Enfermedad o lesión común</h2><p data-mt2-dl01-context></p><div data-dl01-acc1-top></div><div id="adcMT2DL01Pages" class="mt2-dl01-pages"></div><div data-dl01-acc1-bottom></div><div data-dl01-acc1-preview hidden></div>';root.append(workspace);}
+    workspace.querySelector('#adcMT2DL01Title').textContent='Enfermedad o Lesión Común (Formulario DL-01)';
     let accTop=workspace.querySelector('[data-dl01-acc1-top]');
     let accBottom=workspace.querySelector('[data-dl01-acc1-bottom]');
     let accPreview=workspace.querySelector('[data-dl01-acc1-preview]');
@@ -410,6 +411,8 @@
     const current=()=>owned?.mounted===mounted&&scope===window.adcUserStorage?.scope?.();
     document.body.dataset.adcMt2Document='dl01';document.body.dataset.adcMt2Reason=reason;document.body.dataset.adcMt2Dl01Ready='loading';
     if(back){back.hidden=false;back.textContent='← Volver a Trámites';workspace.prepend(back)}workspace.style.scrollMarginTop=((document.querySelector('.adc-start-header')?.offsetHeight||0)+16)+'px';workspace.scrollIntoView({block:'start'});
+    const obligation=window.adcSchoolObligation?.mount({host:main,snapshot,onApply:()=>openIllness({savedSnapshot:structuredClone(snapshot),presentationMode,onBackToStep3})});
+    if(obligation&&!obligation.ready){status.textContent='Completá el tipo de obligación para preparar el formulario.';document.body.dataset.adcMt2Dl01Ready='true';return true;}
     try{
       const result=await adcDL01BuildPdf(snapshot);if(!current())return false;
       for(const message of result.warnings){const warning=document.createElement('p');warning.className='warning';warning.textContent=message;actions.append(warning)}
@@ -723,6 +726,8 @@
       }));
     }
     const snapshot={fields,institution:scopedInstitution,rows,reason};
+    const savedObligation=m.documents?.dl01Obligation?.values;
+    if(savedObligation){fields.obligacion=savedObligation.obligacion||'';if(savedObligation.desde===fields.desde&&savedObligation.hasta===fields.hasta){fields.periodoClases=savedObligation.periodoClases||'';fields.periodoClasesContext=savedObligation.periodoClasesContext||'';}}
     if(window.tab('tramites2')===false)throw Error('No se pudo confirmar el guardado del documento anterior.');
     window.adcExamNote?.close?.();
     if(owned)release();
@@ -736,6 +741,7 @@
       root.append(workspace);
     }
     workspace.innerHTML='<div class="adc-long-doc-head"><div><h2 id="adcMT2DL01Title" tabindex="-1">DL-01 — Disposición de Licencia</h2><p class="adc-long-doc-sub">Formulario oficial calibrado · Datos precargados desde tu Perfil Docente y esta gestión</p></div></div><section class="adc-long-dl01-controls" data-tra01-dl01-controls></section><section class="adc-long-viewer-card" data-tra01-dl01-viewer></section>';
+    workspace.querySelector('#adcMT2DL01Title').textContent=`${reason} (Formulario DL-01)`;
     const {sidebar}=ensureDL01WorkspaceLayout(workspace,{
       title:`${reason} · DL-01`,
       reason,
@@ -812,6 +818,11 @@
     const renderPdf=async()=>{
       sheetStatus.textContent='Preparando DL-01 oficial con tus datos precargados…';
       download.hidden=true;print.disabled=true;
+      const obligation=window.adcSchoolObligation?.mount({host:controlsHost,snapshot,onApply:async()=>{
+        if(window.adcTra01Panel?.getActiveManagement?.()?.id!==m.id||!window.adcTra01Panel?.updateDocumentValues?.('dl01Obligation',{obligacion:fields.obligacion||'',periodoClases:fields.periodoClases||'',periodoClasesContext:fields.periodoClasesContext||'',desde:fields.desde,hasta:fields.hasta}))throw Error('No se confirmó el guardado en esta gestión.');
+        await renderPdf();
+      }});
+      if(obligation&&!obligation.ready){pages.replaceChildren();sheetStatus.textContent='Completá el tipo de obligación para preparar el formulario.';document.body.dataset.adcMt2Dl01Ready='true';return true;}
       if(!fields.nombre||!adcPersonalValid(fields.dni,7,8)){
         sheetStatus.textContent='Completá tu nombre y DNI válido en Mi perfil docente para generar el PDF de DL-01.';
         document.body.dataset.adcMt2Dl01Ready='true';

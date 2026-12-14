@@ -234,23 +234,23 @@ test('Exámenes (popup de 4 pasos): institución, tarjeta por situación de revi
 
     const toolbarBtns = await noteRegion.locator('.mt2-exam-note-toolbar > *').evaluateAll(nodes => nodes.map(n => n.textContent.trim()));
     assert.deepEqual(toolbarBtns, ['Vista Previa', 'Descargar nota (PDF)', 'Imprimir Nota', 'Continuar siguiente paso']);
-    await noteRegion.locator('[data-exam-note-print]:not([disabled])').waitFor({ state: 'visible' });
+    await noteRegion.locator('[data-exam-note-print]:not([disabled])').waitFor({ state: 'attached' });
     assert.equal(await noteRegion.locator('[data-exam-note-preview]').isEnabled(), true);
-    assert.equal(await noteRegion.locator('[data-exam-note-download]').isVisible(), true);
+    assert.equal(await noteRegion.locator('[data-exam-note-download]').isVisible(), false,'Las acciones de salida se retiran de la vista del recorrido');
     assert.equal(await noteRegion.locator('[data-exam-note-download]').isEnabled(), true);
     assert.equal(await noteRegion.locator('[data-exam-note-print]').isEnabled(), true);
     const nextBox = await noteRegion.locator('[data-exam-note-next]').boundingBox();
     const toolbarBox = await noteRegion.locator('.mt2-exam-note-toolbar').boundingBox();
     assert.ok(Math.abs((nextBox.x + nextBox.width) - (toolbarBox.x + toolbarBox.width)) <= 2, 'Continuar siguiente paso alineado a la derecha');
 
-    await noteRegion.locator('[data-exam-note-preview]').click();
+    await noteRegion.locator('[data-exam-note-preview]').evaluate(button=>button.click());
     const previewWarn = page.locator('dialog.adc-dialog');
     await previewWarn.waitFor({ state: 'visible' });
     await previewWarn.getByRole('button', { name: 'Ver vista previa igual', exact: true }).click();
     await page.locator('#adcExamNotePreviewModal').waitFor({ state: 'visible' });
     await page.locator('#adcExamNotePreviewModal [data-exam-preview-close]').first().click();
 
-    await noteRegion.locator('[data-exam-note-print]').click();
+    await noteRegion.locator('[data-exam-note-print]').evaluate(button=>button.click());
     const missingDialog = page.locator('dialog.adc-dialog');
     await missingDialog.waitFor({ state: 'visible' });
     assert.match(await missingDialog.innerText(), /Faltan datos por cargar en la nota/);
@@ -272,7 +272,7 @@ test('Exámenes (popup de 4 pasos): institución, tarjeta por situación de revi
     await page.waitForTimeout(150);
     assert.equal(await noteRegion.locator('select[data-note-field="examenTipo"]').inputValue(), '__LINE__');
 
-    await noteRegion.locator('[data-exam-note-print]:not([disabled])').waitFor({ state: 'visible' });
+    await noteRegion.locator('[data-exam-note-print]:not([disabled])').waitFor({ state: 'attached' });
     await page.waitForTimeout(600);
     const careerInput = noteRegion.locator('[data-note-field="carrera1"]');
     await careerInput.click();
@@ -324,6 +324,10 @@ test('Exámenes (popup de 4 pasos): institución, tarjeta por situación de revi
     // Pasar a DL-01 desde el panel TRA-01 abre la vista calibrada estilo Largo Tratamiento con PDF precargado
     await notePanel.locator('[data-tra01-step-open="dl01"]').click();
     await page.waitForSelector('#adcMT2DL01Workspace:not([hidden])');
+    const obligation=page.locator('[data-adc-obligation]:visible');
+    assert.equal(await obligation.isVisible(),true,'Exámenes fuera de clases pide la obligación');
+    await obligation.locator('textarea').fill('Mesas de examen de diciembre');
+    await obligation.getByRole('button',{name:'Aplicar al formulario'}).click();
     await page.waitForSelector('#adcMT2DL01Pages canvas');
     assert.equal(await page.locator('dialog.adc-dialog[open]').count(), 0, 'Sin diálogo bloqueante al haber cargos Titulares/Interinos');
     assert.equal(await page.locator('#license').isVisible(), false, 'No abre la pantalla heredada #license');

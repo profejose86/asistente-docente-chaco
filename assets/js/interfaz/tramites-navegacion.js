@@ -27,6 +27,15 @@
   trigger.removeAttribute('aria-haspopup');trigger.removeAttribute('aria-expanded');trigger.setAttribute('aria-controls',menu.id);
   let context={origin:root.dataset.mt2View||'new',category:null,reason:null,form:null,draft:null},queued=false,signature='',hadDocument=false;
   const breadcrumb=node('nav');breadcrumb.className='adc-tramites-breadcrumbs';breadcrumb.setAttribute('aria-label','Ubicación en Mis trámites');wrap.prepend(menu,breadcrumb);
+  const stepExit=node('button','Guardar y Volver a Mis Gestiones');stepExit.type='button';stepExit.id='adcStepSaveExit';stepExit.hidden=true;breadcrumb.after(stepExit);
+  const visibleStepPanel=()=>[...document.querySelectorAll('[data-tra01-panel]')].find(panel=>panel.getClientRects().length&&!panel.closest('[hidden]'));
+  stepExit.onclick=async()=>{
+   stepExit.disabled=true;
+   try{if(await window.adcSchoolObligation?.savePending?.()===false)return;
+    const panel=visibleStepPanel(),action=panel?.querySelector('[data-tra01-save-exit]');
+    if(action){action.click();const status=panel.querySelector('[data-tra01-exit-status]');if(status?.textContent){status.scrollIntoView({block:'center'});status.tabIndex=-1;status.focus();}}
+   }finally{stepExit.disabled=false;}
+  };
   const modalBreadcrumb=node('nav');modalBreadcrumb.className=breadcrumb.className;modalBreadcrumb.setAttribute('aria-label','Ubicación del asistente de trámites');
   trigger.addEventListener('click',()=>{
    if(window.adcTra01Panel?.hasOpenSession?.()){navigate('guided',{openAssistant:true});return;}
@@ -87,6 +96,11 @@
    const dialog=root.querySelector('dialog.mt2-dialog'),hasDocument=Boolean(document.body.hasAttribute('data-adc-long-active')||document.body.dataset.adcMt2Document||window.adcMotor01Maestro?.getDiagnostics?.()?.activeId||['official','dj','dj02','ol01','sc01','bd02','license'].includes(view));
    if(hadDocument&&!hasDocument&&!dialog?.open){context.form=null;context.reason=null;context.draft=null;}hadDocument=hasDocument;
    document.body.toggleAttribute('data-adc-tramites-navigation',visible);
+   const stepDocument=visible&&Boolean(visibleStepPanel());
+   document.body.toggleAttribute('data-adc-step-document',stepDocument);stepExit.hidden=!stepDocument;
+   if(stepDocument)for(const action of document.querySelectorAll('.adc-long-viewer-toolbar :is(button,a),.mt2-exam-note-toolbar :is(button,a)')){
+    if(/^(imprimir|descargar|vista previa|ver vista preliminar|guardar cambios|limpiar formulario)/i.test(action.textContent.trim()))action.setAttribute('data-adc-step-action','');
+   }
    // Algunos adaptadores anteponen «Volver» al abrir un documento. Las dos barras
    // de navegación conservan siempre el primer lugar antes de ese contenido.
    if(visible&&(wrap.firstElementChild!==menu||menu.nextElementSibling!==breadcrumb))wrap.prepend(menu,breadcrumb);
@@ -117,6 +131,8 @@
   nav.onNavigate(next=>{if(next!=='tramites2'&&!['official','dj','dj02','ol01','sc01','bd02','license'].includes(next))context={origin:root.dataset.mt2View||'new',category:null,reason:null,form:null,draft:null};schedule();});
   new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['data-adc-mt2-document','data-adc-mt2-reason','data-adc-mt2-dl01-ready','data-adc-long-active','data-adc-long-doc-code','data-adc-long-doc-desc']});
   new MutationObserver(schedule).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['open','aria-pressed','data-adc-form-id']});
+  const stepModes=new MutationObserver(schedule);
+  for(const form of document.querySelectorAll('#dj,#dj02,#adcOL,#license'))stepModes.observe(form,{attributes:true,attributeFilter:['data-dj-tra01','data-doc-tra01','data-ol-tra01']});
   root.querySelector('dialog.mt2-dialog')?.addEventListener('close',()=>{if(!document.body.dataset.adcMt2Document){context.reason=null;context.form=null;}schedule();});
   document.getElementById('adcOfficialForm')&&new MutationObserver(schedule).observe(document.getElementById('adcOfficialForm'),{attributes:true,attributeFilter:['data-adc-form-id']});
   window.adcTramiteNavigation=Object.freeze({navigate,category(value){context.category=value;context.reason=null;context.form=null;context.draft=null;schedule();},reason(value){context.reason=value;context.form=null;context.draft=null;schedule();},form(id){context.form=id;schedule();},draft(item){context.origin='drafts';context.draft={id:item.id,title:item.title};schedule();}});

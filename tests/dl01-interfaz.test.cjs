@@ -111,6 +111,11 @@ test('DL-01: perfil, instituciones, cursos, calendario, cálculos y responsive',
       assert.equal(await page.locator('#license').isVisible(),true,route);
       assert.equal(await state(),expectedState,`${route} conserva la solicitud`);
       await page.locator('#adcConfiguredDL01').click();
+      const obligation=page.locator('#license > [data-adc-obligation]');
+      if(await obligation.isVisible()){
+        const input=obligation.locator('textarea');
+        if(!await input.inputValue()){await input.fill('Mesas de diciembre');await obligation.getByRole('button',{name:'Aplicar al formulario'}).click();}
+      }
       await page.waitForSelector('#pdfResult iframe[src]');
       await page.waitForFunction(()=>!document.getElementById('adcConfiguredDL01').disabled);
       assert.match(await page.locator('#adcDL01GenerationStatus').textContent(),/DL-01 listo/);

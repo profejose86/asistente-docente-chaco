@@ -142,6 +142,7 @@
     "assets/js/acceso/visibilidad-clave.js",
     "assets/js/calendario/calendario.js",
     "assets/js/calendario/niveles.js",
+    "assets/js/calendario/obligaciones.js",
     "assets/js/calendario/solicitudes.js",
     "assets/js/core/cursos.js",
     "assets/js/core/estado.js",
@@ -410,6 +411,7 @@
     "tests/mt2-justificada.test.cjs",
     "tests/navegacion.test.cjs",
     "tests/notificaciones-campana.test.cjs",
+    "tests/obligaciones-calendario.test.cjs",
     "tests/ol01-columnas.test.cjs",
     "tests/ol01-explorador.test.cjs",
     "tests/ol01-guia.test.cjs",
@@ -419,6 +421,7 @@
     "tests/ol01-recorrido-contexto.test.cjs",
     "tests/ol01-tra01-fase2.test.cjs",
     "tests/ol01-tra01-fase3.test.cjs",
+    "tests/paso-a-paso-vista-limpia.test.cjs",
     "tests/pdf-blank-line.test.cjs",
     "tests/pdf-campos.test.cjs",
     "tests/perfil-deshacer.test.cjs",
@@ -616,6 +619,7 @@
         "assets/js/tramites/dj01-casilleros.js",
         "assets/datos/calendario-escolar-2026.js",
         "assets/js/calendario/niveles.js",
+        "assets/js/calendario/obligaciones.js",
         "assets/js/interfaz/tramites-navegacion.js",
         "assets/js/servicios/revision-slides.js",
         "assets/js/interfaz/inicio-dia.js",
@@ -978,8 +982,8 @@
     },
     {
       "file": "assets/css/interfaz/tramites-navegacion.css",
-      "bytes": 6452,
-      "lines": 60,
+      "bytes": 7843,
+      "lines": 71,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1122,8 +1126,8 @@
     },
     {
       "file": "assets/css/tramites/dl01.css",
-      "bytes": 2727,
-      "lines": 46,
+      "bytes": 4762,
+      "lines": 61,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1158,8 +1162,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 88018,
-      "lines": 698,
+      "bytes": 88737,
+      "lines": 704,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1414,6 +1418,23 @@
       ],
       "globals": [
         "adcCalendarLevels"
+      ],
+      "storageKeys": []
+    },
+    {
+      "file": "assets/js/calendario/obligaciones.js",
+      "bytes": 7235,
+      "lines": 72,
+      "generated": false,
+      "functions": [
+        "periods",
+        "assess",
+        "description",
+        "mount",
+        "savePending"
+      ],
+      "globals": [
+        "adcSchoolObligation"
       ],
       "storageKeys": []
     },
@@ -2169,8 +2190,8 @@
     },
     {
       "file": "assets/js/interfaz/tramites-navegacion.js",
-      "bytes": 12285,
-      "lines": 126,
+      "bytes": 13812,
+      "lines": 142,
       "generated": false,
       "functions": [
         "navigate",
@@ -3126,8 +3147,8 @@
     },
     {
       "file": "assets/js/tramites/dl01-pdf.js",
-      "bytes": 18223,
-      "lines": 232,
+      "bytes": 19269,
+      "lines": 243,
       "generated": false,
       "functions": [
         "adcPDFRequestKey",
@@ -3374,8 +3395,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 63202,
-      "lines": 866,
+      "bytes": 64826,
+      "lines": 877,
       "generated": false,
       "functions": [
         "getDL01IllnessDraft",
@@ -3455,8 +3476,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2.js",
-      "bytes": 109324,
-      "lines": 1390,
+      "bytes": 110163,
+      "lines": 1398,
       "generated": false,
       "functions": [
         "paintGestionesSync",
@@ -3660,8 +3681,8 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 74557,
-      "lines": 1619,
+      "bytes": 74840,
+      "lines": 1623,
       "generated": false,
       "functions": [
         "buildBlueprintSteps",
@@ -3876,8 +3897,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 60857,
-      "lines": 335,
+      "bytes": 63799,
+      "lines": 345,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4236,8 +4257,8 @@
     },
     {
       "file": "index.html",
-      "bytes": 48503,
-      "lines": 170,
+      "bytes": 48565,
+      "lines": 171,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4626,8 +4647,8 @@
     },
     {
       "file": "tests/dl01-interfaz.test.cjs",
-      "bytes": 13747,
-      "lines": 188,
+      "bytes": 14080,
+      "lines": 193,
       "generated": false,
       "functions": [],
       "globals": [
@@ -5164,8 +5185,8 @@
     },
     {
       "file": "tests/mt2-enfermedad.test.cjs",
-      "bytes": 30038,
-      "lines": 289,
+      "bytes": 30001,
+      "lines": 288,
       "generated": false,
       "functions": [],
       "globals": [
@@ -5176,8 +5197,8 @@
     },
     {
       "file": "tests/mt2-examenes.test.cjs",
-      "bytes": 22094,
-      "lines": 362,
+      "bytes": 22538,
+      "lines": 366,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5185,8 +5206,8 @@
     },
     {
       "file": "tests/mt2-justificada.test.cjs",
-      "bytes": 4874,
-      "lines": 66,
+      "bytes": 5820,
+      "lines": 74,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5207,6 +5228,15 @@
       "file": "tests/notificaciones-campana.test.cjs",
       "bytes": 6096,
       "lines": 119,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/obligaciones-calendario.test.cjs",
+      "bytes": 7733,
+      "lines": 63,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5314,6 +5344,15 @@
       "globals": [
         "__printCalled"
       ],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/paso-a-paso-vista-limpia.test.cjs",
+      "bytes": 3604,
+      "lines": 33,
+      "generated": false,
+      "functions": [],
+      "globals": [],
       "storageKeys": []
     },
     {
@@ -5654,8 +5693,8 @@
     },
     {
       "file": "tests/tra01-paso-a-paso.test.cjs",
-      "bytes": 16593,
-      "lines": 253,
+      "bytes": 16500,
+      "lines": 254,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -7649,6 +7688,12 @@
     },
     {
       "from": "index.html",
+      "to": "assets/js/calendario/obligaciones.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
+      "from": "index.html",
       "to": "assets/css/interfaz/tramites-navegacion.css",
       "kind": "link",
       "exists": true
@@ -8752,6 +8797,12 @@
       "exists": true
     },
     {
+      "from": "tests/obligaciones-calendario.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
       "from": "tests/ol01-columnas.test.cjs",
       "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
@@ -8832,6 +8883,12 @@
     {
       "from": "tests/ol01-tra01-fase3.test.cjs",
       "to": "assets/js/editor/ajustes-proyecto-datos.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/paso-a-paso-vista-limpia.test.cjs",
+      "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
       "exists": true
     },
@@ -14923,9 +14980,9 @@
     ]
   },
   "summary": {
-    "files": 463,
-    "ownTextModules": 366,
-    "ownJavaScript": 239,
+    "files": 466,
+    "ownTextModules": 369,
+    "ownJavaScript": 242,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

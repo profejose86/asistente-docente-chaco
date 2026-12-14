@@ -57,3 +57,14 @@ body.adc-inicio-shell[data-adc-tramites-navigation]>.wrap>#adcTramitesNavMenu{ma
  body.adc-inicio-shell[data-adc-tramites-navigation]>.wrap:has(>#adcTramitesNavMenu:not([hidden])){padding-top:0!important;margin-top:0!important}
  body.adc-inicio-shell[data-adc-tramites-navigation]>header.adc-start-header{translate:none!important;top:0!important}
 }
+#adcStepSaveExit{translate:none!important;transform:none!important;position:fixed;left:39.21vw;top:5.67vh;z-index:1050;margin:0;max-width:calc(100vw - 40px);min-height:42px;padding:10px 16px;border-radius:10px;font-weight:700;box-shadow:0 3px 12px #10243d24}
+#adcStepSaveExit[hidden]{display:none!important}
+body[data-adc-step-document] .adc-mt2-document-back{display:none!important}
+body[data-adc-step-document] #adcMT2DL01Workspace :is([data-dl01-acc1-top],[data-dl01-acc1-bottom],.mt2-dl01-navigation,[data-mt2-dl01-context],.adc-long-doc-sub){display:none!important}
+body[data-adc-step-document] #adcMT2DL01Workspace>.status{margin:0;padding:0;border:0;background:none}
+body[data-adc-step-document] #adcMT2DL01Workspace>.status>:is(a,button,br){display:none!important}
+body[data-adc-step-document] #adcMT2DL01Workspace>.status>p:empty{display:none}
+body[data-adc-step-document] #adcMT2DL01Workspace:has(#adcMT2DL01Pages canvas)>.status{display:none!important}
+body[data-adc-step-document] [data-adc-step-action],body[data-adc-step-document] #adcMT2DL01Workspace .adc-long-viewer-toolbar{display:none!important}
+body[data-adc-step-document] :is(#dj,#dj02,#adcOL,#license) :is(.acc1-primary-row,.acc1-secondary-row,[data-dj01-acc1],[data-ol-action]){display:none!important}
+@media(max-width:760px){#adcStepSaveExit{position:static;max-width:100%;margin:12px 0;box-shadow:none}}

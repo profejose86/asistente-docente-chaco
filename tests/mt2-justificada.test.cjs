@@ -47,7 +47,15 @@ test('MT2 justificada: escuela, fecha única y presentación sin consultar revis
     // Fecha de presentación → se abre directamente el DL-01 precargado, con el panel «Mi trámite paso a paso».
     await page.locator('#adcMT2JustifiedPresentation').fill('2026-12-02');
     await dialog.getByRole('button',{name:'Abrir DL-01',exact:true}).click();
+    const obligation=page.locator('[data-adc-obligation]:visible');
+    assert.equal(await obligation.isVisible(),true,'Diciembre fuera de clases pide la obligación');
+    await obligation.locator('textarea').fill('Período de recuperatorio de diciembre');
+    await obligation.getByRole('button',{name:'Aplicar al formulario'}).click();
     await page.waitForSelector('#adcMT2DL01Pages canvas',{timeout:30000});
+    assert.equal(await page.evaluate(()=>adcTra01Panel.getActiveManagement().documents.dl01Obligation.values.obligacion),'Período de recuperatorio de diciembre','La obligación se guarda dentro de la gestión');
+    await page.evaluate(()=>adcMT2Documents.openTra01DL01({management:adcTra01Panel.getManagement(adcTra01Panel.getActiveManagement().id)}));
+    await page.waitForSelector('#adcMT2DL01Pages canvas',{timeout:30000});
+    assert.equal(await page.locator('[data-adc-obligation]:visible textarea').inputValue(),'Período de recuperatorio de diciembre','Retomar restaura la obligación');
     assert.equal(await page.evaluate(()=>document.body.dataset.adcMt2Dl01Ready),'true');
     assert.equal(await page.evaluate(()=>document.getElementById('license').classList.contains('hide')),true,'No se muestra la pantalla de carga manual del DL-01');
     assert.match(await page.locator('#adcMT2DL01Title').innerText(),/DL-01/);
@@ -56,7 +64,7 @@ test('MT2 justificada: escuela, fecha única y presentación sin consultar revis
     const steps=await page.locator('[data-tra01-step-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.tra01StepId));
     assert.deepEqual([...new Set(steps)],['dl01'],'La justificada solo incluye el DL-01 (sin OL-01 ni DJ-02)');
     assert.equal(await page.locator('#adcMT2DL01Workspace').getByRole('button',{name:/Continuar a OL-01/}).count(),0);
-    assert.equal(await page.locator('#adcMT2DL01Workspace').getByRole('link',{name:/Descargar DL-01/}).isVisible(),true);
+    assert.equal(await page.locator('#adcMT2DL01Workspace').getByRole('link',{name:/Descargar DL-01/}).isVisible(),false);
     assert.match(await page.locator('#adcMT2DL01Workspace').innerText(),/no constituye licencia/);
   }finally{
     await browser.close();

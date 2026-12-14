@@ -857,7 +857,7 @@
         calendar.onclick=()=>{dateInput.focus();if(typeof dateInput.showPicker==='function')dateInput.showPicker()};
         row.append(dateInput,calendar);dateLabel.append(row);
         const detectedText=el('p',`Situación detectada automáticamente en ${institution.name}: ${detected.join(', ')}.`,'mt2-muted');
-        const feedback=el('p','Solo se permite un día por vez y no puede ser consecutivo ni caer en sábado, domingo, feriado o asueto.');feedback.setAttribute('role','status');
+        const feedback=el('p','Solo se permite un día por vez y no puede ser consecutivo ni caer en sábado, domingo, feriado o asueto.');feedback.id='adcMT2JustifiedFeedback';feedback.setAttribute('role','status');feedback.setAttribute('aria-atomic','true');dateInput.setAttribute('aria-describedby',feedback.id);
         form.append(dateLabel,detectedText,feedback);body.replaceChildren(form);footer.replaceChildren();
         const toISO=(value)=>String(value||'').match(/^\d{4}-\d{2}-\d{2}$/)?value:'';
         const weekday=(value)=>new Date(value+'T12:00:00Z').getUTCDay();
@@ -888,11 +888,19 @@
           return '';
         };
         const continueDate=button('Continuar','mt2-open');continueDate.disabled=true;
-        dateInput.onchange=()=>{const error=validDate();feedback.textContent=error||`Día válido: ${dateInput.value.split('-').reverse().join('/')}.`;continueDate.disabled=Boolean(error)};
-        dateInput.oninput=()=>{continueDate.disabled=!dateInput.value||Boolean(validDate())};
+        const showDateFeedback=error=>{
+          feedback.classList.toggle('mt2-justified-error',Boolean(error));
+          dateInput.setAttribute('aria-invalid',String(Boolean(error)));
+          feedback.replaceChildren();
+          if(error){const icon=el('span',undefined,'mt2-justified-error-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.4 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 4.4a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg>';feedback.append(icon);}
+          feedback.append(el('span',error||`Día válido: ${dateInput.value.split('-').reverse().join('/')}.`));
+        };
+        const refreshDateFeedback=()=>{const error=validDate();showDateFeedback(error);continueDate.disabled=Boolean(error)};
+        dateInput.onchange=refreshDateFeedback;
+        dateInput.oninput=refreshDateFeedback;
         footer.append(continueDate);
         continueDate.onclick=()=>{
-          const error=validDate();if(error){feedback.textContent=error;dateInput.focus();return;}
+          const error=validDate();if(error){showDateFeedback(error);dateInput.focus();return;}
           progress.textContent='Paso 3 de 3';
           const duty=window.adcRequestCalendarView?.nextPresentation?.(dateInput.value,institution) || null;
           const autoDate=duty?.date||'';
