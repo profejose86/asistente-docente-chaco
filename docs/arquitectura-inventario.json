@@ -915,8 +915,8 @@
     },
     {
       "file": "assets/css/interfaz/formularios-admin.css",
-      "bytes": 4226,
-      "lines": 36,
+      "bytes": 7915,
+      "lines": 67,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2098,10 +2098,11 @@
     },
     {
       "file": "assets/js/interfaz/formularios-admin.js",
-      "bytes": 15550,
-      "lines": 114,
+      "bytes": 18346,
+      "lines": 132,
       "generated": false,
       "functions": [
+        "closeDetail",
         "clear",
         "authorize",
         "routeView",
@@ -2110,6 +2111,7 @@
         "detail",
         "showHistory",
         "load",
+        "progressView",
         "render"
       ],
       "globals": [
@@ -2598,8 +2600,8 @@
     },
     {
       "file": "assets/js/servicios/observaciones-admin.js",
-      "bytes": 1964,
-      "lines": 23,
+      "bytes": 2144,
+      "lines": 26,
       "generated": false,
       "functions": [
         "storage",
@@ -3967,8 +3969,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 65060,
-      "lines": 352,
+      "bytes": 66244,
+      "lines": 356,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4120,7 +4122,7 @@
     },
     {
       "file": "docs/observaciones-administrativas.md",
-      "bytes": 3225,
+      "bytes": 3535,
       "lines": 22,
       "generated": false,
       "functions": [],
@@ -4480,8 +4482,8 @@
     },
     {
       "file": "tests/admin-notes.test.cjs",
-      "bytes": 2004,
-      "lines": 17,
+      "bytes": 2522,
+      "lines": 25,
       "generated": false,
       "functions": [
         "device"
@@ -4932,8 +4934,8 @@
     },
     {
       "file": "tests/formularios-admin-browser.test.cjs",
-      "bytes": 10402,
-      "lines": 64,
+      "bytes": 12727,
+      "lines": 78,
       "generated": false,
       "functions": [],
       "globals": [

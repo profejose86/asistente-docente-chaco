@@ -21,6 +21,20 @@ test('ADM-LIC-01 fase 1: permisos, lista, búsqueda, teclado, temas y móvil',{t
   const search=root.getByLabel('Buscar motivo o código'),priority=root.getByLabel('Prioridad',{exact:true});
   await priority.selectOption('P1');assert.equal(await root.locator('tbody tr').count(),5);await priority.selectOption('P2');assert.equal(await root.locator('tbody tr').count(),7);await priority.selectOption('P3');assert.equal(await root.locator('tbody tr').count(),17);await priority.selectOption('');
   await search.fill('donacion');assert.equal(await root.locator('tbody tr').count(),3);await search.fill('ADM-LIC-001');assert.equal(await root.locator('tbody tr').count(),1);await search.fill('sin coincidencias');assert.equal(await root.locator('tbody tr').count(),0);await search.fill('');
+  assert.deepEqual(await root.locator('thead th').allTextContents(),['Orden','Prioridad','Motivo / gestión','Progreso']);
+  assert.equal(await root.getByRole('button',{name:/Abrir detalle/}).count(),0);
+  const firstRow=root.locator('[data-admin-license="ADM-LIC-001"]'),inline=root.locator('.adc-admin-expanded-row .adc-admin-forms-detail');
+  assert.equal(await firstRow.locator('.adc-admin-progress-dot').count(),5);
+  await firstRow.locator('td').first().click();await inline.waitFor({state:'visible'});assert.equal(await page.getByRole('dialog').count(),0);
+  await inline.getByLabel('Observaciones',{exact:true}).fill('Observación de prueba A');
+  for(const width of [1440,390])for(const theme of ['light','dark']){await page.setViewportSize({width,height:1000});await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.screenshot({path:`output/admin-prueba-a-${width}-${theme}.png`});}
+  await firstRow.locator('td').first().click();assert.equal(await inline.count(),0);
+  await firstRow.getByRole('button').press('Enter');await inline.waitFor({state:'visible'});await page.waitForFunction(()=>!document.querySelector('.adc-admin-expanded-row textarea')?.disabled);assert.equal(await inline.getByLabel('Observaciones',{exact:true}).inputValue(),'Observación de prueba A');
+  await page.keyboard.press('Escape');assert.equal(await inline.count(),0);assert.equal(await firstRow.getByRole('button').evaluate(e=>e===document.activeElement),true);
+  await root.getByLabel('Prueba B · Ventana popup',{exact:true}).check();
+  await firstRow.locator('td').first().click();await page.getByRole('dialog').waitFor({state:'visible'});assert.equal(await inline.count(),0);await page.waitForFunction(()=>!document.querySelector('dialog.adc-admin-forms-detail textarea')?.disabled);assert.equal(await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).inputValue(),'Observación de prueba A');
+  await page.screenshot({path:'output/admin-prueba-b-390-dark.png'});await page.keyboard.press('Escape');
+  await page.setViewportSize({width:1440,height:1000});await page.evaluate(()=>document.documentElement.dataset.theme='light');
   const routes=[
    ['Enfermedad o lesión común',['DL-01','OL-01','DJ-01','Certificado médico','Dictamen realizado por SIE']],
    ['Enfermedad de largo tratamiento',['DL-01','OL-01','DJ-01','Nota de solicitud de licencia','Certificado médico','Dictamen médico — SIE']],
@@ -28,20 +42,20 @@ test('ADM-LIC-01 fase 1: permisos, lista, búsqueda, teclado, temas y móvil',{t
    ['Inasistencias (justificada)',['DL-01']]
   ];
   for(const [name,codes] of routes){
-   await root.getByRole('button',{name:`Abrir detalle: ${name}`,exact:true}).click();const detail=page.getByRole('dialog');await detail.waitFor();
+   await root.getByRole('button',{name:`Ver gestión: ${name}`,exact:true}).click();const detail=page.getByRole('dialog');await detail.waitFor();
    assert.deepEqual(await detail.locator('.adc-admin-route-steps strong').allTextContents(),codes);
    assert.match(await detail.innerText(),/pendientes de verificar/);await detail.locator('.adc-admin-route-steps button').last().click();assert.match(await detail.locator('.adc-admin-route-info').innerText(),/Referencia registrada en ADC/);
    if(name==='Enfermedad de largo tratamiento'){await detail.getByLabel('Variante del recorrido').selectOption('extension');await detail.locator('.adc-admin-route-steps button').first().click();assert.match(await detail.locator('.adc-admin-route-info').innerText(),/prórroga/);}
    for(const width of [390,1440]){await page.setViewportSize({width,height:1000});assert.equal(await detail.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);await page.screenshot({path:`output/admin-recorrido-${codes.length}-${width}.png`});}
    await page.keyboard.press('Escape');assert.equal(await page.getByRole('dialog').count(),0);
   }
-  for(const name of ['Inasistencias (injustificada)','Matrimonio del docente','Prórroga o continuidad de licencia médica']){await root.getByRole('button',{name:`Abrir detalle: ${name}`,exact:true}).click();assert.equal(await page.getByRole('dialog').locator('.adc-admin-route-steps').count(),0);assert.match(await page.getByRole('dialog').innerText(),/Recorrido pendiente de relevar/);await page.keyboard.press('Escape');}
-  const firstEntry=root.getByRole('button',{name:'Abrir detalle: Enfermedad o lesión común',exact:true});
+  for(const name of ['Inasistencias (injustificada)','Matrimonio del docente','Prórroga o continuidad de licencia médica']){await root.getByRole('button',{name:`Ver gestión: ${name}`,exact:true}).click();assert.equal(await page.getByRole('dialog').locator('.adc-admin-route-steps').count(),0);assert.match(await page.getByRole('dialog').innerText(),/Recorrido pendiente de relevar/);await page.keyboard.press('Escape');}
+  const firstEntry=root.getByRole('button',{name:'Ver gestión: Enfermedad o lesión común',exact:true});
   await firstEntry.click();await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).fill('Revisar el orden de los documentos');await page.getByRole('button',{name:'Guardar observaciones',exact:true}).click();await page.waitForFunction(()=>document.querySelector('[data-admin-note-status]')?.textContent.startsWith('Guardado y verificado'));await page.keyboard.press('Escape');await firstEntry.click();await page.waitForFunction(()=>document.querySelector('[data-admin-note-status]')?.textContent.startsWith('Observaciones recuperadas'));assert.equal(await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).inputValue(),'Revisar el orden de los documentos');await page.keyboard.press('Escape');
-  await root.getByRole('button',{name:'Abrir detalle: Inasistencias (justificada)',exact:true}).click();assert.equal(await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).inputValue(),'');await page.keyboard.press('Escape');
+  await root.getByRole('button',{name:'Ver gestión: Inasistencias (justificada)',exact:true}).click();assert.equal(await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).inputValue(),'');await page.keyboard.press('Escape');
   await page.evaluate(()=>{const original=adcTra01Panel;window.adcTra01Panel={...original,getDefinition(reason,kind){const steps=original.getDefinition(reason,kind);if(steps&&reason==='Enfermedad o lesión común')steps.push({id:'test-new',code:'Nuevo paso',label:'Prueba de actualización',kind:'form'});return steps;}};});
   await firstEntry.click();assert.equal(await page.getByRole('dialog').locator('.adc-admin-route-steps strong').last().innerText(),'Nuevo paso');await page.keyboard.press('Escape');
-  await page.reload();await page.waitForFunction(()=>Boolean(window.adcAdminForms));await page.evaluate(()=>adcAdminForms.open());await firstEntry.click();
+  await page.reload();await page.waitForFunction(()=>Boolean(window.adcAdminForms));await page.evaluate(()=>adcAdminForms.open());await root.getByLabel('Prueba B · Ventana popup',{exact:true}).check();await firstEntry.click();
   await page.waitForFunction(()=>document.querySelector('[data-admin-note-status]')?.textContent.startsWith('Observaciones recuperadas'));
   assert.equal(await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).inputValue(),'Revisar el orden de los documentos','Recupera las observaciones después de recargar');
   await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).fill('Nueva edición local');

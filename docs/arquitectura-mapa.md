@@ -263,7 +263,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/interfaz/dialogos.js` | 45 | 4 | `adcDialogs` |
 | `assets/js/interfaz/espacio-trabajo.js` | 92 | 3 |  |
 | `assets/js/interfaz/formularios-admin-recorridos.js` | 10 | 0 | `adcAdminRouteInventory` |
-| `assets/js/interfaz/formularios-admin.js` | 114 | 9 | `adcAdminForms` |
+| `assets/js/interfaz/formularios-admin.js` | 132 | 11 | `adcAdminForms` |
 | `assets/js/interfaz/inicio-clima.js` | 311 | 6 |  |
 | `assets/js/interfaz/inicio-dia.js` | 691 | 31 | `adcInicioDay` |
 | `assets/js/interfaz/inicio-local.js` | 19 | 0 | `adcUserStorage` |
@@ -287,7 +287,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/perfil/respaldos.js` | 36 | 8 | `adcAplicarGeografiaPerfil` |
 | `assets/js/servicios/actividad-usuario.js` | 77 | 5 | `adcActivity` |
 | `assets/js/servicios/almacenamiento-usuario.js` | 153 | 12 | `adcUserStorage` |
-| `assets/js/servicios/observaciones-admin.js` | 23 | 3 | `adcAdminNotes` |
+| `assets/js/servicios/observaciones-admin.js` | 26 | 3 | `adcAdminNotes` |
 | `assets/js/servicios/revision-slides.js` | 29 | 5 |  |
 | `assets/js/servicios/sincronizacion-usuario.js` | 123 | 4 | `adcUserSync` |
 | `assets/js/servicios/supabase-runtime.js` | 30 | generado |  |
@@ -337,7 +337,7 @@ Hojas de estilo en orden de carga:
 | `tests/actividad-usuario.test.cjs` | 23 | 0 |  |
 | `tests/admin-github-studio.test.cjs` | 223 | 2 | `adcConfig` |
 | `tests/admin-notes-rls.test.cjs` | 23 | 0 |  |
-| `tests/admin-notes.test.cjs` | 17 | 1 |  |
+| `tests/admin-notes.test.cjs` | 25 | 1 |  |
 | `tests/ajustes-proyecto.test.cjs` | 71 | 0 |  |
 | `tests/arquitectura.test.cjs` | 50 | 0 |  |
 | `tests/bd02-estandares.test.cjs` | 270 | 0 | `bd02Store`, `adcUserStorage` |
@@ -372,7 +372,7 @@ Hojas de estilo en orden de carga:
 | `tests/fecha-manual.test.cjs` | 76 | 0 |  |
 | `tests/form3-pdf.test.cjs` | 54 | 0 | `form3Lines` |
 | `tests/form6-pdf.test.cjs` | 54 | 0 | `form6Lines` |
-| `tests/formularios-admin-browser.test.cjs` | 64 | 0 | `formsFixtureUser`, `adcAuth`, `adcTra01Panel`, `resolveFormsAuth`, `pendingFormsOpen` |
+| `tests/formularios-admin-browser.test.cjs` | 78 | 0 | `formsFixtureUser`, `adcAuth`, `adcTra01Panel`, `resolveFormsAuth`, `pendingFormsOpen` |
 | `tests/formularios-admin-recorridos.test.cjs` | 9 | 0 |  |
 | `tests/formularios-oficiales.test.cjs` | 675 | 1 | `testPdfLines`, `testPdfBoxes`, `testPrintCalls`, `print`, `fixtureSaves`, `fixtureReview`, `startReview`, `fixtureResult`, `testDpLines`, `testDpOriginalOpen`, `testDpPrintCount`, `open` |
 | `tests/geografia.test.cjs` | 60 | 0 |  |

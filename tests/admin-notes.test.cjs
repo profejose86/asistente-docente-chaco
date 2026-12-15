@@ -14,3 +14,11 @@ test('Observaciones: dos dispositivos, conflicto sin sobrescritura y recuperaci�
  offline=true;await assert.rejects(a.api.load(owner,reason),/Sin red/);assert.equal(a.api.read(owner,reason).body,'Texto A');
  a.fail=true;assert.throws(()=>a.api.draft(owner,reason,na),/Sin espacio/);a.account='otra';assert.throws(()=>a.api.read(owner,reason),/cuenta/);
 });
+
+test('Cerrar el detalle descarta una lectura tardía sin reemplazar observaciones nuevas',async()=>{
+ let resolve;const remote={get:()=>new Promise(r=>resolve=r)},d=device(remote);let active=true;
+ const loading=d.api.load(owner,reason,()=>active);active=false;
+ d.api.draft(owner,reason,{body:'Edición desde el detalle nuevo',revision:0,pending:true});
+ resolve({body:'',revision:0});await assert.rejects(loading,/vista cambió/);
+ assert.equal(d.api.read(owner,reason).body,'Edición desde el detalle nuevo');
+});

@@ -11,9 +11,10 @@
  const routeNames={'Atención de familiar enfermo':'Enfermedad de un miembro del grupo familiar','Licencia por examen':'Exámenes','Procedimiento excepcional por salud, artículo 347':'Prórroga de licencia por razones de salud'};
  const normalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const node=(tag,text,className)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;};
- let root,content,status,search,priority,owner=null,generation=0,dialog;
+ let root,content,status,search,priority,owner=null,generation=0,dialog,detailMode='inline',returnDetailFocus=true;
  const observations=new Map();
- function clear(){generation++;owner=null;observations.clear();if(root){root.hidden=true;content.replaceChildren();search.value='';priority.value='';status.textContent='';}if(dialog){const previous=dialog;dialog=null;previous.close();previous.remove();}document.getElementById('adcAdminFormsTab')?.removeAttribute('aria-current');}
+ function closeDetail(focus=true){if(!dialog)return;returnDetailFocus=focus;const host=dialog;if(host.tagName==='DIALOG')host.close();host.dispatchEvent(new Event('close'));}
+ function clear(){generation++;owner=null;observations.clear();closeDetail(false);if(root){root.hidden=true;content.replaceChildren();search.value='';priority.value='';status.textContent='';}document.getElementById('adcAdminFormsTab')?.removeAttribute('aria-current');}
  async function authorize(){
   const previousOwner=owner,previousNotes=new Map(observations);clear();const ticket=generation,auth=window.adcAuth;
   try{if(auth?.mode!=='supabase')return false;await auth.ready;const user=await auth.user();if(ticket!==generation||!user?.id||!auth.isAdminUser(user))return false;owner=user.id;if(previousOwner===owner)for(const [key,value] of previousNotes)observations.set(key,value);return true;}catch{return false;}
@@ -41,9 +42,12 @@
  }
  function detail(record,trigger){
   if(!owner)return;
-  dialog=node('dialog',undefined,'adc-admin-forms-detail');dialog.setAttribute('aria-labelledby','adcAdminFormsDetailTitle');
-  const title=node('h2',record.name);title.id='adcAdminFormsDetailTitle';
-  const close=node('button','Cerrar');close.type='button';close.onclick=()=>dialog.close();
+  if(dialog?.dataset.reasonId===record.id){closeDetail();return;}
+  closeDetail(false);returnDetailFocus=true;
+  const inline=detailMode==='inline',originRow=trigger.closest('tr');
+  dialog=node(inline?'section':'dialog',undefined,'adc-admin-forms-detail');dialog.dataset.reasonId=record.id;dialog.id='adcAdminFormsDetail';dialog.setAttribute('aria-labelledby','adcAdminFormsDetailTitle');if(inline)dialog.setAttribute('role','region');
+  const title=node('h2',record.name);title.id='adcAdminFormsDetailTitle';title.tabIndex=-1;
+  const close=node('button',inline?'Cerrar despliegue':'Cerrar');close.type='button';close.onclick=()=>closeDetail();
   const notesLabel=node('label','Observaciones'),notes=node('textarea');notes.rows=5;notes.maxLength=20000;notes.value=observations.get(record.id)||'';notes.setAttribute('aria-describedby','adcAdminObservationHelp');notesLabel.append(notes);
   const notesHelp=node('p','El borrador se conserva en este navegador. Guardá las observaciones para recuperarlas con tu cuenta en otros dispositivos. No incluyas datos médicos personales.');notesHelp.id='adcAdminObservationHelp';
   const noteStatus=node('p','Consultando observaciones…');noteStatus.setAttribute('role','status');noteStatus.dataset.adminNoteStatus='';
@@ -56,7 +60,7 @@
   function showHistory(remote){history.replaceChildren(historyTitle);for(const previous of remote.history||[]){const item=node('details'),heading=node('summary',`Revisión ${previous.revision} · ${new Date(previous.updatedAt).toLocaleString('es-AR')}`),text=node('pre',previous.body);item.append(heading,text);history.append(item);}history.hidden=!remote.history?.length;}
   notes.disabled=true;
   async function load(){
-   try{const loaded=await window.adcAdminNotes.load(account,record.id);if(!current())return;
+   try{const loaded=await window.adcAdminNotes.load(account,record.id,current);if(!current())return;
     note=loaded.note;notes.value=note.body;observations.set(record.id,note.body);ready=true;notes.disabled=false;save.disabled=loaded.conflict||!note.pending;review.hidden=!loaded.conflict;
     noteStatus.textContent=loaded.conflict?'Otra sesión modificó estas observaciones. Revisá ambas versiones antes de guardar.':note.pending?'Borrador local pendiente de guardar en tu cuenta.':`Observaciones recuperadas de tu cuenta · Revisión ${note.revision}`;showHistory(loaded.remote);
    }catch(error){if(!current())return;try{note=window.adcAdminNotes.read(account,record.id)||note;notes.value=note.body;notes.disabled=false;}catch{}noteStatus.textContent=message(error);review.hidden=false;}
@@ -76,21 +80,33 @@
    }catch(error){if(current())noteStatus.textContent=message(error);}finally{review.disabled=false;}
   };
   dialog.append(title,node('p',`${record.id} · ${record.priority} · Pendiente`),node('p','Categoría legal y referencia normativa: pendientes de verificar.'),routeView(record),notesLabel,notesHelp,noteStatus,save,review,history,close);
-  dialog.addEventListener('close',()=>{host.remove();if(dialog===host)dialog=null;if(!root.hidden){const row=trigger.closest('tr');if(row?.children[8])row.children[8].textContent=observations.get(record.id)?'Con observaciones':'Sin notas';trigger.focus();}},{once:true});document.body.append(dialog);dialog.showModal();close.focus();load();
+  let expandedRow;
+  dialog.addEventListener('close',()=>{host.remove();expandedRow?.remove();trigger.setAttribute('aria-expanded','false');originRow?.classList.remove('is-expanded');if(dialog===host)dialog=null;if(returnDetailFocus&&!root.hidden&&trigger.isConnected)trigger.focus();},{once:true});
+  trigger.setAttribute('aria-expanded','true');originRow?.classList.add('is-expanded');
+  if(inline){expandedRow=node('tr',undefined,'adc-admin-expanded-row');const cell=node('td');cell.colSpan=4;cell.append(host);expandedRow.append(cell);originRow.after(expandedRow);title.style.scrollMarginTop=((document.querySelector('.adc-start-header')?.offsetHeight||0)+16)+'px';title.focus({preventScroll:true});title.scrollIntoView({block:'nearest'});host.onkeydown=event=>{if(event.key==='Escape'){event.preventDefault();closeDetail();}};}
+  else{document.body.append(dialog);dialog.showModal();close.focus();}
+  load();
+ }
+ function progressView(record){
+  const route=window.adcAdminRouteInventory?.get?.(routeNames[record.name]||record.name),steps=route?.variants.first||[],box=node('div',undefined,'adc-admin-progress');
+  box.setAttribute('role','img');box.setAttribute('aria-label',steps.length?`${steps.length} pasos en el recorrido; avance pendiente de evaluar`:'Recorrido pendiente de relevar');
+  const scale=node('div',undefined,'adc-admin-progress-scale'),track=node('div',undefined,'adc-admin-progress-track');
+  steps.forEach((step,i)=>{const point=node('span',undefined,'adc-admin-progress-point');point.title=`Paso ${i+1}: ${step.label} · Pendiente de evaluación`;point.append(node('span',undefined,'adc-admin-progress-dot'),node('span',String(i+1),'adc-admin-progress-index'));track.append(point);});
+  if(!steps.length)track.classList.add('is-empty');scale.append(node('span','0%'),track,node('span','100%'));box.append(scale,node('small',steps.length?`${steps.length} pasos · Avance por evaluar`:'Recorrido pendiente de relevar'));return box;
  }
  function render(){
-  if(!owner)return;content.replaceChildren();
+  if(!owner)return;closeDetail(false);content.replaceChildren();
   const query=normalize(search.value.trim()),rows=records.filter(r=>(!priority.value||r.priority===priority.value)&&normalize(`${r.name} ${r.id}`).includes(query));
   status.textContent=`${rows.length} de ${records.length} gestiones`;
   if(!rows.length){content.append(node('p','No hay gestiones que coincidan con la búsqueda.'));return;}
   const table=node('table'),caption=node('caption','Prioridades operativas propuestas · Lista inicial'),head=node('thead'),header=node('tr');
-  const labels=['Orden','Prioridad','Motivo / gestión','Categoría legal','Referencia normativa','Estado','Progreso','Última modificación','Notas','Detalle'];
+  const labels=['Orden','Prioridad','Motivo / gestión','Progreso'];
   for(const label of labels){const th=node('th',label);th.scope='col';header.append(th);}head.append(header);table.append(caption,head);
   const body=node('tbody');
   for(const record of rows){const tr=node('tr');tr.dataset.adminLicense=record.id;
-   const values=[record.order,record.priority,record.name,'Por verificar','Por verificar','Pendiente','0 %','Sin actividad',observations.get(record.id)?'Con observaciones':'Sin notas'];
-   values.forEach((value,i)=>{const cell=node('td');cell.dataset.label=labels[i];if(i===1)cell.append(node('span',value,`adc-admin-priority ${record.priority.toLowerCase()}`));else cell.textContent=value;tr.append(cell);});
-   const cell=node('td');cell.dataset.label='Detalle';const open=node('button','Abrir detalle','alt');open.type='button';open.setAttribute('aria-label',`Abrir detalle: ${record.name}`);open.onclick=()=>detail(record,open);cell.append(open);tr.append(cell);body.append(tr);
+   const open=node('button',record.name,'adc-admin-reason');open.type='button';open.setAttribute('aria-label',`Ver gestión: ${record.name}`);open.setAttribute('aria-expanded','false');open.setAttribute('aria-controls','adcAdminFormsDetail');open.onclick=()=>detail(record,open);
+   [record.order,record.priority,record.name,''].forEach((value,i)=>{const cell=node('td');cell.dataset.label=labels[i];if(i===1)cell.append(node('span',value,`adc-admin-priority ${record.priority.toLowerCase()}`));else if(i===2)cell.append(open);else if(i===3)cell.append(progressView(record));else cell.textContent=value;tr.append(cell);});
+   tr.onclick=event=>{if(!event.target.closest('button,a,input,textarea,select,summary'))open.click();};body.append(tr);
   }table.append(body);content.append(table);
  }
  document.addEventListener('DOMContentLoaded',()=>{
@@ -103,10 +119,12 @@
   const resume=node('section',undefined,'adc-activity-card');resume.append(node('h3','Continuar donde quedé'),node('p','Todavía no hay actividad registrada.'));root.append(resume);
   const filters=node('div',undefined,'adc-activity-filters'),searchLabel=node('label','Buscar motivo o código');search=node('input');search.type='search';search.placeholder='Motivo o código interno';searchLabel.append(search);
   const priorityLabel=node('label','Prioridad');priority=node('select');priority.setAttribute('aria-label','Prioridad');for(const [value,label] of [['','Todas las prioridades'],['P1','P1 · Alta'],['P2','P2 · Media'],['P3','P3 · Posterior']])priority.add(new Option(label,value));priorityLabel.append(priority);filters.append(searchLabel,priorityLabel);root.append(filters);
+  const modes=node('fieldset',undefined,'adc-admin-detail-modes');modes.append(node('legend','Al presionar una fila'));
+  for(const [value,text] of [['inline','Prueba A · Desplegar debajo de la fila'],['popup','Prueba B · Ventana popup']]){const label=node('label'),radio=node('input');radio.type='radio';radio.name='adcAdminDetailMode';radio.value=value;radio.checked=detailMode===value;radio.onchange=()=>{if(radio.checked){closeDetail(false);detailMode=value;}};label.append(radio,node('span',text));modes.append(label);}root.append(modes,node('p','Los círculos representan los pasos del recorrido. Naranja: avance pendiente de evaluación.','adc-admin-progress-legend'));
   status=node('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');content=node('div',undefined,'adc-admin-forms-table');root.append(status,content);wrap.append(root);
   search.oninput=render;priority.onchange=render;
   nav.registerGuard(next=>next==='admin-forms'&&!owner?false:undefined);
-  nav.onNavigate(next=>{const show=next==='admin-forms'&&Boolean(owner);root.hidden=!show;const button=document.getElementById('adcAdminFormsTab');if(show){render();button?.setAttribute('aria-current','page');root.style.scrollMarginTop=((document.querySelector('.adc-start-header')?.getBoundingClientRect().height||0)+16)+'px';root.scrollIntoView({block:'start'});title.focus({preventScroll:true});}else{button?.removeAttribute('aria-current');if(dialog)dialog.close();}});
+  nav.onNavigate(next=>{const show=next==='admin-forms'&&Boolean(owner);root.hidden=!show;const button=document.getElementById('adcAdminFormsTab');if(show){render();button?.setAttribute('aria-current','page');root.style.scrollMarginTop=((document.querySelector('.adc-start-header')?.getBoundingClientRect().height||0)+16)+'px';root.scrollIntoView({block:'start'});title.focus({preventScroll:true});}else{button?.removeAttribute('aria-current');closeDetail(false);}});
   window.addEventListener('adc:account-locked',clear);window.addEventListener('adc:auth-changed',clear);
   window.adcAdminForms=Object.freeze({async open(){if(!await authorize())return false;return nav.go('admin-forms');}});
  },{once:true});
