@@ -1,0 +1,35 @@
+.adc-admin-forms{margin:18px 0;padding:24px;min-width:0;background:var(--start-card,#fff);color:var(--start-text,#17263c);border:1px solid var(--start-border,#dfe5ed);border-radius:16px}
+.adc-admin-forms[hidden]{display:none!important}
+.adc-admin-forms h2{color:var(--start-accent,#2463b5);margin-bottom:6px}
+.adc-admin-forms-subtitle{font-weight:700}
+.adc-admin-forms-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+.adc-admin-forms .adc-activity-filters{margin-top:20px}
+.adc-admin-forms-table{max-width:100%;overflow:auto}
+.adc-admin-forms table{width:100%;border-collapse:collapse;font-size:13px}
+.adc-admin-forms caption{text-align:left;padding:12px 0;font-weight:600}
+.adc-admin-forms th{background:var(--start-soft,#eaf1fb);text-align:left;color:var(--start-text,#17263c)}
+.adc-admin-forms :is(th,td){padding:12px 8px;border-bottom:1px solid var(--start-border,#dfe5ed);vertical-align:top}
+.adc-admin-forms td:nth-child(3){min-width:180px;font-weight:600}
+.adc-admin-forms button{min-height:44px}
+.adc-admin-priority{display:inline-block;padding:3px 9px;border-radius:8px;font-weight:700}
+.adc-admin-priority.p1{background:#fee2e2;color:#991b1b}.adc-admin-priority.p2{background:#ffedd5;color:#9a3412}.adc-admin-priority.p3{background:#e2e8f0;color:#334155}
+.adc-admin-forms-detail{box-sizing:border-box;width:min(600px,calc(100% - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:24px;border:1px solid var(--start-border,#dfe5ed);border-radius:16px;background:var(--start-card,#fff);color:var(--start-text,#17263c)}
+.adc-admin-forms-detail::backdrop{background:#07122088}
+.adc-admin-forms-detail:has(.adc-admin-route){width:min(1100px,calc(100% - 32px))}
+.adc-admin-route{min-width:0;margin:20px 0}
+.adc-admin-route-origin{font-size:12px;overflow-wrap:anywhere;color:var(--start-muted,#566579)}
+.adc-admin-route label{display:grid;gap:6px;margin-bottom:12px;max-width:320px}
+.adc-admin-route-steps{display:flex;gap:14px;overflow-x:auto;max-width:100%;margin:16px 0;padding:6px 4px 16px;list-style:none}
+.adc-admin-route-steps li{flex:0 0 180px;position:relative}
+.adc-admin-route-steps li:not(:last-child)::after{content:'→';position:absolute;right:-13px;top:45%;color:var(--start-muted,#566579)}
+.adc-admin-route-steps button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;height:100%;min-height:150px;margin:0;padding:12px;text-align:left;white-space:normal;border:1px solid var(--start-border,#dfe5ed);background:var(--start-card,#fff);color:var(--start-text,#17263c);border-radius:12px}
+.adc-admin-route-steps button[aria-pressed=true]{border:2px solid var(--start-accent,#2463b5);background:var(--start-soft,#eaf1fb)}
+.adc-admin-route-steps small{font-size:12px}
+.adc-admin-route-number{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--start-accent,#2463b5);color:#fff}
+.adc-admin-route-info{padding:16px;border:1px solid var(--start-border,#dfe5ed);border-radius:12px;overflow-wrap:anywhere}
+.adc-admin-route-info h4{margin-top:0}
+.adc-admin-forms-detail>label{display:grid;gap:8px;font-weight:700;margin-top:16px}
+.adc-admin-forms-detail textarea{box-sizing:border-box;max-width:100%;width:100%;min-height:120px;resize:vertical;background:var(--start-card,#fff);color:var(--start-text,#17263c);border:1px solid var(--start-border,#dfe5ed);border-radius:10px;padding:12px;font:inherit}
+.adc-admin-forms-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+@media(min-width:1000px){.adc-admin-route-steps li{flex:1 0 140px}}
+@media(max-width:700px){.adc-admin-forms{padding:16px}.adc-admin-forms-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.adc-admin-forms table,.adc-admin-forms tbody,.adc-admin-forms tr,.adc-admin-forms td{display:block}.adc-admin-forms thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.adc-admin-forms tr{margin-bottom:14px;padding:10px;border:1px solid var(--start-border,#dfe5ed);border-radius:12px}.adc-admin-forms td{border:0;padding:6px;overflow-wrap:anywhere}.adc-admin-forms td::before{content:attr(data-label);display:block;font-size:11px;color:var(--start-muted,#566579);font-weight:400}.adc-admin-forms td:nth-child(3){min-width:0}}

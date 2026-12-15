@@ -1874,6 +1874,10 @@
   }
 
   window.adcLongTreatment=Object.freeze({
+   // Consulta de definiciones, independiente de la gestión activa.
+   getDefinition(requestKind='first'){
+    return DOCUMENTS.map(item=>structuredClone({...item,source:[sources[item.source]?.label,sources[item.source]?.note].filter(Boolean).join(' · '),note:requestKind==='extension'?item.extensionNote:item.firstNote}));
+   },
    open(){
     if(locked)return false;
     if(window.adcNavigation.go('tramites2')===false)return false;

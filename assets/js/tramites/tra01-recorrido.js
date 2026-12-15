@@ -1585,6 +1585,11 @@
   }
 
   window.adcTra01Panel = Object.freeze({
+    // Consulta de definiciones, sin abrir gestiones ni leer datos docentes.
+    getDefinition(reason, requestKind = 'first') {
+      if (!['Enfermedad o lesión común','Exámenes','Inasistencias (justificada)','Enfermedad de un miembro del grupo familiar','Prórroga de licencia por razones de salud'].includes(reason)) return null;
+      return structuredClone(buildBlueprintSteps(reason, requestKind));
+    },
     changeInstitution,
     ensure,
     resetSteps,

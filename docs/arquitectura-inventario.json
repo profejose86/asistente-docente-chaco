@@ -38,6 +38,7 @@
     "assets/css/interfaz/dialogos.css",
     "assets/css/interfaz/espacio-trabajo.css",
     "assets/css/interfaz/fondo.css",
+    "assets/css/interfaz/formularios-admin.css",
     "assets/css/interfaz/inicio-clima.css",
     "assets/css/interfaz/inicio-dia.css",
     "assets/css/interfaz/inicio.css",
@@ -177,6 +178,8 @@
     "assets/js/interfaz/cuenta.js",
     "assets/js/interfaz/dialogos.js",
     "assets/js/interfaz/espacio-trabajo.js",
+    "assets/js/interfaz/formularios-admin-recorridos.js",
+    "assets/js/interfaz/formularios-admin.js",
     "assets/js/interfaz/inicio-clima.js",
     "assets/js/interfaz/inicio-dia.js",
     "assets/js/interfaz/inicio-local.js",
@@ -200,6 +203,7 @@
     "assets/js/perfil/respaldos.js",
     "assets/js/servicios/actividad-usuario.js",
     "assets/js/servicios/almacenamiento-usuario.js",
+    "assets/js/servicios/observaciones-admin.js",
     "assets/js/servicios/revision-slides.js",
     "assets/js/servicios/sincronizacion-usuario.js",
     "assets/js/servicios/supabase-runtime.js",
@@ -309,6 +313,7 @@
     "docs/motor01-piloto-incapacidad.md",
     "docs/mt2-01.md",
     "docs/mt2-visor-compartido.md",
+    "docs/observaciones-administrativas.md",
     "docs/ol01-contexto-recorrido.md",
     "docs/ol01-revision.md",
     "docs/prototipos/inicio-original.html",
@@ -339,11 +344,14 @@
     "supabase/migrations/202611140001_adc_user_records.sql",
     "supabase/migrations/202611140002_adc_sync_conflict_http.sql",
     "supabase/migrations/202612090001_adc_activity.sql",
+    "supabase/migrations/202612150001_adc_admin_notes.sql",
     "tests/acceso-ajustes.test.cjs",
     "tests/actividad-admin-browser.test.cjs",
     "tests/actividad-admin-rls.test.cjs",
     "tests/actividad-usuario.test.cjs",
     "tests/admin-github-studio.test.cjs",
+    "tests/admin-notes-rls.test.cjs",
+    "tests/admin-notes.test.cjs",
     "tests/ajustes-proyecto.test.cjs",
     "tests/arquitectura.test.cjs",
     "tests/bd02-estandares.test.cjs",
@@ -380,6 +388,8 @@
     "tests/fixtures/contact-icon.html",
     "tests/form3-pdf.test.cjs",
     "tests/form6-pdf.test.cjs",
+    "tests/formularios-admin-browser.test.cjs",
+    "tests/formularios-admin-recorridos.test.cjs",
     "tests/formularios-oficiales.test.cjs",
     "tests/geografia.test.cjs",
     "tests/gestiones-sincronizacion-browser.test.cjs",
@@ -628,7 +638,10 @@
         "assets/js/tramites/largo-tratamiento.js",
         "assets/js/tramites/examenes-nota.js",
         "assets/js/servicios/actividad-usuario.js",
-        "assets/js/interfaz/actividad-admin.js"
+        "assets/js/interfaz/actividad-admin.js",
+        "assets/js/interfaz/formularios-admin-recorridos.js",
+        "assets/js/servicios/observaciones-admin.js",
+        "assets/js/interfaz/formularios-admin.js"
       ],
       "styles": [
         "assets/css/acceso/autenticacion.css",
@@ -678,7 +691,8 @@
         "assets/css/interfaz/inicio-dia.css",
         "assets/css/interfaz/inicio-clima.css",
         "assets/css/tramites/largo-tratamiento.css",
-        "assets/css/interfaz/actividad-admin.css"
+        "assets/css/interfaz/actividad-admin.css",
+        "assets/css/interfaz/formularios-admin.css"
       ]
     }
   ],
@@ -894,6 +908,15 @@
       "file": "assets/css/interfaz/fondo.css",
       "bytes": 891,
       "lines": 22,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "assets/css/interfaz/formularios-admin.css",
+      "bytes": 4226,
+      "lines": 36,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2001,8 +2024,8 @@
     },
     {
       "file": "assets/js/interfaz/actividad-admin.js",
-      "bytes": 13703,
-      "lines": 126,
+      "bytes": 14058,
+      "lines": 128,
       "generated": false,
       "functions": [
         "closeMenu",
@@ -2060,6 +2083,38 @@
         "zoom"
       ],
       "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "assets/js/interfaz/formularios-admin-recorridos.js",
+      "bytes": 639,
+      "lines": 10,
+      "generated": false,
+      "functions": [],
+      "globals": [
+        "adcAdminRouteInventory"
+      ],
+      "storageKeys": []
+    },
+    {
+      "file": "assets/js/interfaz/formularios-admin.js",
+      "bytes": 15550,
+      "lines": 114,
+      "generated": false,
+      "functions": [
+        "clear",
+        "authorize",
+        "routeView",
+        "paint",
+        "show",
+        "detail",
+        "showHistory",
+        "load",
+        "render"
+      ],
+      "globals": [
+        "adcAdminForms"
+      ],
       "storageKeys": []
     },
     {
@@ -2515,8 +2570,8 @@
     },
     {
       "file": "assets/js/servicios/almacenamiento-usuario.js",
-      "bytes": 13281,
-      "lines": 152,
+      "bytes": 13409,
+      "lines": 153,
       "generated": false,
       "functions": [
         "managementRecord",
@@ -2540,6 +2595,21 @@
         "adc-account-context",
         "adc-auth-local-owner"
       ]
+    },
+    {
+      "file": "assets/js/servicios/observaciones-admin.js",
+      "bytes": 1964,
+      "lines": 23,
+      "generated": false,
+      "functions": [
+        "storage",
+        "read",
+        "draft"
+      ],
+      "globals": [
+        "adcAdminNotes"
+      ],
+      "storageKeys": []
     },
     {
       "file": "assets/js/servicios/revision-slides.js",
@@ -2574,7 +2644,7 @@
     },
     {
       "file": "assets/js/servicios/supabase-runtime.js",
-      "bytes": 228889,
+      "bytes": 229225,
       "lines": 30,
       "generated": true,
       "functions": [],
@@ -2583,8 +2653,8 @@
     },
     {
       "file": "assets/js/servicios/supabaseClient.js",
-      "bytes": 6671,
-      "lines": 105,
+      "bytes": 7121,
+      "lines": 109,
       "generated": false,
       "functions": [
         "user",
@@ -3324,8 +3394,8 @@
     },
     {
       "file": "assets/js/tramites/largo-tratamiento.js",
-      "bytes": 111764,
-      "lines": 2023,
+      "bytes": 112096,
+      "lines": 2027,
       "generated": false,
       "functions": [
         "profilePersonal",
@@ -3681,8 +3751,8 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 74840,
-      "lines": 1623,
+      "bytes": 75254,
+      "lines": 1628,
       "generated": false,
       "functions": [
         "buildBlueprintSteps",
@@ -3897,8 +3967,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 63799,
-      "lines": 345,
+      "bytes": 65060,
+      "lines": 352,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4043,6 +4113,15 @@
       "file": "docs/mt2-visor-compartido.md",
       "bytes": 16443,
       "lines": 56,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "docs/observaciones-administrativas.md",
+      "bytes": 3225,
+      "lines": 22,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4257,7 +4336,7 @@
     },
     {
       "file": "index.html",
-      "bytes": 48565,
+      "bytes": 48840,
       "lines": 171,
       "generated": false,
       "functions": [],
@@ -4275,7 +4354,7 @@
     },
     {
       "file": "package.json",
-      "bytes": 1907,
+      "bytes": 2009,
       "lines": 34,
       "generated": false,
       "functions": [],
@@ -4319,6 +4398,15 @@
       "storageKeys": []
     },
     {
+      "file": "supabase/migrations/202612150001_adc_admin_notes.sql",
+      "bytes": 3930,
+      "lines": 57,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "tests/acceso-ajustes.test.cjs",
       "bytes": 3312,
       "lines": 40,
@@ -4331,7 +4419,7 @@
     },
     {
       "file": "tests/actividad-admin-browser.test.cjs",
-      "bytes": 6491,
+      "bytes": 6505,
       "lines": 77,
       "generated": false,
       "functions": [],
@@ -4380,6 +4468,26 @@
         "adc-supabase-auth",
         "adc-auth-local-owner"
       ]
+    },
+    {
+      "file": "tests/admin-notes-rls.test.cjs",
+      "bytes": 3047,
+      "lines": 23,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/admin-notes.test.cjs",
+      "bytes": 2004,
+      "lines": 17,
+      "generated": false,
+      "functions": [
+        "device"
+      ],
+      "globals": [],
+      "storageKeys": []
     },
     {
       "file": "tests/ajustes-proyecto.test.cjs",
@@ -4821,6 +4929,32 @@
       "storageKeys": [
         "adc-official-form-form-6-draft-v1"
       ]
+    },
+    {
+      "file": "tests/formularios-admin-browser.test.cjs",
+      "bytes": 10402,
+      "lines": 64,
+      "generated": false,
+      "functions": [],
+      "globals": [
+        "formsFixtureUser",
+        "adcAuth",
+        "adcTra01Panel",
+        "resolveFormsAuth",
+        "pendingFormsOpen"
+      ],
+      "storageKeys": [
+        "fixture-remote:"
+      ]
+    },
+    {
+      "file": "tests/formularios-admin-recorridos.test.cjs",
+      "bytes": 839,
+      "lines": 9,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
     },
     {
       "file": "tests/formularios-oficiales.test.cjs",
@@ -5455,8 +5589,8 @@
     },
     {
       "file": "tests/sincronizacion.test.cjs",
-      "bytes": 10354,
-      "lines": 79,
+      "bytes": 10767,
+      "lines": 84,
       "generated": false,
       "functions": [
         "device",
@@ -7777,6 +7911,30 @@
       "exists": true
     },
     {
+      "from": "index.html",
+      "to": "assets/css/interfaz/formularios-admin.css",
+      "kind": "link",
+      "exists": true
+    },
+    {
+      "from": "index.html",
+      "to": "assets/js/interfaz/formularios-admin-recorridos.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
+      "from": "index.html",
+      "to": "assets/js/servicios/observaciones-admin.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
+      "from": "index.html",
+      "to": "assets/js/interfaz/formularios-admin.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
       "from": "tests/acceso-ajustes.test.cjs",
       "to": "tests/support/demo-config.cjs",
       "kind": "literal-module",
@@ -8378,6 +8536,18 @@
     },
     {
       "from": "tests/form6-pdf.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/formularios-admin-browser.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/formularios-admin-browser.test.cjs",
       "to": "assets/js/editor/ajustes-proyecto-datos.js",
       "kind": "literal-module",
       "exists": true
@@ -14980,9 +15150,9 @@
     ]
   },
   "summary": {
-    "files": 466,
-    "ownTextModules": 369,
-    "ownJavaScript": 242,
+    "files": 476,
+    "ownTextModules": 379,
+    "ownJavaScript": 249,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

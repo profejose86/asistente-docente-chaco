@@ -1,0 +1,63 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),os=require('node:os');
+const {chromium}=require(path.join(os.homedir(),'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
+test('ADM-LIC-01 fase 1: permisos, lista, búsqueda, teclado, temas y móvil',{timeout:90000},async()=>{
+ const server=require('../tools/motor01-preview.cjs').createMotor01Server();await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route(/^https:\/\//,r=>r.abort());
+  await page.route('**/assets/datos/ajustes-pagina.json',r=>r.fulfill({json:require('../assets/js/editor/ajustes-proyecto-datos.js').empty()}));
+  await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{
+   if(!window.adcUserStorage)return;
+   window.formsFixtureUser={id:'11111111-1111-4111-8111-111111111111',email:'admin@example.test',app_metadata:{adc_role:'admin'}};
+   window.adcAuth={mode:'supabase',ready:Promise.resolve(),user:async()=>window.formsFixtureUser,isAdminUser:u=>u?.app_metadata?.adc_role==='admin'&&u.email==='admin@example.test'};
+   window.adcUserStorage.bind(window.formsFixtureUser.id);
+   window.adcAuth.adminNotes={get:async(owner,id)=>JSON.parse(localStorage.getItem('fixture-remote:'+owner+':'+id)||'{"body":"","revision":0,"history":[]}'),put:async(owner,id,body,revision)=>{const key='fixture-remote:'+owner+':'+id,prior=JSON.parse(localStorage.getItem(key)||'{"revision":0}');if(prior.revision!==revision)throw Object.assign(new Error('Otra sesión modificó esta observación'),{code:'PT409'});const next={body,revision:revision+1,updatedAt:new Date().toISOString(),history:[]};localStorage.setItem(key,JSON.stringify(next));return next;}};
+  },{once:true}));
+  await page.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1`);
+  const root=page.locator('#adcAdminForms'),trigger=page.locator('#adcAdminTrigger'),entry=page.locator('#adcAdminFormsTab');
+  await trigger.waitFor({state:'visible'});assert.equal(await page.evaluate(()=>adcNavigation.go('admin-forms')),false,'La ruta directa exige autorización previa');
+  await trigger.press('ArrowUp');assert.equal(await entry.evaluate(e=>e===document.activeElement),true);await entry.press('Home');await page.keyboard.press('End');assert.equal(await entry.evaluate(e=>e===document.activeElement),true);await entry.press('Enter');
+  await root.waitFor({state:'visible'});assert.equal(await root.locator('tbody tr').count(),29);
+  const ids=await root.locator('tbody tr').evaluateAll(rows=>rows.map(r=>r.dataset.adminLicense));assert.equal(new Set(ids).size,29);
+  const search=root.getByLabel('Buscar motivo o código'),priority=root.getByLabel('Prioridad',{exact:true});
+  await priority.selectOption('P1');assert.equal(await root.locator('tbody tr').count(),5);await priority.selectOption('P2');assert.equal(await root.locator('tbody tr').count(),7);await priority.selectOption('P3');assert.equal(await root.locator('tbody tr').count(),17);await priority.selectOption('');
+  await search.fill('donacion');assert.equal(await root.locator('tbody tr').count(),3);await search.fill('ADM-LIC-001');assert.equal(await root.locator('tbody tr').count(),1);await search.fill('sin coincidencias');assert.equal(await root.locator('tbody tr').count(),0);await search.fill('');
+  const routes=[
+   ['Enfermedad o lesión común',['DL-01','OL-01','DJ-01','Certificado médico','Dictamen realizado por SIE']],
+   ['Enfermedad de largo tratamiento',['DL-01','OL-01','DJ-01','Nota de solicitud de licencia','Certificado médico','Dictamen médico — SIE']],
+   ['Licencia por examen',['Nota','DL-01','OL-01','DJ-02','Constancia de examen firmada']],
+   ['Inasistencias (justificada)',['DL-01']]
+  ];
+  for(const [name,codes] of routes){
+   await root.getByRole('button',{name:`Abrir detalle: ${name}`,exact:true}).click();const detail=page.getByRole('dialog');await detail.waitFor();
+   assert.deepEqual(await detail.locator('.adc-admin-route-steps strong').allTextContents(),codes);
+   assert.match(await detail.innerText(),/pendientes de verificar/);await detail.locator('.adc-admin-route-steps button').last().click();assert.match(await detail.locator('.adc-admin-route-info').innerText(),/Referencia registrada en ADC/);
+   if(name==='Enfermedad de largo tratamiento'){await detail.getByLabel('Variante del recorrido').selectOption('extension');await detail.locator('.adc-admin-route-steps button').first().click();assert.match(await detail.locator('.adc-admin-route-info').innerText(),/prórroga/);}
+   for(const width of [390,1440]){await page.setViewportSize({width,height:1000});assert.equal(await detail.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);await page.screenshot({path:`output/admin-recorrido-${codes.length}-${width}.png`});}
+   await page.keyboard.press('Escape');assert.equal(await page.getByRole('dialog').count(),0);
+  }
+  for(const name of ['Inasistencias (injustificada)','Matrimonio del docente','Prórroga o continuidad de licencia médica']){await root.getByRole('button',{name:`Abrir detalle: ${name}`,exact:true}).click();assert.equal(await page.getByRole('dialog').locator('.adc-admin-route-steps').count(),0);assert.match(await page.getByRole('dialog').innerText(),/Recorrido pendiente de relevar/);await page.keyboard.press('Escape');}
+  const firstEntry=root.getByRole('button',{name:'Abrir detalle: Enfermedad o lesión común',exact:true});
+  await firstEntry.click();await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).fill('Revisar el orden de los documentos');await page.getByRole('button',{name:'Guardar observaciones',exact:true}).click();await page.waitForFunction(()=>document.querySelector('[data-admin-note-status]')?.textContent.startsWith('Guardado y verificado'));await page.keyboard.press('Escape');await firstEntry.click();await page.waitForFunction(()=>document.querySelector('[data-admin-note-status]')?.textContent.startsWith('Observaciones recuperadas'));assert.equal(await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).inputValue(),'Revisar el orden de los documentos');await page.keyboard.press('Escape');
+  await root.getByRole('button',{name:'Abrir detalle: Inasistencias (justificada)',exact:true}).click();assert.equal(await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).inputValue(),'');await page.keyboard.press('Escape');
+  await page.evaluate(()=>{const original=adcTra01Panel;window.adcTra01Panel={...original,getDefinition(reason,kind){const steps=original.getDefinition(reason,kind);if(steps&&reason==='Enfermedad o lesión común')steps.push({id:'test-new',code:'Nuevo paso',label:'Prueba de actualización',kind:'form'});return steps;}};});
+  await firstEntry.click();assert.equal(await page.getByRole('dialog').locator('.adc-admin-route-steps strong').last().innerText(),'Nuevo paso');await page.keyboard.press('Escape');
+  await page.reload();await page.waitForFunction(()=>Boolean(window.adcAdminForms));await page.evaluate(()=>adcAdminForms.open());await firstEntry.click();
+  await page.waitForFunction(()=>document.querySelector('[data-admin-note-status]')?.textContent.startsWith('Observaciones recuperadas'));
+  assert.equal(await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).inputValue(),'Revisar el orden de los documentos','Recupera las observaciones después de recargar');
+  await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).fill('Nueva edición local');
+  await page.evaluate(()=>{const key='fixture-remote:'+formsFixtureUser.id+':ADM-LIC-001';localStorage.setItem(key,JSON.stringify({body:'Cambio desde otro dispositivo',revision:2,history:[]}));});
+  await page.getByRole('button',{name:'Guardar observaciones',exact:true}).click();await page.getByRole('button',{name:'Revisar versión remota',exact:true}).click();
+  assert.equal(await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).inputValue(),'Nueva edición local');
+  assert.equal(await page.getByRole('button',{name:'Guardar observaciones',exact:true}).isDisabled(),true);
+  await page.getByRole('button',{name:'Revisé ambas versiones: conservar mi texto para guardar',exact:true}).click();
+  await page.getByRole('button',{name:'Guardar observaciones',exact:true}).click();await page.waitForFunction(()=>document.querySelector('[data-admin-note-status]')?.textContent.startsWith('Guardado y verificado'));await page.keyboard.press('Escape');
+  for(const width of [1440,390])for(const theme of ['light','dark']){await page.setViewportSize({width,height:1000});await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.screenshot({path:`output/formularios-admin-${width}-${theme}.png`,fullPage:true});}
+  assert.equal(await root.locator('textarea,input[type=checkbox]').count(),0,'La edición corresponde a fase 2');
+  await page.evaluate(()=>{window.formsFixtureUser={id:'teacher',email:'teacher@example.test',app_metadata:{}};window.dispatchEvent(new Event('adc:account-locked'));window.dispatchEvent(new Event('adc:auth-changed'));});
+  await trigger.waitFor({state:'hidden'});assert.equal(await root.isVisible(),false);assert.equal(await root.locator('tbody tr').count(),0);assert.equal(await page.evaluate(()=>adcAdminForms.open()),false);assert.equal(await page.evaluate(()=>adcNavigation.go('admin-forms')),false);
+  // Un resultado de autorización iniciado por la cuenta anterior no debe abrir la vista.
+  await page.evaluate(()=>{window.adcAuth.user=()=>new Promise(r=>window.resolveFormsAuth=r);window.pendingFormsOpen=adcAdminForms.open();});await page.waitForFunction(()=>typeof resolveFormsAuth==='function');
+  await page.evaluate(()=>{window.dispatchEvent(new Event('adc:account-locked'));resolveFormsAuth({id:'admin',email:'admin@example.test',app_metadata:{adc_role:'admin'}});});assert.equal(await page.evaluate(()=>pendingFormsOpen),false);assert.equal(await root.isVisible(),false);
+  assert.deepEqual(errors,[]);
+ }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
+});

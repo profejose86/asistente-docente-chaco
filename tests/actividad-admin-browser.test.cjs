@@ -31,7 +31,7 @@ test('Actividad admin: tarjetas, responsive, autorización y descarte de respues
   const tab=page.locator('#adcAdminActivityTab');await trigger.waitFor({state:'visible'});
   assert.equal(await page.locator('.adc-main-nav #adcAdminActivityTab').count(),0);
   await trigger.click();assert.equal(await menu.isVisible(),true);
-  assert.deepEqual(await menu.locator('button').allTextContents(),['⚙ Ajustes','Actividad de Usuarios']);
+  assert.deepEqual(await menu.locator('button').allTextContents(),['⚙ Ajustes','Actividad de Usuarios','Formularios']);
   await page.keyboard.press('Escape');assert.equal(await menu.isVisible(),false);
   assert.equal(await trigger.getAttribute('aria-expanded'),'false');
   await trigger.press('ArrowDown');assert.equal(await page.locator('#adcAdminSettings').evaluate(node=>node===document.activeElement),true);
