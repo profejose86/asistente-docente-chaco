@@ -41,7 +41,7 @@ html[data-theme=dark] :is(.adc-admin-forms,.adc-admin-forms-detail){--start-soft
 .adc-admin-detail-modes input{width:18px;height:18px;margin:0;accent-color:var(--start-accent,#2463b5)}
 .adc-admin-progress-legend{font-size:12px;color:var(--start-muted,#566579)}
 .adc-admin-forms table{table-layout:fixed;font-size:15px}
-.adc-admin-forms th:nth-child(1){width:6%}.adc-admin-forms th:nth-child(2){width:10%}.adc-admin-forms th:nth-child(3){width:28%}.adc-admin-forms th:nth-child(4){width:56%;text-align:center}
+.adc-admin-forms th:nth-child(1){width:72px}.adc-admin-forms th:nth-child(2){width:90px}.adc-admin-forms th:nth-child(3){width:28%}.adc-admin-forms th:nth-child(4){width:auto;text-align:center}
 .adc-admin-forms :is(th,td){border:1px solid var(--start-border,#dfe5ed);padding:18px 14px;vertical-align:middle;overflow-wrap:anywhere}
 .adc-admin-forms tbody>tr[data-admin-license]{cursor:pointer}
 .adc-admin-forms tbody>tr[data-admin-license]:is(:hover,:focus-within,.is-expanded){background:var(--start-soft,#eaf1fb)}
@@ -49,6 +49,9 @@ html[data-theme=dark] :is(.adc-admin-forms,.adc-admin-forms-detail){--start-soft
 .adc-admin-reason::after{content:'⌄';display:inline-block;margin-left:10px;color:var(--start-accent,#2463b5)}
 .adc-admin-reason[aria-expanded=true]::after{transform:rotate(180deg)}
 .adc-admin-reason:focus-visible{outline:2px solid var(--start-accent,#2463b5);outline-offset:4px}
+.adc-admin-forms .adc-admin-launch{min-width:44px;min-height:44px;margin:0;padding:8px;border:1px solid var(--start-border,#dfe5ed);border-radius:10px;background:var(--start-soft,#eaf1fb);color:var(--start-accent,#2463b5);font:inherit;font-weight:700;cursor:pointer}
+.adc-admin-forms .adc-admin-launch:disabled{background:transparent;color:var(--start-muted,#566579);opacity:.65;cursor:not-allowed}
+.adc-admin-forms .adc-admin-launch:focus-visible{outline:2px solid var(--start-accent,#2463b5);outline-offset:3px}
 .adc-admin-progress{min-width:0;padding:10px 0 0}
 .adc-admin-progress-scale{display:flex;align-items:flex-start;gap:10px;font-weight:700;font-size:15px}
 .adc-admin-progress-track{display:flex;flex:1;position:relative;min-width:0;justify-content:space-around}

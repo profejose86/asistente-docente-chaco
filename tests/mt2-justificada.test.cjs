@@ -23,7 +23,8 @@ test('MT2 justificada: escuela, fecha única y presentación sin consultar revis
     });
     await page.locator('#adcTabTramites2').click();
     await page.locator('#adcTramitesNavMenu [data-adc-tramites-section=new]').click();
-    await page.locator('#adcMT2Search').fill('justificada');
+    await page.locator('#adcMT2Search').fill('inasistencias (injustificada)');
+    assert.match(await page.locator('#adcMT2Suggestions').innerText(),/Inasistencias \(justificadas\)/);
     await page.locator('#adcMT2Suggestions').getByRole('option').filter({hasText:'Inasistencias'}).click();
     const dialog=page.locator('#adcTramites2 .mt2-dialog');
     assert.equal(await dialog.isVisible(),true);

@@ -2,7 +2,7 @@
 (() => {
   const labels={navigation:'Navegación',form_view:'Formulario abierto',preview_requested:'Vista preliminar solicitada',download_requested:'Descarga solicitada',print_requested:'Impresión solicitada',step_prepared:'Paso marcado como preparado',technical_error:'Error técnico detectado'};
   const targets={inicio:'Inicio',profile:'Perfil',calendar:'Calendario',tramites2:'Mis trámites',license:'DL-01',dj:'DJ-01',dj02:'DJ-02',ol01:'OL-01',sc01:'SC-01',bd02:'BD-02',official:'Formulario del catálogo',workflow:'Recorrido',application:'ADC'};
-  let root,button,formsButton,adminHost,adminTrigger,adminMenu,owner=null,admin=false,generation=0,request=0;
+  let root,button,formsButton,adminHost,adminTrigger,adminMenu,owner=null,admin=false,generation=0,request=0,authorizationRequest=0;
   const el=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;};
   const duration=seconds=>{const n=Number(seconds||0);if(n>0&&n<60)return 'Menos de 1 min';const minutes=Math.floor(n/60);return minutes<60?`${minutes} min`:`${Math.floor(minutes/60)} h ${minutes%60} min`;};
   const date=value=>value?new Date(value).toLocaleString('es-AR'):'Sin registro';
@@ -10,14 +10,15 @@
   function closeMenu(returnFocus=false){if(!adminMenu)return;adminMenu.hidden=true;adminTrigger.setAttribute('aria-expanded','false');if(returnFocus)adminTrigger.focus();}
   function clear(){generation++;request++;owner=null;admin=false;document.body.classList.remove('adc-activity-authorized');closeMenu();if(adminHost)adminHost.hidden=true;if(button)button.hidden=true;if(formsButton)formsButton.hidden=true;if(root){root.hidden=true;root.querySelector('[data-activity-content]').replaceChildren();root.querySelector('[data-activity-status]').textContent='';}}
   async function authorize(){
-    clear();const ticket=generation;
+    const ticket=generation,seq=++authorizationRequest;
     try{
-      const auth=window.adcAuth;if(auth?.mode!=='supabase')return;
+      const auth=window.adcAuth;if(auth?.mode!=='supabase'){clear();return;}
       await auth.ready;const user=await auth.user();
-      if(ticket!==generation||!user||!auth.isAdminUser(user))return;
+      if(ticket!==generation||seq!==authorizationRequest)return;
+      if(!user?.id||!auth.isAdminUser(user)||(owner&&owner!==user.id)){clear();return;}
+      if(admin&&owner===user.id)return;
       owner=user.id;admin=true;button.hidden=false;formsButton.hidden=false;adminHost.hidden=false;document.body.classList.add('adc-activity-authorized');
-      if(window.adcNavigation?.current()==='admin-activity'){root.hidden=false;refresh();}
-    }catch{}
+    }catch{if(ticket===generation&&seq===authorizationRequest)clear();}
   }
   function card(title,value,detail){const node=el('article',undefined,'adc-activity-card');node.append(el('h3',title),el('strong',value),el('p',detail));return node;}
   function render(data){
@@ -121,7 +122,11 @@
     window.adcNavigation.registerGuard(next=>next==='admin-activity'&&!admin?false:undefined);
     window.adcNavigation.onNavigate(next=>{const show=next==='admin-activity'&&admin;root.hidden=!show;button.classList.toggle('adc-start-nav-active',show);if(show){button.setAttribute('aria-current','page');refresh();root.querySelector('h2').focus();}else button.removeAttribute('aria-current');});
     window.addEventListener('adc:account-locked',clear);
-    window.addEventListener('adc:auth-changed',()=>authorize());
+    window.addEventListener('adc:auth-changed',event=>{
+      const detail=event.detail||{};
+      if(detail.event==='SIGNED_OUT'||detail.isAdmin===false||(owner&&'userId' in detail&&detail.userId!==owner)){clear();return;}
+      authorize();
+    });
     authorize();
   },{once:true});
 })();

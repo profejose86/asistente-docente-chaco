@@ -915,8 +915,8 @@
     },
     {
       "file": "assets/css/interfaz/formularios-admin.css",
-      "bytes": 7915,
-      "lines": 67,
+      "bytes": 8433,
+      "lines": 70,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2024,8 +2024,8 @@
     },
     {
       "file": "assets/js/interfaz/actividad-admin.js",
-      "bytes": 14058,
-      "lines": 128,
+      "bytes": 14388,
+      "lines": 133,
       "generated": false,
       "functions": [
         "closeMenu",
@@ -2098,8 +2098,8 @@
     },
     {
       "file": "assets/js/interfaz/formularios-admin.js",
-      "bytes": 18346,
-      "lines": 132,
+      "bytes": 20348,
+      "lines": 154,
       "generated": false,
       "functions": [
         "closeDetail",
@@ -2112,6 +2112,7 @@
         "showHistory",
         "load",
         "progressView",
+        "openWorkflow",
         "render"
       ],
       "globals": [
@@ -2801,7 +2802,7 @@
     },
     {
       "file": "assets/js/tramites/catalogo-datos.js",
-      "bytes": 34261,
+      "bytes": 34478,
       "lines": 411,
       "generated": false,
       "functions": [
@@ -3548,8 +3549,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2.js",
-      "bytes": 110163,
-      "lines": 1398,
+      "bytes": 110496,
+      "lines": 1403,
       "generated": false,
       "functions": [
         "paintGestionesSync",
@@ -3969,8 +3970,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 66244,
-      "lines": 356,
+      "bytes": 68645,
+      "lines": 362,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4421,8 +4422,8 @@
     },
     {
       "file": "tests/actividad-admin-browser.test.cjs",
-      "bytes": 6505,
-      "lines": 77,
+      "bytes": 7604,
+      "lines": 85,
       "generated": false,
       "functions": [],
       "globals": [
@@ -4934,14 +4935,17 @@
     },
     {
       "file": "tests/formularios-admin-browser.test.cjs",
-      "bytes": 12727,
-      "lines": 78,
+      "bytes": 17185,
+      "lines": 114,
       "generated": false,
-      "functions": [],
+      "functions": [
+        "checkStableSession"
+      ],
       "globals": [
         "formsFixtureUser",
         "adcAuth",
         "adcTra01Panel",
+        "removeWorkflowGuard",
         "resolveFormsAuth",
         "pendingFormsOpen"
       ],
@@ -5342,8 +5346,8 @@
     },
     {
       "file": "tests/mt2-justificada.test.cjs",
-      "bytes": 5820,
-      "lines": 74,
+      "bytes": 5944,
+      "lines": 75,
       "generated": false,
       "functions": [],
       "globals": [],

@@ -258,12 +258,12 @@ Hojas de estilo en orden de carga:
 | `assets/js/editor/studio-texto.js` | 74 | 3 | `adcStudioText` |
 | `assets/js/editor/studio.js` | 219 | 15 | `adcStudio` |
 | `assets/js/editor/tijera.js` | 241 | 8 | `adcEditorTijera` |
-| `assets/js/interfaz/actividad-admin.js` | 128 | 9 |  |
+| `assets/js/interfaz/actividad-admin.js` | 133 | 9 |  |
 | `assets/js/interfaz/cuenta.js` | 70 | 3 | `adcAccount` |
 | `assets/js/interfaz/dialogos.js` | 45 | 4 | `adcDialogs` |
 | `assets/js/interfaz/espacio-trabajo.js` | 92 | 3 |  |
 | `assets/js/interfaz/formularios-admin-recorridos.js` | 10 | 0 | `adcAdminRouteInventory` |
-| `assets/js/interfaz/formularios-admin.js` | 132 | 11 | `adcAdminForms` |
+| `assets/js/interfaz/formularios-admin.js` | 154 | 12 | `adcAdminForms` |
 | `assets/js/interfaz/inicio-clima.js` | 311 | 6 |  |
 | `assets/js/interfaz/inicio-dia.js` | 691 | 31 | `adcInicioDay` |
 | `assets/js/interfaz/inicio-local.js` | 19 | 0 | `adcUserStorage` |
@@ -320,7 +320,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/largo-tratamiento.js` | 2027 | 58 | `adcDL01ShowPreview`, `adcLongTreatment` |
 | `assets/js/tramites/mis-tramites2-documentos.js` | 877 | 34 | `tab`, `adcMT2Documents` |
 | `assets/js/tramites/mis-tramites2-vista-previa.js` | 787 | 22 | `adcMT2Preview` |
-| `assets/js/tramites/mis-tramites2.js` | 1398 | 54 | `adcMT2Tabs` |
+| `assets/js/tramites/mis-tramites2.js` | 1403 | 54 | `adcMT2Tabs` |
 | `assets/js/tramites/mnc-adaptadores.js` | 49 | 1 |  |
 | `assets/js/tramites/ol01.js` | 872 | 49 | `adcOLDrafts` |
 | `assets/js/tramites/sc01.js` | 757 | 26 | `adcSC01Open`, `adcSC01Drafts` |
@@ -332,7 +332,7 @@ Hojas de estilo en orden de carga:
 | `supabase/migrations/202612090001_adc_activity.sql` | 101 | 0 |  |
 | `supabase/migrations/202612150001_adc_admin_notes.sql` | 57 | 0 |  |
 | `tests/acceso-ajustes.test.cjs` | 40 | 0 |  |
-| `tests/actividad-admin-browser.test.cjs` | 77 | 0 | `activityFixtureUser`, `activityWrites`, `adcAuth`, `resolveActivity`, `adcEditorAccess`, `waitForActivity` |
+| `tests/actividad-admin-browser.test.cjs` | 85 | 0 | `activityFixtureUser`, `activityWrites`, `adcAuth`, `resolveActivity`, `adcEditorAccess`, `waitForActivity` |
 | `tests/actividad-admin-rls.test.cjs` | 48 | 0 |  |
 | `tests/actividad-usuario.test.cjs` | 23 | 0 |  |
 | `tests/admin-github-studio.test.cjs` | 223 | 2 | `adcConfig` |
@@ -372,7 +372,7 @@ Hojas de estilo en orden de carga:
 | `tests/fecha-manual.test.cjs` | 76 | 0 |  |
 | `tests/form3-pdf.test.cjs` | 54 | 0 | `form3Lines` |
 | `tests/form6-pdf.test.cjs` | 54 | 0 | `form6Lines` |
-| `tests/formularios-admin-browser.test.cjs` | 78 | 0 | `formsFixtureUser`, `adcAuth`, `adcTra01Panel`, `resolveFormsAuth`, `pendingFormsOpen` |
+| `tests/formularios-admin-browser.test.cjs` | 114 | 1 | `formsFixtureUser`, `adcAuth`, `adcTra01Panel`, `removeWorkflowGuard`, `resolveFormsAuth`, `pendingFormsOpen` |
 | `tests/formularios-admin-recorridos.test.cjs` | 9 | 0 |  |
 | `tests/formularios-oficiales.test.cjs` | 675 | 1 | `testPdfLines`, `testPdfBoxes`, `testPrintCalls`, `print`, `fixtureSaves`, `fixtureReview`, `startReview`, `fixtureResult`, `testDpLines`, `testDpOriginalOpen`, `testDpPrintCount`, `open` |
 | `tests/geografia.test.cjs` | 60 | 0 |  |
@@ -402,7 +402,7 @@ Hojas de estilo en orden de carga:
 | `tests/motor01-vpi-fase1.test.cjs` | 388 | 0 | `adcConfig` |
 | `tests/mt2-enfermedad.test.cjs` | 288 | 0 | `mt2Navigation`, `tab` |
 | `tests/mt2-examenes.test.cjs` | 366 | 0 |  |
-| `tests/mt2-justificada.test.cjs` | 74 | 0 |  |
+| `tests/mt2-justificada.test.cjs` | 75 | 0 |  |
 | `tests/navegacion.test.cjs` | 179 | 1 |  |
 | `tests/notificaciones-campana.test.cjs` | 119 | 0 |  |
 | `tests/obligaciones-calendario.test.cjs` | 63 | 0 |  |

@@ -31,6 +31,9 @@ test('Actividad admin: tarjetas, responsive, autorización y descarte de respues
   const tab=page.locator('#adcAdminActivityTab');await trigger.waitFor({state:'visible'});
   assert.equal(await page.locator('.adc-main-nav #adcAdminActivityTab').count(),0);
   await trigger.click();assert.equal(await menu.isVisible(),true);
+  await page.locator('#adcAdminSettings').focus();
+  await page.evaluate(async()=>{for(const event of ['SIGNED_IN','TOKEN_REFRESHED','USER_UPDATED']){window.dispatchEvent(new CustomEvent('adc:auth-changed',{detail:{event,userId:activityFixtureUser.id,isAdmin:true}}));await new Promise(resolve=>setTimeout(resolve,0));}});
+  assert.equal(await menu.isVisible(),true,'La renovación de la misma cuenta no cierra Admin');assert.equal(await page.locator('#adcAdminSettings').evaluate(e=>e===document.activeElement),true);
   assert.deepEqual(await menu.locator('button').allTextContents(),['⚙ Ajustes','Actividad de Usuarios','Formularios']);
   await page.keyboard.press('Escape');assert.equal(await menu.isVisible(),false);
   assert.equal(await trigger.getAttribute('aria-expanded'),'false');
@@ -51,6 +54,11 @@ test('Actividad admin: tarjetas, responsive, autorización y descarte de respues
   assert.match(await panel.locator('[data-activity-user]').innerText(),/Todos los usuarios/);
   assert.match(await panel.locator('[data-activity-content]').innerText(),/3 min/);
   assert.match(await panel.innerText(),/Descarga solicitada/);
+  const preserved=await page.evaluate(async()=>{
+   const content=document.querySelector('[data-activity-content]'),before=content.innerHTML;
+   window.dispatchEvent(new CustomEvent('adc:auth-changed',{detail:{event:'TOKEN_REFRESHED',userId:activityFixtureUser.id,isAdmin:true}}));await new Promise(resolve=>setTimeout(resolve,0));
+   return content===document.querySelector('[data-activity-content]')&&before===content.innerHTML&&!document.getElementById('adcAdminActivity').hidden;
+  });assert.equal(preserved,true,'La revalidación no reconstruye la pantalla administrativa');
   await page.screenshot({path:path.join(__dirname,'../output/actividad-admin-desktop.png')});
   for(const width of [390,1440])for(const theme of ['light','dark']){
    await page.setViewportSize({width,height:900});await page.evaluate(value=>document.documentElement.dataset.theme=value,theme);

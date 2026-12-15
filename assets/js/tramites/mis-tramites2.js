@@ -224,7 +224,12 @@
       event.preventDefault();selectView(viewDefinitions[next][0],true);
     });
     window.addEventListener('adc-tra01-gestiones-change',()=>{if(root.dataset.mt2View==='guided'&&!root.classList.contains('hide'))renderGuidedHub();});
-    window.adcMT2Tabs=Object.freeze({select:selectView,category:selectReasonCategory,guided:openGuided,renderGuided:renderGuidedHub,hasGestiones:()=>Boolean(window.adcTra01Panel?.listAllUnified?.().length),panel:id=>viewDefinitions.find(([key])=>key===id)?.[2]||null,onChange:fn=>{
+    window.adcMT2Tabs=Object.freeze({select:selectView,category:selectReasonCategory,guided:openGuided,startReason(reason,trigger=null){
+      const record=reasons.find(item=>item.reason===reason);
+      if(!record||dialog.open||window.adcNavigation.go('tramites2')===false)return false;
+      if(!selectView('new'))return false;
+      return startAssistant(record,trigger||input)!==false;
+    },renderGuided:renderGuidedHub,hasGestiones:()=>Boolean(window.adcTra01Panel?.listAllUnified?.().length),panel:id=>viewDefinitions.find(([key])=>key===id)?.[2]||null,onChange:fn=>{
       if(typeof fn!=='function')return ()=>{};
       viewChangeListeners.add(fn);
       return ()=>viewChangeListeners.delete(fn);
@@ -804,7 +809,7 @@
       if(!dialog.open)dialog.showModal();select.focus();
     }
     function startAssistant(record,trigger){
-      if(record.reason==='Enfermedad de largo tratamiento'&&window.adcLongTreatment){closeAssistant();window.adcLongTreatment.open();return;}
+      if(record.reason==='Enfermedad de largo tratamiento'&&window.adcLongTreatment){closeAssistant();return window.adcLongTreatment.open();}
       window.adcLongTreatment?.deactivate();
       window.adcTramiteNavigation?.reason(record.reason);
       preview?.hide();
@@ -836,7 +841,7 @@
       body.replaceChildren(label,school);footer.replaceChildren();
       if(!schools.length){
         body.append(el('p','Agregá al menos una institución con cargos o asignaturas en tu perfil docente para continuar.','mt2-muted'));
-        const profile=button('Completar perfil docente','mt2-open');profile.onclick=()=>{closeAssistant();tab('profile')};footer.append(profile);school.focus();return;
+        const profile=button('Completar perfil docente','mt2-open');profile.onclick=()=>{closeAssistant();tab('profile')};footer.append(profile);if(!dialog.open)dialog.showModal();school.focus();return;
       }
       const next=button('Continuar','mt2-open');next.disabled=true;
       school.onchange=()=>next.disabled=!school.value;
