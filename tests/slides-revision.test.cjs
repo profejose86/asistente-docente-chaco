@@ -35,3 +35,32 @@ test('Cobertura: catálogo público completo, programación de Argentina y aprob
  const workflow=fs.readFileSync('.github/workflows/pages.yml','utf8');assert.match(workflow,/0 10,15,21 \* \* \*/);assert.match(workflow,/node tools\/revisar-slides.cjs/);
  assert.throws(()=>contract.slideReviews(JSON.stringify({[id]:{decision:'accepted',sourceHash:'fake'}})));
 });
+
+test('Asuetos 24/31: alcance administrativo, año único y selección conservada',()=>{
+ const layout=contract.validate(JSON.parse(fs.readFileSync('assets/datos/ajustes-pagina.json','utf8'))),rows=catalogue(new Date('2026-12-15T12:00:00Z'),layout);
+ const events=rows.filter(row=>row.card==='holiday'&&row.item.source.includes('datachaco.com/655900'));
+ assert.deepEqual(events.map(row=>row.item.start),['2026-12-24','2026-12-31']);
+ const selected=JSON.parse(layout.pages.pagina.operations.filter(op=>op.kind==='homeSlides'&&op.card==='holiday').at(-1).selection);
+ for(const row of events){assert.ok(selected.includes(row.id));assert.match(row.item.scope,/Administración Pública/);assert.match(row.item.detail,/pendiente de cotejo/);assert.equal(model.official(row.item.source),false);}
+ assert.equal(catalogue(new Date('2027-12-15T12:00:00Z')).some(row=>row.item.source.includes('datachaco.com/655900')),false);
+});
+
+test('Descubrimiento: usa el dominio oficial alternativo al fallar el principal',async()=>{
+ const f=fixture(),alternate='https://www.chaco.gov.ar/noticia-asueto-2026-12-15';
+ const result=await review({items:rows,layout:contract.empty(),now,get:async target=>{
+  if(target.startsWith('https://chaco.gob.ar/noticias'))throw Error('Portal principal no disponible');
+  if(target.startsWith('https://www.chaco.gov.ar/noticias'))return '<main>Noticias oficiales provinciales para informar a trabajadores y ciudadanos sobre las novedades administrativas.<a href="'+alternate+'">Asueto administrativo informado</a></main>';
+  if(target.endsWith('.json'))return JSON.stringify({description:'Calendario oficial de feriados nacionales para todos los ciudadanos de la República Argentina',holidays:[]});
+  return f.get(target);
+ }});
+ assert.equal(result.discovery.holiday.ok,true);assert.ok(result.discovery.holiday.fallbacks.every(row=>row.ok));assert.ok(result.discovery.holiday.candidates.some(row=>row.url===alternate));
+ assert.equal(model.official('https://www.chaco.gov.ar.evil.test/'),false);
+});
+
+test('Nuevos slides editoriales conservan fecha, vigencia y alcance al cargar el proyecto',()=>{
+ const layout=contract.empty(),custom='slide-1111111122222222',edit={headline:'Novedad',typeLine:'Asueto administrativo',detail:'Revisión pendiente',source:url,sourceLabel:'Comunicado oficial',start:'2026-12-20',end:'2026-12-20',scope:'Administración Pública Provincial'};
+ layout.pages.pagina.targets['project:#adcInicio']={tag:'section',id:'adcInicio'};layout.pages.pagina.operations.push({kind:'homeSlides',target:'project:#adcInicio',card:'holiday',selection:JSON.stringify([custom]),edits:JSON.stringify({[custom]:edit})});
+ contract.validate(layout);const row=catalogue(now,layout).find(row=>row.id===custom);assert.equal(row.item.start,edit.start);assert.equal(row.item.scope,edit.scope);
+ assert.equal(catalogue(new Date('2026-12-21T12:00:00Z'),layout).some(row=>row.id===custom),false);
+ for(const invalid of [{...edit,start:'2026-02-30'},{...edit,end:'2026-12-19'}])assert.throws(()=>contract.slideEdits(JSON.stringify({[custom]:invalid})));
+});

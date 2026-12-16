@@ -1,6 +1,6 @@
 // Modelo de revisión compartido por Inicio y la tarea de publicación.
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.adcSlideReview=api;})(typeof window==='object'?window:globalThis,()=>{
- const hosts=new Set(['chaco.gob.ar','www.chaco.gob.ar','dirdocumentacion.educacion.chaco.gob.ar','www.argentina.gob.ar','argentina.gob.ar','www.nbch.com.ar','nbch.com.ar']);
+ const hosts=new Set(['chaco.gob.ar','www.chaco.gob.ar','chaco.gov.ar','www.chaco.gov.ar','dirdocumentacion.educacion.chaco.gob.ar','www.argentina.gob.ar','argentina.gob.ar','www.nbch.com.ar','nbch.com.ar']);
  const fields=['headline','typeLine','detail','source','sourceLabel','start','end','calendarDate','scope'];
  const labels={headline:'Encabezado / importe',typeLine:'Concepto y destinatarios',detail:'Detalle / horario / condiciones',source:'Fuente',sourceLabel:'Texto del enlace',start:'Fecha inicial',end:'Vigencia',calendarDate:'Fecha del calendario',scope:'Alcance'};
  function official(value){try{const u=new URL(value);return u.protocol==='https:'&&hosts.has(u.hostname)&&!u.username&&!u.password&&!u.port;}catch{return false;}}

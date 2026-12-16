@@ -241,7 +241,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/documentos/visor-pdf.js` | 266 | 13 | `adcPdfViewer` |
 | `assets/js/documentos/zip-store.js` | 30 | 3 | `adcZipStore` |
 | `assets/js/editor/acceso-ajustes.js` | 67 | 3 | `adcEditorAccess` |
-| `assets/js/editor/ajustes-proyecto-datos.js` | 102 | 6 |  |
+| `assets/js/editor/ajustes-proyecto-datos.js` | 104 | 6 |  |
 | `assets/js/editor/ajustes-proyecto.js` | 282 | 4 | `adcProjectLayout` |
 | `assets/js/editor/comun.js` | 91 | 8 | `adcEditorCommon` |
 | `assets/js/editor/documento-fondo.js` | 90 | 13 | `adcDocumentBackground` |
@@ -265,7 +265,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/interfaz/formularios-admin-recorridos.js` | 10 | 0 | `adcAdminRouteInventory` |
 | `assets/js/interfaz/formularios-admin.js` | 154 | 12 | `adcAdminForms` |
 | `assets/js/interfaz/inicio-clima.js` | 311 | 6 |  |
-| `assets/js/interfaz/inicio-dia.js` | 691 | 31 | `adcInicioDay` |
+| `assets/js/interfaz/inicio-dia.js` | 739 | 34 | `adcInicioDay` |
 | `assets/js/interfaz/inicio-local.js` | 19 | 0 | `adcUserStorage` |
 | `assets/js/interfaz/inicio.js` | 122 | 0 | `tab` |
 | `assets/js/interfaz/navegacion.js` | 70 | 6 | `tab`, `adcNavigation` |
@@ -382,7 +382,7 @@ Hojas de estilo en orden de carga:
 | `tests/ingreso.test.cjs` | 63 | 0 |  |
 | `tests/inicio-clima.test.cjs` | 64 | 0 | `setInterval`, `__adcWeatherInterval`, `__adcWeatherRefresh` |
 | `tests/inicio-dia.test.cjs` | 91 | 0 |  |
-| `tests/inicio-slides-admin.test.cjs` | 89 | 1 | `adcConfig` |
+| `tests/inicio-slides-admin.test.cjs` | 96 | 1 | `adcConfig` |
 | `tests/inicio-slides-rotacion.test.cjs` | 32 | 0 |  |
 | `tests/inicio.test.cjs` | 69 | 0 | `inicioStore`, `adcUserStorage` |
 | `tests/interinos-pdf.test.cjs` | 67 | 0 | `draws`, `open`, `printCalled`, `realStore`, `adcUserStorage` |
@@ -426,7 +426,7 @@ Hojas de estilo en orden de carga:
 | `tests/sincronizacion-browser.test.cjs` | 99 | 2 | `adcConfig` |
 | `tests/sincronizacion-rls.test.cjs` | 35 | 0 |  |
 | `tests/sincronizacion.test.cjs` | 84 | 2 |  |
-| `tests/slides-revision.test.cjs` | 38 | 3 |  |
+| `tests/slides-revision.test.cjs` | 67 | 3 |  |
 | `tests/sr01-pdf.test.cjs` | 28 | 1 | `srLines` |
 | `tests/studio-alineacion.test.cjs` | 12 | 0 |  |
 | `tests/studio-contrato.test.cjs` | 26 | 0 |  |
@@ -464,7 +464,7 @@ Hojas de estilo en orden de carga:
 | `tools/motor01-preview.cjs` | 64 | 2 |  |
 | `tools/publicar.cjs` | 38 | 2 |  |
 | `tools/revisar-calendario.cjs` | 84 | 6 |  |
-| `tools/revisar-slides.cjs` | 97 | 8 | `adcSchoolCalendar2026` |
+| `tools/revisar-slides.cjs` | 104 | 8 | `adcSchoolCalendar2026` |
 | `tools/supabase-auth-settings.cjs` | 21 | 1 |  |
 | `tools/sync-sandbox.cjs` | 79 | 3 | `adcConfig` |
 | `tools/sync-staging-browser.cjs` | 36 | 2 |  |

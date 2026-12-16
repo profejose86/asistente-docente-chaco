@@ -15,13 +15,15 @@ async function getPublic(url){
   const bytes=await download(url,2*1024*1024,{timeout:12000,check:value=>{if(!model.official(value))throw Error('Redirección fuera de fuentes oficiales');return new URL(value).href;}});return bytes.toString('utf8');
  }catch(error){last=error;}throw last;
 }
-function catalogue(now=new Date()){
- const context={window:null,document:{addEventListener(){}},URL,TextEncoder,Intl};context.window=context;vm.createContext(context);
- for(const file of ['assets/datos/calendario-escolar-2026.js','assets/js/servicios/revision-slides.js','assets/js/interfaz/inicio-dia.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+function catalogue(now=new Date(),layout=null){
+ const context={window:null,document:{addEventListener(){}},URL,TextEncoder,Intl,Event,dispatchEvent(){}};context.window=context;vm.createContext(context);
+ for(const file of ['assets/datos/calendario-escolar-2026.js','assets/js/editor/ajustes-proyecto-datos.js','assets/js/servicios/revision-slides.js','assets/js/interfaz/inicio-dia.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+ for(const op of layout?.pages?.pagina?.operations||[])if(op.kind==='homeSlides')context.adcInicioDay.setSlideSelection(op.card,JSON.parse(op.selection),JSON.parse(op.edits||'{}'),JSON.parse(op.reviews||'{}'));
  snapshotFn=context.adcInicioDay.verificationSnapshot;
  return JSON.parse(JSON.stringify(context.adcInicioDay.verificationItems(now)));
 }
-async function review({items=catalogue(),layout=JSON.parse(fs.readFileSync(path.join(root,'assets/datos/ajustes-pagina.json'),'utf8')),calendar=null,calendarData=null,previous=null,get=getPublic,now=new Date()}={}){
+async function review({items=null,layout=JSON.parse(fs.readFileSync(path.join(root,'assets/datos/ajustes-pagina.json'),'utf8')),calendar=null,calendarData=null,previous=null,get=getPublic,now=new Date()}={}){
+ if(!items)items=catalogue(now,layout);
  const report={schemaVersion:1,checkedAt:now.toISOString(),schedule:'Todos los días a las 07:00, 12:00 y 18:00 · Argentina',sources:{},records:[],discovery:{},history:[],errors:[]};
  const settings={holiday:{edits:{},reviews:{}},pay:{edits:{},reviews:{}}};
  for(const op of layout?.pages?.pagina?.operations||[])if(op.kind==='homeSlides'&&settings[op.card])settings[op.card]={edits:JSON.parse(op.edits||'{}'),reviews:JSON.parse(op.reviews||'{}')};
@@ -60,11 +62,16 @@ async function review({items=catalogue(),layout=JSON.parse(fs.readFileSync(path.
  };
  // Concurrencia acotada; se consultan todas las fichas, seleccionadas u ocultas.
  for(const card of ['holiday','pay']){
-  const checked=await Promise.all(feeds[card].map(source));
+  const checked=await Promise.all(feeds[card].map(source)),fallbacks=[];
+  await Promise.all(checked.map(async(row,i)=>{
+   if(row.ok||!feeds[card][i].startsWith('https://chaco.gob.ar/noticias'))return;
+   const alternate=feeds[card][i].replace('https://chaco.gob.ar/','https://www.chaco.gov.ar/'),replacement=await source(alternate);
+   fallbacks.push({requested:feeds[card][i],used:alternate,ok:replacement.ok});if(replacement.ok)checked[i]=replacement;
+  }));
   const candidates=checked.flatMap(row=>row.links||[]).filter(row=>new RegExp(card==='pay'?'cobro|pago|refuerzo|aguinaldo|refrigerio|haberes|salario':'feriado|asueto|suspension|calendario|resoluci|rectific','i').test(norm(row.title+' '+row.url)));
   const unique=[...new Map(candidates.map(row=>[row.url,row])).values()].filter(row=>{const date=row.url.match(/(20\d{2}-\d{2}-\d{2})/)?.[1];return !date||Date.parse(date+'T12:00:00Z')>=now.getTime()-60*86400000;}).slice(0,12);
   const complete=checked.every((row,i)=>row.ok&&(!feeds[card][i].includes('/noticias')||row.links.some(link=>new URL(link.url).pathname.startsWith('/noticia-'))));
-  report.discovery[card]={ok:complete,feeds:feeds[card],candidates:unique};
+  report.discovery[card]={ok:complete,feeds:feeds[card],fallbacks,candidates:unique};
   for(let i=0;i<unique.length;i+=3)await Promise.all(unique.slice(i,i+3).map(async candidate=>{const result=await source(candidate.url);candidate.hash=result.hash;candidate.available=result.ok;}));
   if(unique.some(row=>!row.available))report.discovery[card].ok=false;
  }

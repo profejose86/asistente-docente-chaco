@@ -17,13 +17,15 @@
   function slideEdits(value='{}'){
     let data;try{data=JSON.parse(value);}catch{throw Error('Información de slides inválida.');}
     if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length>500)throw Error('Información de slides inválida.');
-    const limits={headline:200,typeLine:400,detail:1000,source:2000,sourceLabel:80};
+    const limits={headline:200,typeLine:400,detail:1000,source:2000,sourceLabel:80,start:10,end:10,scope:160};
     for(const [id,edit] of Object.entries(data)){
       if(!/^slide-[a-f0-9]{16}$/.test(id)||!edit||typeof edit!=='object'||Array.isArray(edit))throw Error('Slide editado inválido.');
       for(const [key,text] of Object.entries(edit)){
         if(!Object.hasOwn(limits,key)||typeof text!=='string'||text.length>limits[key])throw Error('Campo de slide inválido o demasiado extenso.');
         if(key==='source'&&text){let url;try{url=new URL(text);}catch{throw Error('La fuente debe ser una URL HTTPS válida.');}if(url.protocol!=='https:'||url.username||url.password)throw Error('La fuente debe ser una URL HTTPS válida.');}
+        if(['start','end'].includes(key)&&text&&(!/^\d{4}-\d{2}-\d{2}$/.test(text)||!Number.isFinite(Date.parse(text+'T12:00:00Z'))||new Date(text+'T12:00:00Z').toISOString().slice(0,10)!==text))throw Error('Fecha de slide inválida.');
       }
+      if(edit.start&&edit.end&&edit.end<edit.start)throw Error('La vigencia del slide termina antes de comenzar.');
     }
     return data;
   }

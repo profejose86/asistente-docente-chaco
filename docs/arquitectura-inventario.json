@@ -933,8 +933,8 @@
     },
     {
       "file": "assets/css/interfaz/inicio-dia.css",
-      "bytes": 17210,
-      "lines": 177,
+      "bytes": 17907,
+      "lines": 183,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1212,7 +1212,7 @@
     },
     {
       "file": "assets/datos/ajustes-pagina.json",
-      "bytes": 56591,
+      "bytes": 54778,
       "lines": 1922,
       "generated": false,
       "functions": [],
@@ -1694,8 +1694,8 @@
     },
     {
       "file": "assets/js/editor/ajustes-proyecto-datos.js",
-      "bytes": 10996,
-      "lines": 102,
+      "bytes": 11377,
+      "lines": 104,
       "generated": false,
       "functions": [
         "slideReviews",
@@ -2138,8 +2138,8 @@
     },
     {
       "file": "assets/js/interfaz/inicio-dia.js",
-      "bytes": 58162,
-      "lines": 691,
+      "bytes": 64278,
+      "lines": 739,
       "generated": false,
       "functions": [
         "nextClasses",
@@ -2157,6 +2157,7 @@
         "createPayIconSvg",
         "upcomingPayments",
         "slideId",
+        "editorialItems",
         "missing",
         "openCalendar",
         "createRotation",
@@ -2171,6 +2172,8 @@
         "reviewPanel",
         "showEvidence",
         "decision",
+        "addEditor",
+        "drawCandidates",
         "saveSelection",
         "syncAdminControls"
       ],
@@ -2616,7 +2619,7 @@
     },
     {
       "file": "assets/js/servicios/revision-slides.js",
-      "bytes": 3471,
+      "bytes": 3505,
       "lines": 29,
       "generated": false,
       "functions": [
@@ -5094,8 +5097,8 @@
     },
     {
       "file": "tests/inicio-slides-admin.test.cjs",
-      "bytes": 15485,
-      "lines": 89,
+      "bytes": 16709,
+      "lines": 96,
       "generated": false,
       "functions": [
         "pageFor"
@@ -5611,8 +5614,8 @@
     },
     {
       "file": "tests/slides-revision.test.cjs",
-      "bytes": 6485,
-      "lines": 38,
+      "bytes": 9562,
+      "lines": 67,
       "generated": false,
       "functions": [
         "fixture",
@@ -6070,8 +6073,8 @@
     },
     {
       "file": "tools/revisar-slides.cjs",
-      "bytes": 11145,
-      "lines": 97,
+      "bytes": 11883,
+      "lines": 104,
       "generated": false,
       "functions": [
         "text",
