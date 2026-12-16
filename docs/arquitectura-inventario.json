@@ -924,8 +924,8 @@
     },
     {
       "file": "assets/css/interfaz/inicio-clima.css",
-      "bytes": 19386,
-      "lines": 154,
+      "bytes": 23719,
+      "lines": 177,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -933,8 +933,8 @@
     },
     {
       "file": "assets/css/interfaz/inicio-dia.css",
-      "bytes": 17907,
-      "lines": 183,
+      "bytes": 19830,
+      "lines": 199,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1694,7 +1694,7 @@
     },
     {
       "file": "assets/js/editor/ajustes-proyecto-datos.js",
-      "bytes": 11377,
+      "bytes": 11408,
       "lines": 104,
       "generated": false,
       "functions": [
@@ -2122,12 +2122,20 @@
     },
     {
       "file": "assets/js/interfaz/inicio-clima.js",
-      "bytes": 24611,
-      "lines": 311,
+      "bytes": 40814,
+      "lines": 549,
       "generated": false,
       "functions": [
+        "matchLocalChacoPlaces",
+        "stopSlideRotation",
+        "canAutoRotateSlides",
+        "applySlide",
+        "syncSlideRotation",
         "render",
         "load",
+        "selectManualPlace",
+        "renderPlaceButtons",
+        "runLocalitySearch",
         "recommend",
         "useDeviceLocation",
         "useSchoolLocation",
@@ -2138,8 +2146,8 @@
     },
     {
       "file": "assets/js/interfaz/inicio-dia.js",
-      "bytes": 64278,
-      "lines": 739,
+      "bytes": 67464,
+      "lines": 765,
       "generated": false,
       "functions": [
         "nextClasses",
@@ -5073,8 +5081,8 @@
     },
     {
       "file": "tests/inicio-clima.test.cjs",
-      "bytes": 10092,
-      "lines": 64,
+      "bytes": 14114,
+      "lines": 105,
       "generated": false,
       "functions": [],
       "globals": [
@@ -5097,8 +5105,8 @@
     },
     {
       "file": "tests/inicio-slides-admin.test.cjs",
-      "bytes": 16709,
-      "lines": 96,
+      "bytes": 19128,
+      "lines": 117,
       "generated": false,
       "functions": [
         "pageFor"
@@ -6073,7 +6081,7 @@
     },
     {
       "file": "tools/revisar-slides.cjs",
-      "bytes": 11883,
+      "bytes": 11947,
       "lines": 104,
       "generated": false,
       "functions": [

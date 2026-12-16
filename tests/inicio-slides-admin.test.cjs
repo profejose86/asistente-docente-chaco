@@ -71,9 +71,30 @@ test('Inicio: selección editorial sólo admin, borrador, publicación CAS y lec
   await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Guardar selección',exact:true}).click();assert.equal(await pc.evaluate(()=>adcInicioDay.milestones.length),1);assert.equal(puts,1,'La novedad sólo se guarda como borrador de Studio');
   assert.equal(await pc.evaluate(()=>adcInicioDay.milestones[0].scope),'Administración Pública Provincial');
   await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Cerrar',exact:true}).click();
-  await pc.locator('[data-slides-admin=pay]').click();await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Mostrar todos automáticamente',exact:true}).click();assert.equal(await pc.evaluate(()=>adcInicioDay.payments.length),1);
+  await pc.locator('[data-slides-admin=pay]').click();
+  const closeX=pc.locator('.adc-slides-dialog [data-slides-close-x]');
+  assert.equal(await closeX.isVisible(),true,'Botón X rojo visible en la esquina superior derecha');
+  const boxInfo=await pc.evaluate(()=>{const d=document.querySelector('.adc-slides-dialog').getBoundingClientRect(),b=document.querySelector('[data-slides-close-x]').getBoundingClientRect(),cs=getComputedStyle(document.querySelector('[data-slides-close-x]'));return {rightOffset:d.right-b.right,topOffset:b.top-d.top,bg:cs.backgroundColor};});
+  assert.ok(boxInfo.rightOffset>=10&&boxInfo.rightOffset<=44&&boxInfo.topOffset>=6&&boxInfo.topOffset<=40,`Botón X ubicado arriba a la derecha (${JSON.stringify(boxInfo)})`);
+  assert.equal(boxInfo.bg,'rgb(220, 38, 38)');
+  await closeX.click();assert.equal(await pc.locator('.adc-slides-dialog').count(),0);assert.equal(await pc.locator('[data-slides-admin=pay]').evaluate(el=>el===document.activeElement),true);
+  await pc.locator('[data-slides-admin=pay]').click();
+  const payProposal=pc.getByRole('form',{name:'Preparar una novedad'});
+  await payProposal.getByLabel('Fuente oficial de la novedad',{exact:true}).fill('https://www.chaco.gov.ar/noticia-cobro-refrigerio-2026-12-22');
+  await payProposal.getByLabel('Fecha de la novedad',{exact:true}).fill('2026-12-22');
+  await payProposal.getByLabel('Importe o monto (opcional)',{exact:true}).fill('$100.000');
+  await payProposal.getByLabel('Concepto de la novedad',{exact:true}).fill('Bonificación · Refrigerio extraordinario');
+  await payProposal.getByLabel('Destinatarios / alcance de la novedad',{exact:true}).fill('Docentes activos · Acreditación NBCH');
+  await payProposal.getByRole('button',{name:'Preparar nuevo slide',exact:true}).click();
+  const customPay=pc.locator('.adc-slide-editor').last();
+  assert.match(await customPay.locator('[data-slide-field=headline]').inputValue(),/\$100\.000/);
+  assert.equal(await customPay.locator('[data-slide-field=calendarDate]').inputValue(),'2026-12-22');
+  assert.equal(await customPay.locator('.adc-slide-review-panel > summary').isVisible(),true);
+  await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Guardar selección',exact:true}).click();
+  assert.equal(await pc.evaluate(()=>adcInicioDay.payments.some(p=>/\$100\.000/.test(p.headline)&&p.detail==='Docentes activos · Acreditación NBCH')),true);
+  await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Mostrar todos automáticamente',exact:true}).click();assert.equal(await pc.evaluate(()=>adcInicioDay.payments.length),2);
   reject=true;await pc.locator('.adc-slides-dialog').getByRole('button',{name:'Publicar selección',exact:true}).click();await pc.waitForFunction(()=>document.querySelector('[data-push-github]')?.dataset.saveState==='error');assert.equal(puts,1);
-  await pc.locator('#adcDesignGear').click();await pc.locator('[data-slides-admin=pay]').click();await pc.locator('.adc-slide-editor').first().locator('.adc-slide-edit-fields > summary').click();await pc.setViewportSize({width:390,height:844});fs.mkdirSync('output/inicio-slides',{recursive:true});for(const theme of ['light','dark']){await pc.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);await pc.screenshot({path:`output/inicio-slides/${theme}.png`});}
+  await pc.locator('#adcDesignGear').click();await pc.locator('[data-slides-admin=pay]').click();await pc.locator('.adc-slide-editor').first().locator('.adc-slide-edit-fields > summary').click();fs.mkdirSync('output/inicio-slides',{recursive:true});await pc.screenshot({path:'output/inicio-slides/pay-desktop.png'});await pc.setViewportSize({width:390,height:844});for(const theme of ['light','dark']){await pc.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);await pc.screenshot({path:`output/inicio-slides/${theme}.png`});}
   await pc.evaluate(()=>window.dispatchEvent(new CustomEvent('adc:auth-changed',{detail:{event:'SIGNED_OUT'}})));await pc.waitForFunction(()=>!document.querySelector('.adc-slides-dialog'));assert.equal(await pc.locator('[data-slides-admin]:visible').count(),0);
   const wrong=await pageFor('admin','otro@example.test');assert.equal(await wrong.locator('[data-slides-admin]:visible').count(),0);
   assert.deepEqual(errors,[]);

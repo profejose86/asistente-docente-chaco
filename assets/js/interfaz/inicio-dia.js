@@ -429,7 +429,10 @@ function editorialItems(card,items,now=new Date()){
  const known=new Set(items.map(item=>slideId(card,item))),today=clock.format(now).slice(0,10),limit=plus(today,365),result=[...items];
  for(const [id,edit] of Object.entries(slideEdits[card])){
   if(known.has(id)||!edit.start||!edit.end||!edit.scope||edit.end<today||edit.start>limit)continue;
-  const item={...edit,editorialSlideId:id,customEditorial:true,kind:card==='holiday'?'asueto-institucional':'informado',label:edit.typeLine||edit.headline||'Evento informado',flag:'chaco'};
+  const payKind=/aguinaldo|\bsac\b/i.test(edit.typeLine||'')?'aguinaldo':/salario|haberes|sueldo/i.test(edit.typeLine||'')?'salario':'informado';
+  const item=card==='pay'
+   ?{confirmed:true,calendarDate:edit.calendarDate!==undefined?edit.calendarDate:edit.start,detail:edit.detail||edit.scope||'',...edit,editorialSlideId:id,customEditorial:true,kind:payKind,label:edit.typeLine||edit.headline||'Cobro informado',flag:'chaco'}
+   :{...edit,editorialSlideId:id,customEditorial:true,kind:'asueto-institucional',label:edit.typeLine||edit.headline||'Evento informado',flag:'chaco'};
   const index=result.findIndex(existing=>existing.start>item.start);if(index<0)result.push(item);else result.splice(index,0,item);
  }
  return result;
@@ -544,9 +547,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(!item){target.append(node('p','Sin próximos cobros informados en el cronograma vigente.'));return;}
   const dateEl=node('p',item.headline||formatSpanishDate(item.start));dateEl.className='adc-holiday-date';
   const typeEl=node('p',item.typeLine||'Cobro docente');typeEl.className='adc-holiday-type';
-  const detailEl=node('p',(item.detail||'').replace(/^Confirmado\s*/i,''));detailEl.className='adc-holiday-detail';
+  const detailText=(item.detail||item.scope||'').replace(/^Confirmado\s*/i,'');
+  const detailEl=node('p',detailText);detailEl.className='adc-holiday-detail';
   target.append(dateEl,typeEl);
-  if(item.detail)target.append(detailEl);
+  if(detailText)target.append(detailEl);
   if(item.calendarDate){
    const b=node('button','Ver en calendario');b.type='button';b.className='adc-holiday-btn';b.onclick=()=>openCalendar(item.calendarDate,{name:item.typeLine||'Cronograma docente Chaco'});
    target.append(b);
@@ -602,7 +606,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(!admin())return;
   slidesDialog?.remove();
   const dialog=node('dialog','');slidesDialog=dialog;dialog.className='adc-slides-dialog';dialog.dataset.adcStudioUi='';dialog.setAttribute('aria-labelledby','adcSlidesTitle');
+  const headBar=node('div','');headBar.className='adc-slides-head';
   const heading=node('h2',card==='pay'?'Slides de Próximo cobro':'Slides de Próximo feriado');heading.id='adcSlidesTitle';
+  const closeTop=node('button','');closeTop.type='button';closeTop.className='adc-slides-close-x';closeTop.dataset.slidesCloseX='';closeTop.setAttribute('aria-label','Cerrar ventana');closeTop.title='Cerrar';
+  const closeSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');closeSvg.setAttribute('viewBox','0 0 24 24');closeSvg.setAttribute('fill','none');closeSvg.setAttribute('stroke','currentColor');closeSvg.setAttribute('stroke-width','2.8');closeSvg.setAttribute('stroke-linecap','round');closeSvg.setAttribute('aria-hidden','true');
+  for(const d of ['M6 6l12 12','M18 6L6 18']){const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);closeSvg.append(p);}
+  closeTop.append(closeSvg);headBar.append(heading,closeTop);
   const intro=node('p','Tildá los slides que querés mostrar. Al guardar una selección, los slides nuevos quedan pendientes hasta que los elijas.');
   const list=node('fieldset',''),legend=node('legend','Slides disponibles');list.append(legend);
   const items=card==='pay'?allPayments:allMilestones,checks=[],editors=[],panels=[],pendingReviews=window.adcInicioDay.getSlideReviews(card);let automaticChosen=false;
@@ -644,18 +653,19 @@ document.addEventListener('DOMContentLoaded',()=>{
     accept.onclick=()=>decision('accepted');discard.onclick=()=>decision('dismissed');body.append(accept,discard,result);
     if(reviewReport?.history?.length){const history=node('details','');history.append(node('summary','Historial reciente de esta ficha'));for(const entry of reviewReport.history.filter(entry=>entry.changes.some(change=>change.id===editor.id)).slice(-10)){const version=node('details',''),change=entry.changes.find(change=>change.id===editor.id);version.append(node('summary',entry.at+' · '+change.status),node('pre',JSON.stringify(change.claims,null,2)));history.append(version);}body.append(history);}
    };
-   box.addEventListener('toggle',draw);panels.push(draw);return box;
+   box.addEventListener('toggle',draw);editor.fields.source?.addEventListener('change',draw);panels.push(draw);return box;
   }
   function addEditor(item){
    const id=slideId(card,item),shown=edited(card,item),container=node('div','');container.className='adc-slide-editor';
    const row=node('label',''),check=node('input',''),copy=node('span','');row.className='adc-slide-option';check.type='checkbox';check.value=slideId(card,item);check.checked=selected(card,item);check.onchange=()=>{automaticChosen=false;};
    copy.append(node('strong',shown.headline||formatSpanishDate(item.start)),node('small',shown.typeLine||shown.label||''));row.append(check,copy);container.append(row);checks.push(check);
    const details=node('details',''),summary=node('summary','Editar información');details.className='adc-slide-edit-fields';details.append(summary);const fields={};
-   const editableFields=[['headline','Fecha o encabezado visible',200],['typeLine','Título / concepto',400],['detail','Información adicional',1000],['source','Enlace de la fuente (HTTPS)',2000],['sourceLabel','Texto del enlace',80]];
+   const editableFields=[['headline',card==='pay'?'Fecha e importe visible':'Fecha o encabezado visible',200],['typeLine','Título / concepto',400],['detail','Información adicional',1000],['source','Enlace de la fuente (HTTPS)',2000],['sourceLabel','Texto del enlace',80]];
+   if(card==='pay')editableFields.push(['calendarDate','Fecha en calendario (opcional)',10]);
    if(item.customEditorial)editableFields.push(['start','Fecha inicial',10],['end','Fin de vigencia',10],['scope','Alcance / destinatarios',160]);
    for(const [key,label,max] of editableFields){
     const wrap=node('label',label),field=node(key==='detail'?'textarea':'input','');field.dataset.slideField=key;field.maxLength=max;
-    if(key!=='detail')field.type=['start','end'].includes(key)?'date':key==='source'?'url':'text';
+    if(key!=='detail')field.type=['start','end','calendarDate'].includes(key)?'date':key==='source'?'url':'text';
     if(item.customEditorial&&['start','end','scope','source'].includes(key))field.required=true;
     field.value=shown[key]??(key==='headline'?formatSpanishDate(item.start):key==='sourceLabel'?(card==='holiday'?'Resolución / Calendario':'Fuente oficial'):'');
     wrap.append(field);details.append(wrap);fields[key]=field;
@@ -677,25 +687,41 @@ document.addEventListener('DOMContentLoaded',()=>{
   drawCandidates();panels.push(drawCandidates);
   const sourceLabel=node('label','Fuente oficial de la novedad'),source=node('input','');source.type='url';source.required=true;sourceLabel.append(source);
   const dateLabel=node('label','Fecha de la novedad'),date=node('input','');date.type='date';date.required=true;dateLabel.append(date);
-  const conceptLabel=node('label','Concepto de la novedad'),concept=node('input','');concept.required=true;concept.maxLength=400;conceptLabel.append(concept);
-  const scopeLabel=node('label','Destinatarios / alcance de la novedad'),scope=node('input','');scope.required=true;scope.maxLength=160;scopeLabel.append(scope);
-  candidates.onchange=()=>{if(!candidates.value)return;source.value=candidates.value;concept.value=candidates.selectedOptions[0].textContent.slice(0,400);};
-  const prepare=node('button','Preparar nuevo slide');prepare.type='submit';const proposalStatus=node('p','La preparación no publica ni confirma requisitos. Revisá fechas, destinatarios y fuente.');proposalStatus.setAttribute('role','status');
-  proposal.append(candidatesLabel,sourceLabel,dateLabel,conceptLabel,scopeLabel,prepare,proposalStatus);
+  const amountLabel=node('label','Importe o monto (opcional)'),amount=node('input','');amount.type='text';amount.maxLength=80;amount.placeholder='Ej.: $100.000';amountLabel.append(amount);
+  const conceptLabel=node('label','Concepto de la novedad'),concept=node('input','');concept.required=true;concept.maxLength=400;if(card==='pay')concept.placeholder='Ej.: Bonificación · Refrigerio mensual';conceptLabel.append(concept);
+  const scopeLabel=node('label','Destinatarios / alcance de la novedad'),scope=node('input','');scope.required=true;scope.maxLength=160;if(card==='pay')scope.placeholder='Ej.: Docentes activos · Acreditación NBCH';scopeLabel.append(scope);
+  candidates.onchange=()=>{
+   if(!candidates.value)return;source.value=candidates.value;concept.value=candidates.selectedOptions[0].textContent.slice(0,400);
+   if(card==='pay'&&!amount.value){
+    const hit=(candidates.selectedOptions[0].textContent+' '+(reviewReport?.sources?.[candidates.value]?.facts?.map(f=>f.value).join(' ')||'')).match(/\$\s*[\d.,]+/);
+    if(hit)amount.value=hit[0].replace(/\s+/g,'');
+   }
+  };
+  const prepare=node('button','Preparar nuevo slide');prepare.type='submit';if(card==='pay')prepare.className='adc-slide-proposal-submit';
+  const proposalStatus=node('p',card==='pay'?'La preparación no publica ni confirma cronogramas. Revisá fecha, importe, destinatarios y fuente oficial.':'La preparación no publica ni confirma requisitos. Revisá fechas, destinatarios y fuente.');proposalStatus.setAttribute('role','status');
+  if(card==='pay')proposal.append(candidatesLabel,sourceLabel,dateLabel,amountLabel,conceptLabel,scopeLabel,prepare,proposalStatus);
+  else proposal.append(candidatesLabel,sourceLabel,dateLabel,conceptLabel,scopeLabel,prepare,proposalStatus);
   proposal.onsubmit=event=>{
    event.preventDefault();if(!admin())return;
    if(!proposal.checkValidity()){proposal.reportValidity();return;}
    if(!window.adcSlideReview.specific(source.value)){proposalStatus.textContent='Ingresá el enlace específico de una noticia o documento oficial admitido.';source.focus();return;}
-   const id=slideId(card,{id:source.value,kind:'asueto-institucional',start:date.value,end:date.value,label:source.value,typeLine:source.value,scope:scope.value.trim()});
+   const rawConcept=concept.value.trim(),rawScope=scope.value.trim(),rawAmount=card==='pay'?amount.value.trim():'';
+   const payKind=/aguinaldo|\bsac\b/i.test(rawConcept)?'aguinaldo':/salario|haberes|sueldo/i.test(rawConcept)?'salario':'bonificacion';
+   const id=card==='pay'
+    ?slideId('pay',{id:source.value,start:date.value,typeLine:source.value+'|'+rawConcept+'|'+rawScope})
+    :slideId('holiday',{id:source.value,kind:'asueto-institucional',start:date.value,end:date.value,label:source.value,typeLine:source.value,scope:rawScope});
    if(editors.some(editor=>editor.id===id)){proposalStatus.textContent='Esta noticia y fecha ya están preparadas. Revisá su editor en la lista.';return;}
-   const item={editorialSlideId:id,customEditorial:true,start:date.value,end:date.value,kind:'asueto-institucional',label:concept.value.trim(),headline:formatSpanishDate(date.value),typeLine:concept.value.trim(),detail:'',source:source.value,sourceLabel:'Comunicado oficial',scope:scope.value.trim(),flag:'chaco'};
+   const headline=rawAmount?formatSpanishDate(date.value)+' · '+rawAmount:formatSpanishDate(date.value);
+   const item=card==='pay'
+    ?{editorialSlideId:id,customEditorial:true,confirmed:true,start:date.value,end:date.value,calendarDate:date.value,kind:payKind,label:rawConcept,headline,typeLine:rawConcept,detail:rawScope,source:source.value,sourceLabel:'Fuente oficial',scope:rawScope,flag:'chaco'}
+    :{editorialSlideId:id,customEditorial:true,start:date.value,end:date.value,kind:'asueto-institucional',label:rawConcept,headline,typeLine:rawConcept,detail:'',source:source.value,sourceLabel:'Comunicado oficial',scope:rawScope,flag:'chaco'};
    const added=addEditor(item);added.check.checked=true;added.details.open=true;automaticChosen=false;added.container.scrollIntoView({block:'nearest'});proposalStatus.textContent='Novedad preparada. Revisá su información y guardá o publicá la selección cuando corresponda.';
   };
   const actions=node('div','');actions.className='adc-slides-actions';
   const cancel=node('button','Cerrar'),save=node('button','Guardar selección'),publish=node('button','Publicar selección'),auto=node('button','Mostrar todos automáticamente');
   for(const b of [cancel,save,publish,auto])b.type='button';publish.className='adc-slides-primary';
   const close=()=>{dialog.close();dialog.remove();slidesDialog=null;if(trigger.isConnected&&!trigger.hidden)trigger.focus();};
-  cancel.onclick=close;dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
+  cancel.onclick=close;closeTop.onclick=close;dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
   function saveSelection(automatic=automaticChosen){
    if(!admin())throw Error('La sesión de administrador cambió.');
    const available=new Set(checks.map(check=>check.value)),previous=slideSelections[card]||[];
@@ -718,7 +744,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   publish.onclick=()=>{try{saveSelection();close();window.adcProjectLayout.publishHomeSlides();}catch(error){status.textContent=error.message;}};
   auto.onclick=()=>{try{saveSelection(true);automaticChosen=true;for(const check of checks)check.checked=true;status.textContent='Modo automático guardado como borrador: se mostrarán todos los slides disponibles, incluidos los nuevos. Falta publicar.';}catch(error){status.textContent=error.message;}};
   const updatePanels=()=>panels.forEach(draw=>draw());window.addEventListener('adc:slide-review',updatePanels);dialog.addEventListener('close',()=>window.removeEventListener('adc:slide-review',updatePanels));
-  actions.append(cancel,auto,save,publish);dialog.append(heading,intro,proposal,list,status,actions);document.body.append(dialog);dialog.showModal();cancel.focus();
+  actions.append(cancel,auto,save,publish);dialog.append(headBar,intro,proposal,list,status,actions);document.body.append(dialog);dialog.showModal();dialog.scrollTop=0;closeTop.focus({preventScroll:true});
  }
  const adminControls=[];
  for(const card of ['holiday','pay']){

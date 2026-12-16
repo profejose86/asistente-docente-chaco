@@ -23,13 +23,54 @@ test('Clima: localidades, caché, errores, Light/Dark y móvil',{timeout:60000},
   await page.locator('#adcTabInicio').click();assert.equal(calls,2);
   assert.equal(await card.locator('[data-weather-days] p').count(),8);assert.equal(await card.locator('[data-weather-days]').innerText().then(text=>text.includes('Ayer')&&text.includes('Hoy')),true);assert.equal(await card.locator('[data-weather-hours]').isVisible(),false,'Las próximas horas quedan plegadas en un detalle secundario');
   await card.locator('[data-weather-hours-details] summary').click();assert.equal(await card.locator('[data-weather-hours] p').count(),6);assert.equal(await card.locator('[data-weather-hours]').isVisible(),true);
+  const hoursFit=await card.evaluate(el=>{const c=el.getBoundingClientRect(),p=el.querySelector('.adc-weather-hours-popup').getBoundingClientRect();return p.top>=c.top&&p.bottom<=c.bottom+1&&p.left>=c.left&&p.right<=c.right+1&&el.scrollHeight<=el.clientHeight+2;});
+  assert.equal(hoursFit,true,'Popup de próximas horas contenido dentro del box visible');
   await card.locator('[data-weather-hours] p').first().click();
   assert.equal(await card.locator('[data-weather-hours] p').first().evaluate(el=>el.classList.contains('is-selected')),true);
   assert.equal(await card.locator('.adc-sky-cloud.c1').evaluate(el=>getComputedStyle(el).animationName),'none');
+  await card.locator('[data-weather-hours-close]').click();
+  assert.equal(await card.locator('[data-weather-hours]').isVisible(),false);
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await card.locator('[data-weather-location] summary').click();await page.locator('#adcClimaSearch').fill('Villa Ángela');await card.locator('[data-weather-search] button').click();await card.getByRole('button',{name:'Villa Ángela',exact:true}).click();
+  // Ubicación a la izquierda y Elegir otra localidad a la derecha en la misma fila + buscador con alias chaqueños
+  const sideBySide=await card.evaluate(el=>{const a=el.querySelector('[data-weather-place]').getBoundingClientRect(),b=el.querySelector('[data-weather-location]>summary').getBoundingClientRect();return Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<=8&&a.left<b.left&&a.right<=b.left+2;});
+  assert.equal(sideBySide,true,'Ubicación a la izquierda y Elegir otra localidad a la derecha en la misma línea');
+  await card.locator('[data-weather-location] summary').click();
+  await page.locator('#adcClimaSearch').fill('Sáenz Peña');await card.locator('[data-weather-search] button').click();
+  assert.equal(await card.getByRole('button',{name:/Presidencia Roque Sáenz Peña/}).isVisible(),true,'Encuentra localidades chaqueñas por nombre coloquial');
+  await page.locator('#adcClimaSearch').fill('Villa Ángela');await card.locator('[data-weather-search] button').click();await card.getByRole('button',{name:'Villa Ángela',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('[data-weather-place]').textContent.includes('Villa Ángela')&&!document.querySelector('#adcInicioClima').hasAttribute('aria-busy'));
   assert.equal(await card.getByRole('button',{name:'Otra provincia'}).count(),0);assert.equal(calls,2);
+  // 2 slides (Hoy · 1/2 y Semana · 2/2): navegación manual, rotación cada 5s, pausa al pasar el mouse y sin recorte vertical
+  await page.mouse.move(10,10);
+  assert.equal((await card.locator('[data-weather-slide-pos]').innerText()).trim(),'Hoy · 1/2');
+  assert.equal(await card.locator('[data-weather-slide="today"]').isVisible(),true);
+  assert.equal(await card.locator('[data-weather-slide="week"]').isVisible(),false);
+  for(const [vw,vh] of [[1366,768],[1440,900]]){
+   await page.setViewportSize({width:vw,height:vh});
+   assert.equal(await card.evaluate(el=>el.scrollHeight>el.clientHeight+2),false,`Slide Hoy completo sin recorte en ${vw}x${vh}`);
+   await card.locator('[data-weather-next]').click();
+   assert.equal((await card.locator('[data-weather-slide-pos]').innerText()).trim(),'Semana · 2/2');
+   assert.equal(await card.locator('[data-weather-slide="week"]').isVisible(),true);
+   assert.equal(await card.evaluate(el=>el.scrollHeight>el.clientHeight+2),false,`Slide Semana completo sin recorte en ${vw}x${vh}`);
+   await card.locator('[data-weather-prev]').click();
+   assert.equal((await card.locator('[data-weather-slide-pos]').innerText()).trim(),'Hoy · 1/2');
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  // Slide 2 (Semana) dura 5 s y se detiene con mouse hover; Slide 1 (Hoy) dura 10 s
+  await card.locator('[data-weather-next]').click();
+  assert.equal((await card.locator('[data-weather-slide-pos]').innerText()).trim(),'Semana · 2/2');
+  const weekGap=await card.evaluate(()=>{const days=document.querySelector('[data-weather-days]').getBoundingClientRect(),foot=document.querySelector('.adc-weather-foot').getBoundingClientRect();return foot.top-days.bottom;});
+  assert.ok(weekGap>=4&&weekGap<=15,`Pronóstico semanal llega ~2 mm antes del pie (${weekGap}px)`);
+  await card.hover();
+  await page.waitForTimeout(5400);
+  assert.equal((await card.locator('[data-weather-slide-pos]').innerText()).trim(),'Semana · 2/2','Se detiene al pasar el mouse por encima');
+  await page.mouse.move(10,10);
+  await page.waitForFunction(()=>document.querySelector('[data-weather-slide-pos]')?.textContent.trim()==='Hoy · 1/2',{timeout:6500});
+  await page.waitForTimeout(5500);
+  assert.equal((await card.locator('[data-weather-slide-pos]').innerText()).trim(),'Hoy · 1/2','El primer slide (Hoy) sigue visible a los 5.5 s porque dura 10 s');
+  await page.waitForFunction(()=>document.querySelector('[data-weather-slide-pos]')?.textContent.trim()==='Semana · 2/2',{timeout:6000});
+  await card.locator('[data-weather-prev]').click();
+  assert.equal((await card.locator('[data-weather-slide-pos]').innerText()).trim(),'Hoy · 1/2');
   fail=true;await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+60*60*1000+1000;window.__adcWeatherRefresh();});await page.waitForFunction(()=>document.querySelector('[data-weather-status]').textContent.includes('Datos desactualizados'));
   assert.match(await card.locator('[data-weather-current]').innerText(),/27 °C/);
   const output=fs.mkdtempSync(path.join(os.tmpdir(),'adc-clima-'));

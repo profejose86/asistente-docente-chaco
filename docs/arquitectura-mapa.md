@@ -264,8 +264,8 @@ Hojas de estilo en orden de carga:
 | `assets/js/interfaz/espacio-trabajo.js` | 92 | 3 |  |
 | `assets/js/interfaz/formularios-admin-recorridos.js` | 10 | 0 | `adcAdminRouteInventory` |
 | `assets/js/interfaz/formularios-admin.js` | 154 | 12 | `adcAdminForms` |
-| `assets/js/interfaz/inicio-clima.js` | 311 | 6 |  |
-| `assets/js/interfaz/inicio-dia.js` | 739 | 34 | `adcInicioDay` |
+| `assets/js/interfaz/inicio-clima.js` | 549 | 14 |  |
+| `assets/js/interfaz/inicio-dia.js` | 765 | 34 | `adcInicioDay` |
 | `assets/js/interfaz/inicio-local.js` | 19 | 0 | `adcUserStorage` |
 | `assets/js/interfaz/inicio.js` | 122 | 0 | `tab` |
 | `assets/js/interfaz/navegacion.js` | 70 | 6 | `tab`, `adcNavigation` |
@@ -380,9 +380,9 @@ Hojas de estilo en orden de carga:
 | `tests/gestiones-sincronizacion.test.cjs` | 78 | 3 |  |
 | `tests/incapacidad-pdf.test.cjs` | 373 | 0 | `incapacityDraws`, `savedIncapacityOpen`, `open`, `incapacityPrintRequested`, `adcPreparedPdfForms`, `originalIncapacityStore`, `adcUserStorage`, `incapacitySavingShown` |
 | `tests/ingreso.test.cjs` | 63 | 0 |  |
-| `tests/inicio-clima.test.cjs` | 64 | 0 | `setInterval`, `__adcWeatherInterval`, `__adcWeatherRefresh` |
+| `tests/inicio-clima.test.cjs` | 105 | 0 | `setInterval`, `__adcWeatherInterval`, `__adcWeatherRefresh` |
 | `tests/inicio-dia.test.cjs` | 91 | 0 |  |
-| `tests/inicio-slides-admin.test.cjs` | 96 | 1 | `adcConfig` |
+| `tests/inicio-slides-admin.test.cjs` | 117 | 1 | `adcConfig` |
 | `tests/inicio-slides-rotacion.test.cjs` | 32 | 0 |  |
 | `tests/inicio.test.cjs` | 69 | 0 | `inicioStore`, `adcUserStorage` |
 | `tests/interinos-pdf.test.cjs` | 67 | 0 | `draws`, `open`, `printCalled`, `realStore`, `adcUserStorage` |
