@@ -224,6 +224,8 @@ body[data-adc-mt2-document] #dj02Preview .adc58-page-shell{zoom:1!important}
   #dj02 [data-mt2-viewer=dj02].adc-mt2-viewer-active #dj02Preview{overflow:visible!important;height:auto!important;max-height:none!important;min-height:0;padding:0;border:0;box-sizing:border-box}
   #dj .adc-dj01-vpi-host{width:100%;padding:0 18px 42px;box-sizing:border-box}
   #dj .adc-dj01-vpi-host [data-vpi-shell]{height:20cm;max-width:min(33cm,100%)}
+  #dj[data-dj-tra01=true] .adc-dj01-vpi-host [data-vpi-shell]:not(:fullscreen):not(.vpi-expanded){width:min(33.18cm,100%)!important;max-width:100%!important;height:20.93cm!important}
+  #dj[data-dj-tra01=true] .adc-dj01-vpi-host [data-vpi-shell] .vpi-resize-handle{display:none!important}
   #adcMT2DL01Region{height:auto!important;overflow:visible!important}
   #adcMT2DL01Workspace{height:auto!important;overflow-y:visible!important;overflow-x:clip!important}
   #adcMT2DL01Workspace .adc-dl01-vpi-host{width:100%;max-width:100%;padding:0 0 24px;box-sizing:border-box;overflow-x:clip}
@@ -798,4 +800,8 @@ html[data-theme=dark] #adcMT2DL01Workspace .mt2-dl01-next-btn:hover:not(:disable
   #adcMT2DL01Region[data-tra01-clean=true]{display:grid!important;grid-template-columns:11.59cm minmax(0,24.26cm)!important;gap:.5cm!important;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;translate:none!important;transform:none!important;left:auto!important;align-items:start!important}
   #adcMT2DL01Region>[data-tra01-panel]{width:11.59cm!important;max-width:100%!important;box-sizing:border-box!important;margin-left:0!important}
   #adcMT2DL01Region>#adcMT2DL01Workspace{width:24.26cm!important;max-width:100%!important;box-sizing:border-box!important;margin-left:0!important;margin-right:0!important}
+}
+@media screen and (max-width:900px){
+  #adcMT2DL01Region,#adcMT2DL01Region[data-tra01-clean=true]{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;translate:none!important;transform:none!important}
+  #adcMT2DL01Region>[data-tra01-panel],#adcMT2DL01Region>#adcMT2DL01Workspace{width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin-left:0!important;margin-right:0!important}
 }

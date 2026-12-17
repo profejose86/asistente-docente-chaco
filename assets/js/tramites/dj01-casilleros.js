@@ -154,6 +154,11 @@
     } catch {}
   }
 
+  const WEEKDAY_BOX_RE = /^dj01-p1-r\d+-(lunes|martes|miercoles|jueves|viernes)$/;
+  function normalizeWeekdayTimeText(value) {
+    return String(value ?? '').replace(/\b([01]?\d|2[0-3])[.:]([0-5]\d)\b/g, (_, h, m) => `${h.padStart(2, '0')}:${m}`);
+  }
+
   function formatRowCol(row, colKey) {
     if (!row) return '';
     if (colKey === 'institucion') return String(row.institution || '');
@@ -443,6 +448,7 @@
       return formatDateEsFromIso(iso) ? iso : '';
     }
     const long = /^(\d{1,2})\s+de\s+([a-záéíóú]+)\s+de\s+(\d{4})$/i.exec(clean);
+    if (!long && window.adcDates?.parse) return window.adcDates.parse(clean)?.iso || '';
     if (long) {
       const mIdx = MESES_ES.indexOf(long[2].toLowerCase());
       if (mIdx >= 0) {
@@ -538,7 +544,8 @@
           }
           continue;
         }
-        const val = layout.cellValues[r][c];
+        const rawVal = layout.cellValues[r][c];
+        const val = WEEKDAY_BOX_RE.test(id) ? normalizeWeekdayTimeText(rawVal) : rawVal;
         const showDash = Boolean(rowOccupied && DASH_COLS.has(col.key) && !String(val || '').trim());
         const size = computeCellFontSize(showDash ? DASH_TEXT : val, col.w, rMeta.h, col.baseSize);
         list.push(boxGeometryPt({
@@ -1307,6 +1314,19 @@
       if (!input) return;
 
       input.addEventListener('input', () => {
+        if (WEEKDAY_BOX_RE.test(boxId)) {
+          const prev = input.value;
+          const normalized = normalizeWeekdayTimeText(prev);
+          if (normalized !== prev) {
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const delta = normalized.length - prev.length;
+            input.value = normalized;
+            if (typeof start === 'number' && typeof end === 'number') {
+              try { input.setSelectionRange(Math.max(0, start + delta), Math.max(0, end + delta)); } catch {}
+            }
+          }
+        }
         syncInputEdit(boxId, input.value, boxEl, root);
       });
       if(boxId==='dj01-p2-presentada'){

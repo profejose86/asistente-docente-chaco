@@ -795,6 +795,15 @@ test('DJ-01 Casilleros: institución Superior/Terciario formatea Cargo u Horas C
     assert.match(pdfText, /Historia Argentina - 3° 1\.ª/);
     assert.match(pdfText, /Profesorado en Historia/);
     assert.match(pdfText, /4 hs · Noche/);
+
+    // Verificar conversión de horarios con punto (11.20 a 12.00 -> 11:20 a 12:00) en Lunes a Viernes
+    const lunesInput = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-lunes"]');
+    await lunesInput.fill('11.20 a 12.00');
+    assert.equal(await lunesInput.inputValue(), '11:20 a 12:00');
+    const martesInput = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-martes"]');
+    await martesInput.fill('8.50 a 9.30\n13.30 a 14.10');
+    assert.equal(await martesInput.inputValue(), '08:50 a 09:30\n13:30 a 14:10');
+
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

@@ -1338,7 +1338,7 @@ html[data-theme="dark"] .dj-diff-row {
   flex-direction: column;
   gap: 8px;
   padding: 10px 12px;
-  margin: 0 0 12px;
+  margin: 0 0 18px;
   border: 1px solid #cbd9ec;
   border-radius: 12px;
   background: #f8fafd;
