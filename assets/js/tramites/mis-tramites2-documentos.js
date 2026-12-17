@@ -835,6 +835,20 @@
     // Si el recorrido no incluye OL-01 (p. ej. justificada) no se ofrece un paso inexistente.
     const hasOl01Step=!Array.isArray(m.steps)||m.steps.some(step=>step.id==='ol01');
     if(hasOl01Step)toolbar.append(download,print,nextBtn);else toolbar.append(download,print);
+    if(hasOl01Step){
+      const nextRow=document.createElement('div');
+      nextRow.className='mt2-dl01-next-row';
+      nextRow.innerHTML='<button type="button" class="mt2-dl01-next-btn" data-dl01-next-step><span>Continuar al Siguiente Paso</span><span aria-hidden="true">›</span></button>';
+      const visibleNext=nextRow.querySelector('[data-dl01-next-step]');
+      visibleNext.onclick=async()=>{
+        visibleNext.disabled=true;
+        try{
+          if(await window.adcSchoolObligation?.savePending?.()===false)return;
+          window.adcTra01Panel?.openStepById?.('ol01',visibleNext);
+        }finally{visibleNext.disabled=false;}
+      };
+      viewerCard.before(nextRow);
+    }
 
     const sheetStatus=document.createElement('p');sheetStatus.className='adc-long-sheet-status';sheetStatus.setAttribute('role','status');
     const pagesScroll=document.createElement('div');pagesScroll.className='adc-long-pages-scroll';

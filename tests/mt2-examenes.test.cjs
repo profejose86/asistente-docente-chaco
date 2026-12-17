@@ -335,6 +335,14 @@ test('Exámenes (popup de 4 pasos): institución, tarjeta por situación de revi
     assert.equal(await page.locator('#adcMT2DL01Region [data-tra01-panel]').isVisible(), true);
     assert.equal(await page.locator('[data-tra01-dl01-field="presentacion"]').inputValue(), '2026-12-17');
     assert.match(await page.locator('#adcMT2DL01Workspace [data-tra01-dl01-controls]').innerText(), /IES San Fernando Rey.*14\/12\/2026.*15\/12\/2026/);
+    const dl01NextBtn = page.locator('#adcMT2DL01Workspace [data-dl01-next-step]');
+    assert.equal(await dl01NextBtn.isVisible(), true);
+    assert.match(await dl01NextBtn.innerText(), /Continuar al Siguiente Paso/);
+    const obBox = await obligation.boundingBox();
+    const nxBox = await dl01NextBtn.boundingBox();
+    const vwBox = await page.locator('#adcMT2DL01Workspace [data-tra01-dl01-viewer]').boundingBox();
+    assert.ok(nxBox.y >= obBox.y + obBox.height - 2 && nxBox.y + nxBox.height <= vwBox.y + 2, 'Botón entre la tarjeta de obligación y el formulario');
+    assert.ok(Math.abs((nxBox.x + nxBox.width) - (vwBox.x + vwBox.width)) <= 4, 'Botón alineado a la derecha');
 
     // Abrir DJ-02 desde DL-01 y verificar panel lateral visible + anchos parejos entre DL-01, OL-01 y DJ-02
     const dl01SideW = await page.locator('#adcMT2DL01Region [data-tra01-panel]').evaluate(el => Math.round(el.getBoundingClientRect().width));
