@@ -224,8 +224,11 @@ body[data-adc-mt2-document] #dj02Preview .adc58-page-shell{zoom:1!important}
   #dj02 [data-mt2-viewer=dj02].adc-mt2-viewer-active #dj02Preview{overflow:visible!important;height:auto!important;max-height:none!important;min-height:0;padding:0;border:0;box-sizing:border-box}
   #dj .adc-dj01-vpi-host{width:100%;padding:0 18px 42px;box-sizing:border-box}
   #dj .adc-dj01-vpi-host [data-vpi-shell]{height:20cm;max-width:min(33cm,100%)}
-  #adcMT2DL01Workspace .adc-dl01-vpi-host{width:100%;padding:0 18px 42px;box-sizing:border-box}
-  #adcMT2DL01Workspace .adc-dl01-vpi-host [data-vpi-shell]{max-width:100%}
+  #adcMT2DL01Region{height:auto!important;overflow:visible!important}
+  #adcMT2DL01Workspace{height:auto!important;overflow-y:visible!important;overflow-x:clip!important}
+  #adcMT2DL01Workspace .adc-dl01-vpi-host{width:100%;max-width:100%;padding:0 0 24px;box-sizing:border-box;overflow-x:clip}
+  #adcMT2DL01Workspace .adc-dl01-vpi-host [data-vpi-shell]:not(:fullscreen):not(.vpi-expanded){width:min(24.50cm,100%)!important;max-width:100%!important;height:39.8cm!important;margin-inline:auto}
+  #adcMT2DL01Workspace .adc-dl01-vpi-host [data-vpi-shell] .vpi-resize-handle{display:none!important}
   #adcMT2DL01Workspace [data-vpi-shell] .mt2-dl01-pages{padding:12px;box-sizing:border-box}
   body[data-adc-mt2-document=dj01] #dj .dj-preview{overflow:visible;padding-bottom:16px!important}
   body[data-adc-mt2-document=dj01] #dj [data-vpi-shell] #djPreview{zoom:1!important;width:1120px;min-width:1120px;box-sizing:border-box;padding:12px;background:transparent}
@@ -241,11 +244,10 @@ body[data-adc-mt2-document] #dj02Preview .adc58-page-shell{zoom:1!important}
   #dj .adc-dj01-vpi-host [data-vpi-shell] .vpi-resize-right{top:4px;height:38px;min-height:38px;width:30px}
   #dj .adc-dj01-vpi-host [data-vpi-shell] .vpi-floating-fullscreen{top:4px;right:40px}
   #dj .adc-dj01-vpi-host [data-vpi-shell] .vpi-vertical-scroll{top:56px;height:calc(100% - 198px)}
-  #adcMT2DL01Workspace .adc-dl01-vpi-host{padding:0 0 38px}
-  #adcMT2DL01Workspace .adc-dl01-vpi-host [data-vpi-shell]{height:min(78dvh,680px);padding-top:52px}
-  #adcMT2DL01Workspace .adc-dl01-vpi-host [data-vpi-shell] .vpi-resize-left,
-  #adcMT2DL01Workspace .adc-dl01-vpi-host [data-vpi-shell] .vpi-resize-right{top:4px;height:38px;min-height:38px;width:30px}
-  #adcMT2DL01Workspace .adc-dl01-vpi-host [data-vpi-shell] .vpi-floating-fullscreen{top:4px;right:40px}
+  #adcMT2DL01Workspace .adc-dl01-vpi-host{padding:0 0 20px}
+  #adcMT2DL01Workspace .adc-dl01-vpi-host [data-vpi-shell]:not(:fullscreen):not(.vpi-expanded){width:100%!important;height:auto!important;min-height:460px;padding-top:52px}
+  #adcMT2DL01Workspace .adc-dl01-vpi-host [data-vpi-shell] .vpi-resize-handle{display:none!important}
+  #adcMT2DL01Workspace .adc-dl01-vpi-host [data-vpi-shell] .vpi-floating-fullscreen{top:4px;right:12px}
   #adcMT2DL01Workspace .adc-dl01-vpi-host [data-vpi-shell] .vpi-vertical-scroll{top:56px;height:calc(100% - 198px)}
 }
 body[data-adc-mt2-document] .adc-pdf-floating-fullscreen{position:absolute;top:12px;right:12px;z-index:26;display:grid;place-items:center;width:44px;height:44px;padding:10px;margin:0;border:1px solid #a7b2bf;border-radius:9px;background:#e9edf2;color:#445269;opacity:1;pointer-events:auto}
