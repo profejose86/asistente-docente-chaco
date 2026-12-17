@@ -42,7 +42,7 @@
     { key: 'jueves', label: 'Jueves', x: 615.81, w: 63.13, minW: 46, maxW: 95, align: 'center', multiline: true, baseSize: 7.5 },
     { key: 'viernes', label: 'Viernes', x: 679.44, w: 56.14, minW: 44, maxW: 92, align: 'center', multiline: true, baseSize: 7.5 },
     { key: 'desde', label: 'Fecha Desde', x: 736.08, w: 52.78, minW: 46, maxW: 75, align: 'center', multiline: false, baseSize: 7.5 },
-    { key: 'hasta', label: 'Fecha Hasta', x: 789.36, w: 49.06, minW: 44, maxW: 75, align: 'center', multiline: true, baseSize: 7.5 }
+    { key: 'hasta', label: 'Fecha Hasta', x: 789.36, w: 49.06, minW: 44, maxW: 75, align: 'center', multiline: false, baseSize: 7.5 }
   ]);
 
   const JUB_ROWS = Object.freeze([
