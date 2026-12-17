@@ -156,7 +156,9 @@
 
   const WEEKDAY_BOX_RE = /^dj01-p1-r\d+-(lunes|martes|miercoles|jueves|viernes)$/;
   function normalizeWeekdayTimeText(value) {
-    return String(value ?? '').replace(/\b([01]?\d|2[0-3])[.:]([0-5]\d)\b/g, (_, h, m) => `${h.padStart(2, '0')}:${m}`);
+    return String(value ?? '')
+      .replace(/\b([01]?\d|2[0-3])[.:]([0-5]\d)\b/g, (_, h, m) => `${h.padStart(2, '0')}:${m}`)
+      .replace(/(\b(?:[01]\d|2[0-3]):[0-5]\d)\s*(?:-|–|—|\/|\ba\b|\bal\b|\bhasta\b)\s*((?:[01]\d|2[0-3]):[0-5]\d\b)/gi, '$1 a $2');
   }
 
   function formatRowCol(row, colKey) {
@@ -183,7 +185,7 @@
       if (row.transfer && row.affected) return '—';
       return (row.intervals || [])
         .filter(v => Number(v.day) === dayIndex)
-        .map(v => `${v.start || ''}–${v.end || ''}`)
+        .map(v => normalizeWeekdayTimeText(`${v.start || ''} a ${v.end || ''}`))
         .join('\n');
     }
     if (colKey === 'desde') return typeof djFormatPeriodValue === 'function' ? djFormatPeriodValue(row.period?.desde || '') : String(row.period?.desde || '');
@@ -830,11 +832,105 @@
     }
   }
 
+  function syncPeriodCellToSidebar(boxId, nextValue, boxEl, commitMode = false) {
+    const m = /^dj01-p1-r(\d+)-(desde|hasta)$/.exec(boxId);
+    if (!m || typeof djEntries !== 'function') return;
+    const rowIdx = Number(m[1]) - 1;
+    const uid = lastSnapshot?.rows?.[rowIdx]?.uid;
+    if (!uid) return;
+    const entry = djEntries().find(x => x.key === uid);
+    if (!entry) return;
+    let p = entry.e.djPeriods?.at(-1);
+    if (!p) {
+      p = { id: typeof djUid === 'function' ? djUid() : String(Date.now()), desde: '', hasta: '', modo: 'continua' };
+      entry.e.djPeriods = entry.e.djPeriods || [];
+      entry.e.djPeriods.push(p);
+    }
+    const field = m[2];
+    const clean = String(nextValue || '').trim();
+    const escUid = CSS.escape(uid);
+    let updated = false;
+    let normalizedCell = null;
+
+    if (field === 'desde') {
+      if (!clean) {
+        p.desde = '';
+        updated = true;
+      } else {
+        const iso = typeof djNormalizePeriodDate === 'function' ? djNormalizePeriodDate(clean) : null;
+        if (iso) {
+          p.desde = iso;
+          normalizedCell = typeof djFormatPeriodValue === 'function' ? djFormatPeriodValue(iso) : clean;
+          updated = true;
+        }
+      }
+      const sideDesde = document.querySelector(`#djCargoList [data-dj-period="${escUid}"][data-field="desde"]`);
+      if (updated && sideDesde) sideDesde.value = p.desde ? (typeof djFormatPeriodValue === 'function' ? djFormatPeriodValue(p.desde) : p.desde) : '';
+    } else if (field === 'hasta') {
+      if (/^contin[uú]a$/i.test(clean)) {
+        p.modo = 'continua';
+        p.hasta = '';
+        normalizedCell = 'Continúa';
+        updated = true;
+      } else if (/^sin\s*t[eé]rmino$/i.test(clean)) {
+        p.modo = 'sin-termino';
+        p.hasta = '';
+        normalizedCell = 'Sin término';
+        updated = true;
+      } else if (!clean) {
+        p.hasta = '';
+        updated = true;
+      } else {
+        const iso = typeof djNormalizePeriodDate === 'function' ? djNormalizePeriodDate(clean) : null;
+        if (iso) {
+          p.modo = 'fecha';
+          p.hasta = iso;
+          normalizedCell = typeof djFormatPeriodValue === 'function' ? djFormatPeriodValue(iso) : clean;
+          updated = true;
+        }
+      }
+      if (updated) {
+        const sideModo = document.querySelector(`#djCargoList [data-dj-period="${escUid}"][data-field="modo"]`);
+        const sideHasta = document.querySelector(`#djCargoList [data-dj-period="${escUid}"][data-field="hasta"]`);
+        if (sideModo && sideModo.value !== p.modo) {
+          sideModo.value = p.modo;
+        }
+        if (p.modo === 'fecha') {
+          if (sideHasta) sideHasta.value = typeof djFormatPeriodValue === 'function' ? djFormatPeriodValue(p.hasta) : p.hasta;
+          else if (commitMode && typeof djRender === 'function') {
+            djRender();
+          }
+        } else if (sideHasta && commitMode && typeof djRender === 'function') {
+          djRender();
+        }
+      }
+    }
+
+    if (commitMode && normalizedCell !== null && boxEl) {
+      const inp = boxEl.querySelector('[data-dj01-input]');
+      if (inp && inp.value !== normalizedCell) {
+        inp.value = normalizedCell;
+        persisted.values[boxId] = normalizedCell;
+        const printSpan = boxEl.querySelector('.dj01-box-print');
+        if (printSpan) printSpan.textContent = normalizedCell;
+      }
+    }
+
+    if (updated) {
+      if (typeof djPersist === 'function') djPersist('Información actualizada en Mi Perfil Docente');
+      if (typeof djProfileExtras === 'function') djProfileExtras();
+      window.adcDJ01Drafts?.notifyEdit?.('period');
+    }
+  }
+
   function syncInputEdit(boxId, nextValue, boxEl, root) {
     persisted.values[boxId] = nextValue;
     if (boxEl) {
       const printSpan = boxEl.querySelector('.dj01-box-print');
       if (printSpan) printSpan.textContent = nextValue;
+    }
+    if (/^dj01-p1-r\d+-(desde|hasta)$/.test(boxId)) {
+      syncPeriodCellToSidebar(boxId, nextValue, boxEl, false);
     }
     if (boxId.startsWith('dj01-p1-')) {
       refreshPage1Dynamic(root || boxEl.closest('#djPreview, #djHistoryDetail'));
@@ -1329,6 +1425,11 @@
         }
         syncInputEdit(boxId, input.value, boxEl, root);
       });
+      if (/^dj01-p1-r\d+-(desde|hasta)$/.test(boxId)) {
+        input.addEventListener('change', () => {
+          syncPeriodCellToSidebar(boxId, input.value, boxEl, true);
+        });
+      }
       if(boxId==='dj01-p2-presentada'){
         let previous;
         input.addEventListener('focus',()=>{previous={name:input.value,lugar:djP2.lugar,institutionId:djPresentedAt};});

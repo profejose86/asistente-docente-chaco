@@ -796,13 +796,26 @@ test('DJ-01 Casilleros: institución Superior/Terciario formatea Cargo u Horas C
     assert.match(pdfText, /Profesorado en Historia/);
     assert.match(pdfText, /4 hs · Noche/);
 
-    // Verificar conversión de horarios con punto (11.20 a 12.00 -> 11:20 a 12:00) en Lunes a Viernes
+    // Verificar conversión de horarios con cualquier separador a "hh:mm a hh:mm" con 0 adelante en Lunes a Viernes
     const lunesInput = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-lunes"]');
-    await lunesInput.fill('11.20 a 12.00');
-    assert.equal(await lunesInput.inputValue(), '11:20 a 12:00');
+    assert.equal(await lunesInput.inputValue(), '19:00 a 20:20');
+    await lunesInput.fill('7.30-8.10');
+    assert.equal(await lunesInput.inputValue(), '07:30 a 08:10');
     const martesInput = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-martes"]');
-    await martesInput.fill('8.50 a 9.30\n13.30 a 14.10');
-    assert.equal(await martesInput.inputValue(), '08:50 a 09:30\n13:30 a 14:10');
+    await martesInput.fill('08:55–09:35\n8.50 al 9.30');
+    assert.equal(await martesInput.inputValue(), '08:55 a 09:35\n08:50 a 09:30');
+
+    // Verificar que Fecha desde / Fecha hasta en la planilla actualizan Fecha de alta / Fecha hasta en el lateral
+    const desdeCell = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-desde"]');
+    const hastaCell = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-hasta"]');
+    await desdeCell.fill('05-mar-2025');
+    await desdeCell.press('Tab');
+    assert.equal(await desdeCell.inputValue(), '05/03/2025');
+    assert.equal(await page.locator('#djCargoList [data-dj-period][data-field="desde"]').first().inputValue(), '05/03/2025');
+    await hastaCell.fill('15/12/2026');
+    await hastaCell.press('Tab');
+    assert.equal(await page.locator('#djCargoList [data-dj-period][data-field="modo"]').first().inputValue(), 'fecha');
+    assert.equal(await page.locator('#djCargoList [data-dj-period][data-field="hasta"]').first().inputValue(), '15/12/2026');
 
     assert.deepEqual(errors, []);
   } finally {
