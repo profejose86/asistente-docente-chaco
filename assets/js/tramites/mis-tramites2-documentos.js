@@ -689,9 +689,8 @@
     if(id.startsWith('dj01:'))return window.adcDJ01Drafts?.delete?.(id.slice('dj01:'.length))||{ok:false,error:'No está disponible la eliminación de DJ-01.'};
     return {ok:false,error:'Tipo de borrador desconocido.'};
   }
-  async function openTra01DL01({management=null,trigger=null}={}){
-    const m=management||window.adcTra01Panel?.getActiveManagement?.();
-    if(!m)throw Error('No hay una gestión activa para abrir DL-01.');
+  function buildTra01DL01Snapshot(m){
+    if(!m)throw Error('No hay una gestión activa para preparar DL-01.');
     const reason=m.reason||'Exámenes';
     const isJustified=reason==='Inasistencias (justificada)';
     const d=m.dl01||{};
@@ -728,6 +727,32 @@
     const snapshot={fields,institution:scopedInstitution,rows,reason};
     const savedObligation=m.documents?.dl01Obligation?.values;
     if(savedObligation){fields.obligacion=savedObligation.obligacion||'';if(savedObligation.desde===fields.desde&&savedObligation.hasta===fields.hasta){fields.periodoClases=savedObligation.periodoClases||'';fields.periodoClasesContext=savedObligation.periodoClasesContext||'';}}
+    return snapshot;
+  }
+  async function buildTra01DL01Pdf({management=null}={}){
+    const m=management||window.adcTra01Panel?.getActiveManagement?.();
+    if(!m)throw Error('No hay una gestión activa para preparar DL-01.');
+    const reason=m.reason||'Enfermedad o lesión común';
+    let snapshot=null;
+    if(reason==='Enfermedad o lesión común'){
+      const draft=getDL01IllnessDraft();
+      if(draft?.snapshot&&(!m.id||!draft.snapshot.managementId||draft.snapshot.managementId===m.id))snapshot=structuredClone(draft.snapshot);
+      else if(m.illnessSnapshot)snapshot=structuredClone(m.illnessSnapshot);
+    }
+    if(!snapshot)snapshot=buildTra01DL01Snapshot(m);
+    const {rows=[],institution}=snapshot;
+    if(!rows.length||rows.some(({e})=>!mapping(e,snapshot.reason||reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01CodigoCargo(e,institution,snapshot.reason||reason))){
+      throw Error('Revisá turno, situación de revista y código de cargo/nivel en Mi perfil docente para completar el DL-01.');
+    }
+    const result=await adcDL01BuildPdf(snapshot);
+    return result.pdf;
+  }
+  async function openTra01DL01({management=null,trigger=null}={}){
+    const m=management||window.adcTra01Panel?.getActiveManagement?.();
+    if(!m)throw Error('No hay una gestión activa para abrir DL-01.');
+    const snapshot=buildTra01DL01Snapshot(m);
+    const {fields,institution,rows,reason}=snapshot;
+    const isJustified=reason==='Inasistencias (justificada)';
     if(window.tab('tramites2')===false)throw Error('No se pudo confirmar el guardado del documento anterior.');
     window.adcExamNote?.close?.();
     if(owned)release();
@@ -872,5 +897,5 @@
 
     return renderPdf();
   }
-  window.adcMT2Documents=Object.freeze({records,open,showDL01,openIllness,openTra01DL01,getIllnessDraft:getDL01IllnessDraft,savePendingIllnessDraft,dismissPendingIllness,openPendingIllness,listDrafts,openDraft,deleteDraft});
+  window.adcMT2Documents=Object.freeze({records,open,showDL01,openIllness,openTra01DL01,buildTra01DL01Pdf,getIllnessDraft:getDL01IllnessDraft,savePendingIllnessDraft,dismissPendingIllness,openPendingIllness,listDrafts,openDraft,deleteDraft});
 })();

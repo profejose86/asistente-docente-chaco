@@ -701,3 +701,80 @@ html[data-theme=dark] #adcMT2ExamNote .mt2-exam-note-missing{background:#342113;
 .adc-long-note-paper select[data-note-field]{position:absolute;box-sizing:border-box;min-height:0!important;margin:0!important;padding:0 1px!important;border:1px solid #83aee0!important;border-radius:2px!important;background:#fff!important;color:#111!important;font-family:"Times New Roman",Times,serif!important;line-height:1!important}
 .adc-long-note-paper .mt2-exam-note-info{position:absolute;z-index:4;transform:translateY(-1px)}
 .adc-long-note-paper .mt2-exam-note-info .dj01-info-popover{left:auto;right:0;width:250px}
+
+/* Acción final en todos los paneles «Mi trámite paso a paso»: Descargar/Imprimir Todo + popup con barras y ZIP */
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-bundle-launch{margin-top:12px;padding-top:11px;border-top:1px solid var(--mt2-border)}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-bundle-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;margin:0;padding:10px 14px;border:1px solid #144d9c;border-radius:10px;background:linear-gradient(135deg,#144d9c,#1d63c2);color:#fff;font:700 13.5px/1.3 system-ui;cursor:pointer;text-align:center;box-shadow:0 3px 10px #144d9c24}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-bundle-btn:hover{background:linear-gradient(135deg,#103f82,#1753a6)}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-bundle-btn-icons{display:inline-flex;align-items:center;gap:4px;flex:none}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-bundle-btn svg,
+.mt2-tra01-bundle-dialog .mt2-tra01-bundle-icon-btn svg,
+.mt2-tra01-bundle-dialog .mt2-tra01-bundle-zip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+dialog.mt2-tra01-bundle-dialog{width:min(680px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:0;border:2px solid #144d9c!important;border-radius:18px;background:var(--start-card,#fff)!important;color:var(--start-text,#17263c);box-shadow:0 24px 80px #0006}
+dialog.mt2-tra01-bundle-dialog::backdrop{background:#07122099}
+html[data-theme=dark] dialog.mt2-tra01-bundle-dialog{border-color:#4d86d6!important;background:#10223a!important;color:#e5edf8}
+.mt2-tra01-bundle-body{padding:22px}
+.mt2-tra01-bundle-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.mt2-tra01-bundle-head-copy{display:grid;gap:3px;min-width:0}
+.mt2-tra01-bundle-head h2{margin:0;font-size:1.32rem;line-height:1.25;color:#144d9c}
+html[data-theme=dark] .mt2-tra01-bundle-head h2{color:#b9d5ff}
+.mt2-tra01-bundle-head p{margin:0;font-size:.92rem;font-weight:650;color:var(--start-text,#17263c);overflow-wrap:anywhere}
+html[data-theme=dark] .mt2-tra01-bundle-head p{color:#e5edf8}
+.mt2-tra01-bundle-head small{font-size:.82rem;line-height:1.4;color:var(--start-muted,#566579)}
+html[data-theme=dark] .mt2-tra01-bundle-head small{color:#a9b9cf}
+.mt2-tra01-bundle-close{flex:none;width:40px;height:40px;min-width:40px;min-height:40px;margin:0;padding:0;border:1px solid var(--start-border,#dfe5ed);border-radius:10px;background:transparent;color:inherit;font-size:1.4rem;line-height:1;cursor:pointer}
+.mt2-tra01-bundle-close:hover{background:#f1f5f9}
+html[data-theme=dark] .mt2-tra01-bundle-close:hover{background:#1b314e}
+
+.mt2-tra01-bundle-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mt2-tra01-bundle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 10px 12px 14px;border:1px solid var(--start-border,#dfe5ed);border-left:5px solid #e07628;border-radius:12px;background:#fffaf4;min-width:0}
+.mt2-tra01-bundle-row.is-ready{border-left-color:#1f9d45;background:#f4fcf6}
+html[data-theme=dark] .mt2-tra01-bundle-row{background:#241b14;border-color:#4b3624;border-left-color:#f59e0b}
+html[data-theme=dark] .mt2-tra01-bundle-row.is-ready{background:#11291c;border-color:#234d34;border-left-color:#38d168}
+
+.mt2-tra01-bundle-info{flex:1 1 auto;min-width:0;display:grid;gap:6px}
+.mt2-tra01-bundle-info strong{font-size:.94rem;line-height:1.35;overflow-wrap:anywhere}
+.mt2-tra01-bundle-state-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.mt2-tra01-bundle-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:.76rem;font-weight:750;line-height:1.35;flex:none}
+.mt2-tra01-bundle-badge.is-ready{background:#dcf6e4;color:#11632c;border:1px solid #1f9d4555}
+.mt2-tra01-bundle-badge.is-preparing{background:#ffe8d1;color:#9a410c;border:1px solid #e0762866}
+html[data-theme=dark] .mt2-tra01-bundle-badge.is-ready{background:#153e26;color:#93f3b6;border-color:#38d16866}
+html[data-theme=dark] .mt2-tra01-bundle-badge.is-preparing{background:#472712;color:#ffc38d;border-color:#f59e0b66}
+
+.mt2-tra01-bundle-bar{flex:1 1 130px;max-width:250px;min-width:90px;height:8px;border-radius:999px;overflow:hidden}
+.mt2-tra01-bundle-bar.is-ready{background:#ccefd7}
+.mt2-tra01-bundle-bar.is-preparing{background:#fde1c3}
+html[data-theme=dark] .mt2-tra01-bundle-bar.is-ready{background:#1a402a}
+html[data-theme=dark] .mt2-tra01-bundle-bar.is-preparing{background:#422915}
+.mt2-tra01-bundle-bar-fill{display:block;width:100%;height:100%;border-radius:999px}
+.mt2-tra01-bundle-bar.is-ready .mt2-tra01-bundle-bar-fill{background:linear-gradient(90deg,#28c44c,#169a35)}
+.mt2-tra01-bundle-bar.is-preparing .mt2-tra01-bundle-bar-fill{background:linear-gradient(90deg,#f59e0b,#d66824)}
+
+.mt2-tra01-bundle-row-status{font-size:.8rem;line-height:1.35;color:#144d9c;font-weight:600}
+.mt2-tra01-bundle-row-status:empty{display:none}
+html[data-theme=dark] .mt2-tra01-bundle-row-status{color:#9fc6ff}
+
+.mt2-tra01-bundle-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-left:auto;flex:none}
+.mt2-tra01-bundle-icon-btn{display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;margin:0;padding:0;border-radius:10px;cursor:pointer}
+.mt2-tra01-bundle-icon-btn.is-download{background:#144d9c;color:#fff;border:1px solid #144d9c}
+.mt2-tra01-bundle-icon-btn.is-download:hover:not(:disabled){background:#103e7f}
+.mt2-tra01-bundle-icon-btn.is-print{background:#edf4ff;color:#144d9c;border:1px solid #c5daf8}
+.mt2-tra01-bundle-icon-btn.is-print:hover:not(:disabled){background:#dceaff}
+html[data-theme=dark] .mt2-tra01-bundle-icon-btn.is-print{background:#1b314e;color:#dbeafe;border-color:#335580}
+html[data-theme=dark] .mt2-tra01-bundle-icon-btn.is-print:hover:not(:disabled){background:#244166}
+.mt2-tra01-bundle-icon-btn:disabled,.mt2-tra01-bundle-zip:disabled,.mt2-tra01-bundle-close:disabled{opacity:.55;cursor:progress}
+
+.mt2-tra01-bundle-foot{margin-top:16px;padding-top:14px;border-top:1px solid var(--start-border,#dfe5ed)}
+.mt2-tra01-bundle-zip{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;margin:0;padding:12px 18px;border:0;border-radius:12px;background:linear-gradient(135deg,#e07229,#c85816);color:#fff;font:700 1rem/1.3 system-ui;cursor:pointer;box-shadow:0 4px 14px #d6682433}
+.mt2-tra01-bundle-zip:hover:not(:disabled){background:linear-gradient(135deg,#cf641f,#b54d11)}
+.mt2-tra01-bundle-zip-status{margin:8px 0 0;font-size:.85rem;line-height:1.45;color:var(--start-muted,#566579)}
+.mt2-tra01-bundle-zip-status:empty{display:none}
+html[data-theme=dark] .mt2-tra01-bundle-zip-status{color:#b8c7dc}
+@media(max-width:520px){
+  .mt2-tra01-bundle-body{padding:16px}
+  .mt2-tra01-bundle-row{padding:10px 8px 10px 12px;gap:8px}
+  .mt2-tra01-bundle-icon-btn{width:38px;height:38px;min-width:38px;min-height:38px}
+}
+@media(prefers-reduced-motion:reduce){dialog.mt2-tra01-bundle-dialog{transition:none}}
+@media print{dialog.mt2-tra01-bundle-dialog,.mt2-tra01-bundle-launch{display:none!important}}

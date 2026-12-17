@@ -602,6 +602,27 @@
      heading:'Tu trámite paso a paso',
      subtitle:'Enfermedad por largo tratamiento',
      notice:'Relevamiento de ADC pendiente de validación normativa integral. «Preparado» no equivale a «Presentado» ni a «Aprobado».',
+     bundle:{
+      title:()=>'Enfermedad por largo tratamiento',
+      zipBase:()=>'Licencia-largo-tratamiento',
+      items:()=>{
+       const cur=currentHydrated();if(!cur)return [];
+       const stateOf=id=>effectiveDocState(cur,DOCUMENTS.find(d=>d.id===id));
+       return finalItems(cur).filter(i=>!i.external).map(it=>({
+        id:it.id,
+        kind:it.kind,
+        schoolId:it.schoolId,
+        label:it.label,
+        file:it.file,
+        ready:stateOf(it.kind)==='Preparado'
+       }));
+      },
+      buildBytes:async(item,{withModalClosed})=>{
+       const cur=currentHydrated();if(!cur)throw Error('No hay una gestión activa.');
+       if(item.kind==='ol01'||item.kind==='dj01')return withModalClosed(()=>withViewsFree(()=>pdfBytesFor(item,cur)));
+       return pdfBytesFor(item,cur);
+      }
+     },
      saveAndExit:statusEl=>{
       if(!window.adcTra01Panel.saveOpenDocument()){if(statusEl)statusEl.textContent='No se pudo guardar el documento. Conservá la pantalla abierta.';return false;}
       const ok=update(()=>{ensureUpgradedCurrent(current());},{silentRender:true});

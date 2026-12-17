@@ -1252,12 +1252,23 @@
         <p class="mt2-tra01-count" data-tra01-count role="status" aria-live="polite"></p>
         <p class="mt2-tra01-breakdown" data-tra01-breakdown hidden></p>
         <ul class="mt2-tra01-list" data-tra01-list></ul>
+        <div class="mt2-tra01-bundle-launch">
+          <button type="button" class="mt2-tra01-bundle-btn" data-tra01-download-all>
+            <span class="mt2-tra01-bundle-btn-icons" aria-hidden="true">${ICONS.accDownload}${ICONS.accPrint}</span>
+            <span>Descargar/Imprimir Todo</span>
+          </button>
+        </div>
         <div class="mt2-tra01-footer-actions">
           <button type="button" class="mt2-tra01-exit-btn" data-tra01-save-exit>Guardar y Volver a Mis Trámites Comenzados</button>
           <p class="mt2-tra01-exit-status" data-tra01-exit-status role="status" aria-live="polite"></p>
         </div>`;
 
       panel.addEventListener('click', event => {
+        const bundleBtn = event.target.closest('[data-tra01-download-all]');
+        if (bundleBtn) {
+          openBundleDialog({ panel, trigger: bundleBtn });
+          return;
+        }
         const exitBtn = event.target.closest('[data-tra01-save-exit]');
         if (exitBtn) {
           const statusEl = panel.querySelector('[data-tra01-exit-status]');
@@ -1307,6 +1318,9 @@
 
     mountedPanels.add(panel);
     panel._tra01Steps = steps;
+    panel._tra01ScopedSteps = scopedSteps;
+    panel._tra01Workflow = workflow || null;
+    panel._tra01Context = workflow ? context : null;
     panel._tra01SaveExit = workflow?.saveAndExit || null;
     if (workflow) {
       panel.querySelector('[data-tra01-sample-note]').textContent = workflow.notice;
@@ -1523,6 +1537,523 @@
     return panel;
   }
 
+  let bundleDialog = null, bundleBody = null, bundleTrigger = null, bundleBusy = false, suppressBundleClose = false, capturingBundlePdf = false;
+  const bundleSlug = text => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'documento';
+  const bundleWait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  async function bundlePoll(check, timeout = 7000) {
+    let elapsed = 0;
+    for (;;) {
+      const value = check();
+      if (value) return value;
+      if (elapsed >= timeout) return null;
+      await bundleWait(140);
+      elapsed += 140;
+    }
+  }
+  function ensureBundleDialog() {
+    if (bundleDialog && bundleDialog.isConnected) return bundleDialog;
+    bundleDialog = document.createElement('dialog');
+    bundleDialog.className = 'mt2-tra01-bundle-dialog';
+    bundleDialog.setAttribute('aria-labelledby', 'adcTra01BundleTitle');
+    bundleBody = document.createElement('div');
+    bundleBody.className = 'mt2-tra01-bundle-body';
+    bundleDialog.append(bundleBody);
+    bundleDialog.addEventListener('click', event => {
+      if (event.target === bundleDialog && !bundleBusy) bundleDialog.close();
+    });
+    bundleDialog.addEventListener('close', () => {
+      if (suppressBundleClose) { suppressBundleClose = false; return; }
+      const t = bundleTrigger;
+      bundleTrigger = null;
+      t?.focus?.({ preventScroll: true });
+    });
+    document.body.append(bundleDialog);
+    return bundleDialog;
+  }
+  async function withBundleModalClosed(fn) {
+    const wasOpen = Boolean(bundleDialog?.open);
+    if (wasOpen) {
+      suppressBundleClose = true;
+      bundleDialog.close();
+    }
+    let keepClosed = false;
+    try {
+      return await fn({ leaveClosed: () => { keepClosed = true; } });
+    } finally {
+      if (wasOpen && !keepClosed && bundleDialog && !bundleDialog.open) bundleDialog.showModal();
+    }
+  }
+  function triggerBundleDownload(bytes, filename, mime = 'application/pdf') {
+    const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  async function printBundlePdfBytes(bytes) {
+    const frame = document.createElement('iframe');
+    frame.className = 'adc-long-print-frame';
+    frame.title = 'Impresión de documento';
+    frame.setAttribute('aria-hidden', 'true');
+    document.body.append(frame);
+    const dummyBtn = document.createElement('button');
+    const dummyStatus = document.createElement('p');
+    const token = {};
+    try {
+      if (typeof window.adcDL01ShowPreview === 'function') {
+        const ok = await window.adcDL01ShowPreview(frame, bytes, token, dummyBtn, dummyStatus, { isCurrent: () => frame.isConnected });
+        if (!ok) throw Error(dummyStatus.textContent || 'No se pudo preparar la vista de impresión.');
+        dummyBtn.click();
+        if (/No se pudo iniciar/i.test(dummyStatus.textContent || '')) throw Error(dummyStatus.textContent);
+      } else {
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(Error('Tiempo agotado al preparar impresión.')), 8000);
+          frame.onload = () => {
+            clearTimeout(timer);
+            try { frame.contentWindow.focus(); frame.contentWindow.print(); resolve(); } catch (err) { reject(err); }
+          };
+          frame.src = url;
+        });
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
+    } finally {
+      setTimeout(() => frame.remove(), 60000);
+    }
+  }
+  async function buildDj02PdfBytes(management) {
+    if (!window.PDFLib) throw Error('La biblioteca PDF no está disponible.');
+    if (typeof window.dj02Open === 'function') window.dj02Open();
+    const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+    const W = 1008.12, H = 612.12, sx = W / 1311, sy = H / 796;
+    let pdf, page;
+    if (typeof dj02Image === 'string' && dj02Image.startsWith('data:image/png;base64,')) {
+      pdf = await PDFDocument.create();
+      page = pdf.addPage([W, H]);
+      const png = await pdf.embedPng(dj02Image);
+      page.drawImage(png, { x: 0, y: 0, width: W, height: H });
+    } else {
+      const res = await fetch('assets/formularios/DJ-02.pdf');
+      if (!res.ok) throw Error('No se pudo cargar la plantilla DJ-02.');
+      pdf = await PDFDocument.load(await res.arrayBuffer());
+      page = pdf.getPage(0);
+    }
+    const font = await pdf.embedFont(StandardFonts.HelveticaBold);
+    const ink = rgb(0.05, 0.05, 0.05);
+    const clean = v => String(v ?? '').normalize('NFC').replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ').replace(/\s+/g, ' ').trim();
+    const drawFittedBox = (bx, by, bw, bh, rawText, maxPt = 10, minPt = 5.5) => {
+      const text = clean(rawText);
+      if (!text) return;
+      const x = bx * sx + 1.5, w = Math.max(8, bw * sx - 3), h = Math.max(6, bh * sy - 1.5);
+      const bottom = H - (by + bh) * sy;
+      for (let sz = maxPt; sz >= minPt; sz -= 0.5) {
+        if (font.widthOfTextAtSize(text, sz) <= w) {
+          const ty = bottom + Math.max(1, (h - sz * 0.78) / 2);
+          page.drawText(text, { x, y: ty, size: sz, font, color: ink });
+          return;
+        }
+      }
+      const words = text.split(' ');
+      let line1 = '', line2 = '';
+      for (const word of words) {
+        const trial = line1 ? `${line1} ${word}` : word;
+        if (!line2 && font.widthOfTextAtSize(trial, minPt) <= w) line1 = trial;
+        else line2 = line2 ? `${line2} ${word}` : word;
+      }
+      if (!line1) { line1 = text; line2 = ''; }
+      while (line1.length > 3 && font.widthOfTextAtSize(line1, minPt) > w) line1 = line1.slice(0, -1);
+      if (line2) {
+        while (line2.length > 3 && font.widthOfTextAtSize(line2, minPt) > w) line2 = `${line2.slice(0, -2)}…`;
+        const lead = minPt * 1.08;
+        const startY = bottom + Math.max(1, (h + lead - minPt * 0.78) / 2);
+        page.drawText(line1, { x, y: startY, size: minPt, font, color: ink });
+        page.drawText(line2, { x, y: Math.max(bottom + 0.5, startY - lead), size: minPt, font, color: ink });
+      } else {
+        page.drawText(line1, { x, y: bottom + Math.max(1, (h - minPt * 0.78) / 2), size: minPt, font, color: ink });
+      }
+    };
+    const coords = typeof dj02Coords === 'object' && dj02Coords ? dj02Coords : {};
+    for (const [key, box] of Object.entries(coords)) {
+      let raw = typeof dj02Val === 'function' ? dj02Val(key) : '';
+      if (key === 'Presentada' && !String(raw || '').trim()) raw = management?.institutionName || '';
+      const val = ['Dni', 'Registro', 'Clase'].includes(key) && typeof adcPersonalFormat === 'function'
+        ? adcPersonalFormat(raw, key === 'Clase' ? 'perfilClase' : key)
+        : raw;
+      if (val) drawFittedBox(box[0], box[1], box[2], box[3], val, 10, 5.5);
+    }
+    const rows = typeof dj02Records !== 'undefined' && Array.isArray(dj02Records) ? dj02Records : [];
+    const colX = typeof dj02ColX !== 'undefined' ? dj02ColX : [];
+    const rowY = typeof dj02Y !== 'undefined' ? dj02Y : [];
+    const rowKeys = ['articulo', 'inciso', 'motivo', 'desde', 'hasta', 'disposicion', 'unidad'];
+    for (let i = 0; i < Math.min(14, rows.length, Math.max(0, rowY.length - 1)); i++) {
+      const rec = rows[i] || {};
+      rowKeys.forEach((k, j) => {
+        if (j + 1 >= colX.length) return;
+        let v = rec[k] || '';
+        if ((k === 'desde' || k === 'hasta') && typeof dj02Date === 'function') v = dj02Date(v);
+        if (v) drawFittedBox(colX[j] + 2, rowY[i] + 2, colX[j + 1] - colX[j] - 4, rowY[i + 1] - rowY[i] - 4, v, 8.5, 5.2);
+      });
+    }
+    return pdf.save();
+  }
+  async function restoreStandardStepView(previousStepId, management, reason) {
+    if (!previousStepId) return;
+    openingFromTra01 = true;
+    try {
+      activeFormId = previousStepId;
+      if (management) management.activeStep = previousStepId;
+      if (previousStepId === 'nota-examen' && window.adcExamNote?.open) {
+        window.adcExamNote.open({ management });
+      } else if (previousStepId === 'dl01') {
+        if (reason === 'Enfermedad o lesión común') {
+          if (management?.illnessSnapshot && window.adcMT2Documents?.openIllness) {
+            await window.adcMT2Documents.openIllness({ savedSnapshot: management.illnessSnapshot, managementId: management.id });
+          } else {
+            await window.adcMT2Documents?.openPendingIllness?.();
+          }
+        } else if (window.adcMT2Documents?.openTra01DL01) {
+          await window.adcMT2Documents.openTra01DL01({ management });
+        }
+      } else {
+        window.adcMT2Documents?.open?.(previousStepId, { reason, trigger: null, fromTra01: true, management });
+        if (previousStepId === 'dj01' && typeof window.djRender === 'function') window.djRender();
+      }
+      syncOlPanel();
+      syncAllPanels();
+    } finally {
+      openingFromTra01 = false;
+    }
+  }
+  async function captureStandardDomFormPdf(formId, management, reason, { leaveClosed, restore = true } = {}) {
+    const currentNav = window.adcNavigation?.current?.();
+    const alreadyOpen = (formId === 'ol01' && currentNav === 'ol01') || (formId === 'dj01' && currentNav === 'dj');
+    const prevStepId = activeFormId || management?.activeStep || (document.body.dataset.adcMt2Document === 'dl01' ? 'dl01' : null);
+    let stayOnForm = false;
+    capturingBundlePdf = true;
+    openingFromTra01 = true;
+    try {
+      if (!alreadyOpen) {
+        const opened = window.adcMT2Documents?.open?.(formId, { reason, trigger: null, fromTra01: true, management });
+        if (!opened) throw Error(`No se pudo abrir ${formId.toUpperCase()} para recopilar el PDF.`);
+        if (formId === 'dj01' && typeof window.djRender === 'function') window.djRender();
+      }
+      if (formId === 'ol01') {
+        const sel = '#adcOLPreview a[download]';
+        const before = document.querySelector(sel)?.href || '';
+        const statusEl = document.getElementById('adcOLStatus');
+        const beforeMsg = statusEl?.textContent || '';
+        const trigger = document.querySelector('#adcOL button[data-ol-action=preview]') || document.querySelector('button[form="adcOLForm"][type="submit"]');
+        if (!trigger) throw Error('OL-01 no está disponible.');
+        let warningAccepted = false;
+        trigger.click();
+        const outcome = await bundlePoll(() => {
+          const a = document.querySelector(sel);
+          if (a && a.href && a.href !== before) return { ok: true, href: a.href };
+          const pendingCard = [...document.querySelectorAll('.adc-pending-card:not([hidden])')].find(el => !el.open || el.open);
+          if (pendingCard) {
+            const proceedBtn = [...pendingCard.querySelectorAll('button')].find(b => /seguir de todos modos/i.test(b.textContent || ''));
+            if (proceedBtn && !warningAccepted) {
+              warningAccepted = true;
+              proceedBtn.click();
+              return null;
+            }
+            const items = [...pendingCard.querySelectorAll('ol li > button:first-child')].map(b => b.textContent.trim()).filter(Boolean);
+            const noteText = pendingCard.querySelector('p')?.textContent?.trim() || '';
+            const detail = items.length ? `Completá en OL-01: ${items.slice(0, 3).join(', ')}` : (noteText || 'OL-01 tiene campos obligatorios pendientes.');
+            return { ok: false, msg: detail };
+          }
+          const curMsg = (statusEl?.textContent || '').trim();
+          if (curMsg && curMsg !== beforeMsg && !/preparando|lista|encuadre disponible/i.test(curMsg)) return { ok: false, msg: curMsg };
+          return null;
+        }, 6500);
+        if (!outcome?.ok) {
+          if (typeof adcOLGuided !== 'undefined') adcOLGuided?.cancel?.();
+          throw Error(outcome?.msg || 'OL-01 requiere completar datos pendientes.');
+        }
+        return new Uint8Array(await (await fetch(outcome.href)).arrayBuffer());
+      }
+      if (window.adcDJ01Validation?.confirm) {
+        const decision = await window.adcDJ01Validation.confirm('download');
+        if (decision === 'correct') {
+          stayOnForm = true;
+          leaveClosed?.();
+          throw Error('Se abrió DJ-01 para corregir los campos indicados.');
+        }
+        if (decision !== true) throw Error('Se canceló la generación de DJ-01.');
+      }
+      if (!window.adcDJ01Casilleros?.buildPdf) throw Error('El generador PDF de DJ-01 no está disponible.');
+      return await window.adcDJ01Casilleros.buildPdf();
+    } finally {
+      document.querySelector('.dj01-validation-backdrop:not([hidden]) [data-dj-validation-cancel]')?.click();
+      capturingBundlePdf = false;
+      openingFromTra01 = false;
+      if (restore && !alreadyOpen && !stayOnForm && prevStepId) {
+        await restoreStandardStepView(prevStepId, management, reason);
+      }
+    }
+  }
+  function standardBundleFileForStep(step, schoolName) {
+    const schoolSlug = bundleSlug(schoolName || 'licencia');
+    if (step.formId === 'dl01') return `DL-01_${schoolSlug}.pdf`;
+    if (step.formId === 'ol01') return 'OL-01_solicitud-de-licencia.pdf';
+    if (step.formId === 'dj01') return 'DJ-01_cargos-y-horarios.pdf';
+    if (step.formId === 'dj02') return 'DJ-02_declaracion-jurada-licencias.pdf';
+    if (step.formId === 'nota-examen') return 'Nota-solicitud-licencia-examenes.pdf';
+    return `${bundleSlug(step.code || step.label)}.pdf`;
+  }
+  function collectStandardBundleItems(stepsList) {
+    const management = activeManagement || lastContext.management || null;
+    const schoolName = management?.institutionName || lastContext.institutionName || '';
+    return stepsList
+      .filter(step => step.kind === 'form' && step.state !== 'No corresponde')
+      .map(step => ({
+        id: step.id,
+        kind: step.formId || step.id,
+        formId: step.formId || step.id,
+        label: step.label,
+        file: standardBundleFileForStep(step, schoolName),
+        ready: Boolean(step.done || step.state === 'Preparado')
+      }));
+  }
+  async function buildStandardItemBytes(item) {
+    await window.adcSchoolObligation?.savePending?.();
+    saveOpenDocument();
+    const management = activeManagement || lastContext.management || null;
+    const reason = management?.reason || lastContext.reason || 'Enfermedad o lesión común';
+    if (item.formId === 'dl01') {
+      if (!window.adcMT2Documents?.buildTra01DL01Pdf) throw Error('El generador de DL-01 no está disponible.');
+      return window.adcMT2Documents.buildTra01DL01Pdf({ management });
+    }
+    if (item.formId === 'nota-examen') {
+      if (!window.adcExamNote?.buildPdf) throw Error('El generador de la nota no está disponible.');
+      return window.adcExamNote.buildPdf(management);
+    }
+    if (item.formId === 'dj02') {
+      return buildDj02PdfBytes(management);
+    }
+    if (item.formId === 'ol01' || item.formId === 'dj01') {
+      return withBundleModalClosed(ctx => captureStandardDomFormPdf(item.formId, management, reason, ctx));
+    }
+    throw Error(`Formulario no soportado para exportación directa (${item.label}).`);
+  }
+  function openBundleDialog({ panel, trigger = document.activeElement } = {}) {
+    const wf = panel?._tra01Workflow || null;
+    const stepsGetter = panel?._tra01ScopedSteps || getSharedSteps;
+    const items = wf?.bundle?.items ? wf.bundle.items() : collectStandardBundleItems(stepsGetter());
+    const dialog = ensureBundleDialog();
+    bundleTrigger = trigger;
+    bundleBody.replaceChildren();
+
+    const management = activeManagement || lastContext.management || null;
+    const procTitle = wf?.bundle?.title?.() || wf?.subtitle || management?.reason || lastContext.reason || 'Mi trámite paso a paso';
+    const instName = wf?.institution?.name?.() || management?.institutionName || lastContext.institutionName || '';
+
+    const head = document.createElement('div');
+    head.className = 'mt2-tra01-bundle-head';
+    const headCopy = document.createElement('div');
+    headCopy.className = 'mt2-tra01-bundle-head-copy';
+    const h2 = document.createElement('h2');
+    h2.id = 'adcTra01BundleTitle';
+    h2.textContent = 'Descargar/Imprimir Todo';
+    const sub = document.createElement('p');
+    sub.textContent = [procTitle, instName].filter(Boolean).join(' · ');
+    const hint = document.createElement('small');
+    hint.textContent = 'Descargá o imprimí cada archivo individualmente desde los íconos de la derecha, o bajalos juntos en ZIP.';
+    headCopy.append(h2, sub, hint);
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'mt2-tra01-bundle-close';
+    closeBtn.setAttribute('aria-label', 'Cerrar ventana');
+    closeBtn.textContent = '×';
+    closeBtn.onclick = () => { if (!bundleBusy) dialog.close(); };
+    head.append(headCopy, closeBtn);
+
+    const list = document.createElement('ul');
+    list.className = 'mt2-tra01-bundle-list';
+
+    const setDisabledAll = val => {
+      for (const b of dialog.querySelectorAll('[data-bundle-action],[data-bundle-zip],.mt2-tra01-bundle-close')) b.disabled = val;
+    };
+
+    const runSingle = async (item, action, rowStatus) => {
+      if (bundleBusy) return;
+      bundleBusy = true;
+      setDisabledAll(true);
+      rowStatus.textContent = action === 'print' ? 'Preparando impresión…' : 'Preparando archivo…';
+      try {
+        const bytes = wf?.bundle?.buildBytes
+          ? await wf.bundle.buildBytes(item, { withModalClosed: withBundleModalClosed })
+          : await buildStandardItemBytes(item);
+        if (action === 'download') {
+          triggerBundleDownload(bytes, item.file);
+          if (!wf && item.formId) markFormActivity(item.formId, 'Descarga iniciada');
+          rowStatus.textContent = `Descarga iniciada · ${item.file}`;
+        } else {
+          await printBundlePdfBytes(bytes);
+          if (!wf && item.formId) markFormActivity(item.formId, 'Impresión solicitada');
+          rowStatus.textContent = 'Diálogo de impresión solicitado.';
+        }
+      } catch (error) {
+        rowStatus.textContent = `No se pudo ${action === 'print' ? 'imprimir' : 'descargar'}: ${error.message || error}`;
+      } finally {
+        bundleBusy = false;
+        setDisabledAll(false);
+      }
+    };
+
+    for (const item of items) {
+      const li = document.createElement('li');
+      li.className = `mt2-tra01-bundle-row ${item.ready ? 'is-ready' : 'is-preparing'}`;
+      li.dataset.bundleItem = item.id;
+      li.dataset.bundleReady = String(Boolean(item.ready));
+
+      const info = document.createElement('div');
+      info.className = 'mt2-tra01-bundle-info';
+      const titleEl = document.createElement('strong');
+      titleEl.textContent = item.label;
+
+      const stateRow = document.createElement('div');
+      stateRow.className = 'mt2-tra01-bundle-state-row';
+      const stateBadge = document.createElement('span');
+      stateBadge.className = `mt2-tra01-bundle-badge ${item.ready ? 'is-ready' : 'is-preparing'}`;
+      stateBadge.dataset.bundleStateLabel = '';
+      stateBadge.textContent = item.ready ? 'Listo' : 'En preparación';
+      const bar = document.createElement('div');
+      bar.className = `mt2-tra01-bundle-bar ${item.ready ? 'is-ready' : 'is-preparing'}`;
+      bar.setAttribute('aria-hidden', 'true');
+      const barFill = document.createElement('span');
+      barFill.className = 'mt2-tra01-bundle-bar-fill';
+      bar.append(barFill);
+      stateRow.append(stateBadge, bar);
+
+      const rowStatus = document.createElement('small');
+      rowStatus.className = 'mt2-tra01-bundle-row-status';
+      rowStatus.setAttribute('role', 'status');
+
+      info.append(titleEl, stateRow, rowStatus);
+
+      const actions = document.createElement('div');
+      actions.className = 'mt2-tra01-bundle-actions';
+      for (const [act, iconSvg, actLabel] of [['download', ICONS.accDownload, 'Descargar'], ['print', ICONS.accPrint, 'Imprimir']]) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `mt2-tra01-bundle-icon-btn is-${act}`;
+        b.dataset.bundleAction = act;
+        b.dataset.bundleFor = item.id;
+        b.title = actLabel;
+        b.setAttribute('aria-label', `${actLabel} ${item.label}`);
+        b.innerHTML = iconSvg;
+        b.onclick = () => runSingle(item, act, rowStatus);
+        actions.append(b);
+      }
+
+      li.append(info, actions);
+      list.append(li);
+    }
+
+    const zipStatus = document.createElement('p');
+    zipStatus.className = 'mt2-tra01-bundle-zip-status';
+    zipStatus.dataset.bundleZipStatus = '';
+    zipStatus.setAttribute('role', 'status');
+    zipStatus.setAttribute('aria-live', 'polite');
+
+    const zipBtn = document.createElement('button');
+    zipBtn.type = 'button';
+    zipBtn.className = 'mt2-tra01-bundle-zip';
+    zipBtn.dataset.bundleZip = '';
+    zipBtn.innerHTML = `${ICONS.accDownload}<span>Bajar todo como ZIP</span>`;
+    zipBtn.onclick = async () => {
+      if (bundleBusy) return;
+      if (!window.adcZipStore?.build) {
+        zipStatus.textContent = 'El empaquetador ZIP no está disponible.';
+        return;
+      }
+      bundleBusy = true;
+      setDisabledAll(true);
+      const files = [], omitted = [];
+      try {
+        const currentItems = wf?.bundle?.items ? wf.bundle.items() : collectStandardBundleItems(stepsGetter());
+        const directItems = currentItems.filter(it => it.kind !== 'ol01' && it.kind !== 'dj01');
+        const domItems = currentItems.filter(it => it.kind === 'ol01' || it.kind === 'dj01');
+        for (const it of directItems) {
+          zipStatus.textContent = `Preparando ${it.file}…`;
+          try {
+            const bytes = wf?.bundle?.buildBytes
+              ? await wf.bundle.buildBytes(it, { withModalClosed: withBundleModalClosed })
+              : await buildStandardItemBytes(it);
+            files.push({ name: it.file, data: bytes });
+            if (!wf && it.formId) markFormActivity(it.formId, 'Descarga iniciada');
+          } catch (err) {
+            omitted.push(`${it.label} (${err.message || err})`);
+          }
+        }
+        if (domItems.length) {
+          zipStatus.textContent = 'Recopilando formularios adicionales…';
+          if (wf?.bundle?.buildBytes) {
+            for (const it of domItems) {
+              try {
+                const bytes = await wf.bundle.buildBytes(it, { withModalClosed: withBundleModalClosed });
+                files.push({ name: it.file, data: bytes });
+              } catch (err) {
+                omitted.push(`${it.label} (${err.message || err})`);
+              }
+            }
+          } else {
+            const m = activeManagement || lastContext.management || null;
+            const rsn = m?.reason || lastContext.reason || 'Enfermedad o lesión común';
+            const prevStepId = activeFormId || m?.activeStep || (document.body.dataset.adcMt2Document === 'dl01' ? 'dl01' : null);
+            const prevNav = window.adcNavigation?.current?.();
+            await withBundleModalClosed(async ctx => {
+              let leftForCorrection = false;
+              try {
+                for (const it of domItems) {
+                  try {
+                    const bytes = await captureStandardDomFormPdf(it.formId, m, rsn, {
+                      restore: false,
+                      leaveClosed: () => { leftForCorrection = true; ctx.leaveClosed(); }
+                    });
+                    files.push({ name: it.file, data: bytes });
+                    if (it.formId) markFormActivity(it.formId, 'Descarga iniciada');
+                  } catch (err) {
+                    omitted.push(`${it.label} (${err.message || err})`);
+                    if (leftForCorrection) break;
+                  }
+                }
+              } finally {
+                if (!leftForCorrection && prevStepId && window.adcNavigation?.current?.() !== prevNav) {
+                  await restoreStandardStepView(prevStepId, m, rsn);
+                }
+              }
+            });
+          }
+        }
+        if (!files.length) throw Error(omitted[0] || 'No se pudo generar ningún archivo.');
+        const order = currentItems.map(it => it.file);
+        files.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+        const zipBase = wf?.bundle?.zipBase?.() || bundleSlug(procTitle);
+        const zipName = `${zipBase}_${new Date().toISOString().slice(0, 10)}.zip`;
+        triggerBundleDownload(window.adcZipStore.build(files), zipName, 'application/zip');
+        zipStatus.textContent = `ZIP generado con ${files.length} de ${currentItems.length} archivo(s).${omitted.length ? ` No incluidos: ${omitted.join(' · ')}` : ''}`;
+      } catch (error) {
+        zipStatus.textContent = `No se pudo generar el ZIP: ${error.message || error}`;
+      } finally {
+        bundleBusy = false;
+        setDisabledAll(false);
+      }
+    };
+
+    const foot = document.createElement('div');
+    foot.className = 'mt2-tra01-bundle-foot';
+    foot.append(zipBtn, zipStatus);
+
+    bundleBody.append(head, list, foot);
+    if (!dialog.open) dialog.showModal();
+    return true;
+  }
+
   let navHookBound = false;
   function bindNavigationReset() {
     if (navHookBound || !window.adcNavigation?.onNavigate) return;
@@ -1537,8 +2068,9 @@
     });
   }
   bindNavigationReset();
-  window.addEventListener('adc:account-locked',()=>{accountLocked=true;activeManagement=null;activeFormId=null;sharedSteps=null;lastContext={};syncOlPanel();for(const panel of mountedPanels){panel.hidden=true;panel.replaceChildren();}mountedPanels.clear();notifyGestionesChange();});
+  window.addEventListener('adc:account-locked',()=>{accountLocked=true;activeManagement=null;activeFormId=null;sharedSteps=null;lastContext={};if(bundleDialog?.open){suppressBundleClose=true;bundleDialog.close();}bundleBody?.replaceChildren();syncOlPanel();for(const panel of mountedPanels){panel.hidden=true;panel.replaceChildren();}mountedPanels.clear();notifyGestionesChange();});
   window.addEventListener('adc:ol01-output', event => {
+    if (capturingBundlePdf) return;
     if (activeFormId !== 'ol01') return;
     const action = event.detail?.action || 'preview';
     if (action === 'download') {

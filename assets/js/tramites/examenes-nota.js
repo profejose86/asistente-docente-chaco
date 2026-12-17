@@ -414,6 +414,102 @@
     );
   }
 
+  async function generateNotePdf(managementOverride = null) {
+    const m = managementOverride || window.adcTra01Panel?.getActiveManagement?.();
+    if (!m) throw Error('No hay una gestión activa para preparar la nota.');
+    const fields = noteFields(m);
+    const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+    const response = await fetch(TEMPLATE);
+    if (!response.ok) throw Error('No se pudo cargar la plantilla de la nota.');
+    const pdf = await PDFDocument.load(await response.arrayBuffer());
+    const font = await pdf.embedFont(StandardFonts.TimesRoman);
+    const page = pdf.getPage(0);
+
+    // Sólo se cubre el texto impreso de artículo y «parcial» para reflejar la selección del docente.
+    const artField = fields.find(item => item.path === 'articulo');
+    if (artField) {
+      page.drawRectangle({
+        x: artField.x,
+        y: H - artField.top - artField.height - 1,
+        width: artField.width,
+        height: artField.height + 2,
+        color: rgb(1, 1, 1)
+      });
+    }
+    const examTypeField = fields.find(item => item.path === 'examenTipo');
+    const examTypeValue = String(examTypeField?.value || 'parcial');
+    const parcialSlots = [
+      { x: 278, top: 258.5, width: 39, height: 13 },
+      { x: 120, top: 417.5, width: 49, height: 13.5 }
+    ];
+    for (const slot of parcialSlots) {
+      page.drawRectangle({
+        x: slot.x,
+        y: H - slot.top - slot.height,
+        width: slot.width,
+        height: slot.height + 1,
+        color: rgb(1, 1, 1)
+      });
+    }
+
+    const overlayFields = fields.filter(item => item.path !== 'examenTipo');
+    const layout = window.adcPdfOverlay.layout({
+      template: {
+        pages: [{ width: W, height: H }],
+        typography: { fontSize: FONT_MAX_PT, minFontSize: FONT_MIN_PT },
+        fields: Object.fromEntries(overlayFields.map(item => [item.path, item]))
+      },
+      fields: overlayFields,
+      values: Object.fromEntries(overlayFields.map(item => [item.path, item.value])),
+      marked: new Set(),
+      presented: (_, value) => value,
+      font
+    });
+
+    for (const cmd of layout.pages[0]) {
+      if (cmd.kind === 'text') {
+        page.drawText(cmd.text, { x: cmd.x, y: cmd.y, size: cmd.size, font, color: rgb(0, 0, 0) });
+      }
+    }
+
+    // Renderiza «parcial», «final», texto libre o una línea de desestimación en ambos lugares de la nota.
+    if (examTypeValue === '__LINE__') {
+      for (const slot of parcialSlots) {
+        const lineY = H - slot.top - 7;
+        page.drawLine({
+          start: { x: slot.x + 2, y: lineY },
+          end: { x: slot.x + slot.width - 2, y: lineY },
+          thickness: 0.9,
+          color: rgb(0, 0, 0)
+        });
+      }
+    } else if (examTypeValue.trim()) {
+      for (const slot of parcialSlots) {
+        let sz = 12;
+        while (sz > 7.5 && font.widthOfTextAtSize(examTypeValue, sz) > slot.width - 2) sz -= 0.25;
+        const tw = font.widthOfTextAtSize(examTypeValue, sz);
+        const tx = slot.x + Math.max(1, (slot.width - tw) / 2);
+        const ty = H - slot.top - sz * 0.82;
+        page.drawText(examTypeValue, { x: tx, y: ty, size: sz, font, color: rgb(0, 0, 0) });
+      }
+    }
+
+    const bytes = await pdf.save();
+    const missing = fields.filter(item => REQUIRED_FIELDS.has(item.path) && !String(item.value || '').trim());
+    return { bytes, fields, overlayFields, layout, missing, examTypeField, examTypeValue };
+  }
+
+  async function buildPdf(managementOverride = null) {
+    const { bytes } = await generateNotePdf(managementOverride);
+    return bytes;
+  }
+
+  function missingFields(managementOverride = null) {
+    const m = managementOverride || window.adcTra01Panel?.getActiveManagement?.();
+    if (!m) return [];
+    return noteFields(m).filter(item => REQUIRED_FIELDS.has(item.path) && !String(item.value || '').trim());
+  }
+
   async function renderNote(m) {
     const seq = ++renderSeq;
     const status = root.querySelector('[data-exam-note-status]');
@@ -429,84 +525,7 @@
     print.disabled = true;
 
     try {
-      const fields = noteFields(m);
-      const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
-      const response = await fetch(TEMPLATE);
-      if (!response.ok) throw Error('No se pudo cargar la plantilla de la nota.');
-      const pdf = await PDFDocument.load(await response.arrayBuffer());
-      const font = await pdf.embedFont(StandardFonts.TimesRoman);
-      const page = pdf.getPage(0);
-
-      // Sólo se cubre el texto impreso de artículo y «parcial» para reflejar la selección del docente.
-      const artField = fields.find(item => item.path === 'articulo');
-      if (artField) {
-        page.drawRectangle({
-          x: artField.x,
-          y: H - artField.top - artField.height - 1,
-          width: artField.width,
-          height: artField.height + 2,
-          color: rgb(1, 1, 1)
-        });
-      }
-      const examTypeField = fields.find(item => item.path === 'examenTipo');
-      const examTypeValue = String(examTypeField?.value || 'parcial');
-      const parcialSlots = [
-        { x: 278, top: 258.5, width: 39, height: 13 },
-        { x: 120, top: 417.5, width: 49, height: 13.5 }
-      ];
-      for (const slot of parcialSlots) {
-        page.drawRectangle({
-          x: slot.x,
-          y: H - slot.top - slot.height,
-          width: slot.width,
-          height: slot.height + 1,
-          color: rgb(1, 1, 1)
-        });
-      }
-
-      const overlayFields = fields.filter(item => item.path !== 'examenTipo');
-      const layout = window.adcPdfOverlay.layout({
-        template: {
-          pages: [{ width: W, height: H }],
-          typography: { fontSize: FONT_MAX_PT, minFontSize: FONT_MIN_PT },
-          fields: Object.fromEntries(overlayFields.map(item => [item.path, item]))
-        },
-        fields: overlayFields,
-        values: Object.fromEntries(overlayFields.map(item => [item.path, item.value])),
-        marked: new Set(),
-        presented: (_, value) => value,
-        font
-      });
-
-      for (const cmd of layout.pages[0]) {
-        if (cmd.kind === 'text') {
-          page.drawText(cmd.text, { x: cmd.x, y: cmd.y, size: cmd.size, font, color: rgb(0, 0, 0) });
-        }
-      }
-
-      // Renderiza «parcial», «final», texto libre o una línea de desestimación en ambos lugares de la nota.
-      if (examTypeValue === '__LINE__') {
-        for (const slot of parcialSlots) {
-          const lineY = H - slot.top - 7;
-          page.drawLine({
-            start: { x: slot.x + 2, y: lineY },
-            end: { x: slot.x + slot.width - 2, y: lineY },
-            thickness: 0.9,
-            color: rgb(0, 0, 0)
-          });
-        }
-      } else if (examTypeValue.trim()) {
-        for (const slot of parcialSlots) {
-          let sz = 12;
-          while (sz > 7.5 && font.widthOfTextAtSize(examTypeValue, sz) > slot.width - 2) sz -= 0.25;
-          const tw = font.widthOfTextAtSize(examTypeValue, sz);
-          const tx = slot.x + Math.max(1, (slot.width - tw) / 2);
-          const ty = H - slot.top - sz * 0.82;
-          page.drawText(examTypeValue, { x: tx, y: ty, size: sz, font, color: rgb(0, 0, 0) });
-        }
-      }
-
-      const bytes = await pdf.save();
+      const { bytes, overlayFields, layout, missing, examTypeField, examTypeValue } = await generateNotePdf(m);
       const currentNote = () => seq === renderSeq && paper.isConnected && isOpen() && window.adcTra01Panel?.getActiveManagement?.()?.id === m.id;
       if (!currentNote()) return;
 
@@ -516,8 +535,6 @@
 
       const ready = await window.adcDL01ShowPreview(frame, bytes, seq, print, status, { isCurrent: currentNote });
       if (!currentNote() || !ready) return;
-
-      const missing = fields.filter(item => REQUIRED_FIELDS.has(item.path) && !String(item.value || '').trim());
       updateMissingBanner(missing);
 
       const originalPrintClick = print.onclick;
@@ -801,5 +818,5 @@
   }, { once: true });
   window.addEventListener('adc:account-locked', close);
 
-  window.adcExamNote = Object.freeze({ open, close, isOpen });
+  window.adcExamNote = Object.freeze({ open, close, isOpen, buildPdf, missingFields });
 })();
