@@ -143,7 +143,11 @@
   function profileValue(field) {
     if(field.profileId){
       const value=document.getElementById(field.profileId)?.value || '';
-      return activeForm?.id==='interinos'&&field.type==='date'?value.replace(/^(\d{2})\/(\d{2})\/(\d{4})$/,'$3-$2-$1'):value;
+      if(field.type==='date'){
+        const iso=window.adcDates?.formatIso?window.adcDates.formatIso(value):value.replace(/^(\d{2})\/(\d{2})\/(\d{4})$/,'$3-$2-$1');
+        return /^\d{4}-\d{2}-\d{2}$/.test(iso)?iso:value;
+      }
+      return value;
     }
     const property=preparedDocument()?.fields?.[field.path||field.key]?.institution;
     if(!property)return '';
@@ -345,6 +349,7 @@
       if (field.type !== 'textarea') {
         input.type = field.type === 'email' || field.type === 'tel' || field.type === 'number' || field.type === 'date'
           ? field.type : 'text';
+        if (field.type === 'date') input.lang = 'es-AR';
       }
       if (field.inputmode) input.inputMode = field.inputmode;
       if (field.placeholder) input.placeholder = field.placeholder;
@@ -767,6 +772,24 @@
         });
         notice.append(button);
       }
+      if (field.profileId && !marked.has(field.path) && typeof window.adcSetSharedField === 'function') {
+        const updateBtn = document.createElement('button');
+        updateBtn.type = 'button';
+        updateBtn.className = 'alt';
+        updateBtn.textContent = 'Actualizar en Mi perfil docente';
+        updateBtn.addEventListener('click', () => {
+          window.adcSetSharedField(field.profileId, values[field.path] ?? '');
+          const synced = profileValue(field);
+          profileAcknowledged[field.path] = synced;
+          profileOrigin.add(field.path);
+          touched.delete(field.path);
+          invalidatePreview();
+          renderFields();
+          save();
+          status.textContent = `Se actualizó «${field.label}» en Mi perfil docente.`;
+        });
+        notice.append(updateBtn);
+      }
       container.append(notice);
     }
     if(preparedDocument()?.reviewPanel)interinosReview?.refresh();
@@ -950,12 +973,11 @@
       if (input.checked) values[path] = input.value;
     } else values[path] = input.value;
     // El blur posterior a input no debe reconstruir una tarjeta durante su clic.
-    if(preparedDocument()?.reviewPanel&&touched.has(path)&&JSON.stringify(previousValue)===JSON.stringify(values[path]))return;
+    if(touched.has(path)&&JSON.stringify(previousValue)===JSON.stringify(values[path]))return;
     touched.add(path);
     profileOrigin.delete(path);
     if (field.profileId) {
-      if(preparedDocument()?.reviewPanel)delete profileAcknowledged[path];
-      else profileAcknowledged[path] = profileValue(field);
+      delete profileAcknowledged[path];
     }
     input.setCustomValidity('');
     const schoolChanged=path==='establecimiento'&&syncPreparedInstitution();

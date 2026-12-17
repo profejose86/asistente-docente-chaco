@@ -276,8 +276,8 @@ function djSnapshotRows(){
  return ordered.map(x=>{
  const affected=transfer&&!destination(x)&&x.e.revista==='Titular'&&draft.origins?.includes(x.key);
  return {transfer,affected,article:affected?draft.article:'',uid:x.key,
- institution:x.i.name,institutionId:String(x.i.id),profilePosition:x.i.entries.indexOf(x.e)+1,
- subject:x.e.type==='cargo'?x.e.cargoName:x.e.subject,
+ institution:x.i.name,institutionId:String(x.i.id),institutionLevel:x.i.level||'',profilePosition:x.i.entries.indexOf(x.e)+1,
+ subject:x.e.type==='cargo'?x.e.cargoName:x.e.subject,career:x.e.career||'',
  course:x.e.course,revista:destination(x)?'Traslado · Res. N.º '+(draft.resolution||''):x.e.revista,turno:x.e.turno,
  hours:transfer&&x.e.type==='cargo'?'':x.e.schedule.reduce((a,b)=>a+Number(b||0),0),
  type:x.e.type,intervals:affected?[]:structuredClone(x.e.djIntervals),

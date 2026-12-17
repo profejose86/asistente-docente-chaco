@@ -1535,6 +1535,8 @@
      const calendar=el('input');calendar.type='date';calendar.id='adcLongIntakeDeliveryCalendar';calendar.setAttribute('aria-label','Elegir fecha de entrega en el calendario');calendar.value=intakeFlow.presentacion||'';
      const calendarLabel=el('label','O selecciona del calendario');calendarLabel.htmlFor=calendar.id;
      const readDate=()=>{
+      const parsed=window.adcDates?.parse?window.adcDates.parse(manual.value):null;
+      if(parsed)return validDateStr(parsed.iso)?parsed.iso:'';
       const match=manual.value.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
       const iso=match?`${match[3]}-${match[2]}-${match[1]}`:'';
       return validDateStr(iso)?iso:'';

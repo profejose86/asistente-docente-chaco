@@ -146,6 +146,7 @@
     "assets/js/calendario/solicitudes.js",
     "assets/js/core/cursos.js",
     "assets/js/core/estado.js",
+    "assets/js/core/fechas.js",
     "assets/js/core/globals-adapter.js",
     "assets/js/core/inicializacion.js",
     "assets/js/core/mnc.js",
@@ -384,6 +385,7 @@
     "tests/editor-elementos.test.cjs",
     "tests/editor-herramientas.test.cjs",
     "tests/fecha-manual.test.cjs",
+    "tests/fechas-y-perfil.test.cjs",
     "tests/fixtures/contact-icon-web.css",
     "tests/fixtures/contact-icon.html",
     "tests/form3-pdf.test.cjs",
@@ -549,6 +551,7 @@
         "assets/js/interfaz/sesion.js",
         "assets/js/interfaz/inicio-local.js",
         "assets/js/core/mnc.js",
+        "assets/js/core/fechas.js",
         "assets/js/tema/inicial.js",
         "assets/js/interfaz/dialogos.js",
         "assets/js/tema/controles.js",
@@ -1141,8 +1144,8 @@
     },
     {
       "file": "assets/css/tramites/dl01.css",
-      "bytes": 4762,
-      "lines": 61,
+      "bytes": 7527,
+      "lines": 79,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1177,8 +1180,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 96496,
-      "lines": 781,
+      "bytes": 97878,
+      "lines": 792,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1438,8 +1441,8 @@
     },
     {
       "file": "assets/js/calendario/obligaciones.js",
-      "bytes": 7235,
-      "lines": 72,
+      "bytes": 9591,
+      "lines": 126,
       "generated": false,
       "functions": [
         "periods",
@@ -1516,6 +1519,25 @@
       "storageKeys": [
         "adc_v07_usage"
       ]
+    },
+    {
+      "file": "assets/js/core/fechas.js",
+      "bytes": 5526,
+      "lines": 157,
+      "generated": false,
+      "functions": [
+        "stripAccents",
+        "normalizeYear",
+        "buildDate",
+        "parse",
+        "formatDisplay",
+        "formatIso",
+        "isTextDateInput",
+        "dispatchDateEvents",
+        "attachGlobalDateHandlers"
+      ],
+      "globals": [],
+      "storageKeys": []
     },
     {
       "file": "assets/js/core/globals-adapter.js",
@@ -2439,8 +2461,8 @@
     },
     {
       "file": "assets/js/perfil/datos-personales.js",
-      "bytes": 10863,
-      "lines": 137,
+      "bytes": 11266,
+      "lines": 144,
       "generated": false,
       "functions": [
         "adcBirthDate",
@@ -2489,7 +2511,7 @@
     },
     {
       "file": "assets/js/perfil/instituciones.js",
-      "bytes": 19849,
+      "bytes": 20272,
       "lines": 199,
       "generated": false,
       "functions": [
@@ -2838,8 +2860,8 @@
     },
     {
       "file": "assets/js/tramites/dj01-casilleros.js",
-      "bytes": 112433,
-      "lines": 2294,
+      "bytes": 112874,
+      "lines": 2301,
       "generated": false,
       "functions": [
         "loadStore",
@@ -2995,7 +3017,7 @@
     },
     {
       "file": "assets/js/tramites/dj01.js",
-      "bytes": 499682,
+      "bytes": 499742,
       "lines": 1399,
       "generated": false,
       "functions": [
@@ -3333,8 +3355,8 @@
     },
     {
       "file": "assets/js/tramites/formularios-oficiales.js",
-      "bytes": 89335,
-      "lines": 1539,
+      "bytes": 90243,
+      "lines": 1561,
       "generated": false,
       "functions": [
         "md01MncRule",
@@ -3396,6 +3418,7 @@
         "releasePilot"
       ],
       "globals": [
+        "adcSetSharedField",
         "adcOfficialForms",
         "tab",
         "adcMotor01Pilot"
@@ -3421,8 +3444,8 @@
     },
     {
       "file": "assets/js/tramites/largo-tratamiento.js",
-      "bytes": 112915,
-      "lines": 2048,
+      "bytes": 113062,
+      "lines": 2050,
       "generated": false,
       "functions": [
         "profilePersonal",
@@ -3492,8 +3515,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 66280,
-      "lines": 902,
+      "bytes": 67740,
+      "lines": 932,
       "generated": false,
       "functions": [
         "getDL01IllnessDraft",
@@ -4010,7 +4033,7 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 69097,
+      "bytes": 69405,
       "lines": 362,
       "generated": false,
       "functions": [],
@@ -4379,7 +4402,7 @@
     },
     {
       "file": "index.html",
-      "bytes": 48840,
+      "bytes": 48892,
       "lines": 171,
       "generated": false,
       "functions": [],
@@ -4715,8 +4738,8 @@
     },
     {
       "file": "tests/dj01-casilleros.test.cjs",
-      "bytes": 49393,
-      "lines": 743,
+      "bytes": 52104,
+      "lines": 804,
       "generated": false,
       "functions": [
         "seedDJ01TwoRows"
@@ -4924,6 +4947,15 @@
       "file": "tests/fecha-manual.test.cjs",
       "bytes": 4370,
       "lines": 76,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/fechas-y-perfil.test.cjs",
+      "bytes": 3745,
+      "lines": 86,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5365,8 +5397,8 @@
     },
     {
       "file": "tests/mt2-enfermedad.test.cjs",
-      "bytes": 30001,
-      "lines": 288,
+      "bytes": 29479,
+      "lines": 277,
       "generated": false,
       "functions": [],
       "globals": [
@@ -5377,8 +5409,8 @@
     },
     {
       "file": "tests/mt2-examenes.test.cjs",
-      "bytes": 22592,
-      "lines": 367,
+      "bytes": 23279,
+      "lines": 375,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5415,8 +5447,8 @@
     },
     {
       "file": "tests/obligaciones-calendario.test.cjs",
-      "bytes": 7733,
-      "lines": 63,
+      "bytes": 9330,
+      "lines": 83,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5575,8 +5607,8 @@
     },
     {
       "file": "tests/perfil-normal.test.cjs",
-      "bytes": 6394,
-      "lines": 70,
+      "bytes": 7997,
+      "lines": 88,
       "generated": false,
       "functions": [],
       "globals": [
@@ -7231,6 +7263,12 @@
     },
     {
       "from": "index.html",
+      "to": "assets/js/core/fechas.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
+      "from": "index.html",
       "to": "assets/js/tema/inicial.js",
       "kind": "script",
       "exists": true
@@ -8238,6 +8276,12 @@
       "exists": true
     },
     {
+      "from": "tests/dj01-casilleros.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
       "from": "tests/dj01-continuar-contexto.test.cjs",
       "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
@@ -8576,6 +8620,18 @@
     {
       "from": "tests/fecha-manual.test.cjs",
       "to": "tests/support/demo-config.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/fechas-y-perfil.test.cjs",
+      "to": "assets/js/core/fechas.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/fechas-y-perfil.test.cjs",
+      "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
       "exists": true
     },
@@ -15219,9 +15275,9 @@
     ]
   },
   "summary": {
-    "files": 477,
-    "ownTextModules": 380,
-    "ownJavaScript": 251,
+    "files": 479,
+    "ownTextModules": 382,
+    "ownJavaScript": 253,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

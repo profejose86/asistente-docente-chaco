@@ -158,10 +158,17 @@
     if (!row) return '';
     if (colKey === 'institucion') return String(row.institution || '');
     if (colKey === 'cargo') {
-      const subj = String(row.subject || '');
+      const subj = String(row.subject || '').trim();
       if (row.type === 'cargo') return [subj, row.turno].filter(Boolean).join('\n');
       const course = typeof djCourseOrdinal === 'function' ? djCourseOrdinal(row.course) : String(row.course || '');
       const hrs = row.transfer && row.hours === '' ? '' : `${Number(row.hours) || 0} hs`;
+      const isHigher = /superior|terciari/i.test(String(row.institutionLevel || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim());
+      if (isHigher) {
+        const line1 = [subj, course].filter(Boolean).join(' - ');
+        const line2 = String(row.career || '').trim();
+        const line3 = [hrs, row.turno].filter(Boolean).join(' · ');
+        return [line1, line2, line3].filter(Boolean).join('\n');
+      }
       return [subj, course, [hrs, row.turno].filter(Boolean).join(' · ')].filter(Boolean).join('\n');
     }
     if (colKey === 'licencia') return row.transfer ? String(row.article || '') : '';

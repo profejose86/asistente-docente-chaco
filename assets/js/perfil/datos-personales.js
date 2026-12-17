@@ -2,6 +2,12 @@ let adcAntiguedadModo='auto';
 // Extensión del perfil existente: sin claves de almacenamiento ni clientes nuevos.
 let adcPersonalExtra={nacimiento:'',celular:''};
 function adcBirthDate(value){
+ const parsed=window.adcDates?.parse?window.adcDates.parse(value):null;
+ if(parsed){
+  const date=new Date(parsed.year,parsed.month-1,parsed.day),now=new Date();
+  if(parsed.year<1000||date>now)return null;
+  return {year:String(parsed.year),iso:parsed.iso,display:parsed.display};
+ }
  const raw=String(value||'').trim(),match=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw),iso=/^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
  if(!match&&!iso)return null;
  const [y,m,d]=iso?iso.slice(1).map(Number):[Number(match[3]),Number(match[2]),Number(match[1])],date=new Date(y,m-1,d),now=new Date();
@@ -102,6 +108,7 @@ function adcSetSharedField(id,value){const el=$(id);if(!el)return;
  if(id==='perfilNacimiento'){el.value=value;adcSyncBirthDate();}
  else if(id==='perfilAntiguedad'){adcAntiguedadModo='manual';el.value=String(value||'').trim();$('perfilAntiguedadVista').value=value;}
  else el.value=['dni','perfilRegistro','perfilClase'].includes(id)?adcPersonalFormat(value,id):value;
+ if((id==='perfilApellidos'||id==='perfilNombres')&&typeof adcUpdateFullName==='function')adcUpdateFullName();
  if(id==='perfilLocalidad'&&typeof window.adcAplicarGeografiaPerfil==='function')window.adcAplicarGeografiaPerfil();
  adcRefreshPending();(globalThis.adcUserStorage||localStorage).setItem('adc_v08',JSON.stringify(data()));
  if(typeof djRender==='function')djRender();

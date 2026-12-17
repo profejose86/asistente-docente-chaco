@@ -740,3 +740,64 @@ test('DJ01-CAS-01 Nueva declaración viva, ACC1, Mi Historial en VPI, Mis Borrad
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+test('DJ-01 Casilleros: institución Superior/Terciario formatea Cargo u Horas Cátedras en 3 líneas con Carrera', { timeout: 90000 }, async () => {
+  const server = require('../tools/motor01-preview.cjs').createMotor01Server();
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+    await page.route(/^https:\/\//, route => route.abort());
+
+    await page.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1`);
+    await page.evaluate(() => {
+      adcSetSharedField('perfilApellidos', 'GÓMEZ');
+      adcSetSharedField('perfilNombres', 'CARLOS');
+      adcSetSharedField('dni', '30111222');
+      $('sexo').value = 'M';
+      inst = [];
+      addInst({
+        name: 'IES San Fernando Rey',
+        office: '1438',
+        level: 'Superior',
+        entries: [{
+          type: 'asignatura',
+          career: 'Profesorado en Historia',
+          subject: 'Historia Argentina',
+          course: '3 1',
+          revista: 'Titular',
+          turno: 'Noche',
+          schedule: [2, 0, 2, 0, 0, 0, 0],
+          djIntervals: [{ day: 0, start: '19:00', end: '20:20' }, { day: 2, start: '19:00', end: '20:20' }]
+        }]
+      });
+      tab('dj');
+    });
+
+    await page.waitForSelector('#djSheet1 [data-dj01-input="dj01-p1-r1-cargo"]');
+    const cargoVal = await page.locator('#djSheet1 [data-dj01-input="dj01-p1-r1-cargo"]').inputValue();
+    assert.equal(cargoVal, 'Historia Argentina - 3° 1.ª\nProfesorado en Historia\n4 hs · Noche');
+
+    const pdfText = await page.evaluate(async () => {
+      const bytes = await adcDJ01Casilleros.buildPdf();
+      const base = new URL('assets/vendor/pdfjs/', location.href).href;
+      const pdfjs = await import(`${base}pdf.min.mjs`);
+      pdfjs.GlobalWorkerOptions.workerSrc = `${base}pdf.worker.min.mjs`;
+      const pdf = await pdfjs.getDocument({ data: bytes, isEvalSupported: false }).promise;
+      const page1 = await pdf.getPage(1);
+      const txt = (await page1.getTextContent()).items.map(item => item.str).join(' ');
+      await pdf.destroy();
+      return txt;
+    });
+    assert.match(pdfText, /Historia Argentina - 3° 1\.ª/);
+    assert.match(pdfText, /Profesorado en Historia/);
+    assert.match(pdfText, /4 hs · Noche/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
