@@ -75,7 +75,7 @@
   }
   const label=document.createElement('label');label.textContent='Obligación a consignar en el formulario';
   const input=document.createElement('textarea');input.rows=2;input.maxLength=160;input.value=fields.obligacion||'';input.placeholder='Ej.: Período de recuperatorio de diciembre o Mesas de examen de diciembre';input.setAttribute('aria-label',label.textContent);label.append(input);
-  const note=document.createElement('p');note.className='small';note.textContent='Este texto se usará en el campo de la materia para todo este trámite. Tu Perfil Docente conserva las materias, años y divisiones originales.';
+  const note=document.createElement('p');note.className='small';note.textContent='Este texto se usará en una sola caja del formulario DL-01 de 1 hoja (las demás cajas se anulan con una cruz). Tu Perfil Docente conserva las materias, años y divisiones originales.';
   const actions=document.createElement('div');actions.className='adc-obligation-actions';
   const action=document.createElement('button');action.type='button';action.className='adc-obligation-primary';action.textContent='Aplicar al formulario';
   const annualAction=document.createElement('button');annualAction.type='button';annualAction.className='adc-obligation-secondary';annualAction.textContent='Cargar con mis asignaturas anuales';

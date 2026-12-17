@@ -1878,16 +1878,57 @@
       for (const b of dialog.querySelectorAll('[data-bundle-action],[data-bundle-zip],.mt2-tra01-bundle-close')) b.disabled = val;
     };
 
+    const previewBundlePdfBytes = (bytes, title) => {
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      const dlg = document.createElement('dialog');
+      dlg.className = 'mt2-tra01-ref-dialog';
+      dlg.setAttribute('aria-label', `Vista previa · ${title}`);
+      const head = document.createElement('div');
+      head.className = 'mt2-tra01-ref-head';
+      const heading = document.createElement('div');
+      heading.className = 'mt2-tra01-ref-heading';
+      const h3 = document.createElement('h3');
+      h3.textContent = title;
+      const cap = document.createElement('p');
+      cap.className = 'mt2-tra01-ref-caption';
+      cap.textContent = 'Vista previa del PDF generado en ADC';
+      heading.append(h3, cap);
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'mt2-dialog-close';
+      closeBtn.setAttribute('aria-label', 'Cerrar vista previa');
+      closeBtn.textContent = '×';
+      closeBtn.onclick = () => dlg.close();
+      head.append(heading, closeBtn);
+      const stage = document.createElement('div');
+      stage.className = 'mt2-tra01-ref-stage';
+      const frame = document.createElement('iframe');
+      frame.className = 'mt2-tra01-ref-pdf';
+      frame.title = `Vista previa de ${title}`;
+      frame.src = url;
+      stage.append(frame);
+      dlg.append(head, stage);
+      dlg.addEventListener('close', () => {
+        URL.revokeObjectURL(url);
+        dlg.remove();
+      }, { once: true });
+      document.body.append(dlg);
+      dlg.showModal();
+    };
+
     const runSingle = async (item, action, rowStatus) => {
       if (bundleBusy) return;
       bundleBusy = true;
       setDisabledAll(true);
-      rowStatus.textContent = action === 'print' ? 'Preparando impresión…' : 'Preparando archivo…';
+      rowStatus.textContent = action === 'print' ? 'Preparando impresión…' : action === 'preview' ? 'Preparando vista previa…' : 'Preparando archivo…';
       try {
         const bytes = wf?.bundle?.buildBytes
           ? await wf.bundle.buildBytes(item, { withModalClosed: withBundleModalClosed })
           : await buildStandardItemBytes(item);
-        if (action === 'download') {
+        if (action === 'preview') {
+          previewBundlePdfBytes(bytes, item.label);
+          rowStatus.textContent = `Vista previa abierta · ${item.file}`;
+        } else if (action === 'download') {
           triggerBundleDownload(bytes, item.file);
           if (!wf && item.formId) markFormActivity(item.formId, 'Descarga iniciada');
           rowStatus.textContent = `Descarga iniciada · ${item.file}`;
@@ -1897,7 +1938,7 @@
           rowStatus.textContent = 'Diálogo de impresión solicitado.';
         }
       } catch (error) {
-        rowStatus.textContent = `No se pudo ${action === 'print' ? 'imprimir' : 'descargar'}: ${error.message || error}`;
+        rowStatus.textContent = `No se pudo ${action === 'print' ? 'imprimir' : action === 'preview' ? 'previsualizar' : 'descargar'}: ${error.message || error}`;
       } finally {
         bundleBusy = false;
         setDisabledAll(false);
@@ -1937,7 +1978,7 @@
 
       const actions = document.createElement('div');
       actions.className = 'mt2-tra01-bundle-actions';
-      for (const [act, iconSvg, actLabel] of [['download', ICONS.accDownload, 'Descargar'], ['print', ICONS.accPrint, 'Imprimir']]) {
+      for (const [act, iconSvg, actLabel] of [['preview', ICONS.accPreview, 'Vista previa'], ['download', ICONS.accDownload, 'Descargar'], ['print', ICONS.accPrint, 'Imprimir']]) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = `mt2-tra01-bundle-icon-btn is-${act}`;

@@ -186,7 +186,8 @@
     const sideExtra=parseFloat(sideEl.dataset.adcStepExitSpace||'0')||0;
     if(!sideEl.dataset.adcStepExitBaseMargin)sideEl.dataset.adcStepExitBaseMargin=String((parseFloat(getComputedStyle(sideEl).marginTop)||0)-sideExtra);
     const sideBase=parseFloat(sideEl.dataset.adcStepExitBaseMargin)||0;
-    const sideNeed=needed;
+    const diff=Math.round(target.topEl.getBoundingClientRect().top-(sideEl.getBoundingClientRect().top-sideExtra));
+    const sideNeed=Math.max(0,diff-sideBase);
     if(sideNeed!==sideExtra){
      spacedSide=sideEl;
      if(sideNeed>0){sideEl.style.marginTop=(sideBase+sideNeed)+'px';sideEl.dataset.adcStepExitSpace=String(sideNeed);}

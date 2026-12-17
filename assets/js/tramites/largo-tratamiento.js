@@ -1632,6 +1632,7 @@
   const SVG_ATTR='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
   const SVG_DL=`<svg ${SVG_ATTR}><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>`;
   const SVG_PR=`<svg ${SVG_ATTR}><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6Z"/></svg>`;
+  const SVG_PV=`<svg ${SVG_ATTR}><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
   const finalDialog=el('dialog',undefined,'adc-long-final-dialog');
   finalDialog.setAttribute('aria-labelledby','adcLongFinalTitle');
   const finalBody=el('div',undefined,'adc-long-final-body');
@@ -1777,16 +1778,31 @@
     setTimeout(()=>frame.remove(),60000);
    }
   }
+  function previewBytes(bytes,label){
+   const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+   const dlg=el('dialog',undefined,'mt2-tra01-ref-dialog');
+   dlg.setAttribute('aria-label','Vista previa · '+label);
+   const head=el('div',undefined,'mt2-tra01-ref-head'),heading=el('div',undefined,'mt2-tra01-ref-heading');
+   heading.append(el('h3',label),el('p','Vista previa del PDF generado en ADC','mt2-tra01-ref-caption'));
+   const close=btn('×',()=>dlg.close(),'mt2-dialog-close');close.setAttribute('aria-label','Cerrar vista previa');
+   head.append(heading,close);
+   const stage=el('div',undefined,'mt2-tra01-ref-stage'),frame=el('iframe');
+   frame.className='mt2-tra01-ref-pdf';frame.title='Vista previa de '+label;frame.src=url;
+   stage.append(frame);dlg.append(head,stage);
+   dlg.addEventListener('close',()=>{URL.revokeObjectURL(url);dlg.remove();},{once:true});
+   document.body.append(dlg);dlg.showModal();
+  }
   function setFinalDisabled(value){for(const b of finalDialog.querySelectorAll('[data-final-action],[data-final-zip]'))b.disabled=value;}
   async function runItemAction(item,action,rowStatus){
    if(finalBusy)return;
-   finalBusy=true;setFinalDisabled(true);rowStatus.textContent=action==='print'?'Preparando impresión…':'Preparando archivo…';
+   finalBusy=true;setFinalDisabled(true);rowStatus.textContent=action==='print'?'Preparando impresión…':action==='preview'?'Preparando vista previa…':'Preparando archivo…';
    try{
     const s=currentHydrated(),run=()=>pdfBytesFor(item,s);
     const bytes=item.kind==='ol01'||item.kind==='dj01'?await withViewsFree(run):await run();
-    if(action==='download'){triggerDownload(bytes,item.file);rowStatus.textContent='Descarga iniciada · '+item.file;}
+    if(action==='preview'){previewBytes(bytes,item.label);rowStatus.textContent='Vista previa abierta · '+item.file;}
+    else if(action==='download'){triggerDownload(bytes,item.file);rowStatus.textContent='Descarga iniciada · '+item.file;}
     else{await printBytes(bytes);rowStatus.textContent='Diálogo de impresión solicitado.';}
-   }catch(error){rowStatus.textContent='No se pudo '+(action==='print'?'imprimir':'descargar')+': '+error.message;}
+   }catch(error){rowStatus.textContent='No se pudo '+(action==='print'?'imprimir':action==='preview'?'previsualizar':'descargar')+': '+error.message;}
    finally{finalBusy=false;setFinalDisabled(false);}
   }
   async function runZip(zipStatus){
@@ -1822,7 +1838,7 @@
     if(item.external){li.dataset.external='true';li.append(el('span','Gestión externa','adc-long-final-tag'));}
     else{
      const actions=el('div',undefined,'adc-long-final-actions');
-     for(const [action,svg,label] of [['download',SVG_DL,'Descargar'],['print',SVG_PR,'Imprimir']]){
+     for(const [action,svg,label] of [['preview',SVG_PV,'Vista previa'],['download',SVG_DL,'Descargar'],['print',SVG_PR,'Imprimir']]){
       const b=el('button');b.type='button';b.innerHTML=svg;b.dataset.finalAction=action;b.dataset.finalFor=item.id;b.title=label;b.setAttribute('aria-label',label+' '+item.label);
       b.onclick=()=>runItemAction(item,action,rowStatus);actions.append(b);
      }

@@ -76,16 +76,16 @@ html[data-theme] #adcTramites2 dialog.mt2-dialog{border:2px solid var(--mt2-oran
 .adc-mt2-document-back{margin:0 0 16px}
 body[data-adc-mt2-document=dl01][data-adc-mt2-dl01-ready=true] [data-mt2-dl01-aux]{display:none!important}
 body[data-adc-mt2-dl01-ready] #adcTramites2>*:not(#adcMT2DL01Region):not(#adcMT2DL01Workspace){display:none!important}
-#adcMT2DL01Region{display:grid;grid-template-columns:11.62cm minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:.5cm;align-items:start;min-width:0}
+#adcMT2DL01Region{display:grid;grid-template-columns:11.59cm minmax(0,24.26cm);grid-template-rows:auto auto 1fr;gap:.5cm;align-items:start;min-width:0}
 #adcMT2DL01Region[hidden]{display:none!important}
 /* Se retira la tarjeta de recientes de la interfaz; el registro local sigue
    disponible para las comprobaciones de justificada y las salidas del DL-01. */
 #adcMT2DL01Region>[data-dl01-recent-panel]{display:none!important}
 #adcMT2DL01Region>[data-tra01-panel]{grid-column:1;grid-row:1;position:static}
 #adcMT2DL01Region>#adcMT2DL01Workspace{grid-column:2;grid-row:1 / span 3}
-#adcMT2DL01Workspace{min-width:0}
+#adcMT2DL01Workspace{min-width:0;width:24.26cm;max-width:100%;box-sizing:border-box}
 #adcMT2DL01Workspace[hidden]{display:none!important}
-#adcMT2DL01Workspace>h2{font-size:24px;margin:0 0 10px}
+#adcMT2DL01Workspace>h2,#adcMT2DL01Title{font-size:24px;margin:0 0 10px}
 #adcMT2DL01Workspace>.status{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:16px 0;padding:12px;border:1px solid var(--mt2-border);border-radius:10px;background:var(--mt2-card);color:var(--mt2-text);font-size:13px}
 #adcMT2DL01Workspace>.status>br{display:none}
 #adcMT2DL01Workspace>.status>p{flex-basis:100%;margin:0}
@@ -112,7 +112,7 @@ body[data-adc-mt2-dl01-ready] #adcTramites2>*:not(#adcMT2DL01Region):not(#adcMT2
 #adcMT2DL01Workspace .mt2-dl01-suggestion-actions button{min-height:42px;margin:0}
 #adcMT2DL01Workspace .mt2-dl01-institution-pulse{animation:mt2-dl01-lilac-pulse 1.15s ease-in-out 3}
 @keyframes mt2-dl01-lilac-pulse{0%,100%{box-shadow:0 0 0 0 #b026ff00}50%{box-shadow:0 0 0 6px #b026ffb8,0 0 24px 8px #d946ef}}
-@media(max-width:900px){#adcMT2DL01Region{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}#adcMT2DL01Region>:is([data-dl01-recent-panel],[data-tra01-panel],#adcMT2DL01Workspace){grid-column:1;grid-row:auto;position:static}#adcMT2DL01Region .mt2-dl01-recent-scroll{max-height:34vh}}
+@media(max-width:900px){#adcMT2DL01Region{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}#adcMT2DL01Region>:is([data-dl01-recent-panel],[data-tra01-panel],#adcMT2DL01Workspace){grid-column:1;grid-row:auto;position:static}#adcMT2DL01Workspace{width:100%}#adcMT2DL01Region .mt2-dl01-recent-scroll{max-height:34vh}}
 /* TRA-01: box «Mi trámite paso a paso» y barra verde luminosa estilo Vista */
 :is(#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-panel{--mt2-card:var(--start-card,#fff);--mt2-border:var(--start-border,#dfe5ed);--mt2-muted:var(--start-muted,#566579);--mt2-text:var(--start-text,#17263c);min-width:0;padding:14px;border:1px solid var(--mt2-border);border-radius:12px;background:var(--mt2-card);color:var(--mt2-text)}
 :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-panel{border-top:3px solid #144d9c}
@@ -470,7 +470,7 @@ html[data-theme=dark] #adcTramites2 .mt2-explorer-badge[data-mt2-state=NO_CORRES
 @media(max-width:650px){#adcTramites2 .mt2-explorer-meta-row{grid-template-columns:minmax(0,1fr)}#adcTramites2 .mt2-explorer-actions button{flex:1 1 100%}}
 
 /* OL01-INT (Fase 2): Panel TRA-01 junto a OL-01, estados reales y resumen de variables */
-#adcOL[data-ol-tra01=true]:not(.hide){display:grid;grid-template-columns:11.62cm minmax(0,1fr);gap:.5cm;align-items:start}
+#adcOL[data-ol-tra01=true]:not(.hide){display:grid;grid-template-columns:11.59cm minmax(0,24.26cm);gap:.5cm;align-items:start}
 #adcOL[data-ol-tra01=true] > #olTra01Mount{grid-column:1;grid-row:1 / span 10;min-width:0}
 #adcOL[data-ol-tra01=true] > :not(#olTra01Mount){grid-column:2;min-width:0}
 @media(max-width:960px){
@@ -652,7 +652,7 @@ html[data-theme=dark] #adcTramites2 .mt2-exam-note{color:#ffbf8a}
 
 /* Recorrido de Exámenes: Nota de solicitud + panel TRA-01 en DL-01 y DJ-02 */
 body[data-adc-exam-note] #adcTramites2>*:not(#adcMT2ExamNote){display:none!important}
-#adcMT2ExamNote{display:grid;grid-template-columns:11.62cm minmax(0,1fr);gap:.5cm;align-items:start;min-width:0}
+#adcMT2ExamNote{display:grid;grid-template-columns:11.59cm minmax(0,24.26cm);gap:.5cm;align-items:start;min-width:0}
 #adcMT2ExamNote[hidden]{display:none!important}
 #adcMT2ExamNote .mt2-exam-note-main{display:grid;gap:12px;min-width:0}
 #adcMT2ExamNote .mt2-exam-note-main>h2{margin:0;color:var(--mt2-gold)}
@@ -669,7 +669,7 @@ html[data-theme=dark] #adcMT2ExamNote .mt2-exam-note-header h3{color:#ffbf8a}
 @media(max-width:650px){#adcMT2ExamNote .mt2-exam-note-toolbar [data-exam-note-next]{margin-left:0;flex:1 1 100%}}
 @media(max-width:960px){#adcMT2ExamNote{grid-template-columns:minmax(0,1fr)}}
 
-:is(#license,#dj02)[data-doc-tra01=true]:not(.hide){display:grid;grid-template-columns:11.62cm minmax(0,1fr);gap:.5cm;align-items:start}
+:is(#license,#dj02)[data-doc-tra01=true]:not(.hide){display:grid;grid-template-columns:11.59cm minmax(0,24.26cm);gap:.5cm;align-items:start}
 :is(#license,#dj02)[data-doc-tra01=true]>.doc-tra01-mount{grid-column:1;grid-row:1 / span 10;min-width:0}
 :is(#license,#dj02)[data-doc-tra01=true]>:not(.doc-tra01-mount){grid-column:2;min-width:0}
 @media(max-width:960px){
@@ -682,7 +682,7 @@ html[data-theme=dark] #adcMT2ExamNote .mt2-exam-note-header h3{color:#ffbf8a}
   .doc-tra01-mount{display:none!important}
   :is(#license,#dj02)[data-doc-tra01=true]{display:block!important}
 }
-#adcMT2DL01Region[data-tra01-clean=true]{grid-template-columns:11.62cm minmax(0,1fr);gap:.5cm}
+#adcMT2DL01Region[data-tra01-clean=true]{grid-template-columns:11.59cm minmax(0,24.26cm);gap:.5cm}
 #adcMT2DL01Region[data-tra01-clean=true]>[data-tra01-panel]{grid-row:1}
 #adcMT2DL01Region[data-tra01-clean=true]>#adcMT2DL01Workspace{display:grid;gap:12px}
 #dj02[data-doc-tra01=true]:not(.hide){padding:0}
@@ -761,9 +761,13 @@ html[data-theme=dark] .mt2-tra01-bundle-row-status{color:#9fc6ff}
 .mt2-tra01-bundle-icon-btn{display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;margin:0;padding:0;border-radius:10px;cursor:pointer}
 .mt2-tra01-bundle-icon-btn.is-download{background:#144d9c;color:#fff;border:1px solid #144d9c}
 .mt2-tra01-bundle-icon-btn.is-download:hover:not(:disabled){background:#103e7f}
+.mt2-tra01-bundle-icon-btn.is-preview,
 .mt2-tra01-bundle-icon-btn.is-print{background:#edf4ff;color:#144d9c;border:1px solid #c5daf8}
+.mt2-tra01-bundle-icon-btn.is-preview:hover:not(:disabled),
 .mt2-tra01-bundle-icon-btn.is-print:hover:not(:disabled){background:#dceaff}
+html[data-theme=dark] .mt2-tra01-bundle-icon-btn.is-preview,
 html[data-theme=dark] .mt2-tra01-bundle-icon-btn.is-print{background:#1b314e;color:#dbeafe;border-color:#335580}
+html[data-theme=dark] .mt2-tra01-bundle-icon-btn.is-preview:hover:not(:disabled),
 html[data-theme=dark] .mt2-tra01-bundle-icon-btn.is-print:hover:not(:disabled){background:#244166}
 .mt2-tra01-bundle-icon-btn:disabled,.mt2-tra01-bundle-zip:disabled,.mt2-tra01-bundle-close:disabled{opacity:.55;cursor:progress}
 
@@ -789,3 +793,9 @@ html[data-theme=dark] .mt2-tra01-bundle-zip-status{color:#b8c7dc}
 html[data-theme=dark] #adcMT2DL01Workspace .mt2-dl01-next-btn{background:#2a69c4;border-color:#4b86dc}
 html[data-theme=dark] #adcMT2DL01Workspace .mt2-dl01-next-btn:hover:not(:disabled){background:#1f58ab}
 @media(max-width:600px){#adcMT2DL01Workspace .mt2-dl01-next-btn{width:100%}}
+@media screen and (min-width:901px){
+  #adcMT2DL01Region,
+  #adcMT2DL01Region[data-tra01-clean=true]{display:grid!important;grid-template-columns:11.59cm minmax(0,24.26cm)!important;gap:.5cm!important;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;translate:none!important;transform:none!important;left:auto!important;align-items:start!important}
+  #adcMT2DL01Region>[data-tra01-panel]{width:11.59cm!important;max-width:100%!important;box-sizing:border-box!important;margin-left:0!important}
+  #adcMT2DL01Region>#adcMT2DL01Workspace{width:24.26cm!important;max-width:100%!important;box-sizing:border-box!important;margin-left:0!important;margin-right:0!important}
+}

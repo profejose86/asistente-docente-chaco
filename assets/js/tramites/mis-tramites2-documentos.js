@@ -502,10 +502,12 @@
         }
       }
       refreshRecent();
+      const hasObligation=Boolean(window.adcSchoolObligation?.description?.(snapshot));
+      const effectiveRows=hasObligation?snapshot.rows.slice(0,1):snapshot.rows;
       const options=dl01InstitutionOptions(snapshot);
       let pageIndex=0;
-      for(let start=0;start<snapshot.rows.length;start+=5){
-        const batch=snapshot.rows.slice(start,start+5),two=snapshot.rows.length>2;
+      for(let start=0;start<effectiveRows.length;start+=5){
+        const batch=effectiveRows.slice(start,start+5),two=effectiveRows.length>2;
         const institutionPage=pages.querySelector(`[data-page-index="${pageIndex}"]`);
         if(institutionPage){
           const control=editorOverlay(pageIndex,{left:two?143.8:129.1,top:two?238.2:243.8,width:two?212:167.8,label:'Unidad Educativa',type:'select',value:snapshot.institution.id,options,onChange:(value,input)=>{
@@ -518,7 +520,7 @@
         }
         pageIndex+=two?2:1;
       }
-      const footerLayouts=dl01FooterPageLayouts(snapshot.rows);
+      const footerLayouts=dl01FooterPageLayouts(effectiveRows);
       for(const [index,two] of footerLayouts){
         editorOverlay(index,{left:two?77.5:75.3,top:two?815.5:782.8,width:two?119.9:74.6,label:'Fecha de entrega del trámite',type:'date',value:snapshot.fields.presentacion,onChange:(value,input)=>{
           if(!date(value)){input.value=snapshot.fields.presentacion;status.textContent='Elegí una fecha válida para la entrega.';return}
