@@ -32,6 +32,7 @@
  }
  function description(snapshot){
   const state=assess(snapshot).state,fields=snapshot.fields;
+  if(fields.obligacionModo==='anuales')return '';
   const outside=state==='outside'||state==='unknown'&&confirmed(snapshot)==='fuera';
   return outside?String(fields.obligacion||'').trim():'';
  }
@@ -39,31 +40,84 @@
   host.querySelector(':scope > [data-adc-obligation]')?.remove();
   const result=assess(snapshot),fields=snapshot.fields,account=window.adcUserStorage?.scope?.();
   if(['inside','irrelevant'].includes(result.state))return {ready:true};
+  const annual=fields.obligacionModo==='anuales';
+  const ready=annual?true:(result.state==='outside'?Boolean(description(snapshot)):confirmed(snapshot)==='clases'||confirmed(snapshot)==='fuera'&&Boolean(description(snapshot)));
   const box=document.createElement('section');box.dataset.adcObligation='';box.className='adc-obligation';
-  const title=document.createElement('h3');title.textContent='¿Qué tipo de obligación tenés?';
+  const head=document.createElement('button');head.type='button';head.className='adc-obligation-toggle';head.setAttribute('aria-expanded',String(!ready));
+  const title=document.createElement('h3');
+  const titleBase=document.createElement('span');titleBase.textContent='¿Qué tipo de obligación tenés?';
+  const summary=document.createElement('span');summary.className='adc-obligation-summary';
+  const summaryText=()=>{
+   if(fields.obligacionModo==='anuales')return ' — Asignaturas anuales';
+   if(result.state==='unknown'&&confirmed(snapshot)==='clases')return ' — Dentro del período de clases';
+   const txt=String(fields.obligacion||'').trim();
+   return txt?` — ${txt}`:'';
+  };
+  summary.textContent=summaryText();
+  title.append(titleBase,summary);
+  const caret=document.createElement('span');caret.className='adc-obligation-caret';caret.setAttribute('aria-hidden','true');caret.textContent='⌄';
+  head.append(title,caret);
+  const body=document.createElement('div');body.className='adc-obligation-body';body.hidden=ready;
+  const setCollapsed=collapsed=>{
+   body.hidden=collapsed;
+   box.dataset.adcObligationCollapsed=collapsed?'true':'false';
+   head.setAttribute('aria-expanded',String(!collapsed));
+  };
+  setCollapsed(ready);
+  head.onclick=()=>setCollapsed(!body.hidden);
   const help=document.createElement('p');help.textContent=result.state==='outside'?'El período incluye fechas fuera de las clases de este nivel. Indicá la obligación que debías cumplir en esta institución.':'No hay cobertura suficiente del calendario para estas fechas o este nivel. Confirmá si corresponden al período de clases.';
-  box.append(title,help);
+  body.append(help);
   let confirmation=null;
   if(result.state==='unknown'){
    const label=document.createElement('label');label.textContent='Período de estas fechas';confirmation=document.createElement('select');confirmation.setAttribute('aria-label',label.textContent);
    for(const [value,text] of [['','Seleccioná una opción'],['clases','Dentro del período de clases'],['fuera','Fuera del período de clases']])confirmation.add(new Option(text,value));
-   confirmation.value=confirmed(snapshot);label.append(confirmation);box.append(label);
+   confirmation.value=confirmed(snapshot);label.append(confirmation);body.append(label);
   }
   const label=document.createElement('label');label.textContent='Obligación a consignar en el formulario';
   const input=document.createElement('textarea');input.rows=2;input.maxLength=160;input.value=fields.obligacion||'';input.placeholder='Ej.: Período de recuperatorio de diciembre o Mesas de examen de diciembre';input.setAttribute('aria-label',label.textContent);label.append(input);
   const note=document.createElement('p');note.className='small';note.textContent='Este texto se usará en el campo de la materia para todo este trámite. Tu Perfil Docente conserva las materias, años y divisiones originales.';
-  const action=document.createElement('button');action.type='button';action.textContent='Aplicar al formulario';
+  const actions=document.createElement('div');actions.className='adc-obligation-actions';
+  const action=document.createElement('button');action.type='button';action.className='adc-obligation-primary';action.textContent='Aplicar al formulario';
+  const annualAction=document.createElement('button');annualAction.type='button';annualAction.className='adc-obligation-secondary';annualAction.textContent='Cargar con mis asignaturas anuales';
+  annualAction.hidden=!(normalize(snapshot.reason)==='enfermedad o lesion comun'&&(result.state==='outside'||result.state==='unknown'));
+  actions.append(action,annualAction);
   const status=document.createElement('p');status.setAttribute('role','status');
-  const update=()=>{const outside=result.state==='outside'||confirmation?.value==='fuera';label.hidden=note.hidden=!outside;input.required=outside;action.disabled=Boolean(confirmation&&!confirmation.value)||outside&&!input.value.trim();};
+  const update=()=>{const outside=result.state==='outside'||confirmation?.value==='fuera';label.hidden=note.hidden=!outside;input.required=outside&&fields.obligacionModo!=='anuales';action.disabled=Boolean(confirmation&&!confirmation.value)||outside&&!input.value.trim();};
   input.oninput=update;if(confirmation)confirmation.onchange=update;
-  action.onclick=async()=>{if(account!==window.adcUserStorage?.scope?.())return false;const previous={...fields};fields.obligacion=input.value.trim();if(confirmation){fields.periodoClases=confirmation.value;fields.periodoClasesContext=contextKey(snapshot);}action.disabled=true;try{if(await onApply()===false)throw Error('No se confirmó la actualización del formulario.');return true;}catch(error){for(const key of Object.keys(fields))if(!Object.hasOwn(previous,key))delete fields[key];Object.assign(fields,previous);status.textContent='No se pudo guardar la obligación. '+error.message;update();return false;}};
+  const applyMode=async mode=>{
+   if(account!==window.adcUserStorage?.scope?.())return false;
+   const previous={...fields};
+   fields.obligacionModo=mode;
+   fields.obligacion=input.value.trim();
+   if(confirmation){fields.periodoClases=mode==='anuales'?(confirmation.value||'fuera'):confirmation.value;fields.periodoClasesContext=contextKey(snapshot);}
+   action.disabled=true;annualAction.disabled=true;
+   try{
+    if(await onApply()===false)throw Error('No se confirmó la actualización del formulario.');
+    summary.textContent=summaryText();
+    setCollapsed(true);
+    return true;
+   }catch(error){
+    for(const key of Object.keys(fields))if(!Object.hasOwn(previous,key))delete fields[key];
+    Object.assign(fields,previous);
+    status.textContent='No se pudo guardar la obligación. '+error.message;
+    annualAction.disabled=false;
+    update();
+    return false;
+   }
+  };
+  action.onclick=()=>applyMode('obligacion');
+  annualAction.onclick=()=>applyMode('anuales');
   box._adcSaveObligation=async()=>{
    if(input.value.trim()===String(fields.obligacion||'').trim()&&(!confirmation||confirmation.value===confirmed(snapshot)))return true;
-   if(action.disabled){status.textContent='Completá la obligación para guardar estos cambios antes de salir.';input.focus();return false;}
+   if(action.disabled){
+    if(fields.obligacionModo==='anuales'&&!input.value.trim())return true;
+    setCollapsed(false);
+    status.textContent='Completá la obligación para guardar estos cambios antes de salir.';input.focus();return false;
+   }
    return action.onclick();
   };
-  box.append(label,note,action,status);const heading=host.querySelector(':scope > #adcMT2DL01Title');if(heading)heading.after(box);else if(host.hasAttribute('data-tra01-dl01-controls'))host.append(box);else host.prepend(box);update();
-  const ready=result.state==='outside'?Boolean(description(snapshot)):confirmed(snapshot)==='clases'||confirmed(snapshot)==='fuera'&&Boolean(description(snapshot));
+  body.append(label,note);
+  box.append(head,body,actions,status);const heading=host.querySelector(':scope > #adcMT2DL01Title');if(heading)heading.after(box);else if(host.hasAttribute('data-tra01-dl01-controls'))host.append(box);else host.prepend(box);update();
   return {ready};
  }
  async function savePending(){for(const box of document.querySelectorAll('[data-adc-obligation]'))if(box.getClientRects().length&&await box._adcSaveObligation?.()===false)return false;return true;}

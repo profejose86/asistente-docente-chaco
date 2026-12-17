@@ -32,9 +32,27 @@ test('Obligaciones DL-01: pregunta fuera de clases, PDF, persistencia, perfil in
   const box=page.locator('[data-adc-obligation]:visible');assert.equal(await box.count(),1);assert.equal(await page.locator('#adcMT2DL01Workspace a[download]').isVisible(),false);
   await box.locator('textarea').fill('Período de mesas de diciembre');await box.getByRole('button',{name:'Aplicar al formulario'}).click();
   await page.waitForSelector('#adcMT2DL01Pages canvas');
+  assert.equal(await box.getAttribute('data-adc-obligation-collapsed'),'true','La ventana se repliega al aplicar el motivo');
+  assert.match(await box.locator('.adc-obligation-toggle').innerText(),/¿Qué tipo de obligación tenés\?.*Período de mesas de diciembre/);
+  assert.equal(await box.locator('textarea').isVisible(),false);
+  await box.locator('.adc-obligation-toggle').click();
+  assert.equal(await box.getAttribute('data-adc-obligation-collapsed'),'false');
+  assert.equal(await box.locator('textarea').isVisible(),true);
+  await box.locator('.adc-obligation-toggle').click();
+  assert.equal(await box.getAttribute('data-adc-obligation-collapsed'),'true');
+  const nextStepBtn=page.locator('#adcMT2DL01Workspace [data-dl01-next-step]');
+  assert.equal(await nextStepBtn.isVisible(),true);
+  assert.match(await nextStepBtn.innerText(),/Continuar al Siguiente Paso/);
   const text=()=>page.evaluate(async()=>{const base=new URL('assets/vendor/pdfjs/',location.href).href,pdfjs=await import(base+'pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';const data=await(await fetch(document.querySelector('#adcMT2DL01Workspace a[download]').href)).arrayBuffer(),pdf=await pdfjs.getDocument({data,isEvalSupported:false}).promise,words=[];for(let i=1;i<=pdf.numPages;i++)words.push(...(await(await pdf.getPage(i)).getTextContent()).items.map(item=>item.str));await pdf.destroy();return words.join(' ');});
   assert.match(await text(),/Período de mesas de diciembre/);assert.doesNotMatch(await text(),/Historia/);
   assert.equal((await text()).match(/---/g)?.length,3,'Fuera de clases: Año, División y Hs. Cátedras muestran tres guiones');
+  await box.getByRole('button',{name:'Cargar con mis asignaturas anuales'}).click();
+  await page.waitForFunction(()=>document.querySelector('#adcMT2DL01Workspace [data-adc-obligation]')?.getAttribute('data-adc-obligation-collapsed')==='true');
+  assert.match(await box.locator('.adc-obligation-toggle').innerText(),/Asignaturas anuales/);
+  assert.match(await text(),/Historia/,'Cargar con mis asignaturas anuales restaura las materias del perfil');
+  assert.equal((await text()).match(/---/g)?.length||0,0);
+  await box.getByRole('button',{name:'Aplicar al formulario'}).click();
+  await page.waitForSelector('#adcMT2DL01Pages canvas');
   const double=await page.evaluate(async()=>{
     const snapshot=structuredClone(adcMotor01Drafts.load('dl01-mt2').state.snapshot);
     snapshot.rows=Array.from({length:3},()=>structuredClone(snapshot.rows[0]));
@@ -57,6 +75,8 @@ test('Obligaciones DL-01: pregunta fuera de clases, PDF, persistencia, perfil in
   assert.equal(await page.locator('#adcMT2DL01Workspace a[download]').isVisible(),false);
   await box.locator('select').selectOption('clases');assert.equal(await box.locator('textarea').isVisible(),false);
   await box.getByRole('button',{name:'Aplicar al formulario'}).click();await page.waitForSelector('#adcMT2DL01Pages canvas');assert.match(await text(),/Historia/);
+  await nextStepBtn.click();
+  await page.waitForSelector('#adcOL:not(.hide)');
   assert.deepEqual(errors,[]);
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 });

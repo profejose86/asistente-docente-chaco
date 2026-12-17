@@ -403,7 +403,23 @@
     const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Preparando DL-01 con los datos del perfil docente…';
     const download=document.createElement('a');download.textContent='Descargar DL-01 completado';download.download='DL-01-enfermedad-comun.pdf';download.hidden=true;
     const print=document.createElement('button');print.type='button';print.textContent='Imprimir DL-01';print.disabled=true;print.dataset.mt2Dl01Print='';actions.append(download,print,status);
-    (main.querySelector('.adc-dl01-vpi-host,.adc-pdf-viewer')||pages).before(actions);
+    const vpiHost=main.querySelector('.adc-dl01-vpi-host,.adc-pdf-viewer')||pages;
+    vpiHost.before(actions);
+    let nextRow=workspace.querySelector('.mt2-dl01-next-row');
+    if(!nextRow){
+      nextRow=document.createElement('div');
+      nextRow.className='mt2-dl01-next-row';
+      nextRow.innerHTML='<button type="button" class="mt2-dl01-next-btn" data-dl01-next-step><span>Continuar al Siguiente Paso</span><span aria-hidden="true">›</span></button>';
+    }
+    vpiHost.before(nextRow);
+    const nextBtn=nextRow.querySelector('[data-dl01-next-step]');
+    nextBtn.onclick=async()=>{
+      nextBtn.disabled=true;
+      try{
+        if(await window.adcSchoolObligation?.savePending?.()===false)return;
+        window.adcTra01Panel?.openStepById?.('ol01',nextBtn);
+      }finally{nextBtn.disabled=false;}
+    };
     const printFrame=document.createElement('iframe');printFrame.hidden=true;printFrame.title='Copia de impresión DL-01';printFrame.dataset.mt2Dl01PrintFrame='';main.append(printFrame);
     const mounted={actions,pages,workspace,printFrame,url:null,onBackToStep3,snapshot,presentationMode},scope=window.adcUserStorage?.scope?.();
     owned={id:'dl01',view:'tramites2',adapter:null,mounted};

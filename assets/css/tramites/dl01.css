@@ -1,17 +1,35 @@
 /* DL-01 sigue el contenido fuera del editor; no borra ajustes guardados. */
-:is(#license,#adcMT2DL01Workspace) .adc-obligation{margin:0 0 16px;padding:20px;border:1px solid #e58bb9;border-left:5px solid #b41468;border-radius:14px;background:linear-gradient(120deg,#fff0f7,#fce7f3);color:#57213f;box-shadow:0 5px 18px #9d175812;min-width:0}
-:is(#license,#adcMT2DL01Workspace) .adc-obligation h3{margin:0 0 10px;font-size:19px;color:#9d145b;font-weight:750}
+:is(#license,#adcMT2DL01Workspace) .adc-obligation{margin:0 0 16px;padding:16px 20px;border:1px solid #e58bb9;border-left:5px solid #b41468;border-radius:14px;background:linear-gradient(120deg,#fff0f7,#fce7f3);color:#57213f;box-shadow:0 5px 18px #9d175812;min-width:0}
+:is(#license,#adcMT2DL01Workspace) .adc-obligation[data-adc-obligation-collapsed=true]{padding:12px 18px}
+:is(#license,#adcMT2DL01Workspace) .adc-obligation .adc-obligation-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:0;padding:0;border:0;border-radius:8px;background:transparent!important;color:inherit!important;text-align:left;cursor:pointer}
+:is(#license,#adcMT2DL01Workspace) .adc-obligation .adc-obligation-toggle:hover{background:transparent!important}
+:is(#license,#adcMT2DL01Workspace) .adc-obligation h3{margin:0;font-size:17.5px;line-height:1.35;color:#9d145b;font-weight:750;overflow-wrap:anywhere}
+:is(#license,#adcMT2DL01Workspace) .adc-obligation .adc-obligation-summary{font-weight:600;color:#73234d}
+:is(#license,#adcMT2DL01Workspace) .adc-obligation .adc-obligation-caret{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;font-size:18px;line-height:1;color:#9d145b;transition:transform .16s ease}
+:is(#license,#adcMT2DL01Workspace) .adc-obligation[data-adc-obligation-collapsed=false] .adc-obligation-caret{transform:rotate(180deg)}
+:is(#license,#adcMT2DL01Workspace) .adc-obligation-body{margin-top:10px}
 :is(#license,#adcMT2DL01Workspace) .adc-obligation p{line-height:1.5;color:inherit}
 .adc-obligation label{display:block;font-weight:600;margin:12px 0 8px}
 .adc-obligation :is(textarea,select){display:block;box-sizing:border-box;width:100%;max-width:100%;margin-top:6px;padding:10px;border:1px solid #9baac0;border-radius:8px;background:#fff;color:#20324d;font:inherit}
 .adc-obligation textarea{resize:vertical}.adc-obligation :is(textarea,select,button):focus-visible{outline:3px solid #b41468;outline-offset:3px}
-:is(#license,#adcMT2DL01Workspace) .adc-obligation button{background:#a90d60;color:#fff;border:1px solid #a90d60;border-radius:9px;font-weight:700}
-:is(#license,#adcMT2DL01Workspace) .adc-obligation button:hover:not(:disabled){background:#870c4e;border-color:#870c4e}
+.adc-obligation-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+:is(#license,#adcMT2DL01Workspace) .adc-obligation button.adc-obligation-primary,
+:is(#license,#adcMT2DL01Workspace) .adc-obligation button:not(.adc-obligation-toggle):not(.adc-obligation-secondary){background:#a90d60;color:#fff;border:1px solid #a90d60;border-radius:9px;font-weight:700;margin:0}
+:is(#license,#adcMT2DL01Workspace) .adc-obligation button.adc-obligation-primary:hover:not(:disabled),
+:is(#license,#adcMT2DL01Workspace) .adc-obligation button:not(.adc-obligation-toggle):not(.adc-obligation-secondary):hover:not(:disabled){background:#870c4e;border-color:#870c4e}
+:is(#license,#adcMT2DL01Workspace) .adc-obligation button.adc-obligation-secondary{background:#fff;color:#57213f;border:1px solid #d794b8;border-radius:9px;font-weight:650;margin:0}
+:is(#license,#adcMT2DL01Workspace) .adc-obligation button.adc-obligation-secondary:hover:not(:disabled){background:#fcebf4;border-color:#b41468}
 .adc-obligation [hidden]{display:none!important}
 html[data-theme=dark] :is(#license,#adcMT2DL01Workspace) .adc-obligation{background:linear-gradient(120deg,#35162c,#28182d)!important;color:#fce0ef;border-color:#a94b7d;border-left-color:#f472b6;box-shadow:0 5px 20px #0003}
-html[data-theme=dark] :is(#license,#adcMT2DL01Workspace) .adc-obligation h3{color:#f9a8d4}
-html[data-theme=dark] :is(#license,#adcMT2DL01Workspace) .adc-obligation button{background:#f9a8d4;color:#46102e;border-color:#f9a8d4}
-html[data-theme=dark] :is(#license,#adcMT2DL01Workspace) .adc-obligation button:hover:not(:disabled){background:#fbcfe8;border-color:#fbcfe8}
+html[data-theme=dark] :is(#license,#adcMT2DL01Workspace) .adc-obligation h3,
+html[data-theme=dark] :is(#license,#adcMT2DL01Workspace) .adc-obligation .adc-obligation-caret{color:#f9a8d4}
+html[data-theme=dark] :is(#license,#adcMT2DL01Workspace) .adc-obligation .adc-obligation-summary{color:#fbd0e8}
+html[data-theme=dark] :is(#license,#adcMT2DL01Workspace) .adc-obligation button.adc-obligation-primary,
+html[data-theme=dark] :is(#license,#adcMT2DL01Workspace) .adc-obligation button:not(.adc-obligation-toggle):not(.adc-obligation-secondary){background:#f9a8d4;color:#46102e;border-color:#f9a8d4}
+html[data-theme=dark] :is(#license,#adcMT2DL01Workspace) .adc-obligation button.adc-obligation-primary:hover:not(:disabled),
+html[data-theme=dark] :is(#license,#adcMT2DL01Workspace) .adc-obligation button:not(.adc-obligation-toggle):not(.adc-obligation-secondary):hover:not(:disabled){background:#fbcfe8;border-color:#fbcfe8}
+html[data-theme=dark] :is(#license,#adcMT2DL01Workspace) .adc-obligation button.adc-obligation-secondary{background:#231326;color:#fce0ef;border-color:#a94b7d}
+html[data-theme=dark] :is(#license,#adcMT2DL01Workspace) .adc-obligation button.adc-obligation-secondary:hover:not(:disabled){background:#341c38;border-color:#f472b6}
 html[data-theme=dark] .adc-obligation :is(textarea,select,button):focus-visible{outline-color:#f9a8d4}
 html[data-theme=dark] .adc-obligation :is(textarea,select){background:#101d30;color:#e4ebf7;border-color:#687d98}
 @media screen {
