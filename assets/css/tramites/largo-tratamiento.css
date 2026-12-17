@@ -1,8 +1,8 @@
 /* Exclusivo del recorrido Enfermedad por largo tratamiento. Conserva identidad visual ADC y Light/Dark. */
 .adc-long-open>:not(#adcLongTreatment){display:none!important}
 .adc-long-view{color:var(--start-text,#17263c);overflow-wrap:anywhere;min-width:0}
-.adc-long-view h2{margin:0 0 8px;font-size:1.55rem;color:#144d9c}
-html[data-theme=dark] .adc-long-view h2{color:#b9d5ff}
+.adc-long-view h2{margin:0 0 8px;font-size:1.55rem;color:#000}
+html[data-theme=dark] .adc-long-view h2{color:#f8fafc}
 .adc-long-view h3{margin:0 0 6px;font-size:1.15rem;color:var(--start-text,#17263c)}
 .adc-long-view p{line-height:1.5;margin:6px 0}
 .adc-long-status:not(:empty){padding:10px 14px;margin:8px 0 12px;border-left:4px solid #d66824;border-radius:8px;background:var(--start-card,#fff);font-size:.9rem}
@@ -74,9 +74,9 @@ html[data-theme=dark] .adc-long-doc-actions h4{color:#b9d5ff}
 .adc-long-extension-banner,.adc-long-diff-alert{padding:12px 14px;margin-bottom:12px;border-radius:10px;border:1px solid #f0b27a;background:#fff8f1;color:#6e3209;font-size:.9rem}
 html[data-theme=dark] .adc-long-extension-banner,html[data-theme=dark] .adc-long-diff-alert{background:#301f11;border-color:#9a5522;color:#fed7aa}
 .adc-long-diff-alert ul{margin:6px 0 8px;padding-left:20px}
-.adc-long-fields-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;align-items:start}
-.adc-long-field label{font-size:.82rem;font-weight:650;margin:0}
-.adc-long-field input,.adc-long-field select{min-height:38px;padding:7px 9px;margin-top:4px;width:100%}
+.adc-long-fields-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;align-items:start}
+.adc-long-field label{display:block;font-size:.88rem;font-weight:650;line-height:1.35;color:var(--start-text,#17263c);margin:0}
+.adc-long-field input,.adc-long-field select{box-sizing:border-box;min-height:40px;padding:8px 10px;margin-top:5px;width:100%;font-size:14px;line-height:1.35;color:var(--mt2-text,#0f172a);background:var(--mt2-card,#fff);border:1.5px solid var(--mt2-border,#b9c7d9);border-radius:8px}
 .adc-long-field.is-attention input,.adc-long-field.is-attention select{border-color:#d66824;box-shadow:0 0 0 2px #d6682426}
 .adc-long-field-alert{display:block;margin-top:4px;font-size:.78rem;font-weight:600;color:#b8470b}
 html[data-theme=dark] .adc-long-field-alert{color:#fdba74}
@@ -106,6 +106,9 @@ html[data-theme=dark] .adc-long-post{background:#122033}
 .adc-long-post-vigencia{display:block;margin-top:4px;font-size:.78rem;color:var(--start-muted,#566579)}
 
 .adc-long-viewer-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.adc-long-viewer-toolbar-end{justify-content:flex-end}
+.adc-long-next-step-btn{background:#144d9c;color:#fff;border:1px solid #144d9c;margin-left:auto!important}
+.adc-long-next-step-btn:hover{background:#0f3e80;border-color:#0f3e80}
 .adc-long-viewer-toolbar button,.adc-long-download-btn{margin:0;min-height:40px;padding:8px 14px;border-radius:9px;font-size:.88rem;font-weight:650;text-decoration:none;display:inline-flex;align-items:center}
 .adc-long-download-btn{background:#144d9c;color:#fff}
 .adc-long-viewer-toolbar button.is-prepared{background:#157347;color:#fff}
@@ -115,7 +118,7 @@ html[data-theme=dark] .adc-long-pages-scroll{background:#0d1826}
 .adc-long-dl01-pages{margin-inline:auto;width:max-content;max-width:100%}
 .adc-long-dl01-page{position:relative;width:max-content;max-width:100%;margin-inline:auto;line-height:0}
 .adc-long-dl01-page canvas{display:block;max-width:100%;height:auto!important;margin:0 auto 14px;background:#fff;box-shadow:0 4px 18px #0002}
-.adc-long-pdf-overlay{position:absolute;z-index:2;box-sizing:border-box;height:1.7%;min-height:16px;margin:0;padding:0 3px;border:1px solid #d66824a0;border-radius:3px;background:#fffaf3d9;color:#0f172a;font-size:11px}
+.adc-long-pdf-overlay{position:absolute;z-index:2;box-sizing:border-box;height:auto;min-height:22px;margin:0;padding:2px 5px;border:1.5px solid #c25918;border-radius:4px;background:#ffffff;color:#0b172a;font-size:12px;font-weight:600;line-height:1.25;box-shadow:0 1px 3px #00000018}
 
 /* Vistas de Nota, Certificado y Dictamen SIE */
 .adc-long-note-checklist{border:1px solid var(--start-border,#dfe5ed);border-radius:10px;padding:10px 14px;margin:10px 0}
@@ -129,13 +132,14 @@ html[data-theme=dark] .adc-long-privacy-note{background:#182c46;border-left-colo
 
 /* Distribución compartida: panel completo visible junto al formulario también en móvil */
 @media screen and (min-width:901px){
- body[data-adc-long-active]>.wrap{display:grid!important;grid-template-columns:minmax(255px,305px) minmax(0,1fr);gap:18px;max-width:1560px!important;width:100%!important;align-items:start}
+ body[data-adc-long-active]>.wrap{display:grid!important;grid-template-columns:11.56cm minmax(0,24.26cm);gap:.5cm;max-width:1560px!important;width:100%!important;align-items:start}
  body[data-adc-long-active]>.wrap>:is(#adcTramitesNavMenu,.adc-tramites-breadcrumbs,.adc-mt2-document-back){grid-column:1/-1}
  body[data-adc-long-active]>.wrap>#adcTramitesNavMenu{grid-row:1}
  body[data-adc-long-active]>.wrap>.adc-tramites-breadcrumbs{grid-row:2}
  body[data-adc-long-active]>.wrap>.adc-mt2-document-back{grid-row:3}
- body[data-adc-long-active]>.wrap>#adcLongTreatmentSide{grid-column:1;grid-row:4;position:sticky;top:14px;max-height:calc(100dvh - 28px);overflow-y:auto}
- body[data-adc-long-active]>.wrap>:is(#adcTramites2,#adcOL,#dj,#dj02,#adcOfficialForm):not(.hide){grid-column:2;grid-row:4;min-width:0}
+ body[data-adc-long-active]>.wrap>#adcLongTreatmentSide{grid-column:1;grid-row:4;width:11.56cm;max-width:100%;box-sizing:border-box;position:static;max-height:none;overflow:visible}
+ body[data-adc-long-active]>.wrap>:is(#adcTramites2,#adcOL,#dj,#dj02,#adcOfficialForm):not(.hide){grid-column:2;grid-row:4;min-width:0;width:100%;max-width:24.26cm;box-sizing:border-box}
+ body[data-adc-long-active] #adcLongTreatment{width:24.26cm;max-width:100%;min-height:38cm;box-sizing:border-box}
  body[data-adc-long-active]>.wrap>footer{grid-column:1/-1;grid-row:5}
  body[data-adc-long-active] #djTra01Mount{display:none!important}
 }
@@ -157,7 +161,7 @@ body[data-adc-long-dj] #djTra01Mount #adcLongTreatmentSide{position:static;max-h
 .adc-long-note-viewport{overflow:auto;max-height:80vh;border:1px solid var(--start-border,#dfe5ed);background:#e8edf3;padding:12px}
 .adc-long-note-paper{position:relative;width:100%;min-width:595px;max-width:850px;margin:auto;container-type:inline-size;background:white}
 .adc-long-note-paper canvas{display:block;width:100%;height:auto}
-.adc-long-note-paper input{position:absolute;box-sizing:border-box;min-height:0!important;margin:0!important;padding:0 2px!important;border:1px solid #83aee0!important;border-radius:2px!important;background:#fff!important;color:#111!important;font-family:Arial,sans-serif!important;line-height:1!important}
+.adc-long-note-paper input{position:absolute;box-sizing:border-box;min-height:18px!important;margin:0!important;padding:1px 4px!important;border:1.5px solid #568fd1!important;border-radius:3px!important;background:#fff!important;color:#0b172a!important;font-family:Arial,sans-serif!important;font-weight:500!important;line-height:1.2!important}
 .adc-long-note-paper input:focus{outline:2px solid #144d9c;z-index:1}
 .adc-long-certificate-example{margin:18px auto;max-width:560px;width:100%}
 .adc-long-certificate-example figcaption{margin-bottom:10px;font-size:14px;font-weight:650}

@@ -5,7 +5,7 @@
  'use strict';
  const reason='Enfermedad de largo tratamiento',title='Enfermedad por largo tratamiento';
  const key='adc_tra01_largo_v1'; // adcUserStorage: sólo local; nunca syncable.
- const STATES=['Pendiente','En preparación','Preparado','Requiere revisión','No corresponde'];
+ const STATES=['Pendiente','En preparación','Preparado','No corresponde'];
  const sources={
   manual:{label:'Instructivo Docente de Reconocimientos Médicos · págs. 4–8',url:'https://ele.chaco.gob.ar/pluginfile.php/1195572/mod_resource/content/2/Instructivo%20Docente%20Reconocimientos%20Medicos.pdf',note:'Consultado el 03/12/2026. Fecha de emisión y vigencia operativa por confirmar.'},
   nomenclador:{label:'Nomenclador de referencia en ADC (códigos 121–128 · arts. 309-B 2, 331-B, 340-B)',note:'Relevamiento interno pendiente de validación normativa integral.'},
@@ -123,7 +123,7 @@
   const now=new Date().toISOString(),docs={};
   for(const d of DOCUMENTS){
    let state='Pendiente';
-   if(d.id==='dl01')state=kind==='extension'?'Requiere revisión':'En preparación';
+   if(d.id==='dl01')state='En preparación';
    docs[d.id]={state,updatedAt:now,includedInNote:true,sieChecks:{}};
   }
   return docs;
@@ -184,7 +184,6 @@
 
   const sideBody=el('div',undefined,'adc-long-side-body');
   const sideContextActions=el('section',undefined,'mt2-dl01-sidebar adc-long-doc-actions');sideContextActions.hidden=true;
-  const sideSwitchBtn=btn('Cambiar o crear otra gestión',()=>showChooser(),'adc-long-switch-btn alt');
   side.append(sideBody);
 
   const status=el('p',undefined,'adc-long-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
@@ -407,8 +406,8 @@
    if(stored==='Preparado')return 'Preparado';
    if(docDef.id==='dl01'){
     const issues=computeDL01Issues(record);
-    if(record.kind==='extension'&&(!validDateStr(record.dl01?.desde)||!validDateStr(record.dl01?.hasta)))return 'Requiere revisión';
-    if(issues.some(x=>x.field==='nombre'||x.field==='dni'||x.field.startsWith('post:')))return 'Requiere revisión';
+    if(record.kind==='extension'&&(!validDateStr(record.dl01?.desde)||!validDateStr(record.dl01?.hasta)))return 'En preparación';
+    if(issues.some(x=>x.field==='nombre'||x.field==='dni'||x.field.startsWith('post:')))return 'En preparación';
    }
    return STATES.includes(stored)&&stored!=='No corresponde'?stored:'Pendiente';
   }
@@ -560,24 +559,9 @@
    setDocumentState(docDef.id,'Preparado');
   }
 
-  function renderExternalDocActions(docDef){
+  function renderExternalDocActions(){
    sideContextActions.replaceChildren();
-   const s=currentHydrated();if(!s||!docDef)return;
-   const curState=effectiveDocState(s,docDef);
-   sideContextActions.append(
-    el('h4',docDef.code+' · Estado en la gestión'),
-    el('p','«Preparado» indica que revisaste el documento para tu legajo; no equivale a «Presentado» ni «Aprobado».')
-   );
-   const stateSelect=el('select');
-   stateSelect.setAttribute('aria-label','Estado del documento '+docDef.code);
-   for(const st of STATES.filter(x=>x!=='No corresponde'||docDef.allowNotApplicable)){
-    stateSelect.append(new Option(st,st));
-   }
-   stateSelect.value=curState;
-   stateSelect.onchange=()=>setDocumentState(docDef.id,stateSelect.value);
-   sideContextActions.append(stateSelect);
-   const backDl01=btn('Volver al visor DL-01',()=>openStep('dl01'),'alt');
-   sideContextActions.append(backDl01);
+   sideContextActions.hidden=true;
   }
 
   function renderSidebar(){
@@ -650,7 +634,7 @@
         const posts=buildInitialPosts([school]);
         for(const post of Object.values(cur.posts))if(String(post.schoolId)!==String(id))post.included=false;
         for(const [key,post] of Object.entries(posts))if(!cur.posts[key])cur.posts[key]=post;
-        for(const docId of ['dl01','ol01','dj01','note'])if(cur.documents[docId]&&cur.documents[docId].state!=='No corresponde')cur.documents[docId].state='Requiere revisión';
+        for(const docId of ['dl01','ol01','dj01','note'])if(cur.documents[docId]&&cur.documents[docId].state!=='No corresponde')cur.documents[docId].state='En preparación';
         cur.documents.dj01.institutionMismatch='';
        },{silentRender:true});
        if(!ok)throw Error('No se pudo guardar la nueva institución.');
@@ -683,7 +667,7 @@
       if(cur.submitted)return 'Presentación declarada · pendiente de resolución';
       const applicable=DOCUMENTS.map(d=>effectiveDocState(cur,d)).filter(st=>st!=='No corresponde');
       if(applicable.length&&applicable.every(st=>st==='Preparado'))return 'Documentación preparada (sin presentar)';
-      if(applicable.some(st=>st==='Requiere revisión'))return 'Requiere revisión';
+      if(applicable.some(st=>st==='En preparación'))return 'En preparación';
       return 'En preparación';
      },
      tone:(completed,total)=>{
@@ -701,7 +685,6 @@
    if(finalSection.previousElementSibling!==panel)panel.after(finalSection);
    finalSection.hidden=!allPrepared(s);
    if(sideContextActions.parentElement!==sideBody)sideBody.append(sideContextActions);
-   if(sideSwitchBtn.parentElement!==sideBody)sideBody.append(sideSwitchBtn);
    if(currentExternalForm){
     const docDef=DOCUMENTS.find(d=>d.formId===currentExternalForm);
     if(docDef)renderExternalDocActions(docDef);
@@ -769,12 +752,14 @@
     const snap=buildDL01SnapshotForPdf(s);
     const result=await adcDL01BuildPdf(snap);
     if(seq!==dl01RenderSeq||!pagesHost.isConnected)return;
-    if(dl01BlobUrl){URL.revokeObjectURL(dl01BlobUrl);dl01BlobUrl=null;}
-    dl01BlobUrl=URL.createObjectURL(new Blob([result.pdf],{type:'application/pdf'}));
-    downloadLink.href=dl01BlobUrl;
-    downloadLink.download=`DL-01-largo-tratamiento-${s.id.slice(0,8)}.pdf`;
-    downloadLink.hidden=false;
-    const ready=await window.adcDL01ShowPreview(printFrame,result.pdf,seq,printBtn,sheetStatus,{isCurrent:()=>seq===dl01RenderSeq&&pagesHost.isConnected});
+    if(downloadLink){
+     if(dl01BlobUrl){URL.revokeObjectURL(dl01BlobUrl);dl01BlobUrl=null;}
+     dl01BlobUrl=URL.createObjectURL(new Blob([result.pdf],{type:'application/pdf'}));
+     downloadLink.href=dl01BlobUrl;
+     downloadLink.download=`DL-01-largo-tratamiento-${s.id.slice(0,8)}.pdf`;
+     downloadLink.hidden=false;
+    }
+    const ready=await window.adcDL01ShowPreview(printFrame,result.pdf,seq,printBtn||el('button'),sheetStatus,{isCurrent:()=>seq===dl01RenderSeq&&pagesHost.isConnected});
     if(seq!==dl01RenderSeq||!pagesHost.isConnected)return;
     pagesHost.replaceChildren();
     if(ready){
@@ -795,7 +780,7 @@
      const issues=computeDL01Issues(s);
      sheetStatus.textContent=issues.length
       ?'Vista del formulario oficial DL-01 actualizada. Completá los campos señalados arriba antes de presentar.'
-      :'DL-01 oficial listo con tus datos precargados. Revisá antes de descargar o imprimir.';
+      :'';
     }
    }catch(err){
     if(seq===dl01RenderSeq)sheetStatus.textContent='No se pudo renderizar la vista previa del DL-01: '+err.message;
@@ -861,12 +846,12 @@
     s.dl01[field]=value;
     if(field==='desde'||field==='hasta')s.dl01.datesConfirmedForExtension=Boolean(validDateStr(s.dl01.desde)&&validDateStr(s.dl01.hasta));
     if(field==='pago')s.dl01.pagoReviewedForExtension=true;
-    if(s.documents.dl01?.state==='Pendiente'||s.documents.dl01?.state==='Requiere revisión'){
+    if(s.documents.dl01?.state==='Pendiente'){
      const rem=computeDL01Issues(s);
      s.documents.dl01.state=rem.length?'En preparación':'En preparación';
     }
     if(s.documents.dl01?.state==='Preparado'&&computeDL01Issues(s).length){
-     s.documents.dl01.state='Requiere revisión';
+     s.documents.dl01.state='En preparación';
      s.submitted=false;
     }
    });
@@ -877,30 +862,6 @@
    const issues=computeDL01Issues(s);
    const issueFor=f=>issues.find(x=>x.field===f)?.msg||'';
    const curState=effectiveDocState(s,DOCUMENTS[0]);
-
-   const headBar=el('div',undefined,'adc-long-doc-head');
-   const titleWrap=el('div');
-   const docH3=el('h3','DL-01 — Disposición de Licencia');
-   const subtitleP=el('p',s.kind==='extension'?'Nueva versión de trabajo para prórroga o continuidad · Formulario oficial calibrado':'Formulario oficial calibrado · Datos precargados desde tu Perfil Docente','adc-long-doc-sub');
-   titleWrap.append(docH3,subtitleP);
-
-   const stateBox=el('div',undefined,'adc-long-state-control');
-   const stateLbl=el('label','Estado del documento');
-   const stateSel=el('select');stateSel.dataset.longDocStateSelect='dl01';
-   for(const st of STATES.filter(x=>x!=='No corresponde'))stateSel.append(new Option(st,st));
-   stateSel.value=curState;
-   stateSel.onchange=()=>{
-    if(stateSel.value==='Preparado'&&issues.length){
-     status.textContent='Antes de marcar DL-01 como Preparado, revisá: '+issues[0].msg;
-     stateSel.value=curState;
-     return;
-    }
-    setDocumentState('dl01',stateSel.value);
-   };
-   stateLbl.append(stateSel);
-   stateBox.append(stateLbl);
-   headBar.append(titleWrap,stateBox);
-   host.append(headBar);
 
    if(s.kind==='extension'){
     const origin=s.originId?db?.items.find(x=>x.id===s.originId):null;
@@ -927,7 +888,7 @@
      update(()=>{
       const cur=ensureUpgradedCurrent(current());
       cur.posts=buildInitialPosts(profileSchools(),null);
-      if(cur.documents.dl01?.state==='Preparado')cur.documents.dl01.state='Requiere revisión';
+      if(cur.documents.dl01?.state==='Preparado')cur.documents.dl01.state='En preparación';
      },{statusMsg:'Cargos sincronizados desde el Perfil Docente actual para esta gestión.'});
     },'alt');
     diffBox.append(ul,syncBtn);
@@ -1075,7 +1036,7 @@
      const sum=el('summary');
      sum.append(
       el('strong',grp.name||'Institución sin nombre'),
-      el('span',`${includedCount} de ${grp.items.length} cargo(s) afectado(s)`+(groupHasIssue?' · Requiere revisión':''),'adc-long-inst-badge')
+      el('span',`${includedCount} de ${grp.items.length} cargo(s) afectado(s)`,'adc-long-inst-badge')
      );
      details.append(sum);
      const listDiv=el('div',undefined,'adc-long-inst-cargos');
@@ -1142,16 +1103,9 @@
 
    // Barra de acciones y lienzo oficial del DL-01
    const viewerCard=el('section',undefined,'adc-long-viewer-card');
-   const actionRow=el('div',undefined,'adc-long-viewer-toolbar');
-   const downloadLink=el('a','Descargar DL-01 (PDF)','adc-long-download-btn');downloadLink.hidden=true;
-   const printBtn=btn('Imprimir DL-01',()=>{},'alt');printBtn.disabled=true;
-   const markReadyBtn=btn(curState==='Preparado'?'DL-01 marcado como Preparado ✓':'Marcar DL-01 como Preparado',()=>{
-    if(curState==='Preparado'){setDocumentState('dl01','En preparación');return;}
-    if(issues.length){status.textContent='Completá los datos pendientes antes de marcar DL-01 como Preparado: '+issues[0].msg;return;}
-    setDocumentState('dl01','Preparado');
-   },curState==='Preparado'?'is-prepared':'');
-   const nextOl01Btn=btn('Continuar a OL-01 →',()=>openStep('ol01'),'alt');
-   actionRow.append(downloadLink,printBtn,markReadyBtn,nextOl01Btn);
+   const actionRow=el('div',undefined,'adc-long-viewer-toolbar adc-long-viewer-toolbar-end');
+   const nextOl01Btn=btn('Continuar al Siguiente Paso>',()=>openStep('ol01'),'adc-long-next-step-btn');
+   actionRow.append(nextOl01Btn);
 
    const sheetStatus=el('p',undefined,'adc-long-sheet-status');sheetStatus.setAttribute('role','status');
    const pagesScroll=el('div',undefined,'adc-long-pages-scroll');
@@ -1161,7 +1115,7 @@
    viewerCard.append(actionRow,sheetStatus,pagesScroll,normFoot);
    host.append(viewerCard);
 
-   paintDL01OfficialSheet(s,pagesHost,sheetStatus,downloadLink,printBtn);
+   paintDL01OfficialSheet(s,pagesHost,sheetStatus,null,null);
   }
 
   function buildNoteText(s){
@@ -1196,10 +1150,7 @@
    const headBar=el('div',undefined,'adc-long-doc-head');
    const left=el('div');
    left.append(el('h3',docDef.label),el('p','Nota con la plantilla aportada · Datos precargados del perfil y de esta gestión','adc-long-doc-sub'));
-   const stateSel=el('select');stateSel.setAttribute('aria-label','Estado de Nota de solicitud de licencia');
-   for(const st of STATES.filter(x=>x!=='No corresponde'))stateSel.append(new Option(st,st));
-   stateSel.value=curState;stateSel.onchange=()=>setDocumentState('note',stateSel.value);
-   headBar.append(left,stateSel);
+   headBar.append(left);
    card.append(headBar);
 
    card.append(el('p','Revisá las cajas sobre la nota. Podés corregirlas para esta gestión antes de descargar o imprimir. La firma se realiza en papel.'));
@@ -1306,10 +1257,7 @@
    const headBar=el('div',undefined,'adc-long-doc-head');
    const left=el('div');
    left.append(el('h3',docDef.label),el('p',docDef.id==='certificate'?'Documentación médica externa · No adjuntar ni transcribir diagnósticos en ADC':'Circuito externo en plataforma oficial SIE · Reconocimientos Médicos','adc-long-doc-sub'));
-   const stateSel=el('select');stateSel.setAttribute('aria-label','Estado de '+docDef.label);
-   for(const st of STATES.filter(x=>x!=='No corresponde'))stateSel.append(new Option(st,st));
-   stateSel.value=curState;stateSel.onchange=()=>setDocumentState(docDef.id,stateSel.value);
-   headBar.append(left,stateSel);
+   headBar.append(left);
    card.append(headBar);
 
    if(docDef.id==='certificate'){
@@ -1664,6 +1612,7 @@
    content.replaceChildren();
    if(!db)return;
    if(screenMode!=='workspace'||!current()){
+    heading.textContent=title;
     renderChooser(content);
     show();
     return;
@@ -1671,6 +1620,7 @@
    const s=currentHydrated();
    const activeId=s.activeStep||'dl01';
    const docDef=DOCUMENTS.find(d=>d.id===activeId)||DOCUMENTS[0];
+   heading.textContent=docDef.id==='dl01'?'Enfermedad por Largo Tratamiento (FORMULARIO DL-01)':title;
    if(docDef.id==='dl01')renderDL01Editor(content,s);
    else if(docDef.id==='note')renderNoteWorkspace(content,s);
    else if(!docDef.formId)renderExternalDocWorkspace(content,s,docDef);

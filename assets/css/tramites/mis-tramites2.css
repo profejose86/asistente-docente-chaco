@@ -76,7 +76,7 @@ html[data-theme] #adcTramites2 dialog.mt2-dialog{border:2px solid var(--mt2-oran
 .adc-mt2-document-back{margin:0 0 16px}
 body[data-adc-mt2-document=dl01][data-adc-mt2-dl01-ready=true] [data-mt2-dl01-aux]{display:none!important}
 body[data-adc-mt2-dl01-ready] #adcTramites2>*:not(#adcMT2DL01Region):not(#adcMT2DL01Workspace){display:none!important}
-#adcMT2DL01Region{display:grid;grid-template-columns:minmax(270px,32%) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:18px;align-items:start;min-width:0}
+#adcMT2DL01Region{display:grid;grid-template-columns:11.62cm minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:.5cm;align-items:start;min-width:0}
 #adcMT2DL01Region[hidden]{display:none!important}
 /* Se retira la tarjeta de recientes de la interfaz; el registro local sigue
    disponible para las comprobaciones de justificada y las salidas del DL-01. */
@@ -160,8 +160,8 @@ html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNot
 html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-kind-icon{color:#9fc6ff}
 :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-kind-icon svg{width:15px;height:15px}
 :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step-copy{display:grid;gap:3px;min-width:0}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step-copy strong{font-size:12.5px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step-copy small{font-size:11.5px;line-height:1.35;color:var(--mt2-muted);overflow-wrap:anywhere}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step-copy strong{font-size:13.5px;line-height:1.38;font-weight:650;overflow-wrap:anywhere}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-step-copy small{font-size:12.5px;line-height:1.4;color:var(--mt2-muted);overflow-wrap:anywhere}
 .mt2-tra01-ref-dialog{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-width:none;height:min(88dvh,840px);max-height:calc(100dvh - 24px);margin:auto;padding:18px;border:1px solid var(--start-border,#dfe5ed);border-radius:14px;background:var(--start-card,#fff);color:var(--start-text,#17263c);box-shadow:0 24px 70px #07122066}
 .mt2-tra01-ref-dialog:not([open]){display:none}
 .mt2-tra01-ref-dialog::backdrop{background:#07122099}
@@ -470,7 +470,7 @@ html[data-theme=dark] #adcTramites2 .mt2-explorer-badge[data-mt2-state=NO_CORRES
 @media(max-width:650px){#adcTramites2 .mt2-explorer-meta-row{grid-template-columns:minmax(0,1fr)}#adcTramites2 .mt2-explorer-actions button{flex:1 1 100%}}
 
 /* OL01-INT (Fase 2): Panel TRA-01 junto a OL-01, estados reales y resumen de variables */
-#adcOL[data-ol-tra01=true]:not(.hide){display:grid;grid-template-columns:minmax(270px,315px) minmax(0,1fr);gap:18px;align-items:start}
+#adcOL[data-ol-tra01=true]:not(.hide){display:grid;grid-template-columns:11.62cm minmax(0,1fr);gap:.5cm;align-items:start}
 #adcOL[data-ol-tra01=true] > #olTra01Mount{grid-column:1;grid-row:1 / span 10;min-width:0}
 #adcOL[data-ol-tra01=true] > :not(#olTra01Mount){grid-column:2;min-width:0}
 @media(max-width:960px){
@@ -480,9 +480,9 @@ html[data-theme=dark] #adcTramites2 .mt2-explorer-badge[data-mt2-state=NO_CORRES
 }
 :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-subtitle{margin:0 0 6px;font-size:12.5px;color:var(--mt2-muted)}
 :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-badges{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-code{display:inline-flex;align-items:center;padding:1px 6px;border-radius:5px;background:#edf2f9;color:#144d9c;font-size:10.5px;font-weight:750}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-code{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;background:#edf2f9;color:#144d9c;font-size:11.5px;line-height:1.3;font-weight:750}
 html[data-theme=dark] :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-code{background:#223b5c;color:#c3daff}
-:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;background:#eef2f7;color:#3c4f67;border:1px solid #6b7f9844}
+:is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;line-height:1.3;font-weight:700;background:#eef2f7;color:#3c4f67;border:1px solid #6b7f9844}
 :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="En preparación"]{background:#fff3e6;color:#99430e;border-color:#d6682466}
 :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Preparado"],
 :is(#adcMT2DL01Region,#djTra01Mount,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#adcLongTreatmentSide) .mt2-tra01-state-pill[data-tra01-pill="Confirmado por el docente"]{background:#e8f8ed;color:#12612d;border-color:#1f934866}
@@ -652,7 +652,7 @@ html[data-theme=dark] #adcTramites2 .mt2-exam-note{color:#ffbf8a}
 
 /* Recorrido de Exámenes: Nota de solicitud + panel TRA-01 en DL-01 y DJ-02 */
 body[data-adc-exam-note] #adcTramites2>*:not(#adcMT2ExamNote){display:none!important}
-#adcMT2ExamNote{display:grid;grid-template-columns:minmax(270px,315px) minmax(0,1fr);gap:18px;align-items:start;min-width:0}
+#adcMT2ExamNote{display:grid;grid-template-columns:11.62cm minmax(0,1fr);gap:.5cm;align-items:start;min-width:0}
 #adcMT2ExamNote[hidden]{display:none!important}
 #adcMT2ExamNote .mt2-exam-note-main{display:grid;gap:12px;min-width:0}
 #adcMT2ExamNote .mt2-exam-note-main>h2{margin:0;color:var(--mt2-gold)}
@@ -669,7 +669,7 @@ html[data-theme=dark] #adcMT2ExamNote .mt2-exam-note-header h3{color:#ffbf8a}
 @media(max-width:650px){#adcMT2ExamNote .mt2-exam-note-toolbar [data-exam-note-next]{margin-left:0;flex:1 1 100%}}
 @media(max-width:960px){#adcMT2ExamNote{grid-template-columns:minmax(0,1fr)}}
 
-:is(#license,#dj02)[data-doc-tra01=true]:not(.hide){display:grid;grid-template-columns:minmax(270px,315px) minmax(0,1fr);gap:18px;align-items:start}
+:is(#license,#dj02)[data-doc-tra01=true]:not(.hide){display:grid;grid-template-columns:11.62cm minmax(0,1fr);gap:.5cm;align-items:start}
 :is(#license,#dj02)[data-doc-tra01=true]>.doc-tra01-mount{grid-column:1;grid-row:1 / span 10;min-width:0}
 :is(#license,#dj02)[data-doc-tra01=true]>:not(.doc-tra01-mount){grid-column:2;min-width:0}
 @media(max-width:960px){
@@ -682,7 +682,7 @@ html[data-theme=dark] #adcMT2ExamNote .mt2-exam-note-header h3{color:#ffbf8a}
   .doc-tra01-mount{display:none!important}
   :is(#license,#dj02)[data-doc-tra01=true]{display:block!important}
 }
-#adcMT2DL01Region[data-tra01-clean=true]{grid-template-columns:minmax(270px,315px) minmax(0,1fr)}
+#adcMT2DL01Region[data-tra01-clean=true]{grid-template-columns:11.62cm minmax(0,1fr);gap:.5cm}
 #adcMT2DL01Region[data-tra01-clean=true]>[data-tra01-panel]{grid-row:1}
 #adcMT2DL01Region[data-tra01-clean=true]>#adcMT2DL01Workspace{display:grid;gap:12px}
 #dj02[data-doc-tra01=true]:not(.hide){padding:0}

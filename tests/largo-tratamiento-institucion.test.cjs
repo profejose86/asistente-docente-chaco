@@ -76,7 +76,7 @@ test('Largo tratamiento: cambio de institucion desde DJ-01',{timeout:150000},asy
   assert.equal(await field().inputValue(),'Escuela Dos');
   assert.equal(await page.evaluate(()=>djSnapshotRows()[0].institution),'Escuela Dos');
   assert.match(await page.locator('#adcLongTreatmentSide [data-tra01-management]').innerText(),/Escuela Dos/);
-  assert.match(await page.locator('#adcLongTreatmentSide [data-tra01-list]').innerText(),/Requiere revisi/);
+  assert.match(await page.locator('#adcLongTreatmentSide [data-tra01-list]').innerText(),/En preparaci/);
   assert.deepEqual(errors,[]);
  }finally{await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 });

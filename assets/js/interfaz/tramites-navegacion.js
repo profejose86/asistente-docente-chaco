@@ -99,6 +99,7 @@
    const stepDocument=visible&&Boolean(visibleStepPanel());
    document.body.toggleAttribute('data-adc-step-document',stepDocument);stepExit.hidden=!stepDocument;
    if(stepDocument)for(const action of document.querySelectorAll('.adc-long-viewer-toolbar :is(button,a),.mt2-exam-note-toolbar :is(button,a)')){
+    if(action.closest('#adcLongTreatment'))continue;
     if(/^(imprimir|descargar|vista previa|ver vista preliminar|guardar cambios|limpiar formulario)/i.test(action.textContent.trim()))action.setAttribute('data-adc-step-action','');
    }
    // Algunos adaptadores anteponen «Volver» al abrir un documento. Las dos barras
@@ -111,9 +112,10 @@
    for(const option of options){const active=visible&&option.dataset.adcTramitesSection===context.origin;if(active)option.setAttribute('aria-current','page');else option.removeAttribute('aria-current');}
    positionStepExit();requestStepExit();
   }
-  let spacedBox=null,observedBox=null,stepExitFrame=0;
-  function clearStepExitSpace(except=null){
+  let spacedBox=null,spacedSide=null,observedBox=null,stepExitFrame=0;
+  function clearStepExitSpace(except=null,exceptSide=null){
    if(spacedBox&&spacedBox!==except){spacedBox.style.marginTop='';delete spacedBox.dataset.adcStepExitSpace;delete spacedBox.dataset.adcStepExitBaseMargin;spacedBox=null;}
+   if(spacedSide&&spacedSide!==exceptSide){spacedSide.style.marginTop='';delete spacedSide.dataset.adcStepExitSpace;delete spacedSide.dataset.adcStepExitBaseMargin;spacedSide=null;}
   }
   function activeStepFormTarget(){
    const shown=el=>Boolean(el&&!el.hidden&&!el.closest('.hide,[hidden]')&&el.getClientRects().length);
@@ -145,7 +147,11 @@
    const target=activeStepFormTarget();
    if(!target){clearStepExitSpace();return;}
    if(observedBox!==target.rightEl){if(observedBox)boxResize.unobserve(observedBox);observedBox=target.rightEl;boxResize.observe(observedBox);}
-   clearStepExitSpace(target.spaceEl);
+   const panel=visibleStepPanel();
+   const sideEl=panel&&!target.spaceEl.contains(panel)&&!panel.contains(target.spaceEl)
+    ?(panel.closest('#adcLongTreatmentSide,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#djTra01Mount')||panel)
+    :null;
+   clearStepExitSpace(target.spaceEl,sideEl);
    let rightRect=target.rightEl.getBoundingClientRect();
    const maxW=Math.max(180,Math.floor(Math.min(rightRect.width,document.documentElement.clientWidth-16)));
    if(stepExit.style.maxWidth!==maxW+'px')stepExit.style.maxWidth=maxW+'px';
@@ -164,7 +170,6 @@
      if(r.width&&r.right>targetLeft-10&&r.left<targetRight+10)minTop=Math.max(minTop,r.bottom+gap);
     }
    }
-   const panel=visibleStepPanel();
    if(panel&&!target.topEl.contains(panel)){
     const pr=panel.getBoundingClientRect();
     if(pr.width&&pr.bottom<=baseTop+8&&pr.right>targetLeft-10&&pr.left<targetRight+10)minTop=Math.max(minTop,pr.bottom+gap);
@@ -176,6 +181,17 @@
     else{target.spaceEl.style.marginTop='';delete target.spaceEl.dataset.adcStepExitSpace;delete target.spaceEl.dataset.adcStepExitBaseMargin;spacedBox=null;}
     topRect=target.topEl.getBoundingClientRect();
     rightRect=target.rightEl.getBoundingClientRect();
+   }
+   if(sideEl){
+    const sideExtra=parseFloat(sideEl.dataset.adcStepExitSpace||'0')||0;
+    if(!sideEl.dataset.adcStepExitBaseMargin)sideEl.dataset.adcStepExitBaseMargin=String((parseFloat(getComputedStyle(sideEl).marginTop)||0)-sideExtra);
+    const sideBase=parseFloat(sideEl.dataset.adcStepExitBaseMargin)||0;
+    const sideNeed=needed;
+    if(sideNeed!==sideExtra){
+     spacedSide=sideEl;
+     if(sideNeed>0){sideEl.style.marginTop=(sideBase+sideNeed)+'px';sideEl.dataset.adcStepExitSpace=String(sideNeed);}
+     else{sideEl.style.marginTop='';delete sideEl.dataset.adcStepExitSpace;delete sideEl.dataset.adcStepExitBaseMargin;spacedSide=null;}
+    }
    }
    const cur=stepExit.getBoundingClientRect();
    const prevLeft=parseFloat(stepExit.style.left||'0')||0;

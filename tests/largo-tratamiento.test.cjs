@@ -98,7 +98,7 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   assert.equal(await side.isVisible(),true);
   assert.equal(await side.locator('#adcLongTreatmentProgressTitle').textContent(),'Tu trámite paso a paso');
   assert.equal(await side.locator('[data-tra01-subtitle]').textContent(),'Enfermedad por largo tratamiento');
-  assert.match(await main.locator('h3').first().textContent(),/DL-01 — Disposición de Licencia/);
+  assert.equal(await main.locator('h2').first().textContent(),'Enfermedad por Largo Tratamiento (FORMULARIO DL-01)');
   assert.doesNotMatch(await main.innerText(),/2 · Revisá instituciones, cargos y situación de revista/);
   assert.equal(await main.locator('input[type=file],textarea').count(),0);
 
@@ -283,7 +283,7 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   // Con 1 gestión previa, vincula automáticamente y abre el nuevo DL-01 sin sobrescribir la primera
   assert.equal(await side.isVisible(),true);
   assert.match(await main.locator('.adc-long-extension-banner').innerText(),/Prórroga vinculada a gestión anterior.*02\/03\/2026 al 30\/04\/2026/);
-  assert.equal(await side.locator('[data-tra01-step-id=dl01]').getAttribute('data-tra01-state'),'Requiere revisión');
+  assert.equal(await side.locator('[data-tra01-step-id=dl01]').getAttribute('data-tra01-state'),'En preparación');
   assert.equal(await main.locator('#adcLongDL01Desde').evaluate(n=>n.closest('.adc-long-field').classList.contains('is-attention')),false,'Las fechas elegidas en el paso previo quedan confirmadas');
   assert.match(await main.locator('.adc-long-diff-alert').innerText(),/Cambio en Perfil Docente.*Matemática/);
 
@@ -299,7 +299,8 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   assert.ok(extItem.updatedAt,'Guarda fecha de actualización');
 
   // Con más de una gestión para la institución, no se vincula un origen arbitrario.
-  await side.getByRole('button',{name:'Cambiar o crear otra gestión',exact:true}).click();
+  assert.equal(await side.getByRole('button',{name:'Cambiar o crear otra gestión',exact:true}).count(),0);
+  await page.evaluate(()=>window.adcLongTreatment.open());
   await startRequest('extension',{from:'2026-07-01',until:'2027-08-04',days:'400'});
   const ambiguousExt=await page.evaluate(()=>JSON.parse(adcUserStorage.getItem('adc_tra01_largo_v1')).items.at(-1));
   assert.equal(ambiguousExt.originId,null);
@@ -307,10 +308,10 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   assert.equal(ambiguousExt.dl01.days,'400','El recorrido no impone el máximo de 366 días del flujo de enfermedad común');
   assert.equal(ambiguousExt.dl01.hasta,'2027-08-04','Los períodos largos pueden especificarse manualmente');
   await page.waitForFunction(()=>document.querySelectorAll('#adcLongTreatment .adc-long-dl01-page canvas').length>=1);
-  assert.match(await main.locator('.adc-long-sheet-status').innerText(),/DL-01 oficial listo/,'El DL-01 se renderiza también para períodos mayores a 366 días');
+  assert.equal((await main.locator('.adc-long-sheet-status').innerText()).trim(),'','El DL-01 se renderiza también para períodos mayores a 366 días sin leyenda adicional');
 
   // Las gestiones guardadas siguen disponibles, sin ofrecer la opción de iniciar por «continuar».
-  await side.getByRole('button',{name:'Cambiar o crear otra gestión',exact:true}).click();
+  await page.evaluate(()=>window.adcLongTreatment.open());
   await main.getByRole('button',{name:'Cancelar recorrido'}).click();
   await main.getByRole('button',{name:'Retomar gestión',exact:true}).first().click();
   assert.equal(await side.isVisible(),true);

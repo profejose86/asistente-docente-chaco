@@ -37,9 +37,7 @@
       if(ticket!==epoch)return;
       enabled=true;lastInput=Date.now();timer=setInterval(heartbeat,30000);
       record(forms.has(current())?'form_view':'navigation');
-      const notice=document.createElement('p');notice.id='adcActivityNotice';notice.className='adc-activity-notice';
-      notice.textContent='ADC registra accesos, acciones de uso y tiempo activo aproximado para mejorar el servicio. No registra el contenido de tus formularios ni certificados.';
-      document.getElementById('adcActivityNotice')?.remove();document.querySelector('body > .wrap')?.append(notice);
+      document.getElementById('adcActivityNotice')?.remove();
     }catch{/* Incluye una migración aún no habilitada: el uso normal continúa. */}
   }
   function interact(){lastInput=Date.now();}

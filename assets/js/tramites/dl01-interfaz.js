@@ -27,7 +27,8 @@
         if (!current()) return false;
         const page = await pdf.getPage(number);
         const paper = page.getViewport({scale:1});
-        const viewport = page.getViewport({scale:2});
+        const renderScale = Math.max(2.5, Math.min(4, (window.devicePixelRatio || 1) * 2));
+        const viewport = page.getViewport({scale:renderScale});
         const canvas = frame.contentDocument.createElement('canvas');
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
