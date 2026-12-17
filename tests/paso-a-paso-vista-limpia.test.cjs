@@ -19,12 +19,18 @@ test('Paso a paso: título, obligación, formulario sin ACC1 y regreso con guard
   await page.evaluate(()=>adcMT2Documents.openPendingIllness());await page.waitForSelector('#adcMT2DL01Pages canvas');
   for(const position of ['top','bottom'])assert.equal(await page.locator(`[data-dl01-acc1-${position}]`).isVisible(),false);
   assert.equal(await box.locator('textarea').inputValue(),'Mesas de diciembre');
-  const coordinates=await exit.boundingBox();assert.ok(Math.abs(coordinates.x-1440*.3921)<2);assert.ok(Math.abs(coordinates.y-1000*.0567)<2);
+  assert.equal(await exit.innerText(),'Guardar y Volver a Mis Trámites Comenzados');
+  assert.equal(await page.locator('#adcMT2DL01Region .mt2-tra01-exit-btn').isVisible(),false);
+  const coordinates=await exit.boundingBox(),formBox=await page.locator('#adcMT2DL01Workspace').boundingBox();
+  assert.ok(coordinates.y+coordinates.height<=formBox.y+1&&formBox.y-(coordinates.y+coordinates.height)<=16,`Arriba de la caja del formulario (${JSON.stringify({coordinates,formBox})})`);
+  assert.ok(Math.abs((coordinates.x+coordinates.width)-(formBox.x+formBox.width))<=2,`Alineado al margen derecho (${JSON.stringify({coordinates,formBox})})`);
   for(const width of [1440,390]){await page.setViewportSize({width,height:1000});await box.scrollIntoViewIfNeeded();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:`output/paso-limpio-${width}.png`});}
   await page.setViewportSize({width:1440,height:1000});
   await page.evaluate(()=>adcTra01Panel.openStepById('dj01'));
   await page.waitForSelector('#dj:not(.hide)');
   assert.equal(await page.locator('#dj [data-dj01-acc1]').first().isVisible(),false);
+  const djExit=await exit.boundingBox(),djBox=await page.locator('#dj > section').boundingBox();
+  assert.ok(djExit.y+djExit.height<=djBox.y+1&&Math.abs((djExit.x+djExit.width)-(djBox.x+djBox.width))<=2,`DJ-01 alineado arriba a la derecha (${JSON.stringify({djExit,djBox})})`);
   await exit.click();await page.waitForFunction(()=>document.getElementById('adcTramites2').dataset.mt2View==='guided');
   assert.ok(await page.evaluate(()=>adcDJ01Drafts.list().length)>0,'El regreso guarda y verifica el borrador DJ-01');
   assert.deepEqual(errors,[]);

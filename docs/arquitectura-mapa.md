@@ -271,7 +271,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/interfaz/navegacion.js` | 70 | 6 | `tab`, `adcNavigation` |
 | `assets/js/interfaz/sesion.js` | 45 | 2 |  |
 | `assets/js/interfaz/sincronizacion.js` | 89 | 2 | `adcSyncUI` |
-| `assets/js/interfaz/tramites-navegacion.js` | 142 | 7 | `adcTramiteNavigation` |
+| `assets/js/interfaz/tramites-navegacion.js` | 224 | 10 | `adcTramiteNavigation` |
 | `assets/js/motor01/acc1-motor.js` | 354 | 12 | `adcMotor01Acc1` |
 | `assets/js/motor01/estado-borrador.js` | 76 | 6 | `adcMotor01Drafts` |
 | `assets/js/motor01/registro-experimental.js` | 54 | 1 | `adcMotor01Registry` |
@@ -401,7 +401,7 @@ Hojas de estilo en orden de carga:
 | `tests/motor01-tij01.test.cjs` | 46 | 0 |  |
 | `tests/motor01-vpi-fase1.test.cjs` | 388 | 0 | `adcConfig` |
 | `tests/mt2-enfermedad.test.cjs` | 288 | 0 | `mt2Navigation`, `tab` |
-| `tests/mt2-examenes.test.cjs` | 366 | 0 |  |
+| `tests/mt2-examenes.test.cjs` | 367 | 0 |  |
 | `tests/mt2-justificada.test.cjs` | 75 | 0 |  |
 | `tests/navegacion.test.cjs` | 179 | 1 |  |
 | `tests/notificaciones-campana.test.cjs` | 119 | 0 |  |
@@ -415,7 +415,7 @@ Hojas de estilo en orden de carga:
 | `tests/ol01-recorrido-contexto.test.cjs` | 135 | 0 | `managementFixture`, `savedPDFLib`, `PDFLib` |
 | `tests/ol01-tra01-fase2.test.cjs` | 198 | 0 |  |
 | `tests/ol01-tra01-fase3.test.cjs` | 145 | 0 | `__printCalled` |
-| `tests/paso-a-paso-vista-limpia.test.cjs` | 33 | 0 |  |
+| `tests/paso-a-paso-vista-limpia.test.cjs` | 39 | 0 |  |
 | `tests/pdf-blank-line.test.cjs` | 23 | 0 |  |
 | `tests/pdf-campos.test.cjs` | 50 | 0 |  |
 | `tests/perfil-deshacer.test.cjs` | 45 | 0 |  |
@@ -442,7 +442,7 @@ Hojas de estilo en orden de carga:
 | `tests/support/md01-server.cjs` | 11 | 1 |  |
 | `tests/sync-sandbox.test.cjs` | 55 | 1 |  |
 | `tests/sync-staging.test.cjs` | 22 | 0 |  |
-| `tests/tra01-gestiones-hub.test.cjs` | 211 | 0 | `originalHubStore`, `adcUserStorage` |
+| `tests/tra01-gestiones-hub.test.cjs` | 212 | 0 | `originalHubStore`, `adcUserStorage` |
 | `tests/tra01-gestiones-store.test.cjs` | 46 | 1 | `adcTramiteNavigation` |
 | `tests/tra01-institucion.test.cjs` | 95 | 0 |  |
 | `tests/tra01-paso-a-paso.test.cjs` | 254 | 0 |  |

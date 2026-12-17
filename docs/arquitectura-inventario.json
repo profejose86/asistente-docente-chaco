@@ -15,7 +15,6 @@
     ".gitattributes",
     ".github/workflows/pages.yml",
     ".gitignore",
-    "ADC_distribucion_60 (1).json",
     "ADC_Ingreso_Editable.html",
     "AGENTS.md",
     "assets/css/acceso/autenticacion.css",
@@ -707,15 +706,6 @@
       "storageKeys": []
     },
     {
-      "file": "ADC_distribucion_60 (1).json",
-      "bytes": 36024,
-      "lines": 1661,
-      "generated": false,
-      "functions": [],
-      "globals": [],
-      "storageKeys": []
-    },
-    {
       "file": "ADC_Ingreso_Editable.html",
       "bytes": 12064,
       "lines": 100,
@@ -1005,8 +995,8 @@
     },
     {
       "file": "assets/css/interfaz/tramites-navegacion.css",
-      "bytes": 7843,
-      "lines": 71,
+      "bytes": 8056,
+      "lines": 73,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2259,8 +2249,8 @@
     },
     {
       "file": "assets/js/interfaz/tramites-navegacion.js",
-      "bytes": 13812,
-      "lines": 142,
+      "bytes": 19337,
+      "lines": 224,
       "generated": false,
       "functions": [
         "navigate",
@@ -2268,6 +2258,9 @@
         "entries",
         "paint",
         "render",
+        "clearStepExitSpace",
+        "activeStepFormTarget",
+        "positionStepExit",
         "schedule",
         "syncHeader"
       ],
@@ -3765,7 +3758,7 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 75254,
+      "bytes": 75265,
       "lines": 1628,
       "generated": false,
       "functions": [
@@ -4026,7 +4019,7 @@
     },
     {
       "file": "docs/gestiones-paso-a-paso.md",
-      "bytes": 5861,
+      "bytes": 5872,
       "lines": 22,
       "generated": false,
       "functions": [],
@@ -5015,7 +5008,7 @@
     },
     {
       "file": "tests/gestiones-sincronizacion-browser.test.cjs",
-      "bytes": 9022,
+      "bytes": 9056,
       "lines": 65,
       "generated": false,
       "functions": [
@@ -5348,8 +5341,8 @@
     },
     {
       "file": "tests/mt2-examenes.test.cjs",
-      "bytes": 22538,
-      "lines": 366,
+      "bytes": 22592,
+      "lines": 367,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5499,8 +5492,8 @@
     },
     {
       "file": "tests/paso-a-paso-vista-limpia.test.cjs",
-      "bytes": 3604,
-      "lines": 33,
+      "bytes": 4379,
+      "lines": 39,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5805,8 +5798,8 @@
     },
     {
       "file": "tests/tra01-gestiones-hub.test.cjs",
-      "bytes": 13136,
-      "lines": 211,
+      "bytes": 13152,
+      "lines": 212,
       "generated": false,
       "functions": [],
       "globals": [
@@ -15167,8 +15160,8 @@
     ]
   },
   "summary": {
-    "files": 476,
-    "ownTextModules": 379,
+    "files": 475,
+    "ownTextModules": 378,
     "ownJavaScript": 249,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,

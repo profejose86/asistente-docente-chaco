@@ -83,8 +83,9 @@ test('TRA-01 Espacio «Mis trámites paso a paso»: reanudación, guardar y volv
     await page.waitForSelector('#adcOL:not(.hide)');
     assert.equal(await page.locator('#adcOL [name=reason]').inputValue(), 'Texto conservado al ir al Perfil', 'Reanuda directo en OL-01 con correcciones intactas');
 
-    // 2. Pulsar «Guardar y volver a mis gestiones» abre el hub con «Seguí donde quedaste» y «Guardado en este dispositivo»
-    await page.locator('#olTra01Mount [data-tra01-save-exit]').click();
+    // 2. Pulsar «Guardar y Volver a Mis Trámites Comenzados» abre el hub con «Seguí donde quedaste» y «Guardado en este dispositivo»
+    assert.equal(await page.locator('#adcStepSaveExit').innerText(), 'Guardar y Volver a Mis Trámites Comenzados');
+    await page.locator('#adcStepSaveExit').click();
     const hub = page.locator('#adcMT2ViewGuided');
     await hub.waitFor({ state: 'visible' });
     assert.match(await hub.innerText(), /Guardado en este dispositivo/);
@@ -107,7 +108,7 @@ test('TRA-01 Espacio «Mis trámites paso a paso»: reanudación, guardar y volv
     await page.locator('[data-mt2-explorer-reason="Exámenes"]').getByRole('button', { name: 'Iniciar mi trámite paso a paso' }).click();
     await runExamsWizard();
     await page.waitForSelector('#adcMT2ExamNote:not([hidden])');
-    await page.locator('#examNoteTra01Mount [data-tra01-save-exit]').click();
+    await page.locator('#adcStepSaveExit').click();
     await hub.waitFor({ state: 'visible' });
 
     const rows = hub.locator('[data-mt2-guided-row]');
@@ -125,7 +126,7 @@ test('TRA-01 Espacio «Mis trámites paso a paso»: reanudación, guardar y volv
     assert.match(await dupDialog.innerText(), /Ya tenés una gestión en curso/);
     await dupDialog.getByRole('button', { name: 'Continuar la gestión existente', exact: true }).click();
     await page.waitForSelector('#adcMT2ExamNote:not([hidden])');
-    await page.locator('#examNoteTra01Mount [data-tra01-save-exit]').click();
+    await page.locator('#adcStepSaveExit').click();
     await hub.waitFor({ state: 'visible' });
     assert.equal(await rows.count(), 2, 'Elegir continuar existente no crea duplicados');
 
@@ -172,11 +173,11 @@ test('TRA-01 Espacio «Mis trámites paso a paso»: reanudación, guardar y volv
     await page.waitForSelector('#adcOL:not(.hide)');
     assert.equal(await page.locator('#adcOL [name=reason]').inputValue(),'Texto conservado al ir al Perfil');
     await page.evaluate(()=>{window.originalHubStore=adcUserStorage;window.adcUserStorage={...adcUserStorage,setItem(key,value){if(key==='adc_tra01_gestiones_v1')throw Error('Cuota simulada');return originalHubStore.setItem(key,value)}}});
-    await page.locator('#olTra01Mount [data-tra01-save-exit]').click();
+    await page.locator('#adcStepSaveExit').click();
     assert.equal(await page.locator('#adcOL').isVisible(),true);
     assert.match(await page.locator('#olTra01Mount [data-tra01-exit-status]').innerText(),/permanece abierta/);
     await page.evaluate(()=>window.adcUserStorage=originalHubStore);
-    await page.locator('#olTra01Mount [data-tra01-save-exit]').click();await hub.waitFor({state:'visible'});
+    await page.locator('#adcStepSaveExit').click();await hub.waitFor({state:'visible'});
     fs.mkdirSync('output/gestiones-hub',{recursive:true});
     for(const width of [390,1440])for(const theme of ['light','dark']){
       await page.setViewportSize({width,height:1000});await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);

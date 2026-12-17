@@ -1253,7 +1253,7 @@
         <p class="mt2-tra01-breakdown" data-tra01-breakdown hidden></p>
         <ul class="mt2-tra01-list" data-tra01-list></ul>
         <div class="mt2-tra01-footer-actions">
-          <button type="button" class="mt2-tra01-exit-btn" data-tra01-save-exit>Guardar y volver a mis gestiones</button>
+          <button type="button" class="mt2-tra01-exit-btn" data-tra01-save-exit>Guardar y Volver a Mis Trámites Comenzados</button>
           <p class="mt2-tra01-exit-status" data-tra01-exit-status role="status" aria-live="polite"></p>
         </div>`;
 

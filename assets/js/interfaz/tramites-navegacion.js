@@ -27,7 +27,7 @@
   trigger.removeAttribute('aria-haspopup');trigger.removeAttribute('aria-expanded');trigger.setAttribute('aria-controls',menu.id);
   let context={origin:root.dataset.mt2View||'new',category:null,reason:null,form:null,draft:null},queued=false,signature='',hadDocument=false;
   const breadcrumb=node('nav');breadcrumb.className='adc-tramites-breadcrumbs';breadcrumb.setAttribute('aria-label','Ubicación en Mis trámites');wrap.prepend(menu,breadcrumb);
-  const stepExit=node('button','Guardar y Volver a Mis Gestiones');stepExit.type='button';stepExit.id='adcStepSaveExit';stepExit.hidden=true;breadcrumb.after(stepExit);
+  const stepExit=node('button','Guardar y Volver a Mis Trámites Comenzados');stepExit.type='button';stepExit.id='adcStepSaveExit';stepExit.hidden=true;breadcrumb.after(stepExit);
   const visibleStepPanel=()=>[...document.querySelectorAll('[data-tra01-panel]')].find(panel=>panel.getClientRects().length&&!panel.closest('[hidden]'));
   stepExit.onclick=async()=>{
    stepExit.disabled=true;
@@ -104,11 +104,91 @@
    // Algunos adaptadores anteponen «Volver» al abrir un documento. Las dos barras
    // de navegación conservan siempre el primer lugar antes de ese contenido.
    if(visible&&(wrap.firstElementChild!==menu||menu.nextElementSibling!==breadcrumb))wrap.prepend(menu,breadcrumb);
+   if(breadcrumb.nextElementSibling!==stepExit)breadcrumb.after(stepExit);
    menu.hidden=!visible;breadcrumb.hidden=!visible;const list=entries();
    const next=JSON.stringify([visible,Boolean(dialog?.open),list.map(entry=>[entry.key,entry.label,entry.description])]);
    if(signature!==next){signature=next;paint(breadcrumb,list);if(dialog?.open){dialog.prepend(modalBreadcrumb);paint(modalBreadcrumb,list);}else modalBreadcrumb.remove();}
    for(const option of options){const active=visible&&option.dataset.adcTramitesSection===context.origin;if(active)option.setAttribute('aria-current','page');else option.removeAttribute('aria-current');}
+   positionStepExit();requestStepExit();
   }
+  let spacedBox=null,observedBox=null,stepExitFrame=0;
+  function clearStepExitSpace(except=null){
+   if(spacedBox&&spacedBox!==except){spacedBox.style.marginTop='';delete spacedBox.dataset.adcStepExitSpace;delete spacedBox.dataset.adcStepExitBaseMargin;spacedBox=null;}
+  }
+  function activeStepFormTarget(){
+   const shown=el=>Boolean(el&&!el.hidden&&!el.closest('.hide,[hidden]')&&el.getClientRects().length);
+   const exam=document.getElementById('adcMT2ExamNote');
+   if(shown(exam))return {spaceEl:exam,topEl:exam,rightEl:exam};
+   const dl01=document.getElementById('adcMT2DL01Workspace');
+   if(shown(dl01))return {spaceEl:dl01,topEl:dl01,rightEl:dl01};
+   const longView=document.getElementById('adcLongTreatment');
+   if(shown(longView))return {spaceEl:longView,topEl:longView,rightEl:longView};
+   const ol=document.getElementById('adcOL');
+   if(shown(ol)){
+    const sections=[...ol.querySelectorAll(':scope > section')].filter(shown);
+    const sheet=document.getElementById('adcOLSheet');
+    if(sections.length){
+     const topEl=sections.reduce((best,cur)=>cur.getBoundingClientRect().top<best.getBoundingClientRect().top?cur:best);
+     return {spaceEl:ol,topEl,rightEl:shown(sheet)?sheet:topEl};
+    }
+   }
+   for(const sel of ['#dj02 > section','#dj > section','#license > section','#adcOfficialForm']){
+    const el=document.querySelector(sel);
+    if(shown(el))return {spaceEl:el,topEl:el,rightEl:el};
+   }
+   return null;
+  }
+  const boxResize=new ResizeObserver(()=>requestStepExit());
+  function positionStepExit(){
+   stepExitFrame=0;
+   if(stepExit.hidden){clearStepExitSpace();if(observedBox){boxResize.unobserve(observedBox);observedBox=null;}return;}
+   const target=activeStepFormTarget();
+   if(!target){clearStepExitSpace();return;}
+   if(observedBox!==target.rightEl){if(observedBox)boxResize.unobserve(observedBox);observedBox=target.rightEl;boxResize.observe(observedBox);}
+   clearStepExitSpace(target.spaceEl);
+   let rightRect=target.rightEl.getBoundingClientRect();
+   const maxW=Math.max(180,Math.floor(Math.min(rightRect.width,document.documentElement.clientWidth-16)));
+   if(stepExit.style.maxWidth!==maxW+'px')stepExit.style.maxWidth=maxW+'px';
+   const btnRect=stepExit.getBoundingClientRect(),gap=8,slot=Math.ceil(btnRect.height)+gap;
+   let topRect=target.topEl.getBoundingClientRect();
+   const currentExtra=parseFloat(target.spaceEl.dataset.adcStepExitSpace||'0')||0;
+   if(!target.spaceEl.dataset.adcStepExitBaseMargin)target.spaceEl.dataset.adcStepExitBaseMargin=String((parseFloat(getComputedStyle(target.spaceEl).marginTop)||0)-currentExtra);
+   const baseMargin=parseFloat(target.spaceEl.dataset.adcStepExitBaseMargin)||0;
+   const baseTop=topRect.top-currentExtra;
+   const targetRight=Math.min(rightRect.right,document.documentElement.clientWidth-4),targetLeft=Math.max(4,targetRight-btnRect.width);
+   let minTop=-Infinity;
+   if(!menu.hidden)minTop=Math.max(minTop,menu.getBoundingClientRect().bottom+gap);
+   if(!breadcrumb.hidden){
+    for(const item of breadcrumb.querySelectorAll('li')){
+     const r=item.getBoundingClientRect();
+     if(r.width&&r.right>targetLeft-10&&r.left<targetRight+10)minTop=Math.max(minTop,r.bottom+gap);
+    }
+   }
+   const panel=visibleStepPanel();
+   if(panel&&!target.topEl.contains(panel)){
+    const pr=panel.getBoundingClientRect();
+    if(pr.width&&pr.bottom<=baseTop+8&&pr.right>targetLeft-10&&pr.left<targetRight+10)minTop=Math.max(minTop,pr.bottom+gap);
+   }
+   const needed=Number.isFinite(minTop)?Math.max(0,Math.ceil(minTop-(baseTop-slot))):0;
+   if(needed!==currentExtra){
+    spacedBox=target.spaceEl;
+    if(needed>0){target.spaceEl.style.marginTop=(baseMargin+needed)+'px';target.spaceEl.dataset.adcStepExitSpace=String(needed);}
+    else{target.spaceEl.style.marginTop='';delete target.spaceEl.dataset.adcStepExitSpace;delete target.spaceEl.dataset.adcStepExitBaseMargin;spacedBox=null;}
+    topRect=target.topEl.getBoundingClientRect();
+    rightRect=target.rightEl.getBoundingClientRect();
+   }
+   const cur=stepExit.getBoundingClientRect();
+   const prevLeft=parseFloat(stepExit.style.left||'0')||0;
+   const prevTop=parseFloat(stepExit.style.top||'0')||0;
+   const desiredRight=Math.min(rightRect.right,document.documentElement.clientWidth-4);
+   const desiredLeft=Math.max(4,desiredRight-cur.width);
+   const desiredTop=topRect.top-gap-cur.height;
+   const nextLeft=Math.round((prevLeft+(desiredLeft-cur.left))*100)/100;
+   const nextTop=Math.round((prevTop+(desiredTop-cur.top))*100)/100;
+   if(!stepExit.style.left||Math.abs(nextLeft-prevLeft)>0.2)stepExit.style.left=nextLeft+'px';
+   if(!stepExit.style.top||Math.abs(nextTop-prevTop)>0.2)stepExit.style.top=nextTop+'px';
+  }
+  const requestStepExit=()=>{if(!stepExitFrame)stepExitFrame=requestAnimationFrame(positionStepExit);};
   function schedule(){if(!queued){queued=true;queueMicrotask(()=>{render();syncHeader();});}}
    // Desplazamiento escalonado: la subnavegación pasa por debajo del encabezado fijo y,
    // cuando terminó de ocultarse, el encabezado acompaña el desplazamiento hacia arriba.
@@ -125,14 +205,16 @@
     header.style.transform=offset?`translateY(${-offset}px)`:'';
    }
    const requestHeader=()=>{if(!headerFrame)headerFrame=requestAnimationFrame(syncHeader);};
-   window.addEventListener('scroll',requestHeader,{passive:true});window.addEventListener('resize',requestHeader,{passive:true});
-   const headerSize=new ResizeObserver(requestHeader);if(header)headerSize.observe(header);headerSize.observe(menu);
+   window.addEventListener('scroll',requestHeader,{passive:true});window.addEventListener('resize',()=>{requestHeader();positionStepExit();queueMicrotask(positionStepExit);requestStepExit();},{passive:true});
+   const headerSize=new ResizeObserver(()=>{requestHeader();requestStepExit();});if(header)headerSize.observe(header);headerSize.observe(menu);if(wrap)headerSize.observe(wrap);
   tabs.onChange(section=>{context={origin:section,category:null,reason:null,form:null,draft:null};schedule();});
   nav.onNavigate(next=>{if(next!=='tramites2'&&!['official','dj','dj02','ol01','sc01','bd02','license'].includes(next))context={origin:root.dataset.mt2View||'new',category:null,reason:null,form:null,draft:null};schedule();});
   new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['data-adc-mt2-document','data-adc-mt2-reason','data-adc-mt2-dl01-ready','data-adc-long-active','data-adc-long-doc-code','data-adc-long-doc-desc']});
+  new MutationObserver(requestStepExit).observe(document.body,{attributes:true,attributeFilter:['data-adc-exam-note','data-adc-long-dj']});
   new MutationObserver(schedule).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['open','aria-pressed','data-adc-form-id']});
-  const stepModes=new MutationObserver(schedule);
-  for(const form of document.querySelectorAll('#dj,#dj02,#adcOL,#license'))stepModes.observe(form,{attributes:true,attributeFilter:['data-dj-tra01','data-doc-tra01','data-ol-tra01']});
+  new MutationObserver(requestStepExit).observe(root,{subtree:true,attributes:true,attributeFilter:['hidden']});
+  const stepModes=new MutationObserver(schedule),stepVisibility=new MutationObserver(requestStepExit);
+  for(const form of document.querySelectorAll('#dj,#dj02,#adcOL,#license')){stepModes.observe(form,{attributes:true,attributeFilter:['data-dj-tra01','data-doc-tra01','data-ol-tra01']});stepVisibility.observe(form,{attributes:true,attributeFilter:['class']});}
   root.querySelector('dialog.mt2-dialog')?.addEventListener('close',()=>{if(!document.body.dataset.adcMt2Document){context.reason=null;context.form=null;}schedule();});
   document.getElementById('adcOfficialForm')&&new MutationObserver(schedule).observe(document.getElementById('adcOfficialForm'),{attributes:true,attributeFilter:['data-adc-form-id']});
   window.adcTramiteNavigation=Object.freeze({navigate,category(value){context.category=value;context.reason=null;context.form=null;context.draft=null;schedule();},reason(value){context.reason=value;context.form=null;context.draft=null;schedule();},form(id){context.form=id;schedule();},draft(item){context.origin='drafts';context.draft={id:item.id,title:item.title};schedule();}});

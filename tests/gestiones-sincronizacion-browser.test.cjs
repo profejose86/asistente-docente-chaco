@@ -31,7 +31,7 @@ test('Gestiones en Chrome: autorización ampliada, PC/celular, estados reales y 
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);await page.waitForSelector('#adcSessionBar');return page;
  }
  async function hub(page){await page.evaluate(()=>{tab('tramites2');adcMT2Tabs.select('guided')});await page.locator('#adcMT2ViewGuided').waitFor({state:'visible'});}
- async function authorize(page,label){await page.evaluate(()=>adcSyncUI.open());await page.locator('#adcSyncConsent').check();await page.getByRole('button',{name:label,exact:true}).click();await page.waitForFunction(()=>adcSyncUI.engine.state().status==='saved');}
+ async function authorize(page,label){await page.evaluate(()=>adcSyncUI.open());await page.locator('#adcSyncConsent').check();await page.getByRole('button',{name:label,exact:true}).click();await page.waitForFunction(()=>adcSyncUI.engine.state().status==='saved');await page.evaluate(()=>{const p=document.getElementById('adcSyncPanel');if(p)p.open=false;});}
  try{
   const pc=await pageFor(A,{seed:{'adc-auth-local-owner':A,adc_v08:profile,['adc-user-v1:'+A+':sync-meta']:JSON.stringify({legacyStaged:true,consent:{version:1}})}});
   await pc.evaluate(()=>{adcTra01Panel.startManagement({id:'gestion-compartida',reason:'Exámenes',activeStep:'ol01',institutionId:'1',institutionName:'Escuela de prueba',dl01:{institutionId:'1',desde:'2026-12-10',hasta:'2026-12-12'}})});
@@ -39,13 +39,13 @@ test('Gestiones en Chrome: autorización ampliada, PC/celular, estados reales y 
   assert.equal(rows.has(A+'/'+key),false);await hub(pc);assert.match(await pc.locator('#adcMT2ViewGuided [data-gestion-sync]').first().innerText(),/Guardado en este dispositivo/);
   await authorize(pc,'Autorizar la sincronización de mis gestiones');assert.ok(rows.has(A+'/'+key));
   await pc.evaluate(()=>adcTra01Panel.resumeManagement('gestion-compartida'));await pc.locator('#adcOL [name=reason]').fill('Corrección hecha en la PC');
-  await pc.locator('#olTra01Mount [data-tra01-save-exit]').click();await pc.waitForFunction(()=>adcSyncUI.engine.state().status==='saved');
+  await pc.locator('#adcStepSaveExit').click();await pc.waitForFunction(()=>adcSyncUI.engine.state().status==='saved');
   assert.match(await pc.locator('#adcMT2ViewGuided [data-gestion-sync-id="gestion-compartida"]').first().innerText(),/Sincronizado con tu cuenta/);
 
   const phone=await pageFor(A,{width:390});await hub(phone);assert.equal(await phone.locator('[data-mt2-guided-row]').count(),1);
   await phone.locator('[data-mt2-guided-row]').getByRole('button',{name:'Continuar',exact:true}).click();
   await phone.locator('#adcOL:not(.hide)').waitFor();assert.equal(await phone.locator('#adcOL [name=reason]').inputValue(),'Corrección hecha en la PC');
-  await phone.locator('#olTra01Mount [data-tra01-save-exit]').click();
+  await phone.locator('#adcStepSaveExit').click();
   await authorize(phone,'Autorizar e importar los datos compatibles');
   await phone.locator('[data-mt2-guided-row]').getByRole('button',{name:'Continuar',exact:true}).click();await phone.locator('#adcOL [name=reason]').fill('Corrección hecha en el celular');
   await phone.waitForFunction(()=>adcSyncUI.engine.state().status==='saved');
@@ -55,7 +55,7 @@ test('Gestiones en Chrome: autorización ampliada, PC/celular, estados reales y 
   await pc.evaluate(()=>adcTra01Panel.resumeManagement('gestion-compartida'));assert.equal(await pc.locator('#adcOL [name=reason]').inputValue(),'Corrección hecha en el celular');
 
   offline=true;await phone.locator('#adcOL [name=reason]').fill('Edición local sin conexión');await phone.evaluate(()=>adcSyncUI.engine.run());assert.equal(await phone.evaluate(()=>adcSyncUI.engine.state().status),'error');
-  await phone.locator('#olTra01Mount [data-tra01-save-exit]').click();await phone.evaluate(()=>adcSyncUI.engine.run());assert.match(await phone.locator('#adcMT2ViewGuided [data-gestion-sync]').first().innerText(),/copia local conservada/);
+  await phone.locator('#adcStepSaveExit').click();await phone.evaluate(()=>adcSyncUI.engine.run());assert.match(await phone.locator('#adcMT2ViewGuided [data-gestion-sync]').first().innerText(),/copia local conservada/);
   offline=false;await phone.evaluate(()=>adcSyncUI.engine.run());await phone.waitForFunction(()=>adcSyncUI.engine.state().status==='saved');
   fs.mkdirSync('output/gestiones-sync',{recursive:true});for(const theme of ['light','dark']){await phone.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);await phone.screenshot({path:`output/gestiones-sync/celular-${theme}.png`,fullPage:true});}
   const other=await pageFor(B);await hub(other);assert.equal(await other.locator('[data-mt2-guided-row]').count(),0);assert.equal(await other.evaluate(()=>adcUserStorage.getItem('adc_tra01_session_v1')),null);

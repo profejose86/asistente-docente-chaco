@@ -13,6 +13,7 @@ test('Exámenes (popup de 4 pasos): institución, tarjeta por situación de revi
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
+    await page.clock.setFixedTime(new Date('2026-12-10T12:00:00-03:00'));
     page.setDefaultTimeout(15000);
     const errors = [];
     page.on('pageerror', err => errors.push(err.message));
@@ -351,7 +352,7 @@ test('Exámenes (popup de 4 pasos): institución, tarjeta por situación de revi
     assert.ok(Math.abs(dl01MainW - ol01MainW) <= 2 && Math.abs(dl01MainW - dj02MainW) <= 2, `Ancho de formulario parejo: DL-01=${dl01MainW}, OL-01=${ol01MainW}, DJ-02=${dj02MainW}`);
 
     // Guardar y volver desde OL-01 regresa al hub de Trámites comenzados sin dejar la Nota abierta
-    await page.locator('#olTra01Mount [data-tra01-save-exit]').click();
+    await page.locator('#adcStepSaveExit').click();
     await page.locator('#adcMT2ViewGuided').waitFor({ state: 'visible' });
     assert.equal(await noteRegion.isVisible(), false);
 
