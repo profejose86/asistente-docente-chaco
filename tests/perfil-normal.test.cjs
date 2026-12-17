@@ -62,6 +62,24 @@ test('Perfil normal: distribución, nacimiento, celular, respaldo y precarga de 
   assert.equal(await page.locator('#perfilNacimiento').inputValue(),'');assert.match(await page.locator('#perfilNacimiento').locator('..').innerText(),/1983/);
   assert.equal(await page.evaluate(()=>djPerfilPage2().clase),'1983');
   assert.equal(await page.evaluate(()=>new Set([...document.querySelectorAll('[id]')].map(node=>node.id)).size===document.querySelectorAll('[id]').length),true);
+
+  // Institución Superior/Terciario: leyenda "Asignaturas y/o Cargos" y casillero "Carrera"
+  await page.evaluate(()=>{inst=[];addInst({name:'EES N.º 83',level:'Secundario',entries:[{type:'asignatura',subject:'Historia',revista:'Titular',turno:'Mañana',schedule:[2,0,0,0,0,0,0]}]});});
+  assert.match(await page.locator('#instituciones').innerText(),/Asignaturas y\/o Cargos/);
+  await page.locator('#instituciones [data-cargo-toggle]').first().click();
+  assert.equal(await page.locator('#instituciones [data-k="career"]').count(),0,'Secundario no muestra Carrera');
+  await page.locator('#instituciones [data-k="level"]').first().selectOption('Superior');
+  const careerInput=page.locator('#instituciones [data-k="career"]').first();
+  assert.equal(await careerInput.isVisible(),true,'Superior habilita el casillero Carrera');
+  assert.match(await careerInput.locator('..').innerText(),/^Carrera/);
+  await careerInput.fill('Profesorado en Historia');
+  await page.locator('#instituciones [data-k="type"]').first().selectOption('cargo');
+  assert.equal(await page.locator('#instituciones [data-k="career"]').first().isDisabled(),true,'Cargo deja grisada la caja Carrera');
+  await page.locator('#instituciones [data-k="type"]').first().selectOption('asignatura');
+  assert.equal(await page.locator('#instituciones [data-k="career"]').first().isEnabled(),true,'Asignatura habilita la caja Carrera');
+  const savedCareer=await page.evaluate(()=>{const v=data();validateProfileBackup(v);applyData(v);return data().inst[0].entries[0].career;});
+  assert.equal(savedCareer,'Profesorado en Historia');
+
   const output=path.join(root,'.adc-tools/perfil-normal');fs.mkdirSync(output,{recursive:true});
   for(const width of [390,1440]){await page.setViewportSize({width,height:1100});await personal.screenshot({path:path.join(output,width+'.png')});}
   assert.deepEqual(errors,[]);
