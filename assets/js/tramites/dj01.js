@@ -272,7 +272,11 @@ function djSnapshotRows(){
  const transfer=adcDjTransferMode(), draft=adcTransferDraft;
  const entries=djOrderedEntries();
  const destination=x=>transfer&&draft.destinations?.includes(x.key);
- const ordered=transfer?entries.filter(destination).concat(entries.filter(x=>!destination(x))):entries.filter(djSelected);
+ const hasRowOrder=entries.some(x=>x.e.djRowOrder!==undefined&&x.e.djRowOrder!==null&&Number.isFinite(Number(x.e.djRowOrder)));
+ let ordered=transfer?entries.filter(destination).concat(entries.filter(x=>!destination(x))):entries.filter(djSelected);
+ if(!transfer&&djPresentedAt&&!hasRowOrder){
+  ordered=ordered.filter(x=>String(x.i.id)===String(djPresentedAt)).concat(ordered.filter(x=>String(x.i.id)!==String(djPresentedAt)));
+ }
  return ordered.map(x=>{
  const affected=transfer&&!destination(x)&&x.e.revista==='Titular'&&draft.origins?.includes(x.key);
  return {transfer,affected,article:affected?draft.article:'',uid:x.key,

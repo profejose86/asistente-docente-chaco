@@ -1032,7 +1032,16 @@
     if (instId && sideSelect && [...sideSelect.options].some(o => o.value === String(instId))) {
       sideSelect.value = String(instId);
       if (typeof djPresentedAt !== 'undefined') djPresentedAt = String(instId);
+      if (typeof inst !== 'undefined' && Array.isArray(inst)) {
+        inst.forEach(i => (i.entries || []).forEach(e => { delete e.djRowOrder; }));
+        if (typeof djInstitutionOrder !== 'undefined' && Array.isArray(djInstitutionOrder)) {
+          djInstitutionOrder = [String(instId), ...inst.map(i => String(i.id)).filter(k => k !== String(instId))];
+        }
+      }
       if (typeof djPersist === 'function') djPersist('Se guardó la institución donde se presenta la DJ-01.');
+      if (typeof djRender === 'function' && document.getElementById('dj') && !document.getElementById('dj').classList.contains('hide')) {
+        djRender();
+      }
     }
     syncLugarFromPresented(clean, instId, root);
     refreshOpenPdfPreview();
