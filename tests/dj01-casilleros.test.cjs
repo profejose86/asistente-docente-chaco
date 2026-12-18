@@ -817,6 +817,16 @@ test('DJ-01 Casilleros: institución Superior/Terciario formatea Cargo u Horas C
     assert.equal(await page.locator('#djCargoList [data-dj-period][data-field="modo"]').first().inputValue(), 'fecha');
     assert.equal(await page.locator('#djCargoList [data-dj-period][data-field="hasta"]').first().inputValue(), '15/12/2026');
 
+    // Verificar conversión "21-dic-2026" -> "21/12/2026" también en filas vacías/manuales (sin uid)
+    const r2Desde = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r2-desde"]');
+    const r2Hasta = page.locator('#djSheet1 [data-dj01-input="dj01-p1-r2-hasta"]');
+    await r2Desde.fill('21-dic-2026');
+    await r2Desde.press('Tab');
+    await r2Hasta.fill('21/dic/2026');
+    await r2Hasta.press('Tab');
+    assert.equal(await r2Desde.inputValue(), '21/12/2026');
+    assert.equal(await r2Hasta.inputValue(), '21/12/2026');
+
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

@@ -155,10 +155,22 @@
   }
 
   const WEEKDAY_BOX_RE = /^dj01-p1-r\d+-(lunes|martes|miercoles|jueves|viernes)$/;
+  const PERIOD_BOX_RE = /^dj01-p1-r(\d+)-(desde|hasta)$/;
   function normalizeWeekdayTimeText(value) {
     return String(value ?? '')
       .replace(/\b([01]?\d|2[0-3])[.:]([0-5]\d)\b/g, (_, h, m) => `${h.padStart(2, '0')}:${m}`)
       .replace(/(\b(?:[01]\d|2[0-3]):[0-5]\d)\s*(?:-|–|—|\/|\ba\b|\bal\b|\bhasta\b)\s*((?:[01]\d|2[0-3]):[0-5]\d\b)/gi, '$1 a $2');
+  }
+  function normalizePeriodCellText(value) {
+    const clean = String(value ?? '').trim();
+    if (!clean) return '';
+    if (/^contin[uú]a$/i.test(clean)) return 'Continúa';
+    if (/^sin\s*t[eé]rmino$/i.test(clean)) return 'Sin término';
+    const parsed = window.adcDates?.parse ? window.adcDates.parse(clean) : null;
+    if (parsed) return parsed.display;
+    const iso = typeof djNormalizePeriodDate === 'function' ? djNormalizePeriodDate(clean) : null;
+    if (iso) return typeof djFormatPeriodValue === 'function' ? djFormatPeriodValue(iso) : iso;
+    return null;
   }
 
   function formatRowCol(row, colKey) {
@@ -547,7 +559,11 @@
           continue;
         }
         const rawVal = layout.cellValues[r][c];
-        const val = WEEKDAY_BOX_RE.test(id) ? normalizeWeekdayTimeText(rawVal) : rawVal;
+        let val = WEEKDAY_BOX_RE.test(id) ? normalizeWeekdayTimeText(rawVal) : rawVal;
+        if (PERIOD_BOX_RE.test(id)) {
+          const normPeriod = normalizePeriodCellText(val);
+          if (normPeriod !== null && normPeriod !== '') val = normPeriod;
+        }
         const showDash = Boolean(rowOccupied && DASH_COLS.has(col.key) && !String(val || '').trim());
         const size = computeCellFontSize(showDash ? DASH_TEXT : val, col.w, rMeta.h, col.baseSize);
         list.push(boxGeometryPt({
@@ -833,8 +849,23 @@
   }
 
   function syncPeriodCellToSidebar(boxId, nextValue, boxEl, commitMode = false) {
-    const m = /^dj01-p1-r(\d+)-(desde|hasta)$/.exec(boxId);
-    if (!m || typeof djEntries !== 'function') return;
+    const m = PERIOD_BOX_RE.exec(boxId);
+    if (!m) return;
+    const field = m[2];
+    const clean = String(nextValue || '').trim();
+    const normalizedCell = normalizePeriodCellText(clean);
+
+    if (commitMode && normalizedCell !== null && boxEl) {
+      const inp = boxEl.querySelector('[data-dj01-input]');
+      if (inp && inp.value !== normalizedCell) {
+        inp.value = normalizedCell;
+        persisted.values[boxId] = normalizedCell;
+        const printSpan = boxEl.querySelector('.dj01-box-print');
+        if (printSpan) printSpan.textContent = normalizedCell;
+      }
+    }
+
+    if (typeof djEntries !== 'function') return;
     const rowIdx = Number(m[1]) - 1;
     const uid = lastSnapshot?.rows?.[rowIdx]?.uid;
     if (!uid) return;
@@ -846,21 +877,17 @@
       entry.e.djPeriods = entry.e.djPeriods || [];
       entry.e.djPeriods.push(p);
     }
-    const field = m[2];
-    const clean = String(nextValue || '').trim();
     const escUid = CSS.escape(uid);
     let updated = false;
-    let normalizedCell = null;
 
     if (field === 'desde') {
       if (!clean) {
         p.desde = '';
         updated = true;
       } else {
-        const iso = typeof djNormalizePeriodDate === 'function' ? djNormalizePeriodDate(clean) : null;
+        const iso = typeof djNormalizePeriodDate === 'function' ? djNormalizePeriodDate(normalizedCell || clean) : null;
         if (iso) {
           p.desde = iso;
-          normalizedCell = typeof djFormatPeriodValue === 'function' ? djFormatPeriodValue(iso) : clean;
           updated = true;
         }
       }
@@ -870,22 +897,19 @@
       if (/^contin[uú]a$/i.test(clean)) {
         p.modo = 'continua';
         p.hasta = '';
-        normalizedCell = 'Continúa';
         updated = true;
       } else if (/^sin\s*t[eé]rmino$/i.test(clean)) {
         p.modo = 'sin-termino';
         p.hasta = '';
-        normalizedCell = 'Sin término';
         updated = true;
       } else if (!clean) {
         p.hasta = '';
         updated = true;
       } else {
-        const iso = typeof djNormalizePeriodDate === 'function' ? djNormalizePeriodDate(clean) : null;
+        const iso = typeof djNormalizePeriodDate === 'function' ? djNormalizePeriodDate(normalizedCell || clean) : null;
         if (iso) {
           p.modo = 'fecha';
           p.hasta = iso;
-          normalizedCell = typeof djFormatPeriodValue === 'function' ? djFormatPeriodValue(iso) : clean;
           updated = true;
         }
       }
@@ -903,16 +927,6 @@
         } else if (sideHasta && commitMode && typeof djRender === 'function') {
           djRender();
         }
-      }
-    }
-
-    if (commitMode && normalizedCell !== null && boxEl) {
-      const inp = boxEl.querySelector('[data-dj01-input]');
-      if (inp && inp.value !== normalizedCell) {
-        inp.value = normalizedCell;
-        persisted.values[boxId] = normalizedCell;
-        const printSpan = boxEl.querySelector('.dj01-box-print');
-        if (printSpan) printSpan.textContent = normalizedCell;
       }
     }
 
@@ -1425,10 +1439,20 @@
         }
         syncInputEdit(boxId, input.value, boxEl, root);
       });
-      if (/^dj01-p1-r\d+-(desde|hasta)$/.test(boxId)) {
-        input.addEventListener('change', () => {
-          syncPeriodCellToSidebar(boxId, input.value, boxEl, true);
+      if (PERIOD_BOX_RE.test(boxId)) {
+        input.addEventListener('paste', event => {
+          const pasted = event.clipboardData?.getData('text') || '';
+          const norm = normalizePeriodCellText(pasted);
+          if (norm !== null) {
+            event.preventDefault();
+            input.value = norm;
+            syncInputEdit(boxId, norm, boxEl, root);
+            syncPeriodCellToSidebar(boxId, norm, boxEl, true);
+          }
         });
+        const commitPeriod = () => syncPeriodCellToSidebar(boxId, input.value, boxEl, true);
+        input.addEventListener('change', commitPeriod);
+        input.addEventListener('blur', commitPeriod);
       }
       if(boxId==='dj01-p2-presentada'){
         let previous;
