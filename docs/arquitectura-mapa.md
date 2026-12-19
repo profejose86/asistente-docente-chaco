@@ -302,7 +302,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/buscador.js` | 112 | 7 | `adcMBIT` |
 | `assets/js/tramites/busqueda-inteligente.js` | 56 | 3 | `adcMBITSearch` |
 | `assets/js/tramites/catalogo-datos.js` | 411 | 2 | `adcFormSearchMetadata`, `adcOL01ExplorerCatalog` |
-| `assets/js/tramites/dj01-casilleros.js` | 2610 | 69 | `adcDJ01Casilleros` |
+| `assets/js/tramites/dj01-casilleros.js` | 2788 | 77 | `adcDJ01Casilleros` |
 | `assets/js/tramites/dj01-conflictos.js` | 205 | 9 | `adcDJ01Conflicts` |
 | `assets/js/tramites/dj01-distribucion.js` | 89 | 5 |  |
 | `assets/js/tramites/dj01-guia.js` | 186 | 6 |  |
@@ -359,7 +359,7 @@ Hojas de estilo en orden de carga:
 | `tests/dj01-casilleros.test.cjs` | 836 | 1 | `testPrintCalls`, `print` |
 | `tests/dj01-continuar-contexto.test.cjs` | 55 | 0 | `printCalls`, `print` |
 | `tests/dj01-orden-cargos.test.cjs` | 187 | 1 |  |
-| `tests/dj01-profile-review.test.cjs` | 107 | 0 | `adcUserStorage`, `adcTra01Panel` |
+| `tests/dj01-profile-review.test.cjs` | 141 | 0 | `__removeReviewGuard`, `adcUserStorage`, `adcTra01Panel` |
 | `tests/dj01-validacion.test.cjs` | 27 | 0 |  |
 | `tests/dj01-vpi-maestro.test.cjs` | 419 | 1 |  |
 | `tests/dj02-vpi-prueba.test.cjs` | 149 | 1 | `tab` |
@@ -444,7 +444,7 @@ Hojas de estilo en orden de carga:
 | `tests/support/ajustes.cjs` | 15 | 0 |  |
 | `tests/support/demo-config.cjs` | 10 | 1 | `adcConfig` |
 | `tests/support/dialogos.cjs` | 18 | 0 | `__adcDialogDecisions`, `__adcDialogMessages` |
-| `tests/support/dj01-profile-review.cjs` | 35 | 1 |  |
+| `tests/support/dj01-profile-review.cjs` | 57 | 1 |  |
 | `tests/support/md01-server.cjs` | 11 | 1 |  |
 | `tests/sync-sandbox.test.cjs` | 55 | 1 |  |
 | `tests/sync-staging.test.cjs` | 22 | 0 |  |

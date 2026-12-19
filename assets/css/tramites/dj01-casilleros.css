@@ -1,34 +1,58 @@
 /* CAS-01 · DJ-01 Casilleros editables sobre PDF oficial */
 .dj01-profile-review {
-  margin: 0 0 14px;
-  padding: 14px;
-  background: #fff7fc;
-  color: #452039;
-  border: 1px solid #dcb8d1;
-  border-radius: 10px;
-  font: 13px/1.5 system-ui, sans-serif;
-  text-align: left;
-  overflow-wrap: anywhere;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+  gap: 8px; margin: 0 0 10px; font: 13px/1.5 system-ui, sans-serif;
 }
-.dj01-profile-review-heading > strong { color: #842562; font-size: 15px; }
-.dj01-profile-review p { margin: 6px 0; }
-.dj01-profile-review-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; margin-top: 12px; }
-.dj01-profile-review-card { min-width: 0; background: #fff; border: 1px solid #e5cddd; border-left: 4px solid #962c73; border-radius: 8px; padding: 12px; }
-.dj01-profile-review-card > strong { color: #842562; }
-.dj01-profile-review-card.is-confirmed { border-left-color: #47724c; }
-.dj01-profile-review-card.is-confirmed > strong { color: #365e3a; }
-.dj01-profile-review-card ul { margin: 10px 0; padding: 0; list-style: none; }
-.dj01-profile-review-card li { margin: 6px 0; padding: 7px 9px; background: #f4f6fa; border-radius: 5px; white-space: pre-line; }
-.dj01-profile-review-card li span { display: block; }
-.dj01-profile-review-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-.dj01-profile-review-actions button { background: #fff; color: #173258; border: 1px solid #afbed1; border-radius: 7px; padding: 8px 10px; font: 600 12px/1.4 system-ui, sans-serif; cursor: pointer; }
-.dj01-profile-review-actions button:hover { background: #edf2fb; }
-.dj01-profile-review-actions button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-.dj01-profile-review-status:empty { display: none; }
+.dj01-profile-review[hidden], .dj01-review-popup [hidden], .dj01-review-notice[hidden] { display: none !important; }
+.dj01-review-count, .dj01-review-return { background: #fff7fc; color: #842562; border: 1px solid #d8afcb; border-radius: 8px; padding: 8px 12px; cursor: pointer; font: 600 13px/1.4 system-ui, sans-serif; }
+.dj01-review-count span { display: inline-grid; place-items: center; min-width: 21px; height: 21px; margin-right: 8px; border-radius: 50%; background: #8b276a; color: white; }
+.dj01-review-count.is-confirmed { background: #f2f9f4; border-color: #adccb7; color: #326143; }
+.dj01-review-count.is-confirmed span { background: #326143; }
+.dj01-review-notice { display: flex; align-items: center; gap: 8px; background: #203c57; color: white; padding: 8px 12px; border-radius: 8px; font-size: 12px; text-align: left; }
+.dj01-review-notice button { border: 0; background: #ffffff18; color: white; border-radius: 5px; padding: 5px 8px; font: 600 12px system-ui, sans-serif; cursor: pointer; }
+.dj01-review-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dj01-review-row-alert { position: absolute; z-index: 9; padding: 0; width: 23px; height: 23px; border: 2px solid white; border-radius: 50%; background: #8b276a; color: white; transform: translateY(-50%); font: 700 13px system-ui, sans-serif; cursor: pointer; }
+.dj01-review-row-alert::before { content: ''; position: absolute; inset: -11px; border-radius: 50%; }
+.dj01-review-missing-alert { position: absolute; z-index: 9; padding: 5px 9px; background: #fff7fc; border: 1px dashed #b887a8; border-radius: 6px; color: #7c295e; cursor: pointer; font: 600 11px system-ui, sans-serif; }
+.dj01-profile-review > .dj01-review-missing-alert { position: static; }
+.dj01-review-popup { position: fixed; inset: auto; margin: 0; width: 390px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid #ddc2d5; border-radius: 14px; background: #fff; color: #20304a; color-scheme: light; box-shadow: 0 16px 60px #17325840; overflow: auto; text-align: left; font: 13px/1.5 system-ui, sans-serif; }
+.dj01-review-popup::backdrop { background: #1732580a; }
+.dj01-review-popup-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding: 17px 18px 0; }
+.dj01-review-popup-tag { color: #8b276a; font-size: 10px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+.dj01-review-popup h2 { color: #2e2030; font-size: 18px; line-height: 1.3; margin: 5px 0 0; }
+.dj01-review-popup button { border: 1px solid #bdc9d9; border-radius: 8px; color: #173258; background: #fff; padding: 9px 12px; cursor: pointer; font: 600 13px/1.4 system-ui, sans-serif; }
+.dj01-review-popup .dj01-review-close { padding: 2px; border: 0; width: 28px; height: 28px; flex-shrink: 0; font-size: 22px; line-height: 1; color: #6b7585; }
+.dj01-review-popup-body { padding: 0 18px 16px; overflow-wrap: anywhere; }
+.dj01-review-popup-body > p { color: #5c687c; margin: 10px 0; }
+.dj01-review-context { font-weight: 600; }
+.dj01-review-field { margin: 12px 0; font-size: 12px; }
+.dj01-review-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 5px; }
+.dj01-review-compare > div { min-width: 0; padding: 10px; background: #f2f5f9; border-radius: 8px; }
+.dj01-review-compare > div:last-child { background: #fff1df; }
+.dj01-review-compare strong { display: block; white-space: pre-line; font-size: 14px; margin-top: 4px; }
+.dj01-review-choices { display: grid; gap: 7px; margin-top: 12px; }
+.dj01-review-popup .dj01-review-primary { color: white; background: #173258; border-color: #173258; }
+.dj01-review-popup .dj01-review-primary:hover { background: #254975; }
+.dj01-review-popup .dj01-review-quiet { border-color: transparent; background: transparent; color: #68758a; font-weight: 500; }
+.dj01-review-profile-hint { border-top: 1px solid #e9edf2; padding-top: 12px; margin-top: 12px; font-size: 12px; color: #6b778a; }
+.dj01-review-popup .dj01-review-profile-link { padding: 0; border: 0; background: transparent; color: #2453a3; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.dj01-review-popup-foot { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-top: 1px solid #edf0f4; background: #f9fafc; color: #748095; font-size: 11px; }
+.dj01-review-popup-foot button { border: 0; background: transparent; font-size: 12px; padding: 5px; }
+.dj01-review-popup form label { display: grid; gap: 5px; margin: 10px 0; font-weight: 600; }
+.dj01-review-popup textarea { box-sizing: border-box; width: 100%; min-width: 0; border: 1px solid #b8c7da; border-radius: 7px; padding: 9px; color: #20304a; background: white; resize: vertical; font: 14px/1.5 system-ui, sans-serif; }
+.dj01-review-edit-hint { font-size: 11px; color: #6b778a; }
+.dj01-review-count:focus-visible, .dj01-review-return:focus-visible, .dj01-review-row-alert:focus-visible, .dj01-review-missing-alert:focus-visible, .dj01-review-popup button:focus-visible, .dj01-review-popup textarea:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.dj01-review-return { margin-bottom: 12px; }
+@media (max-width: 600px) {
+  .dj01-review-popup { width: calc(100vw - 16px); max-width: none; max-height: 76dvh; border-radius: 16px 16px 8px 8px; }
+  .dj01-review-popup::backdrop { background: #17325838; }
+  .dj01-review-notice { flex-wrap: wrap; }
+}
 #djSheet1 .adc-dj01-casilla.dj01-profile-row { background: rgba(176, 51, 132, .12); border-color: #a44d8b; }
 #djSheet1 .adc-dj01-casilla.dj01-profile-time { background: #ffedd5; border: 2px solid #c26712; outline: 2px solid #c26712; outline-offset: -2px; }
 @media print {
-  .dj01-profile-review { display: none !important; }
+  .dj01-profile-review, .dj01-review-popup, .dj01-review-row-alert, .dj01-review-missing-alert, .dj01-review-return { display: none !important; }
+  .dj01-review-popup::backdrop { background: transparent !important; }
   #dj #djSheet1 .adc-dj01-casilla.dj01-profile-row,
   #dj #djSheet1 .adc-dj01-casilla.dj01-profile-time { background: transparent !important; border: 0 !important; outline: none !important; transition: none !important; }
 }

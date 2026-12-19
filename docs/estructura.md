@@ -2,7 +2,7 @@
 
 ## Revisión de DJ-01 con el perfil
 
-El visor compartido de DJ-01 incorpora [marcas ciruela/naranja y avisos de comparación con Mi Perfil Docente](dj01-revision-perfil.md), tanto en acceso directo como desde los procedimientos que abren el formulario. No modifica el panel lateral de Mi trámite paso a paso, su navegación ni su progreso. Las marcas no se exportan y las confirmaciones duran sólo durante la revisión actual.
+El visor compartido de DJ-01 incorpora [marcas ciruela/naranja y popups de comparación con Mi Perfil Docente](dj01-revision-perfil.md), tanto en acceso directo como desde los procedimientos que abren el formulario. El contador y los avisos sobre las filas reemplazan las tarjetas extensas; se corrige o confirma desde el popup, con acceso explícito al perfil y regreso a la misma DJ-01. No modifica el panel lateral de Mi trámite paso a paso, su navegación ni su progreso. Las marcas no se exportan y las confirmaciones duran sólo durante la revisión actual.
 
 ## ADM-LIC-01: Formularios administrativos
 

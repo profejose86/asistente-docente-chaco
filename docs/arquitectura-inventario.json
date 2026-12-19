@@ -1096,8 +1096,8 @@
     },
     {
       "file": "assets/css/tramites/dj01-casilleros.css",
-      "bytes": 34974,
-      "lines": 1538,
+      "bytes": 39204,
+      "lines": 1562,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2866,8 +2866,8 @@
     },
     {
       "file": "assets/js/tramites/dj01-casilleros.js",
-      "bytes": 130268,
-      "lines": 2610,
+      "bytes": 143287,
+      "lines": 2788,
       "generated": false,
       "functions": [
         "loadStore",
@@ -2879,6 +2879,14 @@
         "reviewText",
         "getProfileReview",
         "reviewScope",
+        "closeProfileReview",
+        "profileReviewMessage",
+        "positionProfileReview",
+        "currentProfileReviewItem",
+        "profileReviewNotice",
+        "openProfileReview",
+        "ensureProfileReviewDialog",
+        "openProfileFromReview",
         "refreshProfileReview",
         "estimateLineCount",
         "computePage1Layout",
@@ -4011,8 +4019,8 @@
     },
     {
       "file": "docs/dj01-revision-perfil.md",
-      "bytes": 3236,
-      "lines": 18,
+      "bytes": 5410,
+      "lines": 24,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4020,8 +4028,8 @@
     },
     {
       "file": "docs/dj01-revision-preview.md",
-      "bytes": 1602,
-      "lines": 12,
+      "bytes": 2814,
+      "lines": 16,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4065,7 +4073,7 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 69835,
+      "bytes": 70008,
       "lines": 366,
       "generated": false,
       "functions": [],
@@ -4809,11 +4817,12 @@
     },
     {
       "file": "tests/dj01-profile-review.test.cjs",
-      "bytes": 7017,
-      "lines": 107,
+      "bytes": 9754,
+      "lines": 141,
       "generated": false,
       "functions": [],
       "globals": [
+        "__removeReviewGuard",
         "adcUserStorage",
         "adcTra01Panel"
       ],
@@ -5876,8 +5885,8 @@
     },
     {
       "file": "tests/support/dj01-profile-review.cjs",
-      "bytes": 2463,
-      "lines": 35,
+      "bytes": 4032,
+      "lines": 57,
       "generated": false,
       "functions": [
         "verifyProfileReview"
@@ -6109,14 +6118,20 @@
     },
     {
       "file": "tools/dj01-revision-preview.html",
-      "bytes": 12412,
-      "lines": 131,
+      "bytes": 22533,
+      "lines": 193,
       "generated": false,
       "functions": [
-        "initialState",
+        "issues",
         "row",
         "render",
-        "markRow"
+        "markRow",
+        "positionPopup",
+        "openIssue",
+        "closePopup",
+        "toast",
+        "complete",
+        "backToForm"
       ],
       "globals": [
         "adcUserStorage"

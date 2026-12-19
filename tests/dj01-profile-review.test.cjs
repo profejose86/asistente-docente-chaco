@@ -50,15 +50,37 @@ test('DJ-01: revisión compartida en acceso directo, omisiones, filas manuales, 
     assert.deepEqual(cases.transferReview, [], 'no confunde reglas de traslado con diferencias');
 
     await page.evaluate(() => djSelect(djEntries()[0].key, false));
-    assert.match(await page.locator('[data-dj01-profile-review]').innerText(), /no está seleccionado/);
-    await page.locator('[data-dj01-review-action="restore"]').click();
+    await page.locator('[data-dj01-review-action="open"]').click();
+    assert.match(await page.locator('.dj01-review-popup').innerText(), /no está seleccionado/);
+    await page.locator('.dj01-review-popup [data-dj01-review-action="restore"]').click();
     assert.equal(await page.evaluate(() => djSnapshotRows().length), 1, 'incorporar reutiliza la selección existente');
 
     const extraField = page.locator('#djPreview [data-dj01-input="dj01-p1-r2-institucion"]');
     await extraField.fill('Escuela manual');
-    assert.match(await page.locator('[data-dj01-profile-review]').innerText(), /no tiene un cargo de origen/);
-    await page.locator('[data-dj01-review-action="restore"]').click();
+    await page.locator('[data-dj01-review-action="open"]').click();
+    assert.match(await page.locator('.dj01-review-popup').innerText(), /no tiene un cargo de origen/);
+    await page.locator('.dj01-review-popup [data-dj01-review-action="restore"]').click();
     assert.equal(await page.locator('#djPreview [data-dj01-input="dj01-p1-r2-institucion"]').inputValue(), '');
+
+    // Se recorren los avisos en el mismo popup sin tocar datos ni abrir informes.
+    await page.locator('#djPreview [data-dj01-input="dj01-p1-r1-lunes"]').fill('06:00 a 06:40');
+    await page.locator('#djPreview [data-dj01-input="dj01-p1-r2-institucion"]').fill('Otra fila');
+    const beforeNavigation = await page.evaluate(() => JSON.stringify(adcDJ01Casilleros.exportSnapshotState()));
+    await page.locator('[data-dj01-review-action="open"]').click();
+    await page.locator('.dj01-review-popup [data-dj01-review-action="next"]').click();
+    assert.match(await page.locator('.dj01-review-popup-tag').innerText(), /Fila 2/i);
+    await page.locator('.dj01-review-popup [data-dj01-review-action="previous"]').click();
+    assert.match(await page.locator('.dj01-review-popup-tag').innerText(), /Fila 1/i);
+    assert.equal(await page.evaluate(() => JSON.stringify(adcDJ01Casilleros.exportSnapshotState())), beforeNavigation);
+    await page.evaluate(() => { window.__removeReviewGuard = adcNavigation.registerGuard(next => next === 'profile' ? false : undefined); });
+    await page.locator('.dj01-review-popup [data-dj01-review-action="profile"]').click();
+    assert.equal(await page.locator('#dj').isVisible(), true, 'se respetan las guardas de salida');
+    assert.equal(await page.locator('[data-dj01-review-return]').count(), 0);
+    await page.evaluate(() => { window.__removeReviewGuard(); });
+    await page.locator('[data-dj01-review-action="open"]').click();
+    await page.locator('.dj01-review-popup [data-dj01-review-action="restore"]').click();
+    await page.locator('#djPreview [data-dj01-review-action="next"]').click();
+    await page.locator('.dj01-review-popup [data-dj01-review-action="restore"]').click();
 
     // Copias históricas no reciben avisos ni cambian el PDF exportado.
     const history = await page.evaluate(async () => {
@@ -73,17 +95,20 @@ test('DJ-01: revisión compartida en acceso directo, omisiones, filas manuales, 
     assert.deepEqual(history, { notices: 0, pages: 2 });
     await page.evaluate(() => djRender());
     await page.locator('#djPreview [data-dj01-input="dj01-p1-r1-lunes"]').fill('06:00 a 06:40');
+    await page.locator('[data-dj01-review-action="open"]').click();
     await page.locator('[data-dj01-review-action="accept"]').click();
     await page.locator('#djPreview [data-dj01-input="dj01-p1-r1-lunes"]').fill('06:00 a 07:00');
     assert.equal(await page.locator('#djPreview .dj01-profile-time').count(), 1, 'otra edición exige revisión nueva');
     await page.locator('#djPreview [data-dj01-input="dj01-p1-r1-desde"]').fill('02/03/2024');
     assert.equal(await page.evaluate(() => adcDJ01Casilleros.getProfileReview().some(item => item.fields.some(field => field.key === 'desde'))), false, 'la sincronización histórica de fechas no genera diferencias contra datos viejos');
+    await page.locator('[data-dj01-review-action="open"]').click();
     await page.locator('[data-dj01-review-action="accept"]').click();
     await page.evaluate(() => {
       window.adcUserStorage = { ...window.adcUserStorage, scope: () => 'otra-cuenta-fixture' };
       djRender();
     });
     assert.equal(await page.locator('#djPreview .dj01-profile-time').count(), 1, 'la confirmación no pasa a otra cuenta');
+    await page.locator('[data-dj01-review-action="open"]').click();
     await page.locator('[data-dj01-review-action="accept"]').click();
     await page.evaluate(() => {
       window.adcTra01Panel = { ...window.adcTra01Panel, getActiveSession: () => ({ open: true, step: 'dj01', source: 'fixture', id: 'otra-gestion' }) };
@@ -93,12 +118,21 @@ test('DJ-01: revisión compartida en acceso directo, omisiones, filas manuales, 
     const outputDir = process.env.ADC_DJ01_REVIEW_SHOTS;
     if (outputDir) {
       require('node:fs').mkdirSync(outputDir, { recursive: true });
+      await page.locator('[data-dj01-review-action="open"]').click();
       await page.screenshot({ path: path.join(outputDir, 'dj01-revision-integrada-desktop.png'), fullPage: true });
+      await page.keyboard.press('Escape');
     }
     await page.setViewportSize({ width: 390, height: 844 });
     const card = await page.locator('.dj01-profile-review').boundingBox();
     assert.ok(card.width > 0);
+    await page.locator('[data-dj01-review-action="open"]').click();
+    const popupBox = await page.locator('.dj01-review-popup').boundingBox();
+    assert.ok(popupBox.x >= 0 && popupBox.x + popupBox.width <= 390 && popupBox.y >= 0 && popupBox.y + popupBox.height <= 844);
     if (outputDir) await page.screenshot({ path: path.join(outputDir, 'dj01-revision-integrada-mobile.png'), fullPage: true });
+    await page.emulateMedia({ media: 'print' });
+    assert.equal(await page.locator('.dj01-review-popup').isVisible(), false, 'el popup abierto no se imprime');
+    await page.emulateMedia({ media: 'screen' });
+    await page.keyboard.press('Escape');
     assert.deepEqual(errors, []);
   } finally {
     await browser.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve));

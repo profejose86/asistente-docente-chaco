@@ -4,127 +4,189 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/">
-  <title>DJ-01 · Revisión con Mi Perfil Docente</title>
+  <title>DJ-01 · Avisos sobre el formulario</title>
   <link rel="stylesheet" href="../assets/css/tramites/dj01-casilleros.css">
   <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #20304a; background: #f1f4f9; --plum:#8b276a; --orange:#b45309; }
-    * { box-sizing: border-box; }
-    body { margin:0; }
-    header { background:#173258; color:white; padding:22px max(24px, calc((100vw - 1400px)/2)); }
-    header p { color:#dce6f5; margin:7px 0 0; }
-    .eyebrow { font-size:12px; letter-spacing:.1em; text-transform:uppercase; font-weight:700; }
-    h1 { font-size:25px; margin:8px 0; } h2 { font-size:18px; margin:0 0 8px; }
-    main { max-width:1450px; margin:24px auto; padding:0 24px; }
-    .intro { display:flex; justify-content:space-between; gap:16px; align-items:center; margin-bottom:18px; }
-    .intro p { margin:4px 0; line-height:1.5; }
-    button { font:inherit; font-size:13px; font-weight:650; border:1px solid #b7c6da; border-radius:8px; background:white; color:#173258; padding:9px 12px; cursor:pointer; }
-    button:hover { background:#edf2fb; } button:focus-visible { outline:3px solid #2563eb; outline-offset:3px; }
-    .layout { display:grid; grid-template-columns:minmax(0,1fr) 315px; gap:20px; align-items:start; }
-    .document { background:white; border:1px solid #d9e1ec; border-radius:14px; padding:16px; min-width:0; }
-    .legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12px; padding:0 0 13px; }
-    .legend span { display:flex; gap:7px; align-items:center; }
-    .swatch { display:inline-block; width:13px; height:13px; border-radius:3px; background:#f3deed; border:1px solid var(--plum); }
-    .swatch.orange { background:#ffedd5; border-color:var(--orange); }
-    .paper-scroll { overflow:auto; }
-    #sheets { min-width:780px; }
-    .dj-sheet-label { font-size:12px; margin:0 0 10px; color:#52627a; }
-    #djSheet2, #djSheet2 + * { display:none; }
-    .dj01-row-order-layer, .dj01-row-actions, .dj01-jub-toggle, .dj01-receipt-date-toggle { display:none !important; }
+    :root { color-scheme:light; font-family:system-ui,sans-serif; color:#20304a; background:#eef2f7; --plum:#8b276a; }
+    * { box-sizing:border-box; } [hidden] { display:none !important; } body { margin:0; }
+    header { background:#173258; color:#fff; padding:16px max(20px,calc((100vw - 1160px)/2)); display:flex; justify-content:space-between; align-items:center; gap:16px; }
+    .brand { display:flex; align-items:center; gap:12px; font-size:14px; font-weight:650; }
+    .brand-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; color:#173258; background:#e57b27; font-weight:800; }
+    .local { font-size:11px; color:#dce6f5; border:1px solid #617797; border-radius:20px; padding:5px 10px; }
+    main { max-width:1160px; margin:22px auto; padding:0 20px; }
+    .breadcrumb { font-size:12px; color:#62718a; margin:0 0 12px; }
+    .toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:12px; }
+    h1 { font-size:23px; margin:0; color:#173258; } .subtitle { font-size:13px; color:#5e6f86; margin:5px 0 0; }
+    button { font:600 13px/1.4 system-ui,sans-serif; border:1px solid #bdc9d9; border-radius:8px; color:#173258; background:#fff; padding:9px 12px; cursor:pointer; }
+    button:hover { background:#edf2fa; } button:focus-visible,input:focus-visible { outline:3px solid #2563eb; outline-offset:3px; }
+    .toolbar-actions { display:flex; gap:8px; align-items:center; flex-shrink:0; }
+    .notice-count { display:flex; gap:8px; align-items:center; border-color:#d8afcb; color:var(--plum); background:#fff7fc; }
+    .notice-count.done { color:#326143; border-color:#adccb7; background:#f2f9f4; }
+    .count-dot { display:grid; place-items:center; min-width:21px; height:21px; border-radius:50%; background:var(--plum); color:white; font-size:11px; }
+    .done .count-dot { background:#326143; }
+    .document { background:#fff; border:1px solid #d6dfeb; border-radius:12px; padding:16px; box-shadow:0 4px 18px #17325806; }
+    .paper-scroll { overflow:auto; } #sheets { min-width:800px; }
+    .dj-sheet-label { display:none; } .dj01-pdf-paper { max-width:none; border-color:#dce3ed; }
+    .dj01-row-order-layer,.dj01-row-actions { display:none !important; }
     .adc-dj01-casilla { pointer-events:none; }
-    .adc-dj01-casilla.preview-row { background:rgba(176,51,132,.12); border-color:rgba(139,39,106,.6); }
-    .adc-dj01-casilla.preview-time { background:#ffedd5; border:2px solid #c26712; }
-    .adc-dj01-casilla.preview-confirmed { background:rgba(230,239,230,.45); }
-    .dj01-box-input { color:#111; }
-    .review { display:grid; gap:12px; }
-    .review-head { padding:14px; border-radius:12px; background:#f6e9f2; border:1px solid #e4c7dc; color:#742257; }
-    .review-head p { margin:4px 0 0; font-size:13px; line-height:1.5; }
-    .card { padding:16px; border-radius:12px; border:1px solid #d9e1ec; background:white; }
-    .card.flag { border-left:4px solid var(--plum); }
-    .card.pending { border-left:4px solid #c26712; }
-    .card h3 { font-size:14px; margin:8px 0; }
-    .tag { color:var(--plum); font-size:11px; font-weight:750; text-transform:uppercase; letter-spacing:.04em; }
-    .card p { font-size:13px; line-height:1.5; margin:8px 0; }
-    .comparison { padding:9px 11px; background:#f6f8fc; border-radius:7px; font-size:13px; line-height:1.7; }
-    .comparison strong { display:inline-block; min-width:75px; }
-    .actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
-    .primary { background:#173258; color:white; border-color:#173258; } .primary:hover { background:#244774; }
-    .confirmed { border-left:4px solid #47724c; } .confirmed .tag { color:#365e3a; }
-    .note { color:#58677d; font-size:12px; line-height:1.6; margin-top:16px; }
-    #notice { min-height:24px; color:#365e3a; font-size:13px; margin:12px 0; }
-    dialog { max-width:490px; width:calc(100% - 32px); border:1px solid #cad5e3; border-radius:14px; padding:24px; color:#20304a; }
-    dialog::backdrop { background:#10213b80; } dialog p { line-height:1.6; }
-    @media(max-width:1120px) { .layout { grid-template-columns:1fr; } .review { grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); } .review-head { grid-column:1/-1; } }
-    @media(max-width:600px) { main { padding:0 12px; margin:16px auto; } header { padding:20px 16px; } .intro { align-items:start; } h1 { font-size:22px; } .document { padding:12px; } }
-    @media print { header,.intro,.review,.legend,.note,#notice,dialog { display:none !important; } main { margin:0; padding:0; } .layout { display:block; } .document { padding:0; border:0; } #sheets { min-width:0; } .adc-dj01-casilla { background:transparent !important; border:0 !important; transition:none !important; } }
+    .adc-dj01-casilla.preview-row { background:rgba(165,45,122,.105); border-color:#ae6898; }
+    .adc-dj01-casilla.preview-time { background:#ffedd5; border:2px solid #c26712; cursor:pointer; pointer-events:auto; }
+    .preview-time textarea { cursor:pointer; }
+    .row-alert { position:absolute; z-index:9; padding:0; width:23px; height:23px; border-radius:50%; display:grid; place-items:center; background:var(--plum); border:2px solid white; box-shadow:0 1px 4px #54264140; color:#fff; transform:translateY(-50%); font-size:13px; }
+    .row-alert:hover { background:#6f1c53; }
+    .row-alert::before { content:""; position:absolute; inset:-11px; border-radius:50%; }
+    .missing-alert { position:absolute; z-index:9; padding:5px 9px; border-radius:6px; border:1px dashed #b887a8; background:#fff7fc; color:#7c295e; font-size:11px; }
+    .legend { display:flex; align-items:center; gap:18px; flex-wrap:wrap; font-size:11px; color:#66758a; padding-top:12px; }
+    .legend span { display:flex; align-items:center; gap:6px; }
+    .swatch { display:inline-block; width:10px; height:10px; background:#f3deed; border:1px solid #a44d8b; border-radius:2px; }
+    .swatch.orange { background:#ffedd5; border-color:#c26712; }
+    .legend .print-note { margin-left:auto; }
+    .demo-note { color:#6b778a; font-size:11px; line-height:1.6; margin:12px 2px; }
+    dialog { position:fixed; inset:auto; margin:0; width:370px; max-width:calc(100vw - 24px); max-height:calc(100dvh - 32px); padding:0; border:1px solid #ddc2d5; border-radius:14px; color:#20304a; background:white; box-shadow:0 16px 60px #17325840; overflow:auto; }
+    dialog::backdrop { background:#1732580a; }
+    .popup-head { display:flex; align-items:start; justify-content:space-between; gap:12px; padding:17px 18px 0; }
+    .popup-tag { font-size:10px; font-weight:750; letter-spacing:.06em; text-transform:uppercase; color:var(--plum); }
+    dialog h2 { font-size:18px; line-height:1.3; margin:5px 0 0; color:#2e2030; }
+    .close { padding:2px; border:0; width:28px; height:28px; flex-shrink:0; font-size:22px; line-height:1; color:#6b7585; }
+    .popup-body { padding:0 18px 16px; }
+    .popup-body > p { font-size:13px; line-height:1.5; margin:10px 0; color:#5c687c; }
+    .compare { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:13px 0; }
+    .compare div { border-radius:8px; padding:10px; background:#f2f5f9; font-size:12px; }
+    .compare div:last-child { background:#fff1df; }
+    .compare strong { display:block; font-size:15px; font-weight:700; margin-top:4px; color:#25354c; }
+    .popup-actions { display:grid; gap:7px; margin:12px 0 0; }
+    .primary { color:white; background:#173258; border-color:#173258; } .primary:hover { background:#254975; }
+    .quiet { border-color:transparent; background:transparent; color:#68758a; font-weight:500; padding:7px; }
+    .profile-link { border:0; padding:0; background:none; color:#2453a3; font-weight:600; font-size:12px; text-decoration:underline; text-underline-offset:3px; }
+    .profile-hint { border-top:1px solid #e9edf2; padding-top:12px; margin-top:12px; font-size:12px; color:#6b778a; line-height:1.6; }
+    .popup-foot { display:flex; justify-content:space-between; align-items:center; padding:9px 12px; border-top:1px solid #edf0f4; background:#f9fafc; color:#748095; font-size:11px; }
+    .popup-foot button { background:transparent; border:0; font-size:12px; padding:5px; }
+    .edit-fields { display:flex; gap:10px; margin:10px 0; } label { display:grid; gap:5px; font-size:12px; font-weight:600; flex:1; }
+    input[type=time] { width:100%; min-width:0; padding:9px; border:1px solid #b8c7da; border-radius:7px; color:#20304a; font:14px system-ui; }
+    .toast { position:fixed; z-index:30; bottom:22px; left:50%; transform:translateX(-50%); max-width:calc(100vw - 24px); display:flex; align-items:center; gap:18px; padding:12px 15px; color:white; background:#203c57; border-radius:10px; box-shadow:0 6px 24px #17325830; font-size:13px; }
+    .toast button { color:#fff; border:0; background:#ffffff18; font-size:12px; white-space:nowrap; }
+    .profile-screen { max-width:620px; margin:28px auto; }
+    .profile-card { border:1px solid #d6dfeb; padding:24px; background:white; border-radius:12px; margin-top:16px; }
+    .profile-card h2 { font-size:18px; margin:0 0 8px; } .profile-card p { font-size:13px; line-height:1.5; color:#5e6f86; }
+    .back-link { border:0; background:none; padding:0; color:#2453a3; }
+    .profile-screen .edit-fields { margin:20px 0; }
+    @media(max-width:600px) {
+      header { padding:12px; } .brand { font-size:12px; gap:8px; } main { padding:0 10px; margin:15px auto; }
+      h1 { font-size:19px; } .toolbar { flex-wrap:wrap; gap:10px; } .toolbar-actions { width:100%; justify-content:space-between; }
+      .subtitle { font-size:12px; } .document { padding:8px; border-radius:9px; } .legend { gap:10px; } .legend .print-note { margin-left:0; }
+      dialog { width:calc(100vw - 16px); max-width:none; max-height:76dvh; border-radius:16px 16px 8px 8px; }
+      dialog::backdrop { background:#17325838; } .toast { bottom:12px; width:calc(100vw - 24px); gap:8px; }
+      .profile-card { padding:18px; } .local { font-size:10px; }
+    }
+    @media print {
+      header,.breadcrumb,.toolbar,.legend,.demo-note,.row-alert,.missing-alert,.toast,dialog,.profile-screen { display:none !important; }
+      main { margin:0; padding:0; } .document { padding:0; border:0; box-shadow:none; } #sheets { min-width:0; }
+      .adc-dj01-casilla { background:transparent !important; border:0 !important; outline:none !important; transition:none !important; }
+    }
   </style>
 </head>
 <body>
-  <header><div class="eyebrow">Asistente Docente Chaco · Vista local</div><h1>Declaración jurada de cargos</h1><p>Revisión de diferencias con Mi Perfil Docente</p></header>
+  <header><div class="brand"><span class="brand-icon" aria-hidden="true">A</span>Asistente Docente Chaco</div><span class="local">Propuesta local · Datos ficticios</span></header>
   <main>
-    <div class="intro"><div><h2>Revisá antes de presentar</h2><p>Una diferencia puede ser intencional. Vos decidís qué corregir.</p></div><button id="reset">Restablecer ejemplo</button></div>
-    <div class="layout">
-      <section class="document" aria-label="Vista del formulario oficial">
-        <div class="legend"><span><i class="swatch" aria-hidden="true"></i>Fila para revisar</span><span><i class="swatch orange" aria-hidden="true"></i>Horario diferente</span></div>
-        <div class="paper-scroll"><div id="sheets"></div></div>
-        <p class="note">Las marcas son una ayuda de revisión en pantalla. Se excluyen de la impresión y del PDF oficial.</p>
-      </section>
-      <aside class="review" id="review" aria-label="Diferencias detectadas"></aside>
-    </div>
-    <div id="notice" role="status" aria-live="polite"></div>
-    <p class="note">Propuesta visual interactiva con datos ficticios. Los botones modifican únicamente este ejemplo, sin guardar ni cambiar tu perfil o tus borradores. La comparación automática con datos reales todavía no está integrada.</p>
+    <section id="form-screen">
+      <p class="breadcrumb">Mis trámites / DJ-01</p>
+      <div class="toolbar"><div><h1>Cargos y horarios</h1><p class="subtitle">Tocá una marca para revisar o corregir acá mismo.</p></div><div class="toolbar-actions"><button id="notice-count" class="notice-count"><span class="count-dot">3</span><span>avisos en el formulario</span></button><button id="reset" class="quiet">Restablecer ejemplo</button></div></div>
+      <section class="document" aria-label="Formulario oficial DJ-01 con avisos en sus filas"><div class="paper-scroll"><div id="sheets"></div></div><div class="legend"><span><i class="swatch" aria-hidden="true"></i>Fila para revisar</span><span><i class="swatch orange" aria-hidden="true"></i>Horario diferente</span><span class="print-note">Las marcas no se imprimen.</span></div></section>
+      <p class="demo-note">Probá los signos !, el horario naranja y «Cargo sin incluir». Podés corregir, editar o conservar los datos desde el popup. Este ejemplo no guarda cambios en tu cuenta.</p>
+    </section>
+    <section id="profile-screen" class="profile-screen" hidden>
+      <button id="back-profile" class="back-link">← Volver a DJ-01</button><p class="breadcrumb" style="margin-top:18px">Mi Perfil Docente / Instituciones y cargos</p><h1>Verificar el horario del perfil</h1>
+      <div class="profile-card"><h2>Matemática · 3.º 1.ª</h2><p>E.E.S. N° 76 José María Paz · Titular · Mañana</p><p>Estás revisando el horario de <strong>lunes</strong>. Al volver se conserva lo que escribiste en la declaración.</p><div class="edit-fields"><label>Desde<input type="time" id="profile-start" required></label><label>Hasta<input type="time" id="profile-end" required></label></div><button id="save-profile" class="primary">Guardar y volver a DJ-01</button><p class="demo-note">Simulación del acceso al cargo correspondiente. Sólo cambia el perfil ficticio de este ejemplo.</p></div>
+    </section>
   </main>
-  <dialog id="profile"><h2>Revisar Mi Perfil Docente</h2><p>En la aplicación, este acceso te llevaría al cargo correspondiente del perfil para revisar su vigencia y sus horarios.</p><div class="comparison">Matemática · 3.º 1.ª<br>Lunes: 07:45 a 09:05<br>Martes: 07:45 a 09:05</div><p>Este ejemplo no modifica tu perfil.</p><button id="close-profile">Volver a la declaración</button></dialog>
-  <script>
-    // El renderer conserva su contrato de almacenamiento, aislado aquí en memoria.
-    window.adcUserStorage = { getItem: () => null, setItem: () => {} };
-  </script>
+  <dialog id="review-popup" aria-labelledby="popup-title"></dialog>
+  <div id="toast" class="toast" hidden><span id="toast-text" role="status" aria-live="polite"></span><button id="toast-next">Siguiente aviso →</button><button id="toast-close" aria-label="Cerrar aviso">×</button></div>
+  <script>window.adcUserStorage = { getItem: () => null, setItem: () => {} };</script>
   <script src="../assets/js/tramites/dj01-casilleros.js"></script>
   <script>
-    const api = window.adcDJ01Casilleros;
-    let state;
-    function initialState() { return { fixed:false, accepted:false, removed:false, extraAccepted:false, added:false, pendingAccepted:false }; }
-    function row(subject, course, intervals, hours=4) { return { institution:'E.E.S. N° 76 José María Paz', type:'asignatura', subject, course, hours, turno:'Mañana', revista:'Titular', intervals, period:{desde:'05/03/2018',modo:'continua'} }; }
+    // Prototipo aislado: renderer y geometría compartidos, casos ficticios en memoria.
+    const api=window.adcDJ01Casilleros, popup=document.getElementById('review-popup');
+    const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let state, activeIssue=null, returnFocus=null;
+    const initialState=()=>({ monday:['07:45','10:05'], profileMonday:['07:45','09:05'], accepted:false, removed:false, kept:false, added:false, omitted:false });
+    const timeText=times=>times.join(' a ');
+    function issues() {
+      const list=[];
+      if(!state.accepted&&timeText(state.monday)!==timeText(state.profileMonday))list.push('time');
+      if(!state.removed&&!state.kept)list.push('extra');
+      if(!state.added&&!state.omitted)list.push('missing');
+      return list;
+    }
+    function row(subject,course,intervals,hours=4) { return { institution:'E.E.S. N° 76 José María Paz',type:'asignatura',subject,course,hours,turno:'Mañana',revista:'Titular',intervals,period:{desde:'05/03/2018',modo:'continua'} }; }
     function render() {
-      const rows = [row('Matemática','3° 1ª', [{day:0,start:'07:45',end:state.fixed?'09:05':'10:05'},{day:1,start:'07:45',end:'09:05'}]), row('Lengua y Literatura','2° 1ª',[{day:2,start:'09:15',end:'10:35'}])];
-      if (!state.removed) rows.push(row('Historia','4° 1ª',[{day:4,start:'10:45',end:'12:05'}],2));
-      if (state.added) rows.push(row('Matemática','1° 2ª',[{day:3,start:'07:45',end:'09:05'}],2));
-      const snapshot = { nombre:'GÓMEZ, LAURA MARÍA', dni:'29876543', presentedAt:'E.E.S. N° 76 José María Paz', page2:{lugar:'Resistencia, Chaco'}, rows };
-      const sheets = document.getElementById('sheets');
-      sheets.innerHTML = api.renderSheetsHtml(snapshot);
-      // La propuesta sólo presenta la hoja de cargos. El módulo original no se modifica.
-      sheets.querySelector('#djSheet2').previousElementSibling.remove();
-      sheets.querySelector('#djSheet2').remove();
-      api.hydrate(sheets, snapshot);
-      sheets.querySelectorAll('input,textarea').forEach(el => { el.readOnly = true; el.tabIndex = -1; });
-      if (!state.fixed && !state.accepted) markRow(1, ['lunes']);
-      if (!state.removed && !state.extraAccepted) markRow(3, []);
-      if (state.accepted) sheets.querySelectorAll('[data-dj01-box^="dj01-p1-r1-"]').forEach(el=>el.classList.add('preview-confirmed'));
-      const count = Number(!state.fixed&&!state.accepted)+Number(!state.removed&&!state.extraAccepted)+Number(!state.added&&!state.pendingAccepted);
-      document.getElementById('review').innerHTML = `<div class="review-head" role="status"><h2>${count ? count+' diferencias para revisar' : 'Revisión del ejemplo completa'}</h2><p>Comparación con Mi Perfil Docente. No impide continuar con la declaración.</p></div>` +
-        ((!state.fixed&&!state.accepted) ? `<article class="card flag"><span class="tag">⚠ Fila 1 · Horario diferente</span><h3>Matemática · 3.º 1.ª</h3><p>El horario del lunes no coincide con tu perfil.</p><div class="comparison"><strong>Perfil</strong> 07:45 a 09:05<br><strong>DJ-01</strong> 07:45 a 10:05</div><div class="actions"><button class="primary" data-action="fix">Usar horario del perfil</button><button data-action="profile">Revisar perfil</button><button data-action="accept">La diferencia es intencional</button></div></article>` : `<article class="card confirmed"><span class="tag">✓ Fila 1 · ${state.fixed?'Corregida':'Confirmada'}</span><p>${state.fixed?'El lunes coincide con el perfil.':'Conservaste el horario distinto en la declaración.'}</p></article>`) +
-        ((!state.removed&&!state.extraAccepted) ? `<article class="card flag"><span class="tag">⚠ Fila 3 · Sin coincidencia en perfil</span><h3>Historia · 4.º 1.ª</h3><p>Este cargo no figura en tu perfil. Revisá si corresponde incluirlo.</p><div class="actions"><button data-action="remove">Quitar de esta declaración</button><button data-action="keep">Corresponde incluirlo</button></div></article>` : `<article class="card confirmed"><span class="tag">✓ Cargo ${state.removed?'retirado':'confirmado'}</span><p>${state.removed?'Quitaste Historia de este ejemplo.':'Conservaste Historia en la declaración.'}</p></article>`) +
-        ((!state.added&&!state.pendingAccepted) ? `<article class="card pending"><span class="tag">⚠ Cargo pendiente de revisar</span><h3>Matemática · 1.º 2.ª</h3><p>Figura como vigente en el perfil y no aparece en esta declaración.</p><div class="comparison">Jueves · 07:45 a 09:05<br>2 horas cátedra · Titular</div><div class="actions"><button class="primary" data-action="add">Incorporar a la declaración</button><button data-action="omit">No corresponde incluirlo</button></div></article>` : `<article class="card confirmed"><span class="tag">✓ ${state.added?'Cargo incorporado':'Omisión confirmada'}</span><p>${state.added?'Matemática de 1.º 2.ª aparece al final de la tabla.':'Confirmaste que ese cargo no corresponde a esta declaración.'}</p></article>`);
+      const rows=[row('Matemática','3° 1ª',[{day:0,start:state.monday[0],end:state.monday[1]},{day:1,start:'07:45',end:'09:05'}]),row('Lengua y Literatura','2° 1ª',[{day:2,start:'09:15',end:'10:35'}])];
+      if(!state.removed)rows.push(row('Historia','4° 1ª',[{day:4,start:'10:45',end:'12:05'}],2));
+      if(state.added)rows.push(row('Matemática','1° 2ª',[{day:3,start:'07:45',end:'09:05'}],2));
+      const snap={nombre:'GÓMEZ, LAURA MARÍA',dni:'29876543',presentedAt:'E.E.S. N° 76 José María Paz',page2:{lugar:'Resistencia, Chaco'},rows};
+      const root=document.getElementById('sheets');root.innerHTML=api.renderSheetsHtml(snap);
+      root.querySelector('#djSheet2').previousElementSibling.remove();root.querySelector('#djSheet2').remove();api.hydrate(root,snap);
+      root.querySelectorAll('input,textarea').forEach(el=>{el.readOnly=true;el.tabIndex=-1;});
+      const paper=root.querySelector('[data-dj01-paper="1"]'),layout=api.getPage1Layout();
+      const addBadge=(issue,index)=>{
+        const meta=layout.rowMetas[index],button=document.createElement('button');button.type='button';button.dataset.issue=issue;
+        button.className='row-alert';button.textContent='!';button.style.cssText=`left:.55%;top:${(meta.top+meta.h/2)/api.PAGE_H*100}%`;
+        button.setAttribute('aria-label',issue==='time'?'Revisar horario del lunes, fila 1':'Revisar cargo de Historia, fila '+(index+1));button.title=button.getAttribute('aria-label');paper.append(button);
+      };
+      if(issues().includes('time')){markRow(1);addBadge('time',0);const cell=root.querySelector('[data-dj01-box="dj01-p1-r1-lunes"]');cell.classList.add('preview-time');cell.dataset.issue='time';}
+      if(issues().includes('extra')){markRow(3);addBadge('extra',2);}
+      if(issues().includes('missing')){
+        const meta=layout.rowMetas[rows.length],button=document.createElement('button');button.type='button';button.className='missing-alert';button.dataset.issue='missing';button.textContent='+ Cargo sin incluir';button.setAttribute('aria-label','Revisar Matemática de 1.º 2.ª, cargo del perfil sin incluir');button.style.cssText=`left:4%;top:${(meta.top+4)/api.PAGE_H*100}%`;paper.append(button);
+      }
+      const count=issues().length,countButton=document.getElementById('notice-count');countButton.classList.toggle('done',!count);countButton.innerHTML=`<span class="count-dot">${count||'✓'}</span><span>${count?count===1?'aviso en el formulario':'avisos en el formulario':'Todo revisado'}</span>`;
+      document.getElementById('toast-next').hidden=!count;
     }
-    function markRow(number, changedDays) {
-      document.querySelectorAll(`[data-dj01-box^="dj01-p1-r${number}-"]`).forEach(el => {
-        el.classList.add('preview-row');
-        if (changedDays.some(day=>el.dataset.dj01Box.endsWith('-'+day))) el.classList.add('preview-time');
-      });
+    function markRow(number){document.querySelectorAll(`[data-dj01-box^="dj01-p1-r${number}-"]`).forEach(el=>el.classList.add('preview-row'));}
+    function positionPopup(){
+      if(!popup.open)return;
+      const rect=popup.getBoundingClientRect();
+      if(innerWidth<=600){popup.style.left='8px';popup.style.top=Math.max(8,innerHeight-rect.height-8)+'px';return;}
+      const anchor=document.querySelector(`[data-issue="${activeIssue}"]`)||document.getElementById('notice-count'),box=anchor.getBoundingClientRect();
+      const left=Math.min(Math.max(12,box.left+28),innerWidth-rect.width-12),below=box.bottom+10;
+      popup.style.left=left+'px';popup.style.top=(below+rect.height<innerHeight-12?below:Math.max(12,box.top-rect.height-10))+'px';
     }
-    document.getElementById('review').addEventListener('click', event => {
-      const action = event.target.closest('[data-action]')?.dataset.action;
-      if (!action) return;
-      if (action==='profile') return document.getElementById('profile').showModal();
-      const keys = {fix:'fixed',accept:'accepted',remove:'removed',keep:'extraAccepted',add:'added',omit:'pendingAccepted'};
-      state[keys[action]] = true;
-      render();
-      const notice = document.getElementById('notice');
-      notice.textContent = 'Cambio aplicado solamente al ejemplo local. Podés restablecerlo cuando quieras.';
-      notice.tabIndex = -1; notice.focus({preventScroll:true});
+    function openIssue(issue){
+      if(!issues().includes(issue))return;
+      activeIssue=issue;if(!popup.open)returnFocus=document.activeElement;
+      const title=issue==='time'?'El lunes no coincide':issue==='extra'?'¿Corresponde este cargo?':'¿Falta incluir este cargo?';
+      const context=issue==='time'?'Fila 1 · Matemática · 3.º 1.ª':issue==='extra'?'Historia · 4.º 1.ª':'Matemática · 1.º 2.ª';
+      let body;
+      if(issue==='time')body=`<p>El horario difiere de Mi Perfil Docente. Elegí cuál corresponde.</p><div class="compare"><div>Mi Perfil Docente<strong>${esc(timeText(state.profileMonday))}</strong></div><div>Esta DJ-01<strong>${esc(timeText(state.monday))}</strong></div></div><div id="quick-actions" class="popup-actions"><button class="primary" data-action="fix">Usar ${esc(timeText(state.profileMonday))}</button><button data-action="edit">Editar horario en esta DJ-01</button><button class="quiet" data-action="accept">Conservar el mío · Es intencional</button></div><form id="edit-time" hidden><div class="edit-fields"><label>Desde<input id="edit-start" type="time" value="${state.monday[0]}" required></label><label>Hasta<input id="edit-end" type="time" value="${state.monday[1]}" required></label></div><button type="submit" class="primary" style="width:100%">Aplicar a esta DJ-01</button><p class="demo-note">Sólo cambia este horario de la declaración.</p></form><div class="profile-hint">¿El dato del perfil está desactualizado?<br><button class="profile-link" data-action="profile">Verificar en Mi Perfil Docente ↗</button></div>`;
+      if(issue==='extra')body='<p>Historia está en esta declaración, pero no figura en el perfil. Puede ser correcto: vos decidís.</p><div class="popup-actions"><button class="primary" data-action="keep">Sí, corresponde incluirlo</button><button data-action="remove">No corresponde · Quitar de esta DJ-01</button></div><p class="demo-note">Podés conservarlo sin modificar el perfil. No lo quitamos automáticamente.</p>';
+      if(issue==='missing')body='<p>Este cargo del perfil no está incluido en la DJ-01. Revisá si corresponde declararlo.</p><div class="compare"><div>Jueves<strong>07:45 a 09:05</strong></div><div>Cargo<strong>2 hs · Titular</strong></div></div><div class="popup-actions"><button class="primary" data-action="add">Sí, agregar a esta DJ-01</button><button data-action="omit">No corresponde a esta declaración</button></div><p class="demo-note">Sólo se incorpora cuando vos lo confirmás.</p>';
+      popup.innerHTML=`<div class="popup-head"><div><span class="popup-tag">${context}</span><h2 id="popup-title">${title}</h2></div><button class="close" autofocus data-action="close" aria-label="Cerrar revisión">×</button></div><div class="popup-body">${body}</div><div class="popup-foot"><button data-action="previous" aria-label="Aviso anterior">← Anterior</button><span>${issues().indexOf(issue)+1} de ${issues().length} avisos</span><button data-action="next">Siguiente →</button></div>`;
+      if(!popup.open)popup.showModal();positionPopup();popup.querySelector('.close').focus({preventScroll:true});
+    }
+    function closePopup(){popup.close();if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});else document.getElementById('notice-count').focus({preventScroll:true});}
+    function toast(message){document.getElementById('toast-text').textContent=message;document.getElementById('toast').hidden=false;}
+    function complete(message){closePopup();render();document.getElementById('notice-count').focus({preventScroll:true});toast(message);}
+    document.getElementById('sheets').addEventListener('click',event=>{const target=event.target.closest('[data-issue]');if(target)openIssue(target.dataset.issue);});
+    document.getElementById('notice-count').onclick=()=>{if(issues().length)openIssue(issues()[0]);else toast('Todo revisado. Podés seguir con tu declaración.');};
+    popup.addEventListener('click',event=>{
+      if(event.target===popup){const r=popup.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closePopup();return;}
+      const action=event.target.closest('[data-action]')?.dataset.action;if(!action)return;
+      if(action==='close')return closePopup();
+      if(action==='next'||action==='previous'){const list=issues(),index=list.indexOf(activeIssue);return openIssue(list[(index+(action==='next'?1:-1)+list.length)%list.length]);}
+      if(action==='edit'){document.getElementById('quick-actions').hidden=true;document.getElementById('edit-time').hidden=false;document.getElementById('edit-start').focus();positionPopup();return;}
+      if(action==='profile'){closePopup();document.getElementById('form-screen').hidden=true;document.getElementById('profile-screen').hidden=false;document.getElementById('profile-start').value=state.profileMonday[0];document.getElementById('profile-end').value=state.profileMonday[1];document.getElementById('profile-start').focus();return;}
+      if(action==='fix'){state.monday=[...state.profileMonday];state.accepted=false;return complete('✓ Horario corregido en esta DJ-01. Tu perfil conserva sus datos.');}
+      const keys={accept:'accepted',keep:'kept',remove:'removed',add:'added',omit:'omitted'};
+      if(keys[action]){state[keys[action]]=true;complete(action==='remove'?'✓ Cargo retirado de esta DJ-01.':action==='add'?'✓ Cargo incorporado a la planilla.':'✓ Decisión confirmada. Los demás datos se conservan.');}
     });
-    document.getElementById('close-profile').onclick = () => document.getElementById('profile').close();
-    document.getElementById('reset').onclick = () => { state=initialState(); render(); document.getElementById('notice').textContent='Ejemplo restablecido.'; };
-    state=initialState(); render();
+    popup.addEventListener('submit',event=>{if(event.target.id!=='edit-time')return;event.preventDefault();state.monday=[document.getElementById('edit-start').value,document.getElementById('edit-end').value];state.accepted=false;complete(timeText(state.monday)===timeText(state.profileMonday)?'✓ Horario actualizado. Ya coincide con tu perfil.':'✓ Horario editado. La marca sigue porque aún difiere del perfil.');});
+    popup.addEventListener('cancel',event=>{event.preventDefault();closePopup();});
+    window.addEventListener('resize',positionPopup);document.querySelector('.paper-scroll').addEventListener('scroll',positionPopup);
+    document.getElementById('reset').onclick=()=>{state=initialState();render();document.getElementById('toast').hidden=true;};
+    document.getElementById('toast-next').onclick=()=>{document.getElementById('toast').hidden=true;if(issues().length)openIssue(issues()[0]);};
+    document.getElementById('toast-close').onclick=()=>document.getElementById('toast').hidden=true;
+    function backToForm(){document.getElementById('profile-screen').hidden=true;document.getElementById('form-screen').hidden=false;render();document.getElementById('notice-count').focus();}
+    document.getElementById('back-profile').onclick=backToForm;
+    document.getElementById('save-profile').onclick=()=>{const start=document.getElementById('profile-start'),end=document.getElementById('profile-end');if(!start.reportValidity()||!end.reportValidity())return;state.profileMonday=[start.value,end.value];state.accepted=false;backToForm();toast('✓ Perfil ficticio actualizado. Volviste a la misma DJ-01, sin perder lo escrito.');};
+    state=initialState();render();
   </script>
 </body>
 </html>
