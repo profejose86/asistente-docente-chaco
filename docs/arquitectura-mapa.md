@@ -274,7 +274,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/interfaz/navegacion.js` | 70 | 6 | `tab`, `adcNavigation` |
 | `assets/js/interfaz/sesion.js` | 45 | 2 |  |
 | `assets/js/interfaz/sincronizacion.js` | 89 | 2 | `adcSyncUI` |
-| `assets/js/interfaz/tramites-navegacion.js` | 224 | 10 | `adcTramiteNavigation` |
+| `assets/js/interfaz/tramites-navegacion.js` | 241 | 10 | `adcTramiteNavigation` |
 | `assets/js/motor01/acc1-motor.js` | 354 | 12 | `adcMotor01Acc1` |
 | `assets/js/motor01/estado-borrador.js` | 76 | 6 | `adcMotor01Drafts` |
 | `assets/js/motor01/registro-experimental.js` | 54 | 1 | `adcMotor01Registry` |
@@ -288,7 +288,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/perfil/nombres.js` | 6 | 2 |  |
 | `assets/js/perfil/presentacion.js` | 53 | 0 | `adcPreviewRefreshProfile` |
 | `assets/js/perfil/respaldos.js` | 36 | 8 | `adcAplicarGeografiaPerfil` |
-| `assets/js/servicios/actividad-usuario.js` | 77 | 5 | `adcActivity` |
+| `assets/js/servicios/actividad-usuario.js` | 75 | 5 | `adcActivity` |
 | `assets/js/servicios/almacenamiento-usuario.js` | 153 | 12 | `adcUserStorage` |
 | `assets/js/servicios/observaciones-admin.js` | 26 | 3 | `adcAdminNotes` |
 | `assets/js/servicios/revision-slides.js` | 29 | 5 |  |
@@ -302,33 +302,33 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/buscador.js` | 112 | 7 | `adcMBIT` |
 | `assets/js/tramites/busqueda-inteligente.js` | 56 | 3 | `adcMBITSearch` |
 | `assets/js/tramites/catalogo-datos.js` | 411 | 2 | `adcFormSearchMetadata`, `adcOL01ExplorerCatalog` |
-| `assets/js/tramites/dj01-casilleros.js` | 2301 | 62 | `adcDJ01Casilleros` |
+| `assets/js/tramites/dj01-casilleros.js` | 2610 | 69 | `adcDJ01Casilleros` |
 | `assets/js/tramites/dj01-conflictos.js` | 205 | 9 | `adcDJ01Conflicts` |
 | `assets/js/tramites/dj01-distribucion.js` | 89 | 5 |  |
 | `assets/js/tramites/dj01-guia.js` | 186 | 6 |  |
 | `assets/js/tramites/dj01-traslados.js` | 71 | 6 |  |
 | `assets/js/tramites/dj01-zoom.js` | 31 | 3 |  |
-| `assets/js/tramites/dj01.js` | 1399 | 103 | `djMovePlanillaRow`, `djMoveCourse`, `djResetOrder`, `adcDJ01Drafts`, `adcDJ01Validation` |
+| `assets/js/tramites/dj01.js` | 1405 | 103 | `djMovePlanillaRow`, `djMoveCourse`, `djResetOrder`, `adcDJ01Drafts`, `adcDJ01Validation` |
 | `assets/js/tramites/dj02-base.js` | 188 | 24 |  |
 | `assets/js/tramites/dj02-formulario.js` | 52 | 3 | `dj02Preview` |
 | `assets/js/tramites/dj02-plantilla.js` | 48 | 7 |  |
 | `assets/js/tramites/dj02-registro.js` | 386 | 27 |  |
-| `assets/js/tramites/dl01-interfaz.js` | 189 | 2 | `adcDL01ShowPreview`, `adcDL01Open` |
-| `assets/js/tramites/dl01-pdf.js` | 243 | 13 |  |
+| `assets/js/tramites/dl01-interfaz.js` | 190 | 2 | `adcDL01ShowPreview`, `adcDL01Open` |
+| `assets/js/tramites/dl01-pdf.js` | 244 | 13 |  |
 | `assets/js/tramites/dl01-reglas.js` | 109 | 15 |  |
 | `assets/js/tramites/examenes-nota.js` | 823 | 19 | `adcExamNote` |
 | `assets/js/tramites/formularios-oficiales-datos.js` | 1327 | 0 | `adcOfficialFormsData` |
 | `assets/js/tramites/formularios-oficiales.js` | 1561 | 57 | `adcSetSharedField`, `adcOfficialForms`, `tab`, `adcMotor01Pilot` |
 | `assets/js/tramites/interinos-revision.js` | 60 | 5 | `adcInterinosReview` |
-| `assets/js/tramites/largo-tratamiento.js` | 2050 | 58 | `adcDL01ShowPreview`, `adcLongTreatment` |
-| `assets/js/tramites/mis-tramites2-documentos.js` | 932 | 36 | `tab`, `adcMT2Documents` |
+| `assets/js/tramites/largo-tratamiento.js` | 2016 | 59 | `adcDL01ShowPreview`, `adcLongTreatment` |
+| `assets/js/tramites/mis-tramites2-documentos.js` | 934 | 36 | `tab`, `adcMT2Documents` |
 | `assets/js/tramites/mis-tramites2-vista-previa.js` | 787 | 22 | `adcMT2Preview` |
 | `assets/js/tramites/mis-tramites2.js` | 1403 | 54 | `adcMT2Tabs` |
 | `assets/js/tramites/mnc-adaptadores.js` | 49 | 1 |  |
 | `assets/js/tramites/ol01.js` | 872 | 49 | `adcOLDrafts` |
 | `assets/js/tramites/sc01.js` | 757 | 26 | `adcSC01Open`, `adcSC01Drafts` |
 | `assets/js/tramites/solicitudes.js` | 120 | 7 |  |
-| `assets/js/tramites/tra01-recorrido.js` | 2160 | 60 | `djRender`, `adcDL01ShowPreview`, `dj02Open`, `adcTra01Panel` |
+| `assets/js/tramites/tra01-recorrido.js` | 2201 | 60 | `djRender`, `adcDL01ShowPreview`, `dj02Open`, `adcTra01Panel` |
 | `supabase/migrations/202611130001_adc_tester_profiles.sql` | 36 | 0 |  |
 | `supabase/migrations/202611140001_adc_user_records.sql` | 54 | 0 |  |
 | `supabase/migrations/202611140002_adc_sync_conflict_http.sql` | 22 | 0 |  |
@@ -356,9 +356,10 @@ Hojas de estilo en orden de carga:
 | `tests/descuento-seguro-pdf.test.cjs` | 85 | 0 | `testLines`, `testTexts`, `open`, `testPrint` |
 | `tests/dev-server.test.cjs` | 40 | 0 | `demo` |
 | `tests/dialogos-adc.test.cjs` | 63 | 1 | `dialogResult` |
-| `tests/dj01-casilleros.test.cjs` | 804 | 1 | `testPrintCalls`, `print` |
+| `tests/dj01-casilleros.test.cjs` | 836 | 1 | `testPrintCalls`, `print` |
 | `tests/dj01-continuar-contexto.test.cjs` | 55 | 0 | `printCalls`, `print` |
 | `tests/dj01-orden-cargos.test.cjs` | 187 | 1 |  |
+| `tests/dj01-profile-review.test.cjs` | 107 | 0 | `adcUserStorage`, `adcTra01Panel` |
 | `tests/dj01-validacion.test.cjs` | 27 | 0 |  |
 | `tests/dj01-vpi-maestro.test.cjs` | 419 | 1 |  |
 | `tests/dj02-vpi-prueba.test.cjs` | 149 | 1 | `tab` |
@@ -390,8 +391,8 @@ Hojas de estilo en orden de carga:
 | `tests/inicio-slides-rotacion.test.cjs` | 32 | 0 |  |
 | `tests/inicio.test.cjs` | 69 | 0 | `inicioStore`, `adcUserStorage` |
 | `tests/interinos-pdf.test.cjs` | 67 | 0 | `draws`, `open`, `printCalled`, `realStore`, `adcUserStorage` |
-| `tests/largo-tratamiento-institucion.test.cjs` | 83 | 0 |  |
-| `tests/largo-tratamiento.test.cjs` | 517 | 1 | `origLongStore`, `adcUserStorage` |
+| `tests/largo-tratamiento-institucion.test.cjs` | 84 | 0 |  |
+| `tests/largo-tratamiento.test.cjs` | 518 | 1 | `origLongStore`, `adcUserStorage` |
 | `tests/local-editor-bridge.test.cjs` | 40 | 0 |  |
 | `tests/local-editor-ui.test.cjs` | 45 | 0 |  |
 | `tests/mbit.test.cjs` | 145 | 0 | `testMBITOpened` |
@@ -443,13 +444,14 @@ Hojas de estilo en orden de carga:
 | `tests/support/ajustes.cjs` | 15 | 0 |  |
 | `tests/support/demo-config.cjs` | 10 | 1 | `adcConfig` |
 | `tests/support/dialogos.cjs` | 18 | 0 | `__adcDialogDecisions`, `__adcDialogMessages` |
+| `tests/support/dj01-profile-review.cjs` | 35 | 1 |  |
 | `tests/support/md01-server.cjs` | 11 | 1 |  |
 | `tests/sync-sandbox.test.cjs` | 55 | 1 |  |
 | `tests/sync-staging.test.cjs` | 22 | 0 |  |
 | `tests/tra01-descargar-imprimir-todo.test.cjs` | 217 | 0 |  |
 | `tests/tra01-gestiones-hub.test.cjs` | 212 | 0 | `originalHubStore`, `adcUserStorage` |
 | `tests/tra01-gestiones-store.test.cjs` | 46 | 1 | `adcTramiteNavigation` |
-| `tests/tra01-institucion.test.cjs` | 95 | 0 |  |
+| `tests/tra01-institucion.test.cjs` | 96 | 0 |  |
 | `tests/tra01-paso-a-paso.test.cjs` | 254 | 0 |  |
 | `tests/tramites-navegacion.test.cjs` | 55 | 0 | `rejectTrail`, `navOriginalStore`, `adcUserStorage` |
 | `tests/tramites-subnav-scroll.test.cjs` | 76 | 2 |  |
@@ -460,6 +462,7 @@ Hojas de estilo en orden de carga:
 | `tools/configurar-supabase.cjs` | 78 | 5 |  |
 | `tools/contact-icon-preview.cjs` | 61 | 1 | `tab` |
 | `tools/dev-server.cjs` | 39 | 2 |  |
+| `tools/dj01-revision-preview.cjs` | 21 | 1 |  |
 | `tools/env.cjs` | 31 | 2 |  |
 | `tools/extract-nomenclatura.py` | 108 | 0 |  |
 | `tools/importar-ajustes.cjs` | 24 | 1 |  |
@@ -521,7 +524,7 @@ Hojas de estilo en orden de carga:
 | `assets/css/tramites/buscador.css` | `index.html` |
 | `assets/css/tramites/catalogo.css` | `index.html` |
 | `assets/css/tramites/dj01-advertencias.css` | `index.html` |
-| `assets/css/tramites/dj01-casilleros.css` | `index.html` |
+| `assets/css/tramites/dj01-casilleros.css` | `index.html`, `tools/dj01-revision-preview.html` |
 | `assets/css/tramites/dj01-distribucion.css` | `index.html` |
 | `assets/css/tramites/dj02-base.css` | `index.html` |
 | `assets/css/tramites/dj02-formulario.css` | `index.html` |
@@ -620,7 +623,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/documentos/visor-pdf.js` | `index.html` |
 | `assets/js/documentos/zip-store.js` | `index.html` |
 | `assets/js/editor/acceso-ajustes.js` | `ADC_Ingreso_Editable.html`, `index.html` |
-| `assets/js/editor/ajustes-proyecto-datos.js` | `ADC_Ingreso_Editable.html`, `index.html`, `tests/actividad-admin-browser.test.cjs`, `tests/admin-github-studio.test.cjs`, `tests/ajustes-proyecto.test.cjs`, `tests/bd02-estandares.test.cjs`, `tests/bd07-pdf.test.cjs`, `tests/calendario-niveles.test.cjs`, `tests/cf01-pdf.test.cjs`, `tests/descuento-seguro-pdf.test.cjs`, `tests/dialogos-adc.test.cjs`, `tests/dj01-casilleros.test.cjs`, `tests/dj01-continuar-contexto.test.cjs`, `tests/dj01-orden-cargos.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/dl01-formato-hojas.test.cjs`, `tests/dl02-pdf.test.cjs`, `tests/documento-fondo.test.cjs`, `tests/dp01-experiencia.test.cjs`, `tests/editor-elementos.test.cjs`, `tests/editor-herramientas.test.cjs`, `tests/form3-pdf.test.cjs`, `tests/form6-pdf.test.cjs`, `tests/formularios-admin-browser.test.cjs`, `tests/gestiones-sincronizacion-browser.test.cjs`, `tests/incapacidad-pdf.test.cjs`, `tests/inicio-slides-admin.test.cjs`, `tests/inicio.test.cjs`, `tests/interinos-pdf.test.cjs`, `tests/local-editor-bridge.test.cjs`, `tests/local-editor-ui.test.cjs`, `tests/md01-mnc.test.cjs`, `tests/md01-vpi.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/mt2-examenes.test.cjs`, `tests/mt2-justificada.test.cjs`, `tests/navegacion.test.cjs`, `tests/notificaciones-campana.test.cjs`, `tests/ol01-columnas.test.cjs`, `tests/ol01-explorador.test.cjs`, `tests/ol01-int-etapa10.test.cjs`, `tests/ol01-tra01-fase2.test.cjs`, `tests/ol01-tra01-fase3.test.cjs`, `tests/perfil-deshacer.test.cjs`, `tests/perfil-horarios-prestacion.test.cjs`, `tests/reubicacion-pdf.test.cjs`, `tests/slides-revision.test.cjs`, `tests/sr01-pdf.test.cjs`, `tests/studio-contrato.test.cjs`, `tests/studio-inplace.test.cjs`, `tests/studio.test.cjs`, `tests/tra01-gestiones-hub.test.cjs`, `tests/tra01-institucion.test.cjs`, `tests/tra01-paso-a-paso.test.cjs`, `tests/tramites-subnav-scroll.test.cjs`, `tests/traslado-pdf.test.cjs`, `tools/ajustes-store.cjs`, `tools/importar-ajustes.cjs` |
+| `assets/js/editor/ajustes-proyecto-datos.js` | `ADC_Ingreso_Editable.html`, `index.html`, `tests/actividad-admin-browser.test.cjs`, `tests/admin-github-studio.test.cjs`, `tests/ajustes-proyecto.test.cjs`, `tests/bd02-estandares.test.cjs`, `tests/bd07-pdf.test.cjs`, `tests/calendario-niveles.test.cjs`, `tests/cf01-pdf.test.cjs`, `tests/descuento-seguro-pdf.test.cjs`, `tests/dialogos-adc.test.cjs`, `tests/dj01-casilleros.test.cjs`, `tests/dj01-continuar-contexto.test.cjs`, `tests/dj01-orden-cargos.test.cjs`, `tests/dj01-profile-review.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/dl01-formato-hojas.test.cjs`, `tests/dl02-pdf.test.cjs`, `tests/documento-fondo.test.cjs`, `tests/dp01-experiencia.test.cjs`, `tests/editor-elementos.test.cjs`, `tests/editor-herramientas.test.cjs`, `tests/form3-pdf.test.cjs`, `tests/form6-pdf.test.cjs`, `tests/formularios-admin-browser.test.cjs`, `tests/gestiones-sincronizacion-browser.test.cjs`, `tests/incapacidad-pdf.test.cjs`, `tests/inicio-slides-admin.test.cjs`, `tests/inicio.test.cjs`, `tests/interinos-pdf.test.cjs`, `tests/local-editor-bridge.test.cjs`, `tests/local-editor-ui.test.cjs`, `tests/md01-mnc.test.cjs`, `tests/md01-vpi.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/mt2-examenes.test.cjs`, `tests/mt2-justificada.test.cjs`, `tests/navegacion.test.cjs`, `tests/notificaciones-campana.test.cjs`, `tests/ol01-columnas.test.cjs`, `tests/ol01-explorador.test.cjs`, `tests/ol01-int-etapa10.test.cjs`, `tests/ol01-tra01-fase2.test.cjs`, `tests/ol01-tra01-fase3.test.cjs`, `tests/perfil-deshacer.test.cjs`, `tests/perfil-horarios-prestacion.test.cjs`, `tests/reubicacion-pdf.test.cjs`, `tests/slides-revision.test.cjs`, `tests/sr01-pdf.test.cjs`, `tests/studio-contrato.test.cjs`, `tests/studio-inplace.test.cjs`, `tests/studio.test.cjs`, `tests/tra01-gestiones-hub.test.cjs`, `tests/tra01-institucion.test.cjs`, `tests/tra01-paso-a-paso.test.cjs`, `tests/tramites-subnav-scroll.test.cjs`, `tests/traslado-pdf.test.cjs`, `tools/ajustes-store.cjs`, `tools/importar-ajustes.cjs` |
 | `assets/js/editor/ajustes-proyecto.js` | `ADC_Ingreso_Editable.html`, `index.html` |
 | `assets/js/editor/comun.js` | `ADC_Ingreso_Editable.html`, `index.html` |
 | `assets/js/editor/documento-fondo.js` | `ADC_Ingreso_Editable.html`, `index.html` |
@@ -677,7 +680,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/buscador.js` | `index.html` |
 | `assets/js/tramites/busqueda-inteligente.js` | `index.html` |
 | `assets/js/tramites/catalogo-datos.js` | `index.html` |
-| `assets/js/tramites/dj01-casilleros.js` | `index.html` |
+| `assets/js/tramites/dj01-casilleros.js` | `index.html`, `tools/dj01-revision-preview.html` |
 | `assets/js/tramites/dj01-conflictos.js` | `index.html` |
 | `assets/js/tramites/dj01-distribucion.js` | `index.html` |
 | `assets/js/tramites/dj01-guia.js` | `index.html` |
@@ -709,17 +712,18 @@ Hojas de estilo en orden de carga:
 | `config/sincronizacion-staging.json` | `tools/sync-staging.cjs` |
 | `tests/support/ajustes.cjs` | `tests/ajustes-proyecto.test.cjs`, `tests/documento-fondo.test.cjs`, `tests/editor-botones.test.cjs`, `tests/editor-documentos.test.cjs`, `tests/editor-elementos.test.cjs`, `tests/editor-herramientas.test.cjs`, `tests/local-editor-ui.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/studio-inplace.test.cjs`, `tests/studio.test.cjs` |
 | `tests/support/demo-config.cjs` | `tests/acceso-ajustes.test.cjs`, `tests/ajustes-proyecto.test.cjs`, `tests/bd02-estandares.test.cjs`, `tests/bd07-pdf.test.cjs`, `tests/cf01-pdf.test.cjs`, `tests/cuenta-online.test.cjs`, `tests/descuento-seguro-pdf.test.cjs`, `tests/dl01-interfaz.test.cjs`, `tests/dl02-pdf.test.cjs`, `tests/documento-fondo.test.cjs`, `tests/dp01-experiencia.test.cjs`, `tests/editor-botones.test.cjs`, `tests/editor-documentos.test.cjs`, `tests/editor-elementos.test.cjs`, `tests/editor-herramientas.test.cjs`, `tests/fecha-manual.test.cjs`, `tests/form3-pdf.test.cjs`, `tests/form6-pdf.test.cjs`, `tests/formularios-oficiales.test.cjs`, `tests/incapacidad-pdf.test.cjs`, `tests/ingreso.test.cjs`, `tests/interinos-pdf.test.cjs`, `tests/local-editor-ui.test.cjs`, `tests/mbit.test.cjs`, `tests/md01-vpi.test.cjs`, `tests/ol01-guia.test.cjs`, `tests/ol01-interfaz.test.cjs`, `tests/perfil-normal.test.cjs`, `tests/reubicacion-pdf.test.cjs`, `tests/sincronizacion-browser.test.cjs`, `tests/sr01-pdf.test.cjs`, `tests/studio-inplace.test.cjs`, `tests/studio.test.cjs`, `tests/supabase-auth.test.cjs`, `tests/support/md01-server.cjs`, `tests/traslado-pdf.test.cjs`, `tools/contact-icon-preview.cjs`, `tools/motor01-preview.cjs` |
-| `tests/support/dialogos.cjs` | `tests/dj01-casilleros.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/editor-elementos.test.cjs`, `tests/editor-herramientas.test.cjs`, `tests/largo-tratamiento-institucion.test.cjs`, `tests/largo-tratamiento.test.cjs`, `tests/md01-mnc.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/ol01-recorrido-contexto.test.cjs` |
+| `tests/support/dialogos.cjs` | `tests/dj01-casilleros.test.cjs`, `tests/dj01-profile-review.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/editor-elementos.test.cjs`, `tests/editor-herramientas.test.cjs`, `tests/largo-tratamiento-institucion.test.cjs`, `tests/largo-tratamiento.test.cjs`, `tests/md01-mnc.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/ol01-recorrido-contexto.test.cjs` |
+| `tests/support/dj01-profile-review.cjs` | `tests/dj01-profile-review.test.cjs`, `tests/largo-tratamiento-institucion.test.cjs`, `tests/tra01-institucion.test.cjs` |
 | `tests/support/md01-server.cjs` | `tests/md01-mnc.test.cjs`, `tests/motor01-piloto.test.cjs` |
 | `tools/ajustes-store.cjs` | `tests/studio-contrato.test.cjs`, `tools/importar-ajustes.cjs`, `tools/local-editor-bridge.cjs` |
 | `tools/auditar-arquitectura.cjs` | `tests/arquitectura.test.cjs` |
 | `tools/build.cjs` | `tools/configurar-supabase.cjs`, `tools/dev-server.cjs`, `tools/publicar.cjs` |
 | `tools/configurar-supabase.cjs` | `tests/supabase-management.test.cjs`, `tests/supabase-rls.test.cjs` |
 | `tools/contact-icon-preview.cjs` | `tests/contact-icon-web.test.cjs` |
-| `tools/dev-server.cjs` | `tests/dev-server.test.cjs`, `tests/support/md01-server.cjs`, `tools/motor01-preview.cjs` |
+| `tools/dev-server.cjs` | `tests/dev-server.test.cjs`, `tests/support/md01-server.cjs`, `tools/dj01-revision-preview.cjs`, `tools/motor01-preview.cjs` |
 | `tools/env.cjs` | `tests/supabase-config.test.cjs`, `tools/build.cjs`, `tools/configurar-supabase.cjs`, `tools/publicar.cjs`, `tools/sync-staging.cjs` |
 | `tools/local-editor-bridge.cjs` | `tests/documento-fondo.test.cjs`, `tests/local-editor-bridge.test.cjs`, `tests/local-editor-ui.test.cjs`, `tools/dev-server.cjs` |
-| `tools/motor01-preview.cjs` | `tests/actividad-admin-browser.test.cjs`, `tests/calendario-niveles.test.cjs`, `tests/cuenta-menu.test.cjs`, `tests/dialogos-adc.test.cjs`, `tests/dj01-casilleros.test.cjs`, `tests/dj01-continuar-contexto.test.cjs`, `tests/dj01-orden-cargos.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/dl01-formato-hojas.test.cjs`, `tests/fechas-y-perfil.test.cjs`, `tests/formularios-admin-browser.test.cjs`, `tests/inicio-clima.test.cjs`, `tests/inicio-dia.test.cjs`, `tests/inicio-slides-rotacion.test.cjs`, `tests/inicio.test.cjs`, `tests/largo-tratamiento-institucion.test.cjs`, `tests/largo-tratamiento.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/mt2-examenes.test.cjs`, `tests/mt2-justificada.test.cjs`, `tests/navegacion.test.cjs`, `tests/notificaciones-campana.test.cjs`, `tests/obligaciones-calendario.test.cjs`, `tests/ol01-columnas.test.cjs`, `tests/ol01-explorador.test.cjs`, `tests/ol01-int-etapa10.test.cjs`, `tests/ol01-recorrido-contexto.test.cjs`, `tests/ol01-tra01-fase2.test.cjs`, `tests/ol01-tra01-fase3.test.cjs`, `tests/paso-a-paso-vista-limpia.test.cjs`, `tests/perfil-deshacer.test.cjs`, `tests/perfil-horarios-prestacion.test.cjs`, `tests/tra01-descargar-imprimir-todo.test.cjs`, `tests/tra01-gestiones-hub.test.cjs`, `tests/tra01-institucion.test.cjs`, `tests/tra01-paso-a-paso.test.cjs`, `tests/tramites-navegacion.test.cjs`, `tests/tramites-subnav-scroll.test.cjs`, `tools/inicio-capturas.cjs`, `tools/inicio-preview.cjs` |
+| `tools/motor01-preview.cjs` | `tests/actividad-admin-browser.test.cjs`, `tests/calendario-niveles.test.cjs`, `tests/cuenta-menu.test.cjs`, `tests/dialogos-adc.test.cjs`, `tests/dj01-casilleros.test.cjs`, `tests/dj01-continuar-contexto.test.cjs`, `tests/dj01-orden-cargos.test.cjs`, `tests/dj01-profile-review.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/dl01-formato-hojas.test.cjs`, `tests/fechas-y-perfil.test.cjs`, `tests/formularios-admin-browser.test.cjs`, `tests/inicio-clima.test.cjs`, `tests/inicio-dia.test.cjs`, `tests/inicio-slides-rotacion.test.cjs`, `tests/inicio.test.cjs`, `tests/largo-tratamiento-institucion.test.cjs`, `tests/largo-tratamiento.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/mt2-examenes.test.cjs`, `tests/mt2-justificada.test.cjs`, `tests/navegacion.test.cjs`, `tests/notificaciones-campana.test.cjs`, `tests/obligaciones-calendario.test.cjs`, `tests/ol01-columnas.test.cjs`, `tests/ol01-explorador.test.cjs`, `tests/ol01-int-etapa10.test.cjs`, `tests/ol01-recorrido-contexto.test.cjs`, `tests/ol01-tra01-fase2.test.cjs`, `tests/ol01-tra01-fase3.test.cjs`, `tests/paso-a-paso-vista-limpia.test.cjs`, `tests/perfil-deshacer.test.cjs`, `tests/perfil-horarios-prestacion.test.cjs`, `tests/tra01-descargar-imprimir-todo.test.cjs`, `tests/tra01-gestiones-hub.test.cjs`, `tests/tra01-institucion.test.cjs`, `tests/tra01-paso-a-paso.test.cjs`, `tests/tramites-navegacion.test.cjs`, `tests/tramites-subnav-scroll.test.cjs`, `tools/inicio-capturas.cjs`, `tools/inicio-preview.cjs` |
 | `tools/publicar.cjs` | `tests/publicacion.test.cjs` |
 | `tools/revisar-calendario.cjs` | `tests/calendario-revision.test.cjs`, `tools/revisar-slides.cjs` |
 | `tools/revisar-slides.cjs` | `tests/slides-revision.test.cjs` |

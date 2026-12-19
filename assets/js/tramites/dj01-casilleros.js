@@ -209,6 +209,158 @@
     return '';
   }
 
+  // Ayuda de revisión, independiente de la validación de salida y del PDF.
+  // Confirmaciones sólo en memoria: se renuevan al cambiar cuenta, contexto o datos.
+  const profileReviewAccepted = new Set();
+  let profileReviewScope = '';
+  const REVIEW_DAYS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'];
+  function reviewText(value, key) {
+    let text = String(value ?? '').trim();
+    if (/^[—–-]+$/.test(text)) return '';
+    if (REVIEW_DAYS.includes(key)) {
+      text = normalizeWeekdayTimeText(text);
+      return text.split(/\r?\n/).map(line => line.trim().replace(/\s+/g, ' ')).filter(Boolean).sort().join('\n');
+    }
+    if (key === 'desde' || key === 'hasta') text = normalizePeriodCellText(text) ?? text;
+    return text.replace(/\s+/g, ' ').toLocaleLowerCase('es');
+  }
+  function getProfileReview(snapshot = lastSnapshot, state = persisted) {
+    if (!snapshot) return [];
+    const values = state.values || {};
+    // Las fechas mantienen su sincronización histórica con el perfil. Comparar
+    // contra la fuente vigente evita avisar contra una foto anterior al tecleo.
+    const rows = snapshot === lastSnapshot && typeof djSnapshotRows === 'function'
+      ? djSnapshotRows() : snapshot.rows || [];
+    const indexes = new Set(rows.map((_, index) => index));
+    for (const id of Object.keys(values)) {
+      const match = /^dj01-p1-r(\d+)-/.exec(id);
+      if (match) indexes.add(Number(match[1]) - 1);
+    }
+    const items = [];
+    for (const index of [...indexes].sort((a, b) => a - b)) {
+      const row = rows[index];
+      const fields = P1_COLS.map(col => {
+        const id = `dj01-p1-r${index + 1}-${col.key}`;
+        const base = row ? formatRowCol(row, col.key) : '';
+        const value = Object.hasOwn(values, id) ? String(values[id] ?? '') : base;
+        return { id, key: col.key, label: col.label, base, value };
+      });
+      const changed = fields.filter(field => reviewText(field.value, field.key) !== reviewText(field.base, field.key));
+      if (!changed.length) continue;
+      const occupied = fields.some(field => reviewText(field.value, field.key));
+      const kind = !row ? 'extra' : occupied ? 'different' : 'missing';
+      const identity = rowIdentityKey(row, index);
+      const fingerprint = JSON.stringify([kind, identity, fields.map(field => [field.key, field.base, field.value])]);
+      items.push({ index, kind, identity, fingerprint, fields: changed,
+        title: row ? [row.institution, row.subject, row.course].filter(Boolean).join(' · ') : `Fila ${index + 1} agregada manualmente` });
+    }
+    // La selección del usuario se conserva. No inferimos vigencia ni obligación legal.
+    if (!rows.some(row => row.transfer) && typeof djOrderedEntries === 'function' && typeof djSelected === 'function') {
+      for (const entry of djOrderedEntries().filter(entry => !djSelected(entry))) {
+        const fingerprint = JSON.stringify(['excluded', entry.key, entry.i.name, entry.e]);
+        items.push({ kind: 'excluded', identity: entry.key, fingerprint, fields: [],
+          title: [entry.i.name, entry.e.subject || entry.e.cargoName, entry.e.course].filter(Boolean).join(' · ') });
+      }
+    }
+    return items;
+  }
+  function reviewScope(snapshot) {
+    const session = window.adcTra01Panel?.getActiveSession?.();
+    const context = session?.open && session.step === 'dj01' ? [session.source, session.id] : ['standalone'];
+    const scope = JSON.stringify([window.adcUserStorage?.scope?.() || '', context, snapshot?.presentedAt || '']);
+    if (scope !== profileReviewScope) {
+      profileReviewAccepted.clear();
+      profileReviewScope = scope;
+    }
+  }
+  function refreshProfileReview(root) {
+    // Historial y borradores conservan sus copias sin nuevas marcas ni acciones.
+    if (!root || root.id !== 'djPreview' || !lastSnapshot) return;
+    reviewScope(lastSnapshot);
+    let mount = root.querySelector('[data-dj01-profile-review]');
+    if (!mount) {
+      mount = document.createElement('section');
+      mount.className = 'dj01-profile-review';
+      mount.dataset.dj01ProfileReview = '';
+      mount.setAttribute('aria-label', 'Revisión con Mi Perfil Docente');
+      root.prepend(mount);
+    }
+    const items = getProfileReview();
+    const fingerprints = new Set(items.map(item => item.fingerprint));
+    for (const fingerprint of profileReviewAccepted) {
+      if (!fingerprints.has(fingerprint)) profileReviewAccepted.delete(fingerprint);
+    }
+    const pending = items.filter(item => !profileReviewAccepted.has(item.fingerprint));
+    root.querySelectorAll('.dj01-profile-row, .dj01-profile-time').forEach(el => {
+      el.classList.remove('dj01-profile-row', 'dj01-profile-time');
+      const input = el.querySelector('[data-dj01-input]');
+      const remaining = (input?.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && !id.startsWith('dj01ProfileReview-'));
+      if (remaining.length) input.setAttribute('aria-describedby', remaining.join(' '));
+      else input?.removeAttribute('aria-describedby');
+    });
+    mount.hidden = !items.length;
+    if (!items.length) { mount.replaceChildren(); return; }
+    mount.innerHTML = `<div class="dj01-profile-review-heading"><strong>${pending.length ? `${pending.length} diferencia${pending.length === 1 ? '' : 's'} para revisar con Mi Perfil Docente` : 'Diferencias confirmadas en esta revisión'}</strong><p>Ciruela: fila para revisar. Naranja: horario diferente. Podés corregir o confirmar una diferencia intencional; no impide continuar ni aparece en el PDF.</p></div><div class="dj01-profile-review-cards">${items.map((item, i) => {
+      const accepted = profileReviewAccepted.has(item.fingerprint);
+      const location = item.index === undefined ? 'Cargo no incluido' : `Fila ${item.index + 1}`;
+      const message = item.kind === 'extra' ? 'Esta fila no tiene un cargo de origen en el perfil. Revisá si corresponde incluirla.'
+        : item.kind === 'excluded' ? 'Este cargo del perfil no está seleccionado. Revisá si corresponde a esta declaración.'
+        : item.kind === 'missing' ? 'Los datos de este cargo del perfil quedaron vacíos en la declaración.'
+        : 'Estos datos de la declaración difieren del perfil. El perfil también puede necesitar una corrección.';
+      const details = item.fields.map(field => `<li><b>${escHtml(field.label)}</b><span>Perfil: ${escHtml(field.base || 'Sin dato')}</span><span>DJ-01: ${escHtml(field.value || 'Sin dato')}</span></li>`).join('');
+      return `<article class="dj01-profile-review-card${accepted ? ' is-confirmed' : ''}"><strong>${accepted ? '✓ Confirmada · ' : '⚠ '}${escHtml(location)}</strong><p>${escHtml(item.title)}</p><p id="dj01ProfileReview-${i}">${escHtml(message)}</p>${!accepted && details ? `<ul>${details}</ul>` : ''}<div class="dj01-profile-review-actions">${accepted ? `<button type="button" data-dj01-review-action="reopen" data-review-index="${i}">Volver a revisar</button>` : `<button type="button" data-dj01-review-action="restore" data-review-index="${i}">${item.kind === 'excluded' ? 'Incorporar a la declaración' : item.kind === 'extra' ? 'Quitar esta fila manual' : 'Usar datos del perfil'}</button><button type="button" data-dj01-review-action="profile" data-review-index="${i}">Revisar perfil</button><button type="button" data-dj01-review-action="accept" data-review-index="${i}">${item.kind === 'excluded' || item.kind === 'missing' ? 'No corresponde incluirlo' : 'La diferencia es intencional'}</button>`}</div></article>`;
+    }).join('')}</div><p class="dj01-profile-review-status" data-dj01-review-status role="status" tabindex="-1"></p>`;
+    items.forEach((item, i) => {
+      if (item.index === undefined || profileReviewAccepted.has(item.fingerprint)) return;
+      root.querySelectorAll(`[data-dj01-box^="dj01-p1-r${item.index + 1}-"]`).forEach(el => {
+        el.classList.add('dj01-profile-row');
+        const input = el.querySelector('[data-dj01-input]');
+        if (input) input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), `dj01ProfileReview-${i}`].filter(Boolean).join(' '));
+      });
+      item.fields.filter(field => REVIEW_DAYS.includes(field.key)).forEach(field => {
+        root.querySelector(`[data-dj01-box="${field.id}"]`)?.classList.add('dj01-profile-time');
+      });
+    });
+    if (mount.dataset.bound === '1') return;
+    mount.dataset.bound = '1';
+    mount.addEventListener('click', event => {
+      const button = event.target.closest('[data-dj01-review-action]');
+      if (!button) return;
+      const item = getProfileReview()[Number(button.dataset.reviewIndex)];
+      if (!item) return;
+      const action = button.dataset.dj01ReviewAction;
+      if (action === 'profile') {
+        if (window.adcNavigation?.go) window.adcNavigation.go('profile');
+        else if (typeof tab === 'function') tab('profile');
+        return;
+      }
+      if (action === 'accept') profileReviewAccepted.add(item.fingerprint);
+      if (action === 'reopen') profileReviewAccepted.delete(item.fingerprint);
+      if (action === 'restore') {
+        if (item.kind === 'excluded') {
+          if (typeof djSelect === 'function') djSelect(item.identity, true);
+          window.adcDJ01Drafts?.notifyEdit?.('profile-review');
+        } else {
+          item.fields.forEach(field => { delete persisted.values[field.id]; });
+          savePersisted();
+          if (typeof djRender === 'function') djRender();
+          window.adcDJ01Drafts?.notifyEdit?.('profile-review');
+          refreshOpenPdfPreview();
+        }
+      }
+      const liveRoot = document.getElementById('djPreview');
+      refreshProfileReview(liveRoot);
+      const status = liveRoot?.querySelector('[data-dj01-review-status]');
+      if (status) {
+        status.textContent = action === 'restore' ? 'Declaración actualizada. Mi Perfil Docente conserva sus datos.' : action === 'accept' ? 'Diferencia confirmada para esta revisión. Podés seguir editando.' : 'Diferencia pendiente de revisión.';
+        status.focus({ preventScroll: true });
+      }
+      if (liveRoot?.querySelector('[data-dj01-profile-review]')?.hidden) {
+        liveRoot.querySelector('[data-dj01-input]')?.focus({ preventScroll: true });
+      }
+    });
+  }
+
   function estimateLineCount(text, maxWidth, fontSize) {
     const clean = String(text || '').trim();
     if (!clean) return 1;
@@ -803,6 +955,7 @@
         printSpan.textContent = box.showDash ? DASH_TEXT : box.value;
       }
     }
+    refreshProfileReview(root);
   }
 
   async function ensurePdfBytes() {
@@ -1311,6 +1464,7 @@
   function hydrate(root, snapshot) {
     if (!root) return;
     if (snapshot) lastSnapshot = snapshot;
+    refreshProfileReview(root);
     ensurePdfBackgrounds(root);
     bindRowOrderLayer(root, root.querySelector('#djSheet1 [data-dj01-row-order-layer]'));
 
@@ -2407,6 +2561,7 @@
   }
 
   window.adcDJ01Casilleros = Object.freeze({
+    getProfileReview,
     requestPresentedAtValue,
     applyManagementContext,
     remapPage1Rows,

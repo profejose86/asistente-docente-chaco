@@ -293,6 +293,8 @@
     "docs/cierre-publicacion-sincronizacion.md",
     "docs/codigo-ajustes.md",
     "docs/descuento-seguro-pdf-original.md",
+    "docs/dj01-revision-perfil.md",
+    "docs/dj01-revision-preview.md",
     "docs/dj02-vpi-01.md",
     "docs/documentos-fondo-relativo.md",
     "docs/dp01-implementacion.md",
@@ -371,6 +373,7 @@
     "tests/dj01-casilleros.test.cjs",
     "tests/dj01-continuar-contexto.test.cjs",
     "tests/dj01-orden-cargos.test.cjs",
+    "tests/dj01-profile-review.test.cjs",
     "tests/dj01-validacion.test.cjs",
     "tests/dj01-vpi-maestro.test.cjs",
     "tests/dj02-vpi-prueba.test.cjs",
@@ -457,6 +460,7 @@
     "tests/support/ajustes.cjs",
     "tests/support/demo-config.cjs",
     "tests/support/dialogos.cjs",
+    "tests/support/dj01-profile-review.cjs",
     "tests/support/md01-server.cjs",
     "tests/sync-sandbox.test.cjs",
     "tests/sync-staging.test.cjs",
@@ -474,6 +478,8 @@
     "tools/configurar-supabase.cjs",
     "tools/contact-icon-preview.cjs",
     "tools/dev-server.cjs",
+    "tools/dj01-revision-preview.cjs",
+    "tools/dj01-revision-preview.html",
     "tools/env.cjs",
     "tools/extract-nomenclatura.py",
     "tools/importar-ajustes.cjs",
@@ -1090,8 +1096,8 @@
     },
     {
       "file": "assets/css/tramites/dj01-casilleros.css",
-      "bytes": 32759,
-      "lines": 1505,
+      "bytes": 34974,
+      "lines": 1538,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1171,8 +1177,8 @@
     },
     {
       "file": "assets/css/tramites/largo-tratamiento.css",
-      "bytes": 19353,
-      "lines": 208,
+      "bytes": 20283,
+      "lines": 214,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1180,8 +1186,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 97878,
-      "lines": 792,
+      "bytes": 99743,
+      "lines": 808,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1441,7 +1447,7 @@
     },
     {
       "file": "assets/js/calendario/obligaciones.js",
-      "bytes": 9591,
+      "bytes": 9631,
       "lines": 126,
       "generated": false,
       "functions": [
@@ -2288,8 +2294,8 @@
     },
     {
       "file": "assets/js/interfaz/tramites-navegacion.js",
-      "bytes": 19337,
-      "lines": 224,
+      "bytes": 20659,
+      "lines": 241,
       "generated": false,
       "functions": [
         "navigate",
@@ -2599,8 +2605,8 @@
     },
     {
       "file": "assets/js/servicios/actividad-usuario.js",
-      "bytes": 5321,
-      "lines": 77,
+      "bytes": 4969,
+      "lines": 75,
       "generated": false,
       "functions": [
         "stop",
@@ -2860,14 +2866,20 @@
     },
     {
       "file": "assets/js/tramites/dj01-casilleros.js",
-      "bytes": 112874,
-      "lines": 2301,
+      "bytes": 130268,
+      "lines": 2610,
       "generated": false,
       "functions": [
         "loadStore",
         "textWidthPt",
         "savePersisted",
+        "normalizeWeekdayTimeText",
+        "normalizePeriodCellText",
         "formatRowCol",
+        "reviewText",
+        "getProfileReview",
+        "reviewScope",
+        "refreshProfileReview",
         "estimateLineCount",
         "computePage1Layout",
         "formatLocalityName",
@@ -2890,6 +2902,7 @@
         "refreshPage1Dynamic",
         "ensurePdfBytes",
         "ensurePdfBackgrounds",
+        "syncPeriodCellToSidebar",
         "syncInputEdit",
         "setPresentadaMenuOpen",
         "closeAllPresentadaMenus",
@@ -3017,8 +3030,8 @@
     },
     {
       "file": "assets/js/tramites/dj01.js",
-      "bytes": 499742,
-      "lines": 1399,
+      "bytes": 500158,
+      "lines": 1405,
       "generated": false,
       "functions": [
         "djUid",
@@ -3248,8 +3261,8 @@
     },
     {
       "file": "assets/js/tramites/dl01-interfaz.js",
-      "bytes": 10093,
-      "lines": 189,
+      "bytes": 10196,
+      "lines": 190,
       "generated": false,
       "functions": [
         "selectOnlySchool",
@@ -3263,8 +3276,8 @@
     },
     {
       "file": "assets/js/tramites/dl01-pdf.js",
-      "bytes": 19269,
-      "lines": 243,
+      "bytes": 19350,
+      "lines": 244,
       "generated": false,
       "functions": [
         "adcPDFRequestKey",
@@ -3444,8 +3457,8 @@
     },
     {
       "file": "assets/js/tramites/largo-tratamiento.js",
-      "bytes": 113062,
-      "lines": 2050,
+      "bytes": 111007,
+      "lines": 2016,
       "generated": false,
       "functions": [
         "profilePersonal",
@@ -3501,6 +3514,7 @@
         "withViewsFree",
         "triggerDownload",
         "printBytes",
+        "previewBytes",
         "setFinalDisabled",
         "runItemAction",
         "runZip",
@@ -3515,8 +3529,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 67740,
-      "lines": 932,
+      "bytes": 67910,
+      "lines": 934,
       "generated": false,
       "functions": [
         "getDL01IllnessDraft",
@@ -3803,8 +3817,8 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 101334,
-      "lines": 2160,
+      "bytes": 103250,
+      "lines": 2201,
       "generated": false,
       "functions": [
         "buildBlueprintSteps",
@@ -3996,6 +4010,24 @@
       "storageKeys": []
     },
     {
+      "file": "docs/dj01-revision-perfil.md",
+      "bytes": 3236,
+      "lines": 18,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "docs/dj01-revision-preview.md",
+      "bytes": 1602,
+      "lines": 12,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "docs/dj02-vpi-01.md",
       "bytes": 5932,
       "lines": 57,
@@ -4033,8 +4065,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 69405,
-      "lines": 362,
+      "bytes": 69835,
+      "lines": 366,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4738,8 +4770,8 @@
     },
     {
       "file": "tests/dj01-casilleros.test.cjs",
-      "bytes": 52104,
-      "lines": 804,
+      "bytes": 54150,
+      "lines": 836,
       "generated": false,
       "functions": [
         "seedDJ01TwoRows"
@@ -4773,6 +4805,18 @@
         "seedProfileWithMultipleCargos"
       ],
       "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/dj01-profile-review.test.cjs",
+      "bytes": 7017,
+      "lines": 107,
+      "generated": false,
+      "functions": [],
+      "globals": [
+        "adcUserStorage",
+        "adcTra01Panel"
+      ],
       "storageKeys": []
     },
     {
@@ -5227,8 +5271,8 @@
     },
     {
       "file": "tests/largo-tratamiento-institucion.test.cjs",
-      "bytes": 3970,
-      "lines": 83,
+      "bytes": 4072,
+      "lines": 84,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5238,8 +5282,8 @@
     },
     {
       "file": "tests/largo-tratamiento.test.cjs",
-      "bytes": 35698,
-      "lines": 517,
+      "bytes": 35766,
+      "lines": 518,
       "generated": false,
       "functions": [
         "startRequest"
@@ -5831,6 +5875,17 @@
       "storageKeys": []
     },
     {
+      "file": "tests/support/dj01-profile-review.cjs",
+      "bytes": 2463,
+      "lines": 35,
+      "generated": false,
+      "functions": [
+        "verifyProfileReview"
+      ],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "tests/support/md01-server.cjs",
       "bytes": 462,
       "lines": 11,
@@ -5907,8 +5962,8 @@
     },
     {
       "file": "tests/tra01-institucion.test.cjs",
-      "bytes": 5310,
-      "lines": 95,
+      "bytes": 5409,
+      "lines": 96,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -6039,6 +6094,33 @@
         "start"
       ],
       "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tools/dj01-revision-preview.cjs",
+      "bytes": 932,
+      "lines": 21,
+      "generated": false,
+      "functions": [
+        "createPreviewServer"
+      ],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tools/dj01-revision-preview.html",
+      "bytes": 12412,
+      "lines": 131,
+      "generated": false,
+      "functions": [
+        "initialState",
+        "row",
+        "render",
+        "markRow"
+      ],
+      "globals": [
+        "adcUserStorage"
+      ],
       "storageKeys": []
     },
     {
@@ -8306,6 +8388,30 @@
       "exists": true
     },
     {
+      "from": "tests/dj01-profile-review.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/dj01-profile-review.test.cjs",
+      "to": "tests/support/dialogos.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/dj01-profile-review.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/dj01-profile-review.test.cjs",
+      "to": "tests/support/dj01-profile-review.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
       "from": "tests/dj01-vpi-maestro.test.cjs",
       "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
@@ -8764,6 +8870,12 @@
     {
       "from": "tests/largo-tratamiento-institucion.test.cjs",
       "to": "tests/support/dialogos.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/largo-tratamiento-institucion.test.cjs",
+      "to": "tests/support/dj01-profile-review.cjs",
       "kind": "literal-module",
       "exists": true
     },
@@ -9440,6 +9552,12 @@
       "exists": true
     },
     {
+      "from": "tests/tra01-institucion.test.cjs",
+      "to": "tests/support/dj01-profile-review.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
       "from": "tests/tra01-paso-a-paso.test.cjs",
       "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
@@ -9533,6 +9651,24 @@
       "from": "tools/dev-server.cjs",
       "to": "tools/local-editor-bridge.cjs",
       "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tools/dj01-revision-preview.cjs",
+      "to": "tools/dev-server.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tools/dj01-revision-preview.html",
+      "to": "assets/css/tramites/dj01-casilleros.css",
+      "kind": "link",
+      "exists": true
+    },
+    {
+      "from": "tools/dj01-revision-preview.html",
+      "to": "assets/js/tramites/dj01-casilleros.js",
+      "kind": "script",
       "exists": true
     },
     {
@@ -15275,9 +15411,9 @@
     ]
   },
   "summary": {
-    "files": 479,
-    "ownTextModules": 382,
-    "ownJavaScript": 253,
+    "files": 485,
+    "ownTextModules": 388,
+    "ownJavaScript": 256,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

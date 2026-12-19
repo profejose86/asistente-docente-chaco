@@ -1,5 +1,9 @@
 # Estructura y ejecución
 
+## Revisión de DJ-01 con el perfil
+
+El visor compartido de DJ-01 incorpora [marcas ciruela/naranja y avisos de comparación con Mi Perfil Docente](dj01-revision-perfil.md), tanto en acceso directo como desde los procedimientos que abren el formulario. No modifica el panel lateral de Mi trámite paso a paso, su navegación ni su progreso. Las marcas no se exportan y las confirmaciones duran sólo durante la revisión actual.
+
 ## ADM-LIC-01: Formularios administrativos
 
 Las renovaciones de sesión de la misma cuenta administrativa (`TOKEN_REFRESHED`, `SIGNED_IN` repetido y eventos equivalentes) revalidan permisos sin vaciar ni reconstruir el menú o Formularios. Se conservan búsqueda, prioridad, modo A/B, detalle, paso seleccionado, observaciones en edición, cursor y desplazamiento. Volver a pulsar el acceso a Formularios cuando ya está visible tampoco lo reinicia. Cerrar sesión, cambiar de identidad, bloquear la cuenta o perder el permiso siguen retirando los datos visibles; las respuestas de verificaciones anteriores se descartan. No se agregan temporizadores ni claves de almacenamiento y no se cambia la autenticación del servicio. Pruebas locales con eventos simulados cubren ambas vistas y la revocación real del permiso del usuario simulado.

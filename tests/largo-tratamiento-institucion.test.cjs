@@ -65,6 +65,7 @@ test('Largo tratamiento: cambio de institucion desde DJ-01',{timeout:150000},asy
   await main.getByRole('button',{name:'Continuar',exact:true}).click();
   await main.getByRole('button',{name:'Confirmar y abrir DL-01',exact:true}).click();
   await page.locator('#adcLongTreatmentSide [data-tra01-step-open=dj01]').click();
+  await require('./support/dj01-profile-review.cjs').verifyProfileReview(page, '#adcLongTreatmentSide');
   const field=()=>page.locator('#djSheet2 [data-dj01-input="dj01-p2-presentada"]');
   await field().fill('Escuela Dos');await field().press('Tab');
   const modal=page.locator('#adcTra01InstitutionDialog');

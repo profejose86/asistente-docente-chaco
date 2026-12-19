@@ -1,4 +1,37 @@
 /* CAS-01 · DJ-01 Casilleros editables sobre PDF oficial */
+.dj01-profile-review {
+  margin: 0 0 14px;
+  padding: 14px;
+  background: #fff7fc;
+  color: #452039;
+  border: 1px solid #dcb8d1;
+  border-radius: 10px;
+  font: 13px/1.5 system-ui, sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.dj01-profile-review-heading > strong { color: #842562; font-size: 15px; }
+.dj01-profile-review p { margin: 6px 0; }
+.dj01-profile-review-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; margin-top: 12px; }
+.dj01-profile-review-card { min-width: 0; background: #fff; border: 1px solid #e5cddd; border-left: 4px solid #962c73; border-radius: 8px; padding: 12px; }
+.dj01-profile-review-card > strong { color: #842562; }
+.dj01-profile-review-card.is-confirmed { border-left-color: #47724c; }
+.dj01-profile-review-card.is-confirmed > strong { color: #365e3a; }
+.dj01-profile-review-card ul { margin: 10px 0; padding: 0; list-style: none; }
+.dj01-profile-review-card li { margin: 6px 0; padding: 7px 9px; background: #f4f6fa; border-radius: 5px; white-space: pre-line; }
+.dj01-profile-review-card li span { display: block; }
+.dj01-profile-review-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.dj01-profile-review-actions button { background: #fff; color: #173258; border: 1px solid #afbed1; border-radius: 7px; padding: 8px 10px; font: 600 12px/1.4 system-ui, sans-serif; cursor: pointer; }
+.dj01-profile-review-actions button:hover { background: #edf2fb; }
+.dj01-profile-review-actions button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.dj01-profile-review-status:empty { display: none; }
+#djSheet1 .adc-dj01-casilla.dj01-profile-row { background: rgba(176, 51, 132, .12); border-color: #a44d8b; }
+#djSheet1 .adc-dj01-casilla.dj01-profile-time { background: #ffedd5; border: 2px solid #c26712; outline: 2px solid #c26712; outline-offset: -2px; }
+@media print {
+  .dj01-profile-review { display: none !important; }
+  #dj #djSheet1 .adc-dj01-casilla.dj01-profile-row,
+  #dj #djSheet1 .adc-dj01-casilla.dj01-profile-time { background: transparent !important; border: 0 !important; outline: none !important; transition: none !important; }
+}
 .dj01-pdf-paper {
   position: relative;
   width: 100%;
