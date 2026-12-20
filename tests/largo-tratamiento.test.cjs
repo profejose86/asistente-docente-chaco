@@ -220,6 +220,13 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   assert.match(await crumb.innerText(),/Enfermedad por largo tratamiento.*DJ-01/s);
 
   // Pasar a Nota de solicitud de licencia, Certificado médico y Dictamen médico — SIE
+  await page.evaluate(()=>{
+   const showPreview=window.adcDL01ShowPreview;
+   window.adcDL01ShowPreview=(frame,bytes,...args)=>{
+    if(frame.title==='Impresión de nota de largo tratamiento')window.testNoteBytes=Array.from(bytes);
+    return showPreview(frame,bytes,...args);
+   };
+  });
   await side.locator('[data-tra01-step-open=note]').click();
   assert.equal(await main.isVisible(),true);
   assert.match(await main.locator('.adc-long-note-preview').textContent(),/DL-01 — Disposición de Licencia.*OL-01 — Solicitud de Licencia.*DJ-01/s);
@@ -229,7 +236,16 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   assert.equal(await main.locator('[data-note-field="lugar"]').evaluate(n=>getComputedStyle(n).textAlign),'right');
   assert.equal(await main.locator('[data-note-field="fecha"]').evaluate(n=>getComputedStyle(n).textAlign),'left');
   assert.equal(await main.locator('[data-note-field="lugar"]').inputValue(),'Resistencia');
-  assert.equal(await main.getByRole('button',{name:'Imprimir nota',exact:true}).isEnabled(),true);
+  const noteBox=await main.evaluate(root=>{
+   const box=root.getBoundingClientRect(),content=root.querySelector('.adc-long-content').getBoundingClientRect();
+   const css=getComputedStyle(root),bottom=(parseFloat(css.paddingBottom)||0)+(parseFloat(css.borderBottomWidth)||0)+(parseFloat(getComputedStyle(root.querySelector('.adc-long-content')).marginBottom)||0);
+   return {extra:box.bottom-content.bottom-bottom,minHeight:css.minHeight,height:css.height,style:root.getAttribute('style')};
+  });
+  assert.equal(noteBox.minHeight,'0px');
+  assert.ok(noteBox.extra>=0&&noteBox.extra<=20,'Sólo queda el espaciado normal de la tarjeta: '+JSON.stringify(noteBox));
+  const noteActions=main.locator('.adc-long-viewer-toolbar');
+  assert.deepEqual(await noteActions.locator('button').allTextContents(),['Copiar Texto de Nota','Continuar al Siguiente Paso >']);
+  assert.equal(await noteActions.locator('a').count(),0);
   await main.locator('[data-note-field="profesional"]').fill('María López');
   await main.locator('[data-note-field="profesional"]').dispatchEvent('change');
   await page.waitForFunction(()=>document.querySelector('.adc-long-note-status')?.textContent.startsWith('Nota lista'));
@@ -237,8 +253,7 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   const noteOutput=await page.evaluate(async()=>{
    const pdfjs=await import(new URL('assets/vendor/pdfjs/'+'pdf.min.mjs',location.href).href);
    pdfjs.GlobalWorkerOptions.workerSrc=new URL('assets/vendor/pdfjs/'+'pdf.worker.min.mjs',location.href).href;
-   const link=[...document.querySelectorAll('a')].find(a=>a.download==='Nota-largo-tratamiento.pdf');
-   const bytes=new Uint8Array(await(await fetch(link.href)).arrayBuffer());
+   const bytes=new Uint8Array(window.testNoteBytes);
    const pdf=await pdfjs.getDocument({data:bytes.slice()}).promise;
    const pg=await pdf.getPage(1),canvas=document.createElement('canvas'),viewport=pg.getViewport({scale:1.5});
    canvas.width=viewport.width;canvas.height=viewport.height;
@@ -262,8 +277,7 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   await page.waitForFunction(()=>document.querySelector('.adc-long-note-status')?.textContent.startsWith('Nota lista'));
   const higherNote=await page.evaluate(async()=>{
    const pdfjs=await import(new URL('assets/vendor/pdfjs/'+'pdf.min.mjs',location.href).href);
-   const link=[...document.querySelectorAll('a')].find(a=>a.download==='Nota-largo-tratamiento.pdf');
-   const pdf=await pdfjs.getDocument({data:new Uint8Array(await(await fetch(link.href)).arrayBuffer())}).promise;
+   const pdf=await pdfjs.getDocument({data:new Uint8Array(window.testNoteBytes)}).promise;
    const pg=await pdf.getPage(1),canvas=document.createElement('canvas'),viewport=pg.getViewport({scale:1.5});
    canvas.width=viewport.width;canvas.height=viewport.height;await pg.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
    return {text:(await pg.getTextContent()).items.map(x=>x.str).join(' '),png:canvas.toDataURL('image/png').split(',')[1]};
@@ -273,7 +287,7 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   require('fs').writeFileSync('output/nota-largo-tratamiento-superior.png',Buffer.from(higherNote.png,'base64'));
   await page.evaluate(()=>{inst[0].level='Secundario';});
 
-  await side.locator('[data-tra01-step-open=certificate]').click();
+  await main.getByRole('button',{name:'Continuar al Siguiente Paso >',exact:true}).click();
   await side.locator('[data-tra01-step-open=note]').click();
   await main.locator('[data-note-field="profesional"]').waitFor();
   assert.equal(await main.locator('[data-note-field="profesional"]').inputValue(),'María López','Conserva las correcciones al volver a la nota');

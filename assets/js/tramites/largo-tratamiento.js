@@ -174,7 +174,7 @@
   let intakeFlow=null,intakeDismissed=false;
   let currentExternalForm=null; // 'ol01' | 'dj01' | null
   let panel=null,dl01RenderSeq=0,dl01BlobUrl=null;
-  let noteRenderSeq=0,noteBlobUrl=null;
+  let noteRenderSeq=0;
 
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
   const btn=(text,run,cls='')=>{const n=el('button',text,cls);n.type='button';n.onclick=run;return n;};
@@ -1148,7 +1148,6 @@
 
   function renderNoteWorkspace(host,s){
    const docDef=DOCUMENTS.find(d=>d.id==='note');
-   const curState=effectiveDocState(s,docDef);
    const card=el('section',undefined,'adc-long-external-card');
    const headBar=el('div',undefined,'adc-long-doc-head');
    const left=el('div');
@@ -1161,7 +1160,7 @@
    const pre=el('pre',buildNoteText(s),'adc-long-note-preview');
    pre.setAttribute('aria-label','Modelo de nota administrativa con detalle de documentación');
    const actions=el('div',undefined,'adc-long-viewer-toolbar');
-   const copyBtn=btn('Copiar texto de la nota',async()=>{
+   const copyBtn=btn('Copiar Texto de Nota',async()=>{
     try{
      await navigator.clipboard.writeText(buildNoteText(s));
      status.textContent='Texto de referencia copiado al portapapeles.';
@@ -1170,21 +1169,17 @@
     }
     if(effectiveDocState(s,docDef)==='Pendiente')setDocumentState('note','En preparación');
    });
-   const prepBtn=btn(curState==='Preparado'?'Nota marcada como Preparada ✓':'Marcar Nota como Preparada',()=>setDocumentState('note',curState==='Preparado'?'En preparación':'Preparado'),curState==='Preparado'?'is-prepared':'');
-   const nextBtn=btn('Continuar a Certificado médico →',()=>openStep('certificate'),'alt');
-   actions.append(copyBtn,prepBtn,nextBtn);
+   const nextBtn=btn('Continuar al Siguiente Paso >',()=>openStep('certificate'),'adc-long-next-step-btn');
+   actions.append(copyBtn,nextBtn);
    const textReference=el('details');textReference.append(el('summary','Ver referencia de texto de la gestión'),pre);
    card.append(actions);
-   const download=el('a','Descargar nota (PDF)','adc-long-download-btn');download.hidden=true;
-   const print=btn('Imprimir nota',()=>{},'alt');print.disabled=true;
-   actions.prepend(download,print);
    const noteStatus=el('p',undefined,'adc-long-note-status');noteStatus.setAttribute('role','status');
    const viewport=el('div',undefined,'adc-long-note-viewport');
    const paper=el('div',undefined,'adc-long-note-paper');viewport.append(paper);
    const frame=el('iframe');frame.hidden=true;frame.title='Impresión de nota de largo tratamiento';
    card.append(noteStatus,viewport,frame,textReference);
    host.append(card);
-   paintNote(s,paper,frame,noteStatus,download,print);
+   paintNote(s,paper,frame,noteStatus);
   }
 
   function noteFields(s){
@@ -1214,7 +1209,7 @@
    });
   }
 
-  async function paintNote(s,paper,frame,noteStatus,download,print){
+  async function paintNote(s,paper,frame,noteStatus){
    const seq=++noteRenderSeq;
    noteStatus.textContent='Preparando nota con tus datos…';
    try{
@@ -1234,9 +1229,7 @@
     const bytes=await pdf.save();
     const currentNote=()=>seq===noteRenderSeq&&paper.isConnected&&active&&current()?.id===s.id&&current()?.activeStep==='note';
     if(!currentNote())return;
-    if(noteBlobUrl)URL.revokeObjectURL(noteBlobUrl);
-    noteBlobUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
-    download.href=noteBlobUrl;download.download='Nota-largo-tratamiento.pdf';download.hidden=false;
+    const print=el('button'); // Adaptador interno del renderizador; no se inserta en la interfaz.
     const ready=await window.adcDL01ShowPreview(frame,bytes,seq,print,noteStatus,{isCurrent:currentNote});
     if(!currentNote()||!ready)return;
     const source=frame.contentDocument.querySelector('canvas');
@@ -1249,7 +1242,7 @@
      input.onchange=()=>update(()=>{const cur=ensureUpgradedCurrent(current());cur.documents.note.values={...(cur.documents.note.values||{}),[field.path]:input.value};cur.documents.note.state='En preparación';});
      paper.append(input);
     }
-    if(layout.errors.length){print.disabled=true;download.hidden=true;noteStatus.textContent=layout.errors.join(' ');}
+    if(layout.errors.length)noteStatus.textContent=layout.errors.join(' ');
     else noteStatus.textContent='Nota lista para revisar, descargar e imprimir. Completá el nombre del directivo si corresponde y firmá en papel.';
    }catch(error){if(seq===noteRenderSeq&&paper.isConnected)noteStatus.textContent='No se pudo preparar la nota: '+error.message;}
   }
@@ -1861,7 +1854,6 @@
    currentExternalForm=null;
    if(dl01BlobUrl){URL.revokeObjectURL(dl01BlobUrl);dl01BlobUrl=null;}
    noteRenderSeq++;
-   if(noteBlobUrl){URL.revokeObjectURL(noteBlobUrl);noteBlobUrl=null;}
    show();
   }
 

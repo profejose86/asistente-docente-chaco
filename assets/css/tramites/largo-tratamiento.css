@@ -144,6 +144,7 @@ html[data-theme=dark] .adc-long-privacy-note{background:#182c46;border-left-colo
  body[data-adc-long-active]>.wrap>:is(#adcTramites2,#adcOL,#dj,#dj02,#adcOfficialForm):not(.hide){grid-column:2;grid-row:4;min-width:0;width:100%;max-width:24.26cm;box-sizing:border-box}
  body[data-adc-long-active]>.wrap>.adc43-work>#adcOL:not(.hide){grid-column:2;grid-row:4;min-width:0;width:100%;max-width:24.26cm;box-sizing:border-box}
  body[data-adc-long-active] #adcLongTreatment{width:24.26cm;max-width:100%;min-height:38cm;box-sizing:border-box}
+ body[data-adc-long-active] #adcLongTreatment:has(.adc-long-note-viewport){min-height:0}
  body[data-adc-long-active]>.wrap>footer{grid-column:1/-1;grid-row:5}
  body[data-adc-long-active] #djTra01Mount{display:none!important}
 }
