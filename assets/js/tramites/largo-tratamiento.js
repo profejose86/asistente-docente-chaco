@@ -1,5 +1,5 @@
 // TRA-01: exclusivamente Enfermedad por largo tratamiento.
-// Abre directamente el visor editable oficial del DL-01 con panel lateral «Tu trámite paso a paso».
+// Abre directamente el visor editable oficial del DL-01 con panel lateral «Mi trámite paso a paso».
 // Almacenamiento local aislado por cuenta (adc_tra01_largo_v1); sin datos clínicos ni carga de archivos.
 (()=>{
  'use strict';
@@ -586,7 +586,7 @@
     context:{title:periodLabel,period:validDateStr(s.dl01?.desde)&&validDateStr(s.dl01?.hasta)?`${fmtIso(s.dl01.desde)} al ${fmtIso(s.dl01.hasta)}`:''},
     titleId:'adcLongTreatmentProgressTitle',
     workflow:{
-     heading:'Tu trámite paso a paso',
+     heading:'Mi trámite paso a paso',
      subtitle:'Enfermedad por largo tratamiento',
      notice:'Relevamiento de ADC pendiente de validación normativa integral. «Preparado» no equivale a «Presentado» ni a «Aprobado».',
      bundle:{

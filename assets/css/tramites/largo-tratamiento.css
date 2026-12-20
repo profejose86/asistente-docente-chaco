@@ -47,6 +47,9 @@ html[data-theme=dark] .adc-long-saved-row{background:#132338}
 /* Panel lateral izquierdo «Tu trámite paso a paso» */
 .adc-long-side{min-width:0;display:flex;flex-direction:column;gap:10px;align-self:start}
 .adc-long-side-body{display:flex;flex-direction:column;gap:12px;min-width:0}
+html[data-theme] #adcLongTreatmentSide .mt2-tra01-head{background:#805b12;color:#fff;padding:8px 10px;border-radius:8px}
+html[data-theme] #adcLongTreatmentSide .mt2-tra01-head h3{color:#fff}
+html[data-theme] #adcLongTreatmentSide .mt2-tra01-head .mt2-tra01-title-icon{background:transparent;color:#fff}
 #adcLongTreatmentSide .mt2-tra01-subtitle{margin:-2px 0 8px;font-size:13px;color:var(--start-muted,#566579)}
 #adcLongTreatmentSide .mt2-tra01-step[data-tra01-active=true]{border-color:#d66824!important;background:#fff6ed;box-shadow:0 0 0 1px #d6682440}
 html[data-theme=dark] #adcLongTreatmentSide .mt2-tra01-step[data-tra01-active=true]{background:#332012;border-color:#f08c42!important}

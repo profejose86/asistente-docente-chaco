@@ -96,7 +96,7 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   assert.equal(await main.locator('#adcLongDL01Presentacion').inputValue(),'2026-03-03');
   // El flujo confirma institución, período y datos del Perfil Docente antes de abrir el visor DL-01
   assert.equal(await side.isVisible(),true);
-  assert.equal(await side.locator('#adcLongTreatmentProgressTitle').textContent(),'Tu trámite paso a paso');
+  assert.equal(await side.locator('#adcLongTreatmentProgressTitle').textContent(),'Mi trámite paso a paso');
   assert.equal(await side.locator('[data-tra01-subtitle]').textContent(),'Enfermedad por largo tratamiento');
   assert.equal(await main.locator('h2').first().textContent(),'Enfermedad por Largo Tratamiento (FORMULARIO DL-01)');
   assert.doesNotMatch(await main.innerText(),/2 · Revisá instituciones, cargos y situación de revista/);

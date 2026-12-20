@@ -472,6 +472,12 @@ html[data-theme=dark] #adcTramites2 .mt2-explorer-badge[data-mt2-state=NO_CORRES
 @media(max-width:650px){#adcTramites2 .mt2-explorer-meta-row{grid-template-columns:minmax(0,1fr)}#adcTramites2 .mt2-explorer-actions button{flex:1 1 100%}}
 
 /* OL01-INT (Fase 2): Panel TRA-01 junto a OL-01, estados reales y resumen de variables */
+html[data-theme] #olTra01Mount .mt2-tra01-head{background:#805b12;color:#fff;padding:8px 10px;border-radius:8px}
+html[data-theme] #olTra01Mount .mt2-tra01-head h3{color:#fff}
+html[data-theme] #olTra01Mount .mt2-tra01-head .mt2-tra01-title-icon{background:transparent;color:#fff}
+html[data-theme] #examNoteTra01Mount .mt2-tra01-head{background:#805b12;color:#fff;padding:8px 10px;border-radius:8px}
+html[data-theme] #examNoteTra01Mount .mt2-tra01-head h3{color:#fff}
+html[data-theme] #examNoteTra01Mount .mt2-tra01-head .mt2-tra01-title-icon{background:transparent;color:#fff}
 #adcOL[data-ol-tra01=true]:not(.hide){display:grid;grid-template-columns:11.59cm minmax(0,24.26cm);gap:.5cm;align-items:start}
 #adcOL[data-ol-tra01=true] > #olTra01Mount{grid-column:1;grid-row:1 / span 10;min-width:0}
 #adcOL[data-ol-tra01=true] > :not(#olTra01Mount){grid-column:2;min-width:0}
