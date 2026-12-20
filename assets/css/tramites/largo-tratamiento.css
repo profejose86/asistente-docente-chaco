@@ -60,6 +60,7 @@ html[data-theme=dark] #adcLongTreatmentSide .mt2-tra01-state-pill{background:#1e
 html[data-theme=dark] #adcLongTreatmentSide .mt2-tra01-state-pill[data-tra01-pill="En preparación"]{background:#1d3961;color:#bae6fd}
 html[data-theme=dark] #adcLongTreatmentSide .mt2-tra01-state-pill[data-tra01-pill="Preparado"]{background:#143c29;color:#86efac}
 html[data-theme=dark] #adcLongTreatmentSide .mt2-tra01-state-pill[data-tra01-pill="Requiere revisión"]{background:#3d2412;color:#fdba74}
+#adcLongTreatmentSide .adc-long-doc-actions{display:none!important}
 .adc-long-doc-actions{padding:14px;background:var(--start-card,#fff);border:1px solid var(--start-border,#dfe5ed);border-radius:14px}
 .adc-long-doc-actions h4{margin:0 0 6px;font-size:.95rem;color:#144d9c}
 html[data-theme=dark] .adc-long-doc-actions h4{color:#b9d5ff}

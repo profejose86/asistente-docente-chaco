@@ -53,7 +53,11 @@
 .adc-ol-field input.adc-ol-sex:disabled::after{display:none}
 .adc-ol-actions{display:flex;flex-wrap:wrap;gap:12px;max-width:100%}
 .adc-ol-actions button{flex:1 1 180px;min-width:0}
-#adcOLPresentationNote{overflow-wrap:anywhere}
+#adcOLPresentationNote{display:none!important}
+@media screen{
+ #adcOLSheet>.adc-mt2-viewer-active>.adc-mt2-viewport{display:flex;flex-direction:column}
+ #adcOLSheet>.adc-mt2-viewer-active>.adc-mt2-viewport>.adc-ol-paper{flex:none;margin:auto!important}
+}
 
 /* El motivo ya fue confirmado en Tu trámite paso a paso. */
 #adcOL[data-tra01-context] :is(label[for="adcOLQuery"],#adcOLQuery,#adcOLSuggestions,#adcOLFamilyStage){display:none!important}

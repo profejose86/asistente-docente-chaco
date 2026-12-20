@@ -160,11 +160,21 @@
     }
     let viewport=definition.viewport&&document.querySelector(definition.viewport);
     if(!viewport){viewport=document.createElement('div');size.before(viewport);viewport.append(size);}
-    const isDJ02=definition.id==='dj02';
+    const isDJ02=definition.id==='dj02',isOL01=definition.id==='ol01';
     const dj02Param=new URL(location.href).searchParams.get('adc-dj02-vpi');
     const dj02Trial=isDJ02&&(window.adcConfig?.authMode==='supabase'?dj02Param!=='0':dj02Param==='1');
     const minScale=dj02Trial ? .25 : isDJ02 ? .05 : .25;let scale=1,naturalWidth=1,fitMode='width';
-    function update(value){scale=value;size.style.zoom=String(scale);api.sync();}
+    let centerFrame;
+    function centerOL01(){
+      if(!isOL01)return;
+      cancelAnimationFrame(centerFrame);
+      centerFrame=requestAnimationFrame(()=>{
+        if(!viewport.classList.contains('adc-mt2-viewport'))return;
+        viewport.scrollLeft=Math.max(0,(viewport.scrollWidth-viewport.clientWidth)/2);
+        api.sync();
+      });
+    }
+    function update(value){scale=value;size.style.zoom=String(scale);api.sync();centerOL01();}
     function measure(){
       const pages=isDJ02?[...size.querySelectorAll('.adc58-page-shell')]:[];
       naturalWidth=pages.length?Math.max(...pages.map(page=>page.offsetWidth)):Math.max(size.offsetWidth,size.scrollWidth,1);
@@ -187,8 +197,8 @@
       for(const event of ['wheel','dblclick','touchstart'])viewport.addEventListener(event,protect,{capture:true,passive:true});
     }
     host.classList.add('adc-mt2-viewer-host');
-    if(isDJ02){
-      let pending;const refit=()=>{cancelAnimationFrame(pending);pending=requestAnimationFrame(()=>{if(frame.classList.contains('adc-mt2-viewer-active')&&fitMode)fit(fitMode)});};
+    if(isDJ02||isOL01){
+      let pending;const refit=()=>{cancelAnimationFrame(pending);pending=requestAnimationFrame(()=>{if(frame.classList.contains('adc-mt2-viewer-active')){if(fitMode)fit(fitMode);else centerOL01();}});};
       new ResizeObserver(refit).observe(viewport);
       new MutationObserver(refit).observe(size,{childList:true});
     }

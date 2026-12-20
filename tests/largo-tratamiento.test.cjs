@@ -164,11 +164,26 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   });
   assert.equal(await page.locator('#olTra01Mount').isVisible(),false,'Retomar OL-01 también retira el panel de enfermedad común');
   assert.equal(await page.locator('#adcOL').getAttribute('data-ol-tra01'),null);
+  async function assertOLCentered(){
+   await page.waitForFunction(()=>{
+    const viewport=document.querySelector('#adcOLSheet .adc-mt2-viewport'),paper=viewport.querySelector('.adc-ol-paper');
+    const v=viewport.getBoundingClientRect(),p=paper.getBoundingClientRect();
+    return Math.abs(p.left+p.width/2-(v.left+viewport.clientLeft+viewport.clientWidth/2))<2;
+   },null,{timeout:5000});
+  }
+  await assertOLCentered();
+  const olZoom=page.locator('#adcOLSheet .adc-pdf-navigation input[type=range]');
+  for(const zoom of ['50','150']){
+   await olZoom.evaluate((node,value)=>{node.value=value;node.dispatchEvent(new Event('input',{bubbles:true}));},zoom);
+   await assertOLCentered();
+  }
   await page.setViewportSize({width:390,height:844});
+  await assertOLCentered();
   const mobileOL=await page.locator('#adcOL').boundingBox(),mobileSide=await side.boundingBox();
   assert.ok(mobileSide.y+mobileSide.height<=mobileOL.y+1,JSON.stringify({mobileSide,mobileOL,styles:await side.evaluate(n=>({order:getComputedStyle(n).order,margin:getComputedStyle(n).margin,display:getComputedStyle(n.parentElement).display}))}));
   assert.ok(mobileOL.width<=390,'OL-01 conserva el ancho disponible en móvil');
   await page.setViewportSize({width:1440,height:1000});
+  await assertOLCentered();
   assert.equal(await page.locator('#adcOLQuery').isVisible(),false,'El recorrido ya confirmó el motivo');
   assert.equal(await page.locator('#adcOLFamilyStage').isVisible(),false);
   const olContext=await page.evaluate(()=>{
