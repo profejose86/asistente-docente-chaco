@@ -1,5 +1,11 @@
 # Estructura y ejecución
 
+## OL-01 en largo tratamiento
+
+El recorrido conserva el lateral de 11,56 cm, el área de formulario de hasta 24,26 cm y la separación de 0,5 cm en escritorio. OL-01 permanece dentro de `.adc43-work`; durante este recorrido ese contenedor usa `display:contents` para que el formulario ocupe la segunda columna de la grilla exterior. En móvil el lateral precede al formulario. Al mostrar u ocultar el lateral de largo tratamiento se vuelve a sincronizar el panel compartido de OL-01, evitando que una gestión anterior agregue otro lateral y una grilla interna. La regresión en `tests/largo-tratamiento.test.cjs` cubre geometría, reapertura con una gestión de enfermedad común previa y orden móvil, con datos ficticios locales.
+
+Verificación local: aprobaron largo tratamiento, columnas/PDF de OL-01, integración Fase 2 y navegación de trámites (6 pruebas), además de `architecture:check`. `ol01-recorrido-contexto.test.cjs` y `ol01-tra01-fase3.test.cjs` siguen fallando al pulsar botones de vista previa ocultos por ajustes guardados; ambos fallos se reprodujeron sirviendo desde Git las versiones anteriores de los tres archivos de implementación corregidos, sin sustituir los archivos de trabajo. En móvil OL-01 no aplica la alineación vertical entre lateral y formulario, pues se apilan y esa alineación acumulaba márgenes. No se verificó esta corrección publicada online.
+
 ## Revisión de DJ-01 con el perfil
 
 El visor compartido de DJ-01 incorpora [marcas ciruela/naranja y popups de comparación con Mi Perfil Docente](dj01-revision-perfil.md), tanto en acceso directo como desde los procedimientos que abren el formulario. El contador y los avisos sobre las filas reemplazan las tarjetas extensas; se corrige o confirma desde el popup, con acceso explícito al perfil y regreso a la misma DJ-01. No modifica el panel lateral de Mi trámite paso a paso, su navegación ni su progreso. Las marcas no se exportan y las confirmaciones duran sólo durante la revisión actual.

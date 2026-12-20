@@ -136,8 +136,39 @@ test('Enfermedad por largo tratamiento: Pruebas A, B, C, D y E, persistencia ais
   assert.equal(await page.evaluate(()=>JSON.parse(adcUserStorage.getItem('adc_tra01_largo_v1')).items[0].submitted),false,'Preparado no equivale a Presentado');
 
   // Pasar a OL-01
+  await page.evaluate(()=>{
+   adcTra01Panel.startManagement({id:'layout-common',reason:'Enfermedad o lesión común',institutionId:inst[0].id,institutionName:inst[0].name});
+   adcTra01Panel.setActiveForm('ol01');
+  });
   await side.locator('[data-tra01-step-open=ol01]').click();
   assert.equal(await page.locator('#adcOL').isVisible(),true);
+  assert.equal(await page.locator('#olTra01Mount').isVisible(),false,'Largo tratamiento no conserva el panel de otra gestión');
+  assert.equal(await page.locator('#adcOL').getAttribute('data-ol-tra01'),null,'No anida otra distribución de dos columnas dentro del OL-01');
+  const olLayout=await page.evaluate(()=>{
+   const side=document.getElementById('adcLongTreatmentSide'),form=document.getElementById('adcOL');
+   const a=side.getBoundingClientRect(),b=form.getBoundingClientRect();
+   const sheet=document.getElementById('adcOLSheet').getBoundingClientRect();
+   return {sideWidth:a.width,formWidth:b.width,gap:b.left-a.right,deltaY:sheet.top-a.top,position:getComputedStyle(side).position,overflow:getComputedStyle(side).overflowY};
+  });
+  assert.ok(Math.abs(olLayout.sideWidth-11.56*96/2.54)<1,JSON.stringify(olLayout));
+  assert.ok(olLayout.formWidth>800&&olLayout.formWidth<=24.26*96/2.54+1,JSON.stringify(olLayout));
+  assert.ok(Math.abs(olLayout.gap-.5*96/2.54)<1,JSON.stringify(olLayout));
+  assert.ok(Math.abs(olLayout.deltaY)<1,JSON.stringify(olLayout));
+  assert.equal(olLayout.position,'static');
+  assert.equal(olLayout.overflow,'visible');
+  await page.evaluate(()=>{
+   const id=JSON.parse(adcUserStorage.getItem('adc_tra01_largo_v1')).current;
+   adcLongTreatment.deactivate();
+   adcTra01Panel.setActiveForm('ol01');
+   adcLongTreatment.resumeManagement(id);
+  });
+  assert.equal(await page.locator('#olTra01Mount').isVisible(),false,'Retomar OL-01 también retira el panel de enfermedad común');
+  assert.equal(await page.locator('#adcOL').getAttribute('data-ol-tra01'),null);
+  await page.setViewportSize({width:390,height:844});
+  const mobileOL=await page.locator('#adcOL').boundingBox(),mobileSide=await side.boundingBox();
+  assert.ok(mobileSide.y+mobileSide.height<=mobileOL.y+1,JSON.stringify({mobileSide,mobileOL,styles:await side.evaluate(n=>({order:getComputedStyle(n).order,margin:getComputedStyle(n).margin,display:getComputedStyle(n.parentElement).display}))}));
+  assert.ok(mobileOL.width<=390,'OL-01 conserva el ancho disponible en móvil');
+  await page.setViewportSize({width:1440,height:1000});
   assert.equal(await page.locator('#adcOLQuery').isVisible(),false,'El recorrido ya confirmó el motivo');
   assert.equal(await page.locator('#adcOLFamilyStage').isVisible(),false);
   const olContext=await page.evaluate(()=>{

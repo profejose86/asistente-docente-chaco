@@ -131,6 +131,8 @@ html[data-theme=dark] .adc-long-privacy-note{background:#182c46;border-left-colo
 .adc-long-source{font-size:.82rem;color:var(--start-muted,#566579);margin-top:10px!important}
 
 /* Distribución compartida: panel completo visible junto al formulario también en móvil */
+/* OL-01 vive dentro del espacio compartido: no debe crear una tercera columna. */
+@media screen{body[data-adc-long-active]>.wrap>.adc43-work:has(>#adcOL:not(.hide)){display:contents!important}}
 @media screen and (min-width:901px){
  body[data-adc-long-active]>.wrap{display:grid!important;grid-template-columns:11.56cm minmax(0,24.26cm);gap:.5cm;max-width:1560px!important;width:100%!important;align-items:start}
  body[data-adc-long-active]>.wrap>:is(#adcTramitesNavMenu,.adc-tramites-breadcrumbs,.adc-mt2-document-back){grid-column:1/-1}
@@ -139,6 +141,7 @@ html[data-theme=dark] .adc-long-privacy-note{background:#182c46;border-left-colo
  body[data-adc-long-active]>.wrap>.adc-mt2-document-back{grid-row:3}
  body[data-adc-long-active]>.wrap>#adcLongTreatmentSide{grid-column:1;grid-row:4;width:11.56cm;max-width:100%;box-sizing:border-box;position:static;max-height:none;overflow:visible}
  body[data-adc-long-active]>.wrap>:is(#adcTramites2,#adcOL,#dj,#dj02,#adcOfficialForm):not(.hide){grid-column:2;grid-row:4;min-width:0;width:100%;max-width:24.26cm;box-sizing:border-box}
+ body[data-adc-long-active]>.wrap>.adc43-work>#adcOL:not(.hide){grid-column:2;grid-row:4;min-width:0;width:100%;max-width:24.26cm;box-sizing:border-box}
  body[data-adc-long-active] #adcLongTreatment{width:24.26cm;max-width:100%;min-height:38cm;box-sizing:border-box}
  body[data-adc-long-active]>.wrap>footer{grid-column:1/-1;grid-row:5}
  body[data-adc-long-active] #djTra01Mount{display:none!important}
@@ -150,6 +153,7 @@ html[data-theme=dark] .adc-long-privacy-note{background:#182c46;border-left-colo
  body[data-adc-long-active]>.wrap>.adc-mt2-document-back{order:3}
  .adc-long-side{width:100%;order:4}
  body[data-adc-long-active]>.wrap>:is(#adcTramites2,#adcOL,#dj,#dj02,#adcOfficialForm){order:5;min-width:0}
+ body[data-adc-long-active]>.wrap>.adc43-work>#adcOL:not(.hide){order:5;min-width:0;width:100%}
  body[data-adc-long-active]>.wrap>footer{order:6}
  body[data-adc-long-active] #djTra01Mount{display:none!important}
  .adc-long-dl01-controls,.adc-long-viewer-card,.adc-long-external-card,.adc-long-chooser-card{padding:14px}

@@ -442,6 +442,9 @@
    side.hidden=!showSide;
    sideContextActions.hidden=!inExternalDoc;
    document.body.toggleAttribute('data-adc-long-active',showSide);
+   // La navegación puede sincronizar OL-01 antes de mostrar este lateral.
+   // Actualizarlo ahora retira el panel compartido de la gestión anterior.
+   window.adcTra01Panel?.syncOlPanel?.();
    const inDJ=showSide&&inExternalDoc&&currentExternalForm==='dj01';
    document.body.toggleAttribute('data-adc-long-dj',inDJ);
    if(typeof djSyncTra01SideMode==='function')djSyncTra01SideMode();

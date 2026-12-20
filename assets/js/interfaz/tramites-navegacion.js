@@ -148,7 +148,10 @@
    if(!target){clearStepExitSpace();return;}
    if(observedBox!==target.rightEl){if(observedBox)boxResize.unobserve(observedBox);observedBox=target.rightEl;boxResize.observe(observedBox);}
    const panel=visibleStepPanel();
-   const sideEl=panel&&!target.spaceEl.contains(panel)&&!panel.contains(target.spaceEl)
+   // En OL-01 móvil el lateral de largo tratamiento está encima del formulario;
+   // alinearlo verticalmente con éste realimentaría los márgenes de ambos.
+   const stackedLongOL=target.spaceEl.id==='adcOL'&&document.body.hasAttribute('data-adc-long-active')&&matchMedia('(max-width:900px)').matches;
+   const sideEl=panel&&!stackedLongOL&&!target.spaceEl.contains(panel)&&!panel.contains(target.spaceEl)
     ?(panel.closest('#adcLongTreatmentSide,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#djTra01Mount')||panel)
     :null;
    clearStepExitSpace(target.spaceEl,sideEl);
