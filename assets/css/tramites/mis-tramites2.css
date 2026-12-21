@@ -478,6 +478,9 @@ html[data-theme] #olTra01Mount .mt2-tra01-head .mt2-tra01-title-icon{background:
 html[data-theme] #examNoteTra01Mount .mt2-tra01-head{background:#805b12;color:#fff;padding:8px 10px;border-radius:8px}
 html[data-theme] #examNoteTra01Mount .mt2-tra01-head h3{color:#fff}
 html[data-theme] #examNoteTra01Mount .mt2-tra01-head .mt2-tra01-title-icon{background:transparent;color:#fff}
+html[data-theme] #adcMT2DL01Region>.mt2-tra01-panel>.mt2-tra01-head{background:#805b12;color:#fff;padding:8px 10px;border-radius:8px}
+html[data-theme] #adcMT2DL01Region>.mt2-tra01-panel>.mt2-tra01-head h3{color:#fff}
+html[data-theme] #adcMT2DL01Region>.mt2-tra01-panel>.mt2-tra01-head .mt2-tra01-title-icon{background:transparent;color:#fff}
 #adcOL[data-ol-tra01=true]:not(.hide){display:grid;grid-template-columns:11.59cm minmax(0,24.26cm);gap:.5cm;align-items:start}
 #adcOL[data-ol-tra01=true] > #olTra01Mount{grid-column:1;grid-row:1 / span 10;min-width:0}
 #adcOL[data-ol-tra01=true] > :not(#olTra01Mount){grid-column:2;min-width:0}
