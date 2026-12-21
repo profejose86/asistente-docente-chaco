@@ -86,9 +86,15 @@
         select.replaceChildren(new Option('Elegí la sede y localidad',''));
         matches.forEach((record,index) => select.add(new Option(`${record.nombre} · ${record.localidad} · CUE ${record.cue}`,String(index))));
         select.hidden = matches.length < 2;
+        select.classList.remove('adc-school-pick');
         if (matches.length === 1) choose(matches[0]);
         else note.textContent = matches.length ? 'Hay varias coincidencias. Elegí la sede correcta para cargar sus contactos.' : 'No se encontró una coincidencia en el padrón. Podés completar los contactos manualmente.';
-        select.onchange = () => {if(select.value !== '') choose(matches[Number(select.value)]);};
+        if (matches.length > 1) {
+          void select.offsetWidth;
+          select.classList.add('adc-school-pick');
+          if (typeof select.scrollIntoView === 'function') select.scrollIntoView({block:'nearest'});
+        }
+        select.onchange = () => {if(select.value !== '') {select.classList.remove('adc-school-pick'); choose(matches[Number(select.value)]);}};
       }
       input.addEventListener('change',lookup);
       showSource();

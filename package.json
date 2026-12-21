@@ -14,6 +14,8 @@
     "dev:editor": "node tools/dev-server.cjs --editor",
     "architecture:audit": "node tools/auditar-arquitectura.cjs",
     "architecture:check": "node tools/auditar-arquitectura.cjs --check",
+    "catalogo:cargos": "node tools/generar-catalogo-cargos.cjs",
+    "catalogo:cargos:check": "node tools/generar-catalogo-cargos.cjs --check",
     "test:auth": "node --test tests/supabase*.test.cjs",
     "test": "node --test --test-concurrency=2 tests/*.test.cjs",
     "supabase:create": "node tools/configurar-supabase.cjs --create-project",

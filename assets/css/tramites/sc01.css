@@ -296,3 +296,8 @@
     min-height: 360px;
   }
 }
+
+/* Varias coincidencias en el padrón: la lista queda resaltada hasta elegir la sede. */
+.adc-school-contacts select.adc-school-pick{border:2px solid #5e1f4b;border-radius:8px;box-shadow:0 0 0 3px rgba(94,31,75,.22);animation:adcSchoolPick .5s ease-in-out 4 alternate}
+@keyframes adcSchoolPick{from{border-color:#5e1f4b;box-shadow:0 0 0 2px rgba(94,31,75,.2)}to{border-color:#9b3a7e;box-shadow:0 0 0 7px rgba(155,58,126,.5)}}
+@media (prefers-reduced-motion:reduce){.adc-school-contacts select.adc-school-pick{animation:none}}
