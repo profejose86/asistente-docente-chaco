@@ -3,12 +3,12 @@
  'use strict';
  const names=[
   'Enfermedad o lesión común','Enfermedad de largo tratamiento','Atención de familiar enfermo','Licencia por examen','Maternidad / gravidez',
-  'Prórroga o continuidad de licencia médica','Procedimiento excepcional por salud, artículo 347','Matrimonio del docente','Duelo familiar','Nacimiento de hijo','Asuntos particulares','Adopción',
+  'Prórroga o continuidad de licencia médica','Prórroga Licencia por Razones de Salud','Matrimonio del docente','Duelo familiar','Nacimiento de hijo','Asuntos particulares','Adopción',
   'Estudio o perfeccionamiento','Concurso de oposición','Donación de sangre','Citación judicial','Violencia de género','Violencia laboral','Representación gremial','Representación mutual','Fuerza mayor o grave asunto de familia','Controles médicos preventivos','Lactancia','Natalicio del docente','Donación de órganos','Donación de plasma','Otros permisos o inasistencias previstos en el régimen docente'
  ];
  names.push('Inasistencias (justificadas)');
  const records=names.map((name,i)=>Object.freeze({id:`ADM-LIC-${String(i+1).padStart(3,'0')}`,order:i+1,priority:i<5?'P1':i<12?'P2':'P3',name}));
- const routeNames={'Atención de familiar enfermo':'Enfermedad de un miembro del grupo familiar','Licencia por examen':'Exámenes','Procedimiento excepcional por salud, artículo 347':'Prórroga de licencia por razones de salud','Inasistencias (justificadas)':'Inasistencias (justificada)'};
+ const routeNames={'Atención de familiar enfermo':'Enfermedad de un miembro del grupo familiar','Licencia por examen':'Exámenes','Prórroga Licencia por Razones de Salud':'Prórroga de licencia por razones de salud','Inasistencias (justificadas)':'Inasistencias (justificada)'};
  const normalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const node=(tag,text,className)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;};
  let root,content,status,search,priority,owner=null,generation=0,authorizationRequest=0,dialog,detailMode='inline',returnDetailFocus=true;
