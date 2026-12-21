@@ -793,12 +793,19 @@
     const box = ensureOlNextBox();
     if (!box) return;
     const shouldShow = olRoot.dataset.olTra01 === 'true' && Boolean(activeManagement || lastContext.management);
+    const illnessHeading=shouldShow&&(activeManagement?.reason||lastContext.reason)==='Enfermedad o lesión común';
+    olRoot.toggleAttribute('data-ol-illness-heading',illnessHeading);
+    box.toggleAttribute('data-ol-heading',illnessHeading);
+    let nextRow=document.getElementById('olTra01NextRow');
+    if(nextRow){nextRow.hidden=true;nextRow.replaceChildren();}
     box.hidden = !shouldShow;
     if (!shouldShow) return;
 
     const steps = getSharedSteps();
     const olStep = steps.find(item => item.formId === 'ol01') || null;
-    const nextForm = nextPendingFormStep(steps, 'ol01');
+    const nextForm = illnessHeading
+      ? steps.slice(steps.findIndex(item => item.formId === 'ol01') + 1).find(item => item.kind === 'form' && item.formId && item.state !== 'No corresponde') || null
+      : nextPendingFormStep(steps, 'ol01');
     const allFormsPrepared = steps.filter(item => item.kind === 'form' && item.state !== 'No corresponde').every(item => item.done);
     const showSummary = !nextForm || olSummaryOpen;
     const stateLabel = olStep ? (olStep.outputState && olStep.state === 'Preparado' ? `${olStep.state} · ${olStep.outputState}` : olStep.state) : 'En preparación';
@@ -806,7 +813,7 @@
     box.innerHTML = `
       <div class="mt2-tra01-next-head">
         <div>
-          <h3 id="adcTra01OlNextTitle">¿Qué querés hacer ahora?</h3>
+          ${illnessHeading?'<h2 id="adcTra01OlNextTitle" tabindex="-1">Enfermedad o Lesión Común (Formulario OL-01)</h2>':'<h3 id="adcTra01OlNextTitle">¿Qué querés hacer ahora?</h3>'}
           <p class="mt2-tra01-next-sub" data-tra01-next-sub></p>
         </div>
         <button type="button" class="mt2-secondary" data-tra01-ol-mark></button>
@@ -852,6 +859,15 @@
         olSummaryOpen = !olSummaryOpen;
         renderOlNextBox();
       };
+    }
+    if(illnessHeading&&nextForm){
+      if(!nextRow){
+        nextRow=document.createElement('div');nextRow.id='olTra01NextRow';nextRow.className='mt2-dl01-next-row';
+        olRoot.append(nextRow);
+      }
+      continueBtn.className='mt2-dl01-next-btn';
+      continueBtn.innerHTML='<span>Continuar al Siguiente Paso</span><span aria-hidden="true">›</span>';
+      nextRow.replaceChildren(continueBtn);nextRow.hidden=false;
     }
 
     const triggerOlAction = action => {

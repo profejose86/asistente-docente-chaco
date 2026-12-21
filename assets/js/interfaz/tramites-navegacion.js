@@ -151,7 +151,8 @@
    // En OL-01 móvil el lateral de largo tratamiento está encima del formulario;
    // alinearlo verticalmente con éste realimentaría los márgenes de ambos.
    const stackedLongOL=target.spaceEl.id==='adcOL'&&document.body.hasAttribute('data-adc-long-active')&&matchMedia('(max-width:900px)').matches;
-   const sideEl=panel&&!stackedLongOL&&!target.spaceEl.contains(panel)&&!panel.contains(target.spaceEl)
+   const stackedDL01=target.spaceEl.id==='adcMT2DL01Workspace'&&matchMedia('(max-width:900px)').matches;
+   const sideEl=panel&&!stackedLongOL&&!stackedDL01&&!target.spaceEl.contains(panel)&&!panel.contains(target.spaceEl)
     ?(panel.closest('#adcLongTreatmentSide,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#djTra01Mount')||panel)
     :null;
    clearStepExitSpace(target.spaceEl,sideEl);

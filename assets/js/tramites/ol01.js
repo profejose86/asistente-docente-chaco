@@ -326,7 +326,7 @@ const adcOLRequestLabel=document.createElement('label');adcOLRequestLabel.textCo
 document.addEventListener('DOMContentLoaded',()=>$('adcOLRuleStatus').before(adcOLRequestLabel),{once:true});
 adcOLRequestStage.onchange=()=>{adcOLSyncRule();adcOLSaveDraft();adcOLInvalidate()};
 const adcOLPresentationNote=document.createElement('p');adcOLPresentationNote.id='adcOLPresentationNote';adcOLPresentationNote.setAttribute('role','status');
-const adcOLApplyDate=document.createElement('button');adcOLApplyDate.type='button';adcOLApplyDate.textContent='Aplicar fecha sugerida';adcOLApplyDate.hidden=true;
+const adcOLApplyDate=document.createElement('button');adcOLApplyDate.id='adcOLApplyDate';adcOLApplyDate.type='button';adcOLApplyDate.textContent='Aplicar fecha sugerida';adcOLApplyDate.hidden=true;
 document.addEventListener('DOMContentLoaded',()=>$('adcOLSheet').after(adcOLPresentationNote,adcOLApplyDate),{once:true});
 let adcOLAutomaticPlace='',adcOLAutomaticSign='',adcOLSuggestedSign='',adcOLManualSign=false;
 adcOLApplyDate.onclick=()=>{adcOLFields.signDate.value=adcOLSuggestedSign;adcOLAutomaticSign=adcOLSuggestedSign;adcOLManualSign=false;adcOLSaveDraft();adcOLInvalidate();adcOLGuided.refresh()};

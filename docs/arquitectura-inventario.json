@@ -74,6 +74,7 @@
     "assets/datos/calendario-escolar-2026.js",
     "assets/datos/calendario-fuentes-2026.json",
     "assets/datos/calendario-revision-2026.json",
+    "assets/datos/cargos-chaco.js",
     "assets/datos/config-publica.js",
     "assets/datos/escuelas-chaco.js",
     "assets/datos/formularios-pdf.js",
@@ -202,6 +203,7 @@
     "assets/js/perfil/nombres.js",
     "assets/js/perfil/presentacion.js",
     "assets/js/perfil/respaldos.js",
+    "assets/js/perfil/selector-cargos.js",
     "assets/js/servicios/actividad-usuario.js",
     "assets/js/servicios/almacenamiento-usuario.js",
     "assets/js/servicios/observaciones-admin.js",
@@ -280,6 +282,7 @@
     "assets/vendor/supabase/README.md",
     "config/publicacion.json",
     "config/sincronizacion-staging.json",
+    "data/catalogos/cargos_chaco.json",
     "docs/actividad-administracion.md",
     "docs/adc-studio.md",
     "docs/ajustes-visuales.md",
@@ -361,6 +364,7 @@
     "tests/bd07-pdf.test.cjs",
     "tests/calendario-niveles.test.cjs",
     "tests/calendario-revision.test.cjs",
+    "tests/cargos-chaco.test.cjs",
     "tests/cf01-pdf.test.cjs",
     "tests/contact-icon-web.test.cjs",
     "tests/contact-icon.test.cjs",
@@ -429,6 +433,7 @@
     "tests/notificaciones-campana.test.cjs",
     "tests/obligaciones-calendario.test.cjs",
     "tests/ol01-columnas.test.cjs",
+    "tests/ol01-encabezado-alineacion.test.cjs",
     "tests/ol01-explorador.test.cjs",
     "tests/ol01-guia.test.cjs",
     "tests/ol01-int-etapa10.test.cjs",
@@ -485,6 +490,7 @@
     "tools/dj02-tipografia-preview.cjs",
     "tools/env.cjs",
     "tools/extract-nomenclatura.py",
+    "tools/generar-catalogo-cargos.cjs",
     "tools/importar-ajustes.cjs",
     "tools/inicio-capturas.cjs",
     "tools/inicio-preview.cjs",
@@ -571,6 +577,8 @@
         "assets/js/core/estado.js",
         "assets/js/tramites/catalogo-datos.js",
         "assets/js/interfaz/navegacion.js",
+        "assets/datos/cargos-chaco.js",
+        "assets/js/perfil/selector-cargos.js",
         "assets/js/perfil/instituciones.js",
         "assets/js/perfil/geografia.js",
         "assets/js/perfil/datos-personales.js",
@@ -1189,8 +1197,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 100670,
-      "lines": 817,
+      "bytes": 103246,
+      "lines": 843,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1207,8 +1215,8 @@
     },
     {
       "file": "assets/css/tramites/sc01.css",
-      "bytes": 5810,
-      "lines": 299,
+      "bytes": 6342,
+      "lines": 304,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1250,6 +1258,17 @@
       "generated": false,
       "functions": [],
       "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "assets/datos/cargos-chaco.js",
+      "bytes": 44529,
+      "lines": 3,
+      "generated": false,
+      "functions": [],
+      "globals": [
+        "adcCargosChaco"
+      ],
       "storageKeys": []
     },
     {
@@ -2297,8 +2316,8 @@
     },
     {
       "file": "assets/js/interfaz/tramites-navegacion.js",
-      "bytes": 20985,
-      "lines": 244,
+      "bytes": 21105,
+      "lines": 245,
       "generated": false,
       "functions": [
         "navigate",
@@ -2452,8 +2471,8 @@
     },
     {
       "file": "assets/js/perfil/contactos-instituciones.js",
-      "bytes": 5553,
-      "lines": 100,
+      "bytes": 5888,
+      "lines": 106,
       "generated": false,
       "functions": [
         "candidates",
@@ -2520,7 +2539,7 @@
     },
     {
       "file": "assets/js/perfil/instituciones.js",
-      "bytes": 20272,
+      "bytes": 20435,
       "lines": 199,
       "generated": false,
       "functions": [
@@ -2605,6 +2624,30 @@
       "storageKeys": [
         "adc_v08"
       ]
+    },
+    {
+      "file": "assets/js/perfil/selector-cargos.js",
+      "bytes": 6058,
+      "lines": 103,
+      "generated": false,
+      "functions": [
+        "nivelInstitucion",
+        "activos",
+        "funciones",
+        "cargos",
+        "buscar",
+        "coincidencia",
+        "estado",
+        "opcionesCargo",
+        "render",
+        "context",
+        "sibling",
+        "bind"
+      ],
+      "globals": [
+        "adcCargoSelector"
+      ],
+      "storageKeys": []
     },
     {
       "file": "assets/js/servicios/actividad-usuario.js",
@@ -3707,7 +3750,7 @@
     },
     {
       "file": "assets/js/tramites/ol01.js",
-      "bytes": 2083940,
+      "bytes": 2083975,
       "lines": 872,
       "generated": false,
       "functions": [
@@ -3831,8 +3874,8 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 112396,
-      "lines": 2292,
+      "bytes": 113521,
+      "lines": 2308,
       "generated": false,
       "functions": [
         "buildBlueprintSteps",
@@ -3923,6 +3966,15 @@
       "file": "config/sincronizacion-staging.json",
       "bytes": 316,
       "lines": 9,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "data/catalogos/cargos_chaco.json",
+      "bytes": 50334,
+      "lines": 397,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4083,8 +4135,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 73433,
-      "lines": 380,
+      "bytes": 74410,
+      "lines": 384,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4452,7 +4504,7 @@
     },
     {
       "file": "index.html",
-      "bytes": 48892,
+      "bytes": 49013,
       "lines": 171,
       "generated": false,
       "functions": [],
@@ -4470,8 +4522,8 @@
     },
     {
       "file": "package.json",
-      "bytes": 2042,
-      "lines": 34,
+      "bytes": 2188,
+      "lines": 36,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4674,6 +4726,17 @@
       "lines": 29,
       "generated": false,
       "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/cargos-chaco.test.cjs",
+      "bytes": 3423,
+      "lines": 67,
+      "generated": false,
+      "functions": [
+        "loadSelector"
+      ],
       "globals": [],
       "storageKeys": []
     },
@@ -5543,6 +5606,15 @@
       "storageKeys": []
     },
     {
+      "file": "tests/ol01-encabezado-alineacion.test.cjs",
+      "bytes": 5985,
+      "lines": 69,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "tests/ol01-explorador.test.cjs",
       "bytes": 7551,
       "lines": 114,
@@ -6207,6 +6279,21 @@
       "generated": false,
       "functions": [],
       "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tools/generar-catalogo-cargos.cjs",
+      "bytes": 3910,
+      "lines": 66,
+      "generated": false,
+      "functions": [
+        "validate",
+        "render",
+        "run"
+      ],
+      "globals": [
+        "adcCargosChaco"
+      ],
       "storageKeys": []
     },
     {
@@ -7488,6 +7575,18 @@
     },
     {
       "from": "index.html",
+      "to": "assets/datos/cargos-chaco.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
+      "from": "index.html",
+      "to": "assets/js/perfil/selector-cargos.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
+      "from": "index.html",
       "to": "assets/js/perfil/instituciones.js",
       "kind": "script",
       "exists": true
@@ -8317,6 +8416,12 @@
     {
       "from": "tests/calendario-revision.test.cjs",
       "to": "tools/revisar-calendario.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/cargos-chaco.test.cjs",
+      "to": "tools/generar-catalogo-cargos.cjs",
       "kind": "literal-module",
       "exists": true
     },
@@ -9283,6 +9388,18 @@
     {
       "from": "tests/ol01-columnas.test.cjs",
       "to": "assets/js/editor/ajustes-proyecto-datos.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/ol01-encabezado-alineacion.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/ol01-encabezado-alineacion.test.cjs",
+      "to": "tests/support/dialogos.cjs",
       "kind": "literal-module",
       "exists": true
     },
@@ -15500,9 +15617,9 @@
     ]
   },
   "summary": {
-    "files": 488,
-    "ownTextModules": 391,
-    "ownJavaScript": 259,
+    "files": 494,
+    "ownTextModules": 397,
+    "ownJavaScript": 264,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

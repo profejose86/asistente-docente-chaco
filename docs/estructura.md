@@ -1,5 +1,9 @@
 # Estructura y ejecución
 
+## Encabezado OL-01 en enfermedad común
+
+En este recorrido `#olTra01NextBox` presenta «Enfermedad o Lesión Común (Formulario OL-01)» dentro de un box con el mismo estilo tipográfico del título DL-01. La grilla coloca el encabezado encima de la hoja y alineado con el panel lateral, sin cambiar los selectores históricos del editor ni las plantillas oficiales. Entre el título y la hoja, `#olTra01NextRow` muestra «Continuar al Siguiente Paso», alineado a la derecha, con los estilos de DL-01 y la acción de continuación ya existente; no duplica el motor ni se imprime. Se neutralizan en esta vista los desplazamientos visuales guardados del bloque y la hoja; los demás motivos conservan su organización. En DL-01 móvil, el lateral apilado no recibe la alineación vertical del escritorio, evitando la acumulación de márgenes. `tests/ol01-encabezado-alineacion.test.cjs` verifica los ajustes reales, dos temas, escritorio, móvil y continuación a DJ-01.
+
 ## Tipografía de datos DJ-02
 
 Los datos precargados y editados de DJ-02 usan 12 pt como base, 13 pt si hay espacio holgado y reducción hasta 9 pt. El ajuste mide píxeles CSS sin la escala del visor. Si el texto completo no cabe a 9 pt, se conserva y aparece una «i» azul que abre el diálogo compartido con la indicación de abreviar manualmente; corregir el dato retira el aviso. Los iconos no se imprimen. La demostración local `tools/dj02-tipografia-preview.cjs` utiliza datos ficticios en un origen independiente y la prueba `tests/dj02-tipografia.test.cjs` verifica tamaños, zoom, edición, aviso e impresión.
