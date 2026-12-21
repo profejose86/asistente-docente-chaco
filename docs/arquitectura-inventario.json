@@ -376,6 +376,7 @@
     "tests/dj01-profile-review.test.cjs",
     "tests/dj01-validacion.test.cjs",
     "tests/dj01-vpi-maestro.test.cjs",
+    "tests/dj02-tipografia.test.cjs",
     "tests/dj02-vpi-prueba.test.cjs",
     "tests/dl01-formato-hojas.test.cjs",
     "tests/dl01-interfaz.test.cjs",
@@ -442,6 +443,7 @@
     "tests/perfil-deshacer.test.cjs",
     "tests/perfil-horarios-prestacion.test.cjs",
     "tests/perfil-normal.test.cjs",
+    "tests/prorroga-salud-recorrido.test.cjs",
     "tests/publicacion.test.cjs",
     "tests/reubicacion-pdf.test.cjs",
     "tests/sincronizacion-browser.test.cjs",
@@ -480,6 +482,7 @@
     "tools/dev-server.cjs",
     "tools/dj01-revision-preview.cjs",
     "tools/dj01-revision-preview.html",
+    "tools/dj02-tipografia-preview.cjs",
     "tools/env.cjs",
     "tools/extract-nomenclatura.py",
     "tools/importar-ajustes.cjs",
@@ -781,7 +784,7 @@
     },
     {
       "file": "assets/css/base.css",
-      "bytes": 26102,
+      "bytes": 26325,
       "lines": 224,
       "generated": false,
       "functions": [],
@@ -790,7 +793,7 @@
     },
     {
       "file": "assets/css/calendario/base.css",
-      "bytes": 12507,
+      "bytes": 12649,
       "lines": 143,
       "generated": false,
       "functions": [],
@@ -799,7 +802,7 @@
     },
     {
       "file": "assets/css/calendario/meses.css",
-      "bytes": 688,
+      "bytes": 696,
       "lines": 9,
       "generated": false,
       "functions": [],
@@ -808,7 +811,7 @@
     },
     {
       "file": "assets/css/calendario/navegacion.css",
-      "bytes": 297,
+      "bytes": 302,
       "lines": 6,
       "generated": false,
       "functions": [],
@@ -817,7 +820,7 @@
     },
     {
       "file": "assets/css/calendario/solicitudes.css",
-      "bytes": 1903,
+      "bytes": 1924,
       "lines": 22,
       "generated": false,
       "functions": [],
@@ -826,7 +829,7 @@
     },
     {
       "file": "assets/css/documentos/panel.css",
-      "bytes": 2320,
+      "bytes": 2353,
       "lines": 34,
       "generated": false,
       "functions": [],
@@ -862,7 +865,7 @@
     },
     {
       "file": "assets/css/editor/studio.css",
-      "bytes": 12802,
+      "bytes": 12809,
       "lines": 105,
       "generated": false,
       "functions": [],
@@ -871,7 +874,7 @@
     },
     {
       "file": "assets/css/interfaz/actividad-admin.css",
-      "bytes": 2856,
+      "bytes": 2883,
       "lines": 28,
       "generated": false,
       "functions": [],
@@ -889,7 +892,7 @@
     },
     {
       "file": "assets/css/interfaz/dialogos.css",
-      "bytes": 2192,
+      "bytes": 2214,
       "lines": 23,
       "generated": false,
       "functions": [],
@@ -898,7 +901,7 @@
     },
     {
       "file": "assets/css/interfaz/espacio-trabajo.css",
-      "bytes": 2427,
+      "bytes": 2465,
       "lines": 39,
       "generated": false,
       "functions": [],
@@ -907,7 +910,7 @@
     },
     {
       "file": "assets/css/interfaz/fondo.css",
-      "bytes": 891,
+      "bytes": 911,
       "lines": 22,
       "generated": false,
       "functions": [],
@@ -916,7 +919,7 @@
     },
     {
       "file": "assets/css/interfaz/formularios-admin.css",
-      "bytes": 8433,
+      "bytes": 8502,
       "lines": 70,
       "generated": false,
       "functions": [],
@@ -934,7 +937,7 @@
     },
     {
       "file": "assets/css/interfaz/inicio-dia.css",
-      "bytes": 19830,
+      "bytes": 20028,
       "lines": 199,
       "generated": false,
       "functions": [],
@@ -952,7 +955,7 @@
     },
     {
       "file": "assets/css/interfaz/mnc.css",
-      "bytes": 976,
+      "bytes": 983,
       "lines": 8,
       "generated": false,
       "functions": [],
@@ -961,7 +964,7 @@
     },
     {
       "file": "assets/css/interfaz/navegacion.css",
-      "bytes": 548,
+      "bytes": 554,
       "lines": 7,
       "generated": false,
       "functions": [],
@@ -1015,7 +1018,7 @@
     },
     {
       "file": "assets/css/interfaz/validacion-guiada.css",
-      "bytes": 2694,
+      "bytes": 2716,
       "lines": 23,
       "generated": false,
       "functions": [],
@@ -1024,7 +1027,7 @@
     },
     {
       "file": "assets/css/motor01/vpi-maestro.css",
-      "bytes": 14715,
+      "bytes": 14859,
       "lines": 145,
       "generated": false,
       "functions": [],
@@ -1042,7 +1045,7 @@
     },
     {
       "file": "assets/css/perfil/nombres.css",
-      "bytes": 948,
+      "bytes": 958,
       "lines": 11,
       "generated": false,
       "functions": [],
@@ -1051,7 +1054,7 @@
     },
     {
       "file": "assets/css/perfil/revision.css",
-      "bytes": 2859,
+      "bytes": 2873,
       "lines": 28,
       "generated": false,
       "functions": [],
@@ -1069,7 +1072,7 @@
     },
     {
       "file": "assets/css/tramites/buscador.css",
-      "bytes": 3111,
+      "bytes": 3136,
       "lines": 26,
       "generated": false,
       "functions": [],
@@ -1078,7 +1081,7 @@
     },
     {
       "file": "assets/css/tramites/catalogo.css",
-      "bytes": 555,
+      "bytes": 564,
       "lines": 10,
       "generated": false,
       "functions": [],
@@ -1087,7 +1090,7 @@
     },
     {
       "file": "assets/css/tramites/dj01-advertencias.css",
-      "bytes": 2720,
+      "bytes": 2745,
       "lines": 26,
       "generated": false,
       "functions": [],
@@ -1105,7 +1108,7 @@
     },
     {
       "file": "assets/css/tramites/dj01-distribucion.css",
-      "bytes": 4705,
+      "bytes": 4784,
       "lines": 80,
       "generated": false,
       "functions": [],
@@ -1114,8 +1117,8 @@
     },
     {
       "file": "assets/css/tramites/dj02-base.css",
-      "bytes": 1329,
-      "lines": 8,
+      "bytes": 1447,
+      "lines": 10,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1123,8 +1126,8 @@
     },
     {
       "file": "assets/css/tramites/dj02-formulario.css",
-      "bytes": 4062,
-      "lines": 39,
+      "bytes": 4668,
+      "lines": 43,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1132,7 +1135,7 @@
     },
     {
       "file": "assets/css/tramites/dj02-plantilla.css",
-      "bytes": 2767,
+      "bytes": 2798,
       "lines": 32,
       "generated": false,
       "functions": [],
@@ -1141,7 +1144,7 @@
     },
     {
       "file": "assets/css/tramites/dj02-registro.css",
-      "bytes": 2456,
+      "bytes": 2482,
       "lines": 27,
       "generated": false,
       "functions": [],
@@ -1177,8 +1180,8 @@
     },
     {
       "file": "assets/css/tramites/largo-tratamiento.css",
-      "bytes": 20283,
-      "lines": 214,
+      "bytes": 21409,
+      "lines": 223,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1186,8 +1189,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 99743,
-      "lines": 808,
+      "bytes": 100670,
+      "lines": 817,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1195,8 +1198,8 @@
     },
     {
       "file": "assets/css/tramites/ol01.css",
-      "bytes": 926743,
-      "lines": 61,
+      "bytes": 926955,
+      "lines": 65,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1204,7 +1207,7 @@
     },
     {
       "file": "assets/css/tramites/sc01.css",
-      "bytes": 5512,
+      "bytes": 5810,
       "lines": 299,
       "generated": false,
       "functions": [],
@@ -1213,7 +1216,7 @@
     },
     {
       "file": "assets/datos/ajustes-pagina.json",
-      "bytes": 54778,
+      "bytes": 56699,
       "lines": 1922,
       "generated": false,
       "functions": [],
@@ -1222,7 +1225,7 @@
     },
     {
       "file": "assets/datos/calendario-escolar-2026.js",
-      "bytes": 95347,
+      "bytes": 97313,
       "lines": 1967,
       "generated": false,
       "functions": [],
@@ -1242,7 +1245,7 @@
     },
     {
       "file": "assets/datos/calendario-revision-2026.json",
-      "bytes": 85,
+      "bytes": 91,
       "lines": 7,
       "generated": false,
       "functions": [],
@@ -1251,7 +1254,7 @@
     },
     {
       "file": "assets/datos/config-publica.js",
-      "bytes": 356,
+      "bytes": 358,
       "lines": 3,
       "generated": false,
       "functions": [],
@@ -1284,7 +1287,7 @@
     },
     {
       "file": "assets/datos/slides-revision.json",
-      "bytes": 233,
+      "bytes": 243,
       "lines": 11,
       "generated": false,
       "functions": [],
@@ -1307,7 +1310,7 @@
     },
     {
       "file": "assets/js/acceso/editor.js",
-      "bytes": 58151,
+      "bytes": 58154,
       "lines": 962,
       "generated": false,
       "functions": [
@@ -1399,7 +1402,7 @@
     },
     {
       "file": "assets/js/calendario/calendario.js",
-      "bytes": 29724,
+      "bytes": 29725,
       "lines": 990,
       "generated": false,
       "functions": [
@@ -1431,7 +1434,7 @@
     },
     {
       "file": "assets/js/calendario/niveles.js",
-      "bytes": 7432,
+      "bytes": 7502,
       "lines": 71,
       "generated": false,
       "functions": [
@@ -1447,7 +1450,7 @@
     },
     {
       "file": "assets/js/calendario/obligaciones.js",
-      "bytes": 9631,
+      "bytes": 9756,
       "lines": 126,
       "generated": false,
       "functions": [
@@ -1501,7 +1504,7 @@
     },
     {
       "file": "assets/js/core/cursos.js",
-      "bytes": 2532,
+      "bytes": 2576,
       "lines": 45,
       "generated": false,
       "functions": [
@@ -1528,7 +1531,7 @@
     },
     {
       "file": "assets/js/core/fechas.js",
-      "bytes": 5526,
+      "bytes": 5682,
       "lines": 157,
       "generated": false,
       "functions": [
@@ -1575,7 +1578,7 @@
     },
     {
       "file": "assets/js/core/mnc.js",
-      "bytes": 4097,
+      "bytes": 4168,
       "lines": 72,
       "generated": false,
       "functions": [
@@ -1594,7 +1597,7 @@
     },
     {
       "file": "assets/js/core/validacion-guiada.js",
-      "bytes": 13006,
+      "bytes": 13210,
       "lines": 205,
       "generated": false,
       "functions": [
@@ -1621,7 +1624,7 @@
     },
     {
       "file": "assets/js/documentos/acciones.js",
-      "bytes": 1342,
+      "bytes": 1357,
       "lines": 16,
       "generated": false,
       "functions": [
@@ -1649,7 +1652,7 @@
     },
     {
       "file": "assets/js/documentos/pdf-utilidades.js",
-      "bytes": 1847,
+      "bytes": 1874,
       "lines": 28,
       "generated": false,
       "functions": [
@@ -1665,7 +1668,7 @@
     },
     {
       "file": "assets/js/documentos/plantillas-dl01.js",
-      "bytes": 470132,
+      "bytes": 470134,
       "lines": 3,
       "generated": false,
       "functions": [],
@@ -1699,7 +1702,7 @@
     },
     {
       "file": "assets/js/documentos/zip-store.js",
-      "bytes": 2869,
+      "bytes": 2898,
       "lines": 30,
       "generated": false,
       "functions": [
@@ -1783,7 +1786,7 @@
     },
     {
       "file": "assets/js/editor/documento-fondo.js",
-      "bytes": 12549,
+      "bytes": 12638,
       "lines": 90,
       "generated": false,
       "functions": [
@@ -1824,7 +1827,7 @@
     },
     {
       "file": "assets/js/editor/editor.js",
-      "bytes": 68416,
+      "bytes": 68417,
       "lines": 1066,
       "generated": false,
       "functions": [
@@ -1917,7 +1920,7 @@
     },
     {
       "file": "assets/js/editor/studio-alineacion.js",
-      "bytes": 4065,
+      "bytes": 4117,
       "lines": 53,
       "generated": false,
       "functions": [
@@ -1966,7 +1969,7 @@
     },
     {
       "file": "assets/js/editor/studio-operaciones.js",
-      "bytes": 9666,
+      "bytes": 9733,
       "lines": 119,
       "generated": false,
       "functions": [
@@ -2010,7 +2013,7 @@
     },
     {
       "file": "assets/js/editor/studio.js",
-      "bytes": 33568,
+      "bytes": 33584,
       "lines": 219,
       "generated": false,
       "functions": [
@@ -2039,7 +2042,7 @@
     },
     {
       "file": "assets/js/editor/tijera.js",
-      "bytes": 12182,
+      "bytes": 12422,
       "lines": 241,
       "generated": false,
       "functions": [
@@ -2059,7 +2062,7 @@
     },
     {
       "file": "assets/js/interfaz/actividad-admin.js",
-      "bytes": 14388,
+      "bytes": 14520,
       "lines": 133,
       "generated": false,
       "functions": [
@@ -2093,7 +2096,7 @@
     },
     {
       "file": "assets/js/interfaz/dialogos.js",
-      "bytes": 4074,
+      "bytes": 4118,
       "lines": 45,
       "generated": false,
       "functions": [
@@ -2122,7 +2125,7 @@
     },
     {
       "file": "assets/js/interfaz/formularios-admin-recorridos.js",
-      "bytes": 639,
+      "bytes": 648,
       "lines": 10,
       "generated": false,
       "functions": [],
@@ -2133,7 +2136,7 @@
     },
     {
       "file": "assets/js/interfaz/formularios-admin.js",
-      "bytes": 20348,
+      "bytes": 20479,
       "lines": 154,
       "generated": false,
       "functions": [
@@ -2181,7 +2184,7 @@
     },
     {
       "file": "assets/js/interfaz/inicio-dia.js",
-      "bytes": 67464,
+      "bytes": 68228,
       "lines": 765,
       "generated": false,
       "functions": [
@@ -2294,8 +2297,8 @@
     },
     {
       "file": "assets/js/interfaz/tramites-navegacion.js",
-      "bytes": 20659,
-      "lines": 241,
+      "bytes": 20985,
+      "lines": 244,
       "generated": false,
       "functions": [
         "navigate",
@@ -2316,7 +2319,7 @@
     },
     {
       "file": "assets/js/motor01/acc1-motor.js",
-      "bytes": 14399,
+      "bytes": 14752,
       "lines": 354,
       "generated": false,
       "functions": [
@@ -2340,7 +2343,7 @@
     },
     {
       "file": "assets/js/motor01/estado-borrador.js",
-      "bytes": 2152,
+      "bytes": 2227,
       "lines": 76,
       "generated": false,
       "functions": [
@@ -2358,7 +2361,7 @@
     },
     {
       "file": "assets/js/motor01/registro-experimental.js",
-      "bytes": 5610,
+      "bytes": 5663,
       "lines": 54,
       "generated": false,
       "functions": [
@@ -2371,7 +2374,7 @@
     },
     {
       "file": "assets/js/motor01/vpi-maestro-ui.js",
-      "bytes": 9583,
+      "bytes": 9818,
       "lines": 236,
       "generated": false,
       "functions": [
@@ -2449,7 +2452,7 @@
     },
     {
       "file": "assets/js/perfil/contactos-instituciones.js",
-      "bytes": 5454,
+      "bytes": 5553,
       "lines": 100,
       "generated": false,
       "functions": [
@@ -2605,7 +2608,7 @@
     },
     {
       "file": "assets/js/servicios/actividad-usuario.js",
-      "bytes": 4969,
+      "bytes": 5043,
       "lines": 75,
       "generated": false,
       "functions": [
@@ -2650,7 +2653,7 @@
     },
     {
       "file": "assets/js/servicios/observaciones-admin.js",
-      "bytes": 2144,
+      "bytes": 2169,
       "lines": 26,
       "generated": false,
       "functions": [
@@ -2665,7 +2668,7 @@
     },
     {
       "file": "assets/js/servicios/revision-slides.js",
-      "bytes": 3505,
+      "bytes": 3533,
       "lines": 29,
       "generated": false,
       "functions": [
@@ -2696,7 +2699,7 @@
     },
     {
       "file": "assets/js/servicios/supabase-runtime.js",
-      "bytes": 229225,
+      "bytes": 229254,
       "lines": 30,
       "generated": true,
       "functions": [],
@@ -2836,7 +2839,7 @@
     },
     {
       "file": "assets/js/tramites/busqueda-inteligente.js",
-      "bytes": 3138,
+      "bytes": 3193,
       "lines": 56,
       "generated": false,
       "functions": [
@@ -2866,7 +2869,7 @@
     },
     {
       "file": "assets/js/tramites/dj01-casilleros.js",
-      "bytes": 143287,
+      "bytes": 143530,
       "lines": 2788,
       "generated": false,
       "functions": [
@@ -3009,7 +3012,7 @@
     },
     {
       "file": "assets/js/tramites/dj01-traslados.js",
-      "bytes": 3645,
+      "bytes": 3715,
       "lines": 71,
       "generated": false,
       "functions": [
@@ -3025,7 +3028,7 @@
     },
     {
       "file": "assets/js/tramites/dj01-zoom.js",
-      "bytes": 1522,
+      "bytes": 1552,
       "lines": 31,
       "generated": false,
       "functions": [
@@ -3198,13 +3201,15 @@
     },
     {
       "file": "assets/js/tramites/dj02-formulario.js",
-      "bytes": 4787,
-      "lines": 52,
+      "bytes": 6815,
+      "lines": 83,
       "generated": false,
       "functions": [
+        "scheduleFit",
         "makeCell",
         "render",
-        "fitAll"
+        "fitAll",
+        "measure"
       ],
       "globals": [
         "dj02Preview"
@@ -3334,7 +3339,7 @@
     },
     {
       "file": "assets/js/tramites/examenes-nota.js",
-      "bytes": 35428,
+      "bytes": 36250,
       "lines": 823,
       "generated": false,
       "functions": [
@@ -3465,8 +3470,8 @@
     },
     {
       "file": "assets/js/tramites/largo-tratamiento.js",
-      "bytes": 111007,
-      "lines": 2016,
+      "bytes": 112439,
+      "lines": 2011,
       "generated": false,
       "functions": [
         "profilePersonal",
@@ -3537,8 +3542,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 67910,
-      "lines": 934,
+      "bytes": 68345,
+      "lines": 944,
       "generated": false,
       "functions": [
         "getDL01IllnessDraft",
@@ -3553,6 +3558,7 @@
         "dl01CalendarDays",
         "records",
         "attach",
+        "centerOL01",
         "update",
         "measure",
         "fit",
@@ -3620,7 +3626,7 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2.js",
-      "bytes": 110496,
+      "bytes": 110587,
       "lines": 1403,
       "generated": false,
       "functions": [
@@ -3825,8 +3831,8 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 103250,
-      "lines": 2201,
+      "bytes": 112396,
+      "lines": 2292,
       "generated": false,
       "functions": [
         "buildBlueprintSteps",
@@ -3843,6 +3849,10 @@
         "notifyGestionesChange",
         "iconForKind",
         "openSimpleViewer",
+        "requestNoteText",
+        "renderRequestNote",
+        "save",
+        "buildRequestNotePdf",
         "institutionAdapter",
         "persistActiveManagement",
         "startManagement",
@@ -3920,7 +3930,7 @@
     },
     {
       "file": "docs/actividad-administracion.md",
-      "bytes": 5117,
+      "bytes": 5143,
       "lines": 27,
       "generated": false,
       "functions": [],
@@ -3974,7 +3984,7 @@
     },
     {
       "file": "docs/calendario-niveles.md",
-      "bytes": 4086,
+      "bytes": 4107,
       "lines": 22,
       "generated": false,
       "functions": [],
@@ -3983,7 +3993,7 @@
     },
     {
       "file": "docs/cf01-pdf-original.md",
-      "bytes": 3736,
+      "bytes": 3767,
       "lines": 32,
       "generated": false,
       "functions": [],
@@ -4019,7 +4029,7 @@
     },
     {
       "file": "docs/dj01-revision-perfil.md",
-      "bytes": 5410,
+      "bytes": 5433,
       "lines": 24,
       "generated": false,
       "functions": [],
@@ -4028,7 +4038,7 @@
     },
     {
       "file": "docs/dj01-revision-preview.md",
-      "bytes": 2814,
+      "bytes": 2829,
       "lines": 16,
       "generated": false,
       "functions": [],
@@ -4046,7 +4056,7 @@
     },
     {
       "file": "docs/documentos-fondo-relativo.md",
-      "bytes": 5012,
+      "bytes": 5052,
       "lines": 41,
       "generated": false,
       "functions": [],
@@ -4073,8 +4083,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 70008,
-      "lines": 366,
+      "bytes": 73433,
+      "lines": 380,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4109,7 +4119,7 @@
     },
     {
       "file": "docs/funciones-respaldo.md",
-      "bytes": 7633,
+      "bytes": 8083,
       "lines": 451,
       "generated": false,
       "functions": [],
@@ -4118,7 +4128,7 @@
     },
     {
       "file": "docs/gestiones-paso-a-paso.md",
-      "bytes": 5872,
+      "bytes": 5893,
       "lines": 22,
       "generated": false,
       "functions": [],
@@ -4145,7 +4155,7 @@
     },
     {
       "file": "docs/inicio-fachada.md",
-      "bytes": 15327,
+      "bytes": 15330,
       "lines": 82,
       "generated": false,
       "functions": [],
@@ -4154,7 +4164,7 @@
     },
     {
       "file": "docs/inicio-slides.md",
-      "bytes": 6346,
+      "bytes": 6369,
       "lines": 24,
       "generated": false,
       "functions": [],
@@ -4226,7 +4236,7 @@
     },
     {
       "file": "docs/observaciones-administrativas.md",
-      "bytes": 3535,
+      "bytes": 3556,
       "lines": 22,
       "generated": false,
       "functions": [],
@@ -4235,7 +4245,7 @@
     },
     {
       "file": "docs/ol01-contexto-recorrido.md",
-      "bytes": 5425,
+      "bytes": 5450,
       "lines": 26,
       "generated": false,
       "functions": [],
@@ -4244,7 +4254,7 @@
     },
     {
       "file": "docs/ol01-revision.md",
-      "bytes": 5954,
+      "bytes": 5996,
       "lines": 43,
       "generated": false,
       "functions": [],
@@ -4307,7 +4317,7 @@
     },
     {
       "file": "docs/README.md",
-      "bytes": 2754,
+      "bytes": 2783,
       "lines": 30,
       "generated": false,
       "functions": [],
@@ -4352,7 +4362,7 @@
     },
     {
       "file": "docs/revision-ajustes-2026-11-14.md",
-      "bytes": 4227,
+      "bytes": 4267,
       "lines": 41,
       "generated": false,
       "functions": [],
@@ -4379,7 +4389,7 @@
     },
     {
       "file": "docs/slides-verificacion.md",
-      "bytes": 5791,
+      "bytes": 5823,
       "lines": 33,
       "generated": false,
       "functions": [],
@@ -4388,7 +4398,7 @@
     },
     {
       "file": "docs/sr01-pdf-original.md",
-      "bytes": 4663,
+      "bytes": 4706,
       "lines": 44,
       "generated": false,
       "functions": [],
@@ -4397,7 +4407,7 @@
     },
     {
       "file": "docs/structure-manifest.json",
-      "bytes": 14819,
+      "bytes": 15177,
       "lines": 359,
       "generated": false,
       "functions": [],
@@ -4415,7 +4425,7 @@
     },
     {
       "file": "docs/tra01-largo-tratamiento.md",
-      "bytes": 5121,
+      "bytes": 5153,
       "lines": 33,
       "generated": false,
       "functions": [],
@@ -4424,7 +4434,7 @@
     },
     {
       "file": "docs/traslado-transitorio-pdf.md",
-      "bytes": 3437,
+      "bytes": 3466,
       "lines": 30,
       "generated": false,
       "functions": [],
@@ -4433,7 +4443,7 @@
     },
     {
       "file": "docs/unificacion-main.md",
-      "bytes": 1930,
+      "bytes": 1955,
       "lines": 26,
       "generated": false,
       "functions": [],
@@ -4460,7 +4470,7 @@
     },
     {
       "file": "package.json",
-      "bytes": 2009,
+      "bytes": 2042,
       "lines": 34,
       "generated": false,
       "functions": [],
@@ -4496,7 +4506,7 @@
     },
     {
       "file": "supabase/migrations/202612090001_adc_activity.sql",
-      "bytes": 7430,
+      "bytes": 7530,
       "lines": 101,
       "generated": false,
       "functions": [],
@@ -4505,7 +4515,7 @@
     },
     {
       "file": "supabase/migrations/202612150001_adc_admin_notes.sql",
-      "bytes": 3930,
+      "bytes": 3986,
       "lines": 57,
       "generated": false,
       "functions": [],
@@ -4525,7 +4535,7 @@
     },
     {
       "file": "tests/actividad-admin-browser.test.cjs",
-      "bytes": 7604,
+      "bytes": 7688,
       "lines": 85,
       "generated": false,
       "functions": [],
@@ -4541,7 +4551,7 @@
     },
     {
       "file": "tests/actividad-admin-rls.test.cjs",
-      "bytes": 4274,
+      "bytes": 4321,
       "lines": 48,
       "generated": false,
       "functions": [],
@@ -4550,7 +4560,7 @@
     },
     {
       "file": "tests/actividad-usuario.test.cjs",
-      "bytes": 2192,
+      "bytes": 2214,
       "lines": 23,
       "generated": false,
       "functions": [],
@@ -4559,7 +4569,7 @@
     },
     {
       "file": "tests/admin-github-studio.test.cjs",
-      "bytes": 14085,
+      "bytes": 14307,
       "lines": 223,
       "generated": false,
       "functions": [
@@ -4577,7 +4587,7 @@
     },
     {
       "file": "tests/admin-notes-rls.test.cjs",
-      "bytes": 3047,
+      "bytes": 3069,
       "lines": 23,
       "generated": false,
       "functions": [],
@@ -4586,7 +4596,7 @@
     },
     {
       "file": "tests/admin-notes.test.cjs",
-      "bytes": 2522,
+      "bytes": 2546,
       "lines": 25,
       "generated": false,
       "functions": [
@@ -4649,7 +4659,7 @@
     },
     {
       "file": "tests/calendario-niveles.test.cjs",
-      "bytes": 5861,
+      "bytes": 5914,
       "lines": 54,
       "generated": false,
       "functions": [],
@@ -4660,7 +4670,7 @@
     },
     {
       "file": "tests/calendario-revision.test.cjs",
-      "bytes": 3408,
+      "bytes": 3436,
       "lines": 29,
       "generated": false,
       "functions": [],
@@ -4669,7 +4679,7 @@
     },
     {
       "file": "tests/cf01-pdf.test.cjs",
-      "bytes": 6794,
+      "bytes": 6845,
       "lines": 52,
       "generated": false,
       "functions": [],
@@ -4705,7 +4715,7 @@
     },
     {
       "file": "tests/cuenta-menu.test.cjs",
-      "bytes": 6563,
+      "bytes": 6620,
       "lines": 58,
       "generated": false,
       "functions": [],
@@ -4754,7 +4764,7 @@
     },
     {
       "file": "tests/dev-server.test.cjs",
-      "bytes": 2095,
+      "bytes": 2134,
       "lines": 40,
       "generated": false,
       "functions": [],
@@ -4765,7 +4775,7 @@
     },
     {
       "file": "tests/dialogos-adc.test.cjs",
-      "bytes": 6074,
+      "bytes": 6136,
       "lines": 63,
       "generated": false,
       "functions": [
@@ -4794,7 +4804,7 @@
     },
     {
       "file": "tests/dj01-continuar-contexto.test.cjs",
-      "bytes": 3530,
+      "bytes": 3584,
       "lines": 55,
       "generated": false,
       "functions": [],
@@ -4806,7 +4816,7 @@
     },
     {
       "file": "tests/dj01-orden-cargos.test.cjs",
-      "bytes": 9653,
+      "bytes": 9839,
       "lines": 187,
       "generated": false,
       "functions": [
@@ -4817,7 +4827,7 @@
     },
     {
       "file": "tests/dj01-profile-review.test.cjs",
-      "bytes": 9754,
+      "bytes": 9894,
       "lines": 141,
       "generated": false,
       "functions": [],
@@ -4849,6 +4859,17 @@
       "storageKeys": []
     },
     {
+      "file": "tests/dj02-tipografia.test.cjs",
+      "bytes": 3423,
+      "lines": 41,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": [
+        "adc_dj02_v1"
+      ]
+    },
+    {
       "file": "tests/dj02-vpi-prueba.test.cjs",
       "bytes": 14249,
       "lines": 149,
@@ -4865,7 +4886,7 @@
     },
     {
       "file": "tests/dl01-formato-hojas.test.cjs",
-      "bytes": 2933,
+      "bytes": 2970,
       "lines": 38,
       "generated": false,
       "functions": [],
@@ -5007,7 +5028,7 @@
     },
     {
       "file": "tests/fechas-y-perfil.test.cjs",
-      "bytes": 3745,
+      "bytes": 3830,
       "lines": 86,
       "generated": false,
       "functions": [],
@@ -5060,7 +5081,7 @@
     },
     {
       "file": "tests/formularios-admin-browser.test.cjs",
-      "bytes": 17185,
+      "bytes": 17298,
       "lines": 114,
       "generated": false,
       "functions": [
@@ -5080,7 +5101,7 @@
     },
     {
       "file": "tests/formularios-admin-recorridos.test.cjs",
-      "bytes": 839,
+      "bytes": 847,
       "lines": 9,
       "generated": false,
       "functions": [],
@@ -5129,7 +5150,7 @@
     },
     {
       "file": "tests/gestiones-sincronizacion-browser.test.cjs",
-      "bytes": 9056,
+      "bytes": 9120,
       "lines": 65,
       "generated": false,
       "functions": [
@@ -5148,7 +5169,7 @@
     },
     {
       "file": "tests/gestiones-sincronizacion.test.cjs",
-      "bytes": 9306,
+      "bytes": 9383,
       "lines": 78,
       "generated": false,
       "functions": [
@@ -5208,7 +5229,7 @@
     },
     {
       "file": "tests/inicio-dia.test.cjs",
-      "bytes": 10264,
+      "bytes": 10354,
       "lines": 91,
       "generated": false,
       "functions": [],
@@ -5219,7 +5240,7 @@
     },
     {
       "file": "tests/inicio-slides-admin.test.cjs",
-      "bytes": 19128,
+      "bytes": 19244,
       "lines": 117,
       "generated": false,
       "functions": [
@@ -5237,7 +5258,7 @@
     },
     {
       "file": "tests/inicio-slides-rotacion.test.cjs",
-      "bytes": 4785,
+      "bytes": 4816,
       "lines": 32,
       "generated": false,
       "functions": [],
@@ -5280,7 +5301,7 @@
     },
     {
       "file": "tests/largo-tratamiento-institucion.test.cjs",
-      "bytes": 4072,
+      "bytes": 4155,
       "lines": 84,
       "generated": false,
       "functions": [],
@@ -5291,13 +5312,16 @@
     },
     {
       "file": "tests/largo-tratamiento.test.cjs",
-      "bytes": 35766,
-      "lines": 518,
+      "bytes": 40334,
+      "lines": 578,
       "generated": false,
       "functions": [
-        "startRequest"
+        "startRequest",
+        "assertOLCentered"
       ],
       "globals": [
+        "adcDL01ShowPreview",
+        "testNoteBytes",
         "origLongStore",
         "adcUserStorage"
       ],
@@ -5378,7 +5402,7 @@
     },
     {
       "file": "tests/mis-tramites2-vista-previa.test.cjs",
-      "bytes": 12187,
+      "bytes": 12396,
       "lines": 210,
       "generated": false,
       "functions": [],
@@ -5398,7 +5422,7 @@
     },
     {
       "file": "tests/motor01-acc1-fase2.test.cjs",
-      "bytes": 9284,
+      "bytes": 9434,
       "lines": 151,
       "generated": false,
       "functions": [],
@@ -5427,7 +5451,7 @@
     },
     {
       "file": "tests/motor01-tij01.test.cjs",
-      "bytes": 7570,
+      "bytes": 7614,
       "lines": 46,
       "generated": false,
       "functions": [],
@@ -5436,7 +5460,7 @@
     },
     {
       "file": "tests/motor01-vpi-fase1.test.cjs",
-      "bytes": 25047,
+      "bytes": 25434,
       "lines": 388,
       "generated": false,
       "functions": [],
@@ -5462,7 +5486,7 @@
     },
     {
       "file": "tests/mt2-examenes.test.cjs",
-      "bytes": 23279,
+      "bytes": 23653,
       "lines": 375,
       "generated": false,
       "functions": [],
@@ -5491,7 +5515,7 @@
     },
     {
       "file": "tests/notificaciones-campana.test.cjs",
-      "bytes": 6096,
+      "bytes": 6214,
       "lines": 119,
       "generated": false,
       "functions": [],
@@ -5500,7 +5524,7 @@
     },
     {
       "file": "tests/obligaciones-calendario.test.cjs",
-      "bytes": 9330,
+      "bytes": 9412,
       "lines": 83,
       "generated": false,
       "functions": [],
@@ -5509,7 +5533,7 @@
     },
     {
       "file": "tests/ol01-columnas.test.cjs",
-      "bytes": 10998,
+      "bytes": 11139,
       "lines": 142,
       "generated": false,
       "functions": [
@@ -5520,7 +5544,7 @@
     },
     {
       "file": "tests/ol01-explorador.test.cjs",
-      "bytes": 7438,
+      "bytes": 7551,
       "lines": 114,
       "generated": false,
       "functions": [],
@@ -5529,7 +5553,7 @@
     },
     {
       "file": "tests/ol01-guia.test.cjs",
-      "bytes": 13473,
+      "bytes": 13631,
       "lines": 159,
       "generated": false,
       "functions": [
@@ -5545,7 +5569,7 @@
     },
     {
       "file": "tests/ol01-int-etapa10.test.cjs",
-      "bytes": 17100,
+      "bytes": 17377,
       "lines": 278,
       "generated": false,
       "functions": [],
@@ -5576,7 +5600,7 @@
     },
     {
       "file": "tests/ol01-recorrido-contexto.test.cjs",
-      "bytes": 8027,
+      "bytes": 8161,
       "lines": 135,
       "generated": false,
       "functions": [],
@@ -5591,8 +5615,8 @@
     },
     {
       "file": "tests/ol01-tra01-fase2.test.cjs",
-      "bytes": 12480,
-      "lines": 198,
+      "bytes": 12887,
+      "lines": 200,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5602,7 +5626,7 @@
     },
     {
       "file": "tests/ol01-tra01-fase3.test.cjs",
-      "bytes": 8920,
+      "bytes": 9064,
       "lines": 145,
       "generated": false,
       "functions": [],
@@ -5613,7 +5637,7 @@
     },
     {
       "file": "tests/paso-a-paso-vista-limpia.test.cjs",
-      "bytes": 4379,
+      "bytes": 4417,
       "lines": 39,
       "generated": false,
       "functions": [],
@@ -5640,7 +5664,7 @@
     },
     {
       "file": "tests/perfil-deshacer.test.cjs",
-      "bytes": 4516,
+      "bytes": 4559,
       "lines": 45,
       "generated": false,
       "functions": [],
@@ -5660,7 +5684,7 @@
     },
     {
       "file": "tests/perfil-normal.test.cjs",
-      "bytes": 7997,
+      "bytes": 8084,
       "lines": 88,
       "generated": false,
       "functions": [],
@@ -5668,6 +5692,18 @@
         "adcAuth"
       ],
       "storageKeys": []
+    },
+    {
+      "file": "tests/prorroga-salud-recorrido.test.cjs",
+      "bytes": 7558,
+      "lines": 88,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": [
+        "adc_v08",
+        "adc_tra01_gestiones_v1"
+      ]
     },
     {
       "file": "tests/publicacion.test.cjs",
@@ -5736,7 +5772,7 @@
     },
     {
       "file": "tests/slides-revision.test.cjs",
-      "bytes": 9562,
+      "bytes": 9628,
       "lines": 67,
       "generated": false,
       "functions": [
@@ -5764,7 +5800,7 @@
     },
     {
       "file": "tests/studio-alineacion.test.cjs",
-      "bytes": 1006,
+      "bytes": 1017,
       "lines": 12,
       "generated": false,
       "functions": [],
@@ -5798,7 +5834,7 @@
     },
     {
       "file": "tests/studio.test.cjs",
-      "bytes": 18199,
+      "bytes": 18214,
       "lines": 112,
       "generated": false,
       "functions": [
@@ -5873,7 +5909,7 @@
     },
     {
       "file": "tests/support/dialogos.cjs",
-      "bytes": 1050,
+      "bytes": 1067,
       "lines": 18,
       "generated": false,
       "functions": [],
@@ -5885,7 +5921,7 @@
     },
     {
       "file": "tests/support/dj01-profile-review.cjs",
-      "bytes": 4032,
+      "bytes": 4088,
       "lines": 57,
       "generated": false,
       "functions": [
@@ -5930,7 +5966,7 @@
     },
     {
       "file": "tests/tra01-descargar-imprimir-todo.test.cjs",
-      "bytes": 12114,
+      "bytes": 12330,
       "lines": 217,
       "generated": false,
       "functions": [],
@@ -5941,7 +5977,7 @@
     },
     {
       "file": "tests/tra01-gestiones-hub.test.cjs",
-      "bytes": 13152,
+      "bytes": 13363,
       "lines": 212,
       "generated": false,
       "functions": [],
@@ -5956,7 +5992,7 @@
     },
     {
       "file": "tests/tra01-gestiones-store.test.cjs",
-      "bytes": 3857,
+      "bytes": 3902,
       "lines": 46,
       "generated": false,
       "functions": [
@@ -5971,7 +6007,7 @@
     },
     {
       "file": "tests/tra01-institucion.test.cjs",
-      "bytes": 5409,
+      "bytes": 5504,
       "lines": 96,
       "generated": false,
       "functions": [],
@@ -5980,7 +6016,7 @@
     },
     {
       "file": "tests/tra01-paso-a-paso.test.cjs",
-      "bytes": 16500,
+      "bytes": 16753,
       "lines": 254,
       "generated": false,
       "functions": [],
@@ -5989,7 +6025,7 @@
     },
     {
       "file": "tests/tramites-navegacion.test.cjs",
-      "bytes": 8065,
+      "bytes": 8119,
       "lines": 55,
       "generated": false,
       "functions": [],
@@ -6004,7 +6040,7 @@
     },
     {
       "file": "tests/tramites-subnav-scroll.test.cjs",
-      "bytes": 7021,
+      "bytes": 7096,
       "lines": 76,
       "generated": false,
       "functions": [
@@ -6016,7 +6052,7 @@
     },
     {
       "file": "tests/traslado-pdf.test.cjs",
-      "bytes": 6318,
+      "bytes": 6367,
       "lines": 50,
       "generated": false,
       "functions": [],
@@ -6107,7 +6143,7 @@
     },
     {
       "file": "tools/dj01-revision-preview.cjs",
-      "bytes": 932,
+      "bytes": 952,
       "lines": 21,
       "generated": false,
       "functions": [
@@ -6118,7 +6154,7 @@
     },
     {
       "file": "tools/dj01-revision-preview.html",
-      "bytes": 22533,
+      "bytes": 22725,
       "lines": 193,
       "generated": false,
       "functions": [
@@ -6139,6 +6175,20 @@
       "storageKeys": []
     },
     {
+      "file": "tools/dj02-tipografia-preview.cjs",
+      "bytes": 2607,
+      "lines": 32,
+      "generated": false,
+      "functions": [
+        "example",
+        "createTypographyPreviewServer"
+      ],
+      "globals": [],
+      "storageKeys": [
+        "adc_dj02_v1"
+      ]
+    },
+    {
       "file": "tools/env.cjs",
       "bytes": 2209,
       "lines": 31,
@@ -6152,7 +6202,7 @@
     },
     {
       "file": "tools/extract-nomenclatura.py",
-      "bytes": 7400,
+      "bytes": 7507,
       "lines": 108,
       "generated": false,
       "functions": [],
@@ -6234,7 +6284,7 @@
     },
     {
       "file": "tools/revisar-calendario.cjs",
-      "bytes": 7062,
+      "bytes": 7145,
       "lines": 84,
       "generated": false,
       "functions": [
@@ -6250,7 +6300,7 @@
     },
     {
       "file": "tools/revisar-slides.cjs",
-      "bytes": 11947,
+      "bytes": 12050,
       "lines": 104,
       "generated": false,
       "functions": [
@@ -6347,7 +6397,7 @@
     },
     {
       "file": "tools/verify-structure.cjs",
-      "bytes": 2605,
+      "bytes": 2650,
       "lines": 46,
       "generated": false,
       "functions": [],
@@ -8451,6 +8501,12 @@
       "exists": true
     },
     {
+      "from": "tests/dj02-tipografia.test.cjs",
+      "to": "tools/dj02-tipografia-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
       "from": "tests/dj02-vpi-prueba.test.cjs",
       "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
@@ -9339,6 +9395,18 @@
       "exists": true
     },
     {
+      "from": "tests/prorroga-salud-recorrido.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/prorroga-salud-recorrido.test.cjs",
+      "to": "tests/support/dialogos.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
       "from": "tests/publicacion.test.cjs",
       "to": "tools/supabase-auth-settings.cjs",
       "kind": "literal-module",
@@ -9684,6 +9752,12 @@
       "from": "tools/dj01-revision-preview.html",
       "to": "assets/js/tramites/dj01-casilleros.js",
       "kind": "script",
+      "exists": true
+    },
+    {
+      "from": "tools/dj02-tipografia-preview.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
       "exists": true
     },
     {
@@ -15426,9 +15500,9 @@
     ]
   },
   "summary": {
-    "files": 485,
-    "ownTextModules": 388,
-    "ownJavaScript": 256,
+    "files": 488,
+    "ownTextModules": 391,
+    "ownJavaScript": 259,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

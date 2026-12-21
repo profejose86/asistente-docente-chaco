@@ -169,6 +169,8 @@ test('OL01-INT Fase 2: TRA-01 incorpora OL-01 sin duplicar, conserva borradores,
     assert.match(await dialog.innerText(), /3919\/2020/);
     await dialog.getByRole('button', { name: 'Iniciar recorrido con OL-01', exact: true }).click();
     await page.waitForSelector('#adcOL:not(.hide)');
+    const requestNote=page.locator('#adcTra01RefDialog');
+    if(await requestNote.locator('textarea').count())await requestNote.getByRole('button',{name:'Continuar al Siguiente Paso >',exact:true}).click();
     assert.equal(await olTraPanel.isVisible(), true);
     assert.equal(await olTraPanel.locator('[data-tra01-form-id="ol01"]').count(), 1);
 

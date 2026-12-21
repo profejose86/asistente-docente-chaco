@@ -642,7 +642,7 @@
         managementId=`tra01:${reason}:${instId||'general'}:${requestKind}:${Date.now()}`;
       }
       if(window.adcTra01Panel?.getManagement?.(managementId))managementId+=':'+crypto.randomUUID();
-      const firstStep=reason==='Exámenes'?'nota-examen':'ol01';
+      const firstStep=reason==='Exámenes'?'nota-examen':reason==='Prórroga de licencia por razones de salud'?'nota-pedido':'ol01';
       const management=window.adcTra01Panel?.startManagement?.({
         id:managementId,
         reason,
@@ -658,9 +658,9 @@
         activeStep:firstStep
       })||{id:managementId,reason,kind:requestKind,dl01:{institutionId:instId,desde,hasta,presentacion,dias,pago:'con'},posts:profileInfo.posts};
       closeAssistant();
-      if(firstStep==='nota-examen'){
+      if(firstStep==='nota-examen'||firstStep==='nota-pedido'){
         let ok=false;
-        try{ok=Boolean(await window.adcTra01Panel?.openStepById?.('nota-examen',trigger));}catch(error){}
+        try{ok=Boolean(await window.adcTra01Panel?.openStepById?.(firstStep,trigger));}catch(error){}
         if(!ok)root.querySelector('[data-adc-start-status]').textContent='No se pudo abrir la Nota de solicitud. Revisá los avisos de guardado e intentá nuevamente.';
         return;
       }

@@ -147,11 +147,18 @@
     if (reason === 'Prórroga de licencia por razones de salud') {
       return [
         {
+          id: 'nota-pedido', kind: 'form', formId: 'nota-pedido', code: '',
+          label: 'Nota Pedido de Licencia',
+          source: 'Modelo editable de ADC; confirmar formato con la institución',
+          note: 'Revisá el texto del pedido y firmá la nota antes de presentarla.',
+          state: 'Pendiente', done: false
+        },
+        {
           id: 'ol01',
           kind: 'form',
           formId: 'ol01',
           code: 'OL-01',
-          label: 'OL-01 · Solicitud de licencia',
+          label: 'Solicitud de licencia-Form. OL-01',
           source: 'Ley 647-E · Art. 347 · Ref. Res. 3919/2020 (vigencia a verificar)',
           note: requestKind === 'extension'
             ? 'Prórroga excepcional por razones de salud; confirmar vigencia normativa y circuito SGT/SIE'
@@ -160,10 +167,24 @@
           done: false
         },
         {
+          id: 'dj01', kind: 'form', formId: 'dj01', code: 'DJ-01',
+          label: 'Declaración jurada de cargos- Form. DJ-01',
+          source: 'Catálogo de formularios ADC; incorporación solicitada al recorrido',
+          note: 'Reutiliza la declaración jurada de cargos y horarios existente.',
+          state: 'Pendiente', done: false
+        },
+        {
+          id: 'dj02', kind: 'form', formId: 'dj02', code: 'DJ-02',
+          label: 'Declaración jurada de licencias- Form. DJ-02',
+          source: 'Catálogo de formularios ADC; incorporación solicitada al recorrido',
+          note: 'Reutiliza la declaración jurada de licencias anteriores existente.',
+          state: 'Pendiente', done: false
+        },
+        {
           id: 'historia-clinica',
           kind: 'external-doc',
           code: '',
-          label: 'Historia clínica y certificados médicos actualizados',
+          label: 'Certificado e Informes Médico',
           source: 'Ley 647-E · Art. 347 · Ref. Res. 3919/2020 (a verificar)',
           note: 'Documentación médica externa; ADC no solicita ni almacena información clínica sensible',
           refTitle: 'Certificado médico · Imagen de referencia',
@@ -176,7 +197,7 @@
           id: 'dictamen-junta',
           kind: 'external-step',
           code: '',
-          label: 'Dictamen de Junta Médica / Reconocimientos Médicos (SIE)',
+          label: 'Dictamen de Junta Médica/Reconocimientos Médicos (SIE)',
           source: 'Ley 647-E · Art. 347 · Circuito SIE / SGT',
           note: 'Gestión institucional y evaluación médica oficial; la preparación documental no equivale a licencia otorgada',
           refTitle: 'Dictamen realizado por SIE · Ejemplo anonimizado',
@@ -409,29 +430,36 @@
         </div>`;
       dialog.addEventListener('click', event => {
         if (event.target.closest('[data-tra01-ref-close]')) {
-          dialog.close();
+          if (!dialog._saveNote || dialog._saveNote()) dialog.close();
           return;
         }
         if (event.target === dialog) {
           const box = dialog.getBoundingClientRect();
           if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) {
-            dialog.close();
+            if (!dialog._saveNote || dialog._saveNote()) dialog.close();
           }
         }
       });
       dialog.addEventListener('close', () => {
+        if (dialog._saveNote) dialog.querySelector('[data-tra01-ref-stage]').replaceChildren();
+        dialog._saveNote = null;
         dialog._returnFocus?.focus?.({ preventScroll: true });
       });
+      dialog.addEventListener('cancel',event=>{if(dialog._saveNote&&!dialog._saveNote())event.preventDefault();});
+      window.addEventListener('adc:account-locked',()=>{dialog._saveNote=null;dialog.querySelector('[data-tra01-ref-stage]').replaceChildren();if(dialog.open)dialog.close();});
       document.body.append(dialog);
     }
 
     dialog._returnFocus = returnFocus;
+    dialog._saveNote = null;
     dialog.querySelector('#adcTra01RefTitle').textContent = step.refTitle || step.label;
     dialog.querySelector('[data-tra01-ref-caption]').textContent = step.refCaption || 'Vista genérica completa de referencia.';
     const stage = dialog.querySelector('[data-tra01-ref-stage]');
     stage.replaceChildren();
 
-    if (step.refPdf) {
+    if (step.formId === 'nota-pedido') {
+      renderRequestNote(stage,dialog);
+    } else if (step.refPdf) {
       const frame = document.createElement('iframe');
       frame.className = 'mt2-tra01-ref-pdf';
       frame.title = step.refTitle || step.label;
@@ -460,6 +488,53 @@
 
     if (!dialog.open) dialog.showModal();
     dialog.querySelector('[data-tra01-ref-close]')?.focus({ preventScroll: true });
+  }
+
+  function requestNoteText(management = activeManagement) {
+    const saved=management?.documents?.notaPedido?.values;
+    if(saved&&Object.hasOwn(saved,'texto'))return String(saved.texto);
+    const school=(typeof inst!=='undefined'?inst:[]).find(s=>String(s.id)===String(management?.institutionId));
+    const value=id=>document.getElementById(id)?.value?.trim()||'';
+    const period=management?.period||[management?.dl01?.desde,management?.dl01?.hasta].filter(Boolean).join(' al ')||'[indicar período]';
+    return [
+      [school?.localidad||value('perfilLocalidad')||'[Lugar]',management?.dl01?.presentacion||'[Fecha]'].join(', '),
+      '',`A la Dirección de ${management?.institutionName||'[Institución]'}:`, 'S / D', '',
+      `Quien suscribe, ${value('nombre')||'[Apellido y nombres]'}, DNI ${value('dni')||'[DNI]'}, solicita la prórroga de licencia por razones de salud correspondiente al período ${period}.`,
+      '', 'Se acompaña la documentación correspondiente para su consideración por los canales institucionales.',
+      '', 'Sin otro particular, saludo atentamente.', '', 'Firma y aclaración: ______________________________'
+    ].join('\n');
+  }
+
+  function renderRequestNote(stage,dialog) {
+    const managementId=activeManagement?.id,scope=window.adcUserStorage?.scope?.();
+    const current=()=>!accountLocked&&activeManagement?.id===managementId&&window.adcUserStorage?.scope?.()===scope;
+    const label=document.createElement('label');label.textContent='Texto de la Nota Pedido de Licencia';
+    const input=document.createElement('textarea');input.rows=18;input.maxLength=20000;input.style.width='100%';input.style.boxSizing='border-box';input.value=requestNoteText();label.append(input);
+    const status=document.createElement('p');status.setAttribute('role','status');
+    function save(){
+      if(!current())return false;
+      if(getDocumentValues('notaPedido').texto===input.value)return true;
+      const step=getSharedSteps().find(s=>s.id==='nota-pedido'),before={...step};
+      step.state='En preparación';step.done=false;
+      if(!updateDocumentValues('notaPedido',{texto:input.value})){Object.assign(step,before);status.textContent='No se pudo guardar la nota. Conservá el texto y reintentá antes de salir.';return false;}
+      status.textContent='Nota guardada en esta gestión.';syncAllPanels();return true;
+    }
+    input.addEventListener('input',save);dialog._saveNote=save;
+    const next=document.createElement('button');next.type='button';next.textContent='Continuar al Siguiente Paso >';
+    next.onclick=()=>{if(!save())return;dialog.close();openStepById('ol01');};
+    stage.append(label,status,next);
+    dialog.querySelector('[data-tra01-ref-caption]').textContent='Modelo editable de ADC. Revisá el texto y el formato requerido por tu institución; firmá en papel. No ingreses diagnósticos ni información clínica.';
+  }
+
+  async function buildRequestNotePdf(management) {
+    const text=requestNoteText(management);if(!text.trim())throw Error('Completá el texto de la nota.');
+    const {PDFDocument,StandardFonts,rgb}=window.PDFLib,pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica);
+    const field={path:'texto',label:'Nota Pedido de Licencia',type:'textarea'};
+    const layout=window.adcPdfOverlay.layout({template:{pages:[{width:595.28,height:841.89}],typography:{fontSize:12,minFontSize:9},fields:{texto:{x:48,top:48,width:499.28,height:745.89,multiline:true}}},fields:[field],values:{texto:text},marked:new Set(),presented:(_,value)=>value,font});
+    if(layout.errors.length)throw Error(layout.errors.join(' '));
+    const page=pdf.addPage([595.28,841.89]);
+    for(const command of layout.pages[0])if(command.kind==='text')page.drawText(command.text,{x:command.x,y:command.y,size:command.size,font,color:rgb(0,0,0)});
+    return pdf.save();
   }
 
   let sharedSteps = null;
@@ -535,7 +610,7 @@
     }));
 
     const ol01Status = config.ol01Status || window.adcOL01ExplorerCatalog?.resolve?.(reason)?.state || 'CONFIRMADO';
-    const defaultStep = config.activeStep || existing?.activeStep || (reason === 'Enfermedad o lesión común' ? 'dl01' : 'ol01');
+    const defaultStep = config.activeStep || existing?.activeStep || (reason === 'Enfermedad o lesión común' ? 'dl01' : reason === 'Prórroga de licencia por razones de salud' ? 'nota-pedido' : 'ol01');
     activeManagement = {
       id,
       reason,
@@ -910,7 +985,7 @@
     }
     const longSide = document.getElementById('adcLongTreatmentSide');
     const longActive = Boolean(longSide && !longSide.hidden);
-    const shouldShow = !longActive && activeFormId === 'ol01' && Boolean(activeManagement || lastContext.management);
+    const shouldShow = !longActive && ['ol01','nota-pedido'].includes(activeFormId) && Boolean(activeManagement || lastContext.management);
     const mount = ensureOlMount();
     if (!mount) {
       syncDocPanels();
@@ -941,6 +1016,16 @@
         management.activeStep = step.formId;
         if (!persistActiveManagement({ touch: !resume })) throw Error('No se pudo guardar el paso actual.');
         setActiveSession({ source: 'tra01', id: management.id, step: step.formId, open: true });
+      }
+      if (step.formId === 'nota-pedido') {
+        openingFromTra01 = true;
+        try {
+          if(window.adcNavigation?.current?.()!=='ol01'&&!window.adcMT2Documents?.open?.('ol01',{reason,trigger,fromTra01:true,management}))return false;
+          activeFormId='nota-pedido';
+          if(management){management.activeStep='nota-pedido';if(!persistActiveManagement({touch:!resume}))return false;}
+          setActiveSession({source:'tra01',id:management.id,step:'nota-pedido',open:true});
+          syncOlPanel();syncAllPanels();openSimpleViewer(step,trigger);return true;
+        } finally { openingFromTra01=false; }
       }
       if (step.formId === 'nota-examen') {
         activeFormId = 'nota-examen';
@@ -1478,7 +1563,8 @@
             <small class="mt2-tra01-note"></small>
             <small class="mt2-tra01-source" hidden></small>
           </span>`;
-        rowBtn.querySelector('strong').textContent = item.label;
+        const stepNumber=!workflow&&panelContext.reason==='Prórroga de licencia por razones de salud'?String(currentSteps.indexOf(item)+1).padStart(2,'0')+' - ':'';
+        rowBtn.querySelector('strong').textContent = stepNumber+item.label;
         const badges = rowBtn.querySelector('.mt2-tra01-badges');
         if (item.code && !workflow) {
           const codeEl = document.createElement('span');
@@ -1705,7 +1791,10 @@
     try {
       activeFormId = previousStepId;
       if (management) management.activeStep = previousStepId;
-      if (previousStepId === 'nota-examen' && window.adcExamNote?.open) {
+      if(previousStepId==='nota-pedido'){
+        window.adcMT2Documents?.open?.('ol01',{reason,fromTra01:true,management});
+        activeFormId='nota-pedido';if(management)management.activeStep='nota-pedido';
+      } else if (previousStepId === 'nota-examen' && window.adcExamNote?.open) {
         window.adcExamNote.open({ management });
       } else if (previousStepId === 'dl01') {
         if (reason === 'Enfermedad o lesión común') {
@@ -1796,6 +1885,7 @@
     }
   }
   function standardBundleFileForStep(step, schoolName) {
+    if (step.formId === 'nota-pedido') return 'Nota-pedido-de-licencia.pdf';
     const schoolSlug = bundleSlug(schoolName || 'licencia');
     if (step.formId === 'dl01') return `DL-01_${schoolSlug}.pdf`;
     if (step.formId === 'ol01') return 'OL-01_solicitud-de-licencia.pdf';
@@ -1823,6 +1913,7 @@
     saveOpenDocument();
     const management = activeManagement || lastContext.management || null;
     const reason = management?.reason || lastContext.reason || 'Enfermedad o lesión común';
+    if(item.formId==='nota-pedido')return buildRequestNotePdf(management);
     if (item.formId === 'dl01') {
       if (!window.adcMT2Documents?.buildTra01DL01Pdf) throw Error('El generador de DL-01 no está disponible.');
       return window.adcMT2Documents.buildTra01DL01Pdf({ management });
@@ -2101,7 +2192,7 @@
     navHookBound = true;
     window.adcNavigation.onNavigate(next => {
       if (openingFromTra01) return;
-      if (activeFormId && !((next === 'ol01' && activeFormId === 'ol01') || (next === 'dj' && activeFormId === 'dj01') || (next === 'license' && activeFormId === 'dl01') || (next === 'dj02' && activeFormId === 'dj02') || (next === 'tramites2' && (activeFormId === 'dl01' || activeFormId === 'nota-examen')))) {
+      if (activeFormId && !((next === 'ol01' && ['ol01','nota-pedido'].includes(activeFormId)) || (next === 'dj' && activeFormId === 'dj01') || (next === 'license' && activeFormId === 'dl01') || (next === 'dj02' && activeFormId === 'dj02') || (next === 'tramites2' && (activeFormId === 'dl01' || activeFormId === 'nota-examen')))) {
         activeFormId = null;
         syncOlPanel();
         if (next === 'dj' && typeof window.djRender === 'function') window.djRender();

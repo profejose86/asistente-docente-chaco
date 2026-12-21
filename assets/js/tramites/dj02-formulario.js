@@ -1,6 +1,10 @@
 
 /* 19p: full DOM reconstruction; text auto-fits to the real dimensions of each cell. */
 (function(){
+ const fitMessage='Puede escribir ud. misma/o el dato utilizando abreviaciones debido a que el tamaño del espacio no es suficiente';
+ let fitFrame;
+ const observed=new WeakSet();
+ function scheduleFit(el){cancelAnimationFrame(fitFrame);fitFrame=requestAnimationFrame(()=>fitAll(el));}
  const safe=v=>esc(String(v??''));
  const fld=(label,key,tall=false,sub='')=>'<div class="dj02-person-line'+(tall?' dj02-tall':'')+'"><label>'+label+'</label><div class="dj02-person-value">'+dj02Rect(0,0,100,100,dj02Val(key),'dj02-person dj02-fit')+'</div>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
  function makeCell(r,k){let v=r[k]||'';if(k==='desde'||k==='hasta')v=dj02Date(v);return '<td><div class="dj02-cell dj02-fit '+(k==='motivo'?'dj02-motivo ':'')+'" title="'+safe(v)+'">'+safe(v)+'</div></td>'}
@@ -23,29 +27,56 @@
   '<div class="dj02-footer"><div class="dj02-sign">____________________________<br>FIRMA DEL DOCENTE</div><div class="dj02-warning">La no declaración de licencias determinará la aplicación de sanciones establecidas en la Ley específica en vigencia.</div></div></div>';
   adcCheckDJ02Print();
   const warn=document.getElementById('dj02Overflow');if(warn)warn.textContent=dj02Records.length>14?'ATENCIÓN: hay '+dj02Records.length+' antecedentes, pero el DJ-02 tiene 14 renglones. Los excedentes no se imprimirán; no presentes este formulario hasta resolver la continuación.':'';
-  requestAnimationFrame(()=>fitAll(el));
+  scheduleFit(el);
+  if(!observed.has(el)){observed.add(el);new ResizeObserver(()=>scheduleFit(el)).observe(el);}
  }
  function fitAll(el){
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)return;
-  el.querySelectorAll('.dj02-fit').forEach(node=>{
-   const text=node.textContent.trim();if(!text)return;
-   const rect=node.getBoundingClientRect();const availableWidth=Math.max(5,rect.width-5),availableHeight=Math.max(6,rect.height-3);
-   const personal=node.classList.contains('dj02-person');
-   const start=personal?16:13,min=personal?8:7;
-   let chosen=min,lines=1;
-   for(let fs=start;fs>=min;fs-=.5){
-    ctx.font='700 '+fs+'px Arial';const words=text.split(/\s+/);let line='',count=1,tooWide=false;
-    for(const word of words){const trial=line?line+' '+word:word;
-     if(ctx.measureText(trial).width<=availableWidth){line=trial;continue}
-     if(ctx.measureText(word).width>availableWidth){tooWide=true;break}
-     count++;line=word;
+  el.querySelectorAll('.dj02-fit,.dj02-license-table .dj02-cell,.dj02-license-table [data-field]').forEach(node=>{
+   const text=String('value' in node?node.value:node.textContent).trim(),parent=node.parentElement;
+   const info=parent.querySelector(':scope>.dj02-fit-info');
+   if(!text){info?.remove();delete node.dataset.dj02FitOverflow;return;}
+   const css=getComputedStyle(node),px=value=>parseFloat(value)||0;
+   // clientWidth/clientHeight están en píxeles CSS sin el zoom del visor.
+   const availableWidth=Math.max(1,node.clientWidth-px(css.paddingLeft)-px(css.paddingRight));
+   const td=node.closest('td'),boxHeight=td&&!node.matches('input,textarea')?td.clientHeight-px(getComputedStyle(td).paddingTop)-px(getComputedStyle(td).paddingBottom):node.clientHeight;
+   const availableHeight=Math.max(1,boxHeight-px(css.paddingTop)-px(css.paddingBottom));
+   const wraps=!node.matches('input');
+   function measure(pt){
+    const fs=pt*96/72;ctx.font=css.fontWeight+' '+fs+'px Arial';
+    let count=0,tooWide=false;
+    for(const paragraph of text.split(/\r?\n/)){
+     let line='';count++;
+     for(const word of paragraph.split(/\s+/).filter(Boolean)){
+      if(ctx.measureText(word).width>availableWidth)tooWide=true;
+      const trial=line?line+' '+word:word;
+      if(ctx.measureText(trial).width<=availableWidth){line=trial;continue;}
+      if(!wraps){tooWide=true;continue;}
+      if(line)count++;line=word;
+     }
     }
-    if(!tooWide&&count*fs*1.12<=availableHeight){chosen=fs;lines=count;break}
+    return {fits:!tooWide&&count*fs*1.12<=availableHeight,spacious:count===1&&ctx.measureText(text).width<=availableWidth*.85};
    }
-   node.style.fontSize=chosen+'px';node.style.lineHeight='1.12';node.style.whiteSpace='normal';node.style.overflowWrap='anywhere';
-   if(ctx.measureText(text).width>availableWidth&&chosen===min&&lines===1)node.title='Texto extenso: '+text;
+   let chosen=12,fits=false;
+   const max=measure(13);
+   if(max.fits&&max.spacious){chosen=13;fits=true;}
+   else for(let pt=12;pt>=9;pt-=.5){if(measure(pt).fits){chosen=pt;fits=true;break;}}
+   if(!fits)chosen=9;
+   node.style.fontSize=chosen+'pt';node.style.setProperty('--dj02-data-font',chosen+'pt');
+   node.style.lineHeight='1.12';if(wraps){node.style.whiteSpace='normal';node.style.overflowWrap='anywhere';}
+   if(!node.matches('input,textarea'))node.title=text;
+   if(fits){info?.remove();delete node.dataset.dj02FitOverflow;}
+   else{
+    node.dataset.dj02FitOverflow='true';
+    if(!info){
+     const button=document.createElement('button');button.type='button';button.className='dj02-fit-info';button.textContent='i';
+     button.dataset.adcStudioUi='';button.title=fitMessage;button.setAttribute('aria-label',fitMessage);button.setAttribute('aria-haspopup','dialog');
+     button.onclick=()=>window.adcDialogs.alert(fitMessage);parent.append(button);
+    }
+   }
   });
  }
+ document.addEventListener('input',event=>{const el=event.target.closest('#dj02Preview');if(el)scheduleFit(el);});
  window.dj02Preview=render;
  window.addEventListener('beforeprint',()=>{const el=document.getElementById('dj02Preview');if(el)fitAll(el)});
 })();

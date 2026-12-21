@@ -1,5 +1,13 @@
 # Estructura y ejecución
 
+## Tipografía de datos DJ-02
+
+Los datos precargados y editados de DJ-02 usan 12 pt como base, 13 pt si hay espacio holgado y reducción hasta 9 pt. El ajuste mide píxeles CSS sin la escala del visor. Si el texto completo no cabe a 9 pt, se conserva y aparece una «i» azul que abre el diálogo compartido con la indicación de abreviar manualmente; corregir el dato retira el aviso. Los iconos no se imprimen. La demostración local `tools/dj02-tipografia-preview.cjs` utiliza datos ficticios en un origen independiente y la prueba `tests/dj02-tipografia.test.cjs` verifica tamaños, zoom, edición, aviso e impresión.
+
+## Prórroga de licencia por razones de salud: seis pasos
+
+El recorrido TRA-01 presenta, en orden numerado: Nota Pedido de Licencia, OL-01, DJ-01 de cargos, DJ-02 de licencias anteriores, Certificado e Informes Médico y Dictamen de Junta Médica/Reconocimientos Médicos (SIE). Conserva los identificadores de los tres pasos históricos y recupera sus estados al reabrir una gestión. La nota es un modelo editable de ADC, sin atribuirle carácter de formulario oficial; guarda el texto en `documents.notaPedido.values` dentro de la misma gestión local y utiliza el diálogo compartido y `adcPdfOverlay` para editar y generar su PDF. DJ-01/DJ-02 reutilizan los módulos existentes. Incorporar estos pasos por solicitud del propietario no confirma requisitos legales ni elimina los avisos de aplicabilidad pendientes. Las pruebas locales de `prorroga-salud-recorrido.test.cjs` cubren orden, recuperación histórica, edición y PDF de la nota, navegación entre formularios, recarga, móvil y limpieza al bloquear la cuenta.
+
 ## OL-01 en largo tratamiento
 
 El recorrido conserva el lateral de 11,56 cm, el área de formulario de hasta 24,26 cm y la separación de 0,5 cm en escritorio. OL-01 permanece dentro de `.adc43-work`; durante este recorrido ese contenedor usa `display:contents` para que el formulario ocupe la segunda columna de la grilla exterior. En móvil el lateral precede al formulario. Al mostrar u ocultar el lateral de largo tratamiento se vuelve a sincronizar el panel compartido de OL-01, evitando que una gestión anterior agregue otro lateral y una grilla interna. La regresión en `tests/largo-tratamiento.test.cjs` cubre geometría, reapertura con una gestión de enfermedad común previa y orden móvil, con datos ficticios locales.

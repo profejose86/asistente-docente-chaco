@@ -31,7 +31,11 @@
 #dj02 .dj02-footer .dj02-warning{flex:1;text-align:center}
 #dj02 .dj02-draggable{outline:1px dashed #c94d28!important;background:rgba(255,220,170,.22)!important;cursor:move!important;touch-action:none}
 #dj02 .dj02-fit-warning{color:#a0441b;font-size:12px;margin:8px 0}
+#dj02Preview .dj02-fit-info{position:absolute;top:0;right:0;z-index:8;display:grid;place-items:center;width:20px;height:20px;min-height:20px;margin:0;padding:0;border:1px solid #fff;border-radius:50%;background:#075bc6;color:#fff;font:700 15px/1 Georgia,serif;cursor:pointer}
+#dj02Preview .dj02-fit-info:focus-visible{outline:3px solid #075bc6;outline-offset:2px}
 @media print{
+ #dj02Preview .dj02-fit-info{display:none!important}
+ #dj02 #dj02Preview :is(.dj02-fit,.dj02-license-table .dj02-cell,.dj02-license-table [data-field]){font-size:var(--dj02-data-font,12pt)!important}
  #dj02 .dj02-paper{transform-origin:top left;transform:scale(.97);width:1311px!important;height:796px!important;min-width:1311px!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  #dj02 .dj02-preview{overflow:visible!important}
  #dj02 .dj02-draggable{outline:none!important;background:transparent!important}

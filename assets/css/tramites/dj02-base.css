@@ -5,3 +5,5 @@
 #dj02 .dj02-preview table{min-width:850px;font-size:11px}#dj02 .dj02-preview th,#dj02 .dj02-preview td{padding:6px}
 @media(max-width:1000px){#dj02 .dj02-entry{display:flex;flex-wrap:wrap}#dj02 .dj02-entry label{flex:1 1 125px}}
 @media print{body.dj02-print-mode .wrap,body.dj02-print-mode #dj,body.dj02-print-mode #license{display:none!important}body.dj02-print-mode #dj02{display:block!important}body.dj02-print-mode #dj02>section>*:not(.dj02-preview){display:none!important}body.dj02-print-mode #dj02 .dj02-preview{border:0;padding:0;overflow:visible}body.dj02-print-mode #dj02 .dj02-preview table{min-width:0;font-size:9pt}body.dj02-print-mode #dj02 .dj02-preview:before{content:'BORRADOR DE REVISIÓN — NO ES FORMULARIO OFICIAL CALIBRADO';display:block;font-weight:700;margin-bottom:10px}}
+#adcDJ02FromSelector{display:none!important}
+#dj02>section>div.toolbar.adc58-toolbar{display:none!important}
