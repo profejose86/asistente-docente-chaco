@@ -39,6 +39,14 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     await page.locator('#adcMT2IllnessFrom').fill('2026-12-01');await page.locator('#adcMT2IllnessUntil').fill('2026-12-04');
     await dialog.getByRole('button',{name:'Seguir',exact:true}).click();
     assert.match(await dialog.innerText(),/Paso 3 de 3/);
+    await page.evaluate(()=>{
+      window.illnessDocumentsOriginal=window.adcMT2Documents;
+      window.adcMT2Documents={...adcMT2Documents,openIllness:options=>illnessDocumentsOriginal.openIllness({...options,onStart:()=>{options.onStart();throw Error('Fallo de apertura de prueba');}})};
+    });
+    await dialog.getByRole('button',{name:'Ir a Trámite',exact:true}).click();
+    assert.equal(await dialog.isVisible(),true,'Un fallo después de navegar mantiene visible el asistente');
+    assert.match(await dialog.innerText(),/Fallo de apertura de prueba/);
+    await page.evaluate(()=>{window.adcMT2Documents=illnessDocumentsOriginal;delete window.illnessDocumentsOriginal;});
     assert.equal(await dialog.getByRole('button',{name:'Ir a Trámite',exact:true}).isDisabled(),false,'Ir a Trámite habilitado cuando ya existe fecha estimada');
     await dialog.getByRole('button',{name:'Ir a Trámite',exact:true}).click();
     await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');

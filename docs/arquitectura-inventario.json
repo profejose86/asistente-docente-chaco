@@ -3669,8 +3669,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2.js",
-      "bytes": 110307,
-      "lines": 1403,
+      "bytes": 110840,
+      "lines": 1410,
       "generated": false,
       "functions": [
         "paintGestionesSync",
@@ -5537,13 +5537,15 @@
     },
     {
       "file": "tests/mt2-enfermedad.test.cjs",
-      "bytes": 29461,
-      "lines": 277,
+      "bytes": 30152,
+      "lines": 285,
       "generated": false,
       "functions": [],
       "globals": [
         "mt2Navigation",
-        "tab"
+        "tab",
+        "illnessDocumentsOriginal",
+        "adcMT2Documents"
       ],
       "storageKeys": []
     },

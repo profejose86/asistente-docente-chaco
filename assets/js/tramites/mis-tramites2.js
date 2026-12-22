@@ -997,9 +997,13 @@
           const syncManualDate=()=>{accepted=false;accept.setAttribute('aria-pressed','false');submit.disabled=!hasPresentation();};
           manualDate.oninput=syncManualDate;manualDate.onchange=syncManualDate;
           editPeriod.onclick=()=>{presentationStep=false;form.append(feedback);feedback.textContent='';period.hidden=false;summary.hidden=true;presentation.hidden=true;submit.hidden=true;follow.hidden=false;editPeriod.hidden=true;progress.textContent='Paso 2 de 3';form.querySelector('#adcMT2IllnessDays').focus()};
+          let opening=false;
           form.onsubmit=async event=>{
             event.preventDefault();if(!presentationStep){follow.click();return;}if(!form.reportValidity()||!hasPresentation())return;
+            if(opening)return;
             if(until.value<from.value){until.setCustomValidity('Hasta debe ser igual o posterior a Desde.');until.reportValidity();return;}
+            opening=true;submit.disabled=true;accept.disabled=true;
+            try{
             let managementId=resumeState?.snapshot?.managementId||null;
             if(!resumeState){
               const similar=window.adcTra01Panel?.findSimilarActive?.(record.reason,school.value);
@@ -1008,17 +1012,20 @@
               if(!managementId&&window.adcTra01Panel?.getManagement?.(canonical))managementId=canonical+':'+crypto.randomUUID();
             }
             submit.disabled=true;feedback.textContent='Preparando DL-01 con los datos de tu perfil docente…';
-            try{
-              await adcMT2Documents.openIllness({
+              const opened=await adcMT2Documents.openIllness({
                 institutionId:school.value,from:from.value,until:until.value,managementId,
                 presentation:manualDate.value||presentationDate.dataset.date||'',
                 presentationMode:manualDate.value?'manual':'automatic',
-                onStart:()=>{if(!resumeState?.snapshot)window.adcTra01Panel?.resetSteps?.();dialog.close();},
+                onStart:()=>{if(!resumeState?.snapshot)window.adcTra01Panel?.resetSteps?.();},
                 onBackToStep3:(savedSnapshot,savedMode)=>startIllness(record,trigger,{snapshot:savedSnapshot,presentationMode:savedMode})
               });
+              if(opened===false)throw Error('No se pudo completar la apertura del DL-01. Intentá nuevamente.');
+              dialog.close();
               chosenForm=formById('dl01');renderCatalog();
+              const workspace=document.getElementById('adcMT2DL01Workspace');
+              workspace?.querySelector('h2')?.focus({preventScroll:true});workspace?.scrollIntoView({block:'start'});
             }catch(error){feedback.textContent=error.message;root.querySelector('[data-adc-start-status]').textContent=error.message;}
-            finally{submit.disabled=!hasPresentation();}
+            finally{opening=false;submit.disabled=!hasPresentation();accept.disabled=!presentationDate.dataset.date;}
           };
           if(resumeState?.snapshot){
             const fields=resumeState.snapshot.fields;
