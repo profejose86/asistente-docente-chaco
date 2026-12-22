@@ -39,11 +39,11 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     await page.locator('#adcMT2IllnessFrom').fill('2026-12-01');await page.locator('#adcMT2IllnessUntil').fill('2026-12-04');
     await dialog.getByRole('button',{name:'Seguir',exact:true}).click();
     assert.match(await dialog.innerText(),/Paso 3 de 3/);
-    assert.equal(await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).isDisabled(),false,'Abrir Formulario habilitado cuando ya existe fecha estimada');
-    await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).click();
+    assert.equal(await dialog.getByRole('button',{name:'Ir a Trámite',exact:true}).isDisabled(),false,'Ir a Trámite habilitado cuando ya existe fecha estimada');
+    await dialog.getByRole('button',{name:'Ir a Trámite',exact:true}).click();
     await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
     assert.equal(await page.evaluate(()=>adcMotor01Drafts.load('dl01-mt2').state.snapshot.presentationMode),'automatic','Aceptar la fecha sugerida conserva el modo automático');
-    assert.equal(await dialog.isVisible(),false,'Abrir Formulario abre el documento con la fecha estimada');
+    assert.equal(await dialog.isVisible(),false,'Ir a Trámite abre el documento con la fecha estimada');
     await page.locator('#adcMT2DL01Workspace .mt2-dl01-navigation button').evaluate(button=>button.click());
     await dialog.getByRole('button',{name:'Aceptar',exact:true}).click();
     await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
@@ -100,11 +100,11 @@ test('MT2 enfermedad: institución, período y PDF DL-01 autocompletado en VPI',
     await page.setViewportSize({width:1440,height:1000});
     await dialog.getByRole('button',{name:'Seguir',exact:true}).click();
     await page.evaluate(()=>document.getElementById('dni').value='');
-    await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).click();
+    await dialog.getByRole('button',{name:'Ir a Trámite',exact:true}).click();
     assert.equal(await dialog.isVisible(),true);assert.match(await dialog.innerText(),/DNI válido/);
     assert.equal(await page.evaluate(()=>mt2Navigation.includes('license')),false);
     await page.evaluate(()=>document.getElementById('dni').value='30123456');
-    await dialog.getByRole('button',{name:'Abrir Formulario',exact:true}).click();
+    await dialog.getByRole('button',{name:'Ir a Trámite',exact:true}).click();
     await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true');
     await page.waitForFunction(()=>document.body.dataset.adcMt2Dl01Ready==='true',{},{timeout:20000});
     for(const position of ['top','bottom']){

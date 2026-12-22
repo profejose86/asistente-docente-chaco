@@ -1197,8 +1197,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 103246,
-      "lines": 843,
+      "bytes": 104614,
+      "lines": 850,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -3669,7 +3669,7 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2.js",
-      "bytes": 110587,
+      "bytes": 110307,
       "lines": 1403,
       "generated": false,
       "functions": [
@@ -5537,7 +5537,7 @@
     },
     {
       "file": "tests/mt2-enfermedad.test.cjs",
-      "bytes": 29479,
+      "bytes": 29461,
       "lines": 277,
       "generated": false,
       "functions": [],

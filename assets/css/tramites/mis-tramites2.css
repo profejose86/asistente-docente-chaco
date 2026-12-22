@@ -384,6 +384,13 @@ html[data-theme=dark] #adcTramites2 .mt2-preview-modal-media{border-color:#3a567
 #adcTramites2 .mt2-dialog-footer>.mt2-secondary+.mt2-illness-confirm{margin:0 0 0 auto}
 #adcTramites2 .mt2-presentation .mt2-illness-confirm{margin-top:16px}
 #adcTramites2 .mt2-illness-summary{margin:16px 0}
+#adcMT2IllnessForm>.mt2-illness-summary>p:last-child{padding:14px 18px;border:2px solid #b45309;border-radius:10px;background:#fff1b8;color:#713f12;font-size:17px;font-weight:750;line-height:1.5;overflow-wrap:anywhere}
+html[data-theme=dark] #adcMT2IllnessForm>.mt2-illness-summary>p:last-child{background:#5a350b;border-color:#fbbf24;color:#fff3c4}
+@property --adc-illness-date-angle{syntax:'<angle>';initial-value:0deg;inherits:false}
+#adcTramites2 #adcMT2IllnessPresentation>p[data-date]:not([data-date=""]){padding:16px 20px;border:2px solid transparent;border-radius:12px;background:linear-gradient(135deg,#a8e63d,#83c928) padding-box,conic-gradient(from var(--adc-illness-date-angle),#813b87 0deg,#813b87 235deg,#ef75ff 275deg,#bffcff 300deg,#ef75ff 325deg,#813b87 360deg) border-box;color:#183008;font-size:18px;font-weight:750;line-height:1.5;text-align:center;overflow-wrap:anywhere;box-shadow:0 0 14px #c43feb55,inset 0 0 18px #e960ff15;text-shadow:none;animation:adc-illness-date-orbit 4s linear infinite}
+@keyframes adc-illness-date-orbit{to{--adc-illness-date-angle:360deg}}
+@media(prefers-reduced-motion:reduce){#adcTramites2 #adcMT2IllnessPresentation>p[data-date]{animation:none}}
+@media print{#adcTramites2 #adcMT2IllnessPresentation>p[data-date]{animation:none;box-shadow:none;text-shadow:none;background:#fff;color:#000;border-color:#652b61}}
 
 #adcTramites2 .mt2-presentation-options{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:16px}
 #adcTramites2 .mt2-presentation-options>label{display:block;width:100%;text-align:center;min-width:0}
