@@ -91,7 +91,7 @@
       undoBtn.focus({preventScroll:true});
     }
     function focusGuidedRow(id){const row=[...guidedPanel.querySelectorAll('[data-mt2-guided-row]')].find(node=>node.dataset.mt2GuidedRow===id);(row?.querySelector('button')||guidedPanel.querySelector('[aria-pressed=true]'))?.focus({preventScroll:true});}
-    async function resumeFromHub(item){try{if(!await window.adcTra01Panel.resumeManagement(item.id,item.source))throw Error('La gestión no pudo abrirse.');}catch(error){guidedStatus.textContent='No se pudo continuar. '+error.message;}}
+    async function resumeFromHub(item){try{if(!await window.adcTra01Panel.resumeManagement(item.id,item.source))throw Error('La gestión no pudo abrirse.');return true;}catch(error){const msg='No se pudo continuar. '+error.message;guidedStatus.textContent=msg;startStatus.textContent=msg;return false;}}
     window.addEventListener('adc:account-locked',()=>{clearTimeout(guidedUndoTimer);guidedUndoBackup=null;guidedUndoBar.hidden=true;guidedStatus.textContent='La cuenta cambió. Recargá para continuar.';guidedPanel.replaceChildren(guidedStatus);});
     function renderGuidedHub(){
       let items;try{items=window.adcTra01Panel?.listAllUnified?.()||[];const error=window.adcTra01Panel?.getStorageError?.();if(error)throw Error(error);}catch(error){guidedStatus.textContent=error.message;guidedPanel.replaceChildren(guidedStatus);return;}
@@ -366,11 +366,12 @@
       if(record.nativeId==='dl01'){
         window.adcTramiteNavigation?.form(record.nativeId);
         hideSuggestions();
+        if(root.dataset.mt2View!=='new')selectView('new');
         const label=el('label','Motivo de licencia'),select=el('select');select.id='adcMT2DL01Reason';label.htmlFor=select.id;
         select.append(new Option('Seleccioná el motivo',''),...reasons.map(item=>new Option(item.title,item.reason)));
         const next=button('Continuar','mt2-open');next.disabled=true;select.onchange=()=>next.disabled=!select.value;
         next.onclick=()=>startAssistant(reasons.find(item=>item.reason===select.value),next);
-        selected.replaceChildren(el('p','Elegí el motivo para revisar las preguntas y el formulario correspondiente.','mt2-muted'),label,select,next);select.focus();return;
+        selected.replaceChildren(el('p','Elegí el motivo para revisar las preguntas y el formulario correspondiente.','mt2-muted'),label,select,next);selected.scrollIntoView({block:'nearest'});select.focus({preventScroll:true});return;
       }
       if(!adcMT2Documents.open(record.nativeId,{trigger:document.activeElement}))root.querySelector('[data-adc-start-status]').textContent='No se pudo abrir el documento. Revisá los avisos de guardado.';
     }
@@ -999,7 +1000,9 @@
           editPeriod.onclick=()=>{presentationStep=false;form.append(feedback);feedback.textContent='';period.hidden=false;summary.hidden=true;presentation.hidden=true;submit.hidden=true;follow.hidden=false;editPeriod.hidden=true;progress.textContent='Paso 2 de 3';form.querySelector('#adcMT2IllnessDays').focus()};
           let opening=false;
           form.onsubmit=async event=>{
-            event.preventDefault();if(!presentationStep){follow.click();return;}if(!form.reportValidity()||!hasPresentation())return;
+            event.preventDefault();if(!presentationStep){follow.click();return;}
+            if(!manualDate.value&&presentationDate.dataset.date&&manualDate.validity?.badInput)manualDate.value='';
+            if(!form.reportValidity()||!hasPresentation())return;
             if(opening)return;
             if(until.value<from.value){until.setCustomValidity('Hasta debe ser igual o posterior a Desde.');until.reportValidity();return;}
             opening=true;submit.disabled=true;accept.disabled=true;
@@ -1007,7 +1010,7 @@
             let managementId=resumeState?.snapshot?.managementId||null;
             if(!resumeState){
               const similar=window.adcTra01Panel?.findSimilarActive?.(record.reason,school.value);
-              if(similar){const choice=await askDuplicateChoice(similar);if(choice==='cancel')return;if(choice==='continue'){closeAssistant();await resumeFromHub(similar);return;}managementId='illness:'+school.value+':'+from.value+':'+until.value+':'+crypto.randomUUID();}
+              if(similar){const choice=await askDuplicateChoice(similar);if(choice==='cancel')return;if(choice==='continue'){if(await resumeFromHub(similar))closeAssistant();else feedback.textContent=guidedStatus.textContent;return;}managementId='illness:'+school.value+':'+from.value+':'+until.value+':'+crypto.randomUUID();}
               const canonical='illness:'+school.value+':'+from.value+':'+until.value;
               if(!managementId&&window.adcTra01Panel?.getManagement?.(canonical))managementId=canonical+':'+crypto.randomUUID();
             }

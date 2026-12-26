@@ -40,11 +40,30 @@
     if(store.getItem(dl01RecentKey)!==raw)throw Error('No se confirmó el guardado del historial reciente.');
     return items;
   }
+  function dl01AffectedWithIntervals(institution,from,until){
+    if(!institution||!Array.isArray(institution.entries))return [];
+    const needsFallback=institution.entries.some(e=>Array.isArray(e?.djIntervals)&&e.djIntervals.length&&!(e.schedule||[]).some(n=>Number(n)>0));
+    if(!needsFallback)return adcDL01Affected(institution,from,until);
+    const map=new Map();
+    const projected={...institution,entries:institution.entries.map(e=>{
+      if((e.schedule||[]).some(n=>Number(n)>0)||!Array.isArray(e?.djIntervals)||!e.djIntervals.length)return e;
+      const schedule=[0,0,0,0,0,0,0];
+      for(const slot of e.djIntervals){
+        const day=Number(slot?.day);
+        if(day>=0&&day<7&&slot.start&&slot.end&&slot.end>slot.start)schedule[day]++;
+      }
+      const copy={...e,schedule};map.set(copy,e);return copy;
+    })};
+    return adcDL01Affected(projected,from,until).map(row=>map.has(row.e)?{...row,e:map.get(row.e)}:row);
+  }
+  function dl01HasCompatibleCode(e,institution,reason){
+    return Boolean(dl01CodigoCargo(e,institution,reason)||(!codigoHorasNivel(institution?.level)&&String(institution?.level||'').trim()));
+  }
   function dl01InstitutionOptions(snapshot){
     const schools=typeof inst!=='undefined'&&Array.isArray(inst)?inst:[];
     return schools.filter(institution=>institution&&Array.isArray(institution.entries)).map(institution=>{
-      const rows=adcDL01Affected(institution,snapshot.fields.desde,snapshot.fields.hasta);
-      if(!rows.length||rows.some(({e})=>!mapping(e,snapshot.reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01CodigoCargo(e,institution,snapshot.reason)))return null;
+      const rows=dl01AffectedWithIntervals(institution,snapshot.fields.desde,snapshot.fields.hasta);
+      if(!rows.length||rows.some(({e})=>!mapping(e,snapshot.reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01HasCompatibleCode(e,institution,snapshot.reason)))return null;
       return {institution,rows};
     }).filter(Boolean);
   }
@@ -321,9 +340,9 @@
       const fields={nombre:profileField('nombre'),dni:profileField('dni'),sexo:profileField('sexo'),desde:from,hasta:until,pago:'con',presentacion:presentation,disposicion:'',justifica:''};
       if(!fields.nombre.trim()||!adcPersonalValid(fields.dni,7,8))throw Error('Completá el nombre y un DNI válido en Mi perfil docente.');
       if(!date(from)||!date(until)||until<from)throw Error('Completá un período válido en Desde y Hasta.');
-      const rows=adcDL01Affected(institution,from,until);
+      const rows=dl01AffectedWithIntervals(institution,from,until);
       if(!rows.length)throw Error('No hay cargos u horas del perfil con actividad en ese período. Revisá las fechas y los horarios de la institución.');
-      if(rows.some(({e})=>!mapping(e,reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01CodigoCargo(e,institution,reason)))throw Error('Completá turno, situación de revista y código de cargo/nivel en los cargos de esta institución del perfil docente.');
+      if(rows.some(({e})=>!mapping(e,reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01HasCompatibleCode(e,institution,reason)))throw Error('Completá turno, situación de revista y código de cargo/nivel en los cargos de esta institución del perfil docente.');
       snapshot=structuredClone({fields,institution,rows,reason});
     }
     managementId=managementId||snapshot.managementId||`illness:${snapshot.institution.id}:${from}:${until}`;
@@ -745,7 +764,7 @@
       return post?Boolean(post.included):true;
     });
     const scopedInstitution={...institution,entries:eligibleEntries};
-    let rows=date(fields.desde)&&date(fields.hasta)&&fields.hasta>=fields.desde?adcDL01Affected(scopedInstitution,fields.desde,fields.hasta):[];
+    let rows=date(fields.desde)&&date(fields.hasta)&&fields.hasta>=fields.desde?dl01AffectedWithIntervals(scopedInstitution,fields.desde,fields.hasta):[];
     if(!rows.length){
       rows=eligibleEntries.map(e=>({
         e,
@@ -754,7 +773,7 @@
     }
     const snapshot={fields,institution:scopedInstitution,rows,reason};
     const savedObligation=m.documents?.dl01Obligation?.values;
-    if(savedObligation){fields.obligacion=savedObligation.obligacion||'';if(savedObligation.desde===fields.desde&&savedObligation.hasta===fields.hasta){fields.obligacionModo=savedObligation.obligacionModo||'';fields.periodoClases=savedObligation.periodoClases||'';fields.periodoClasesContext=savedObligation.periodoClasesContext||'';}}
+    if(savedObligation){fields.obligacion=savedObligation.obligacion||'';fields.obligacionEtiquetas=Array.isArray(savedObligation.obligacionEtiquetas)?savedObligation.obligacionEtiquetas.slice():[];if(savedObligation.desde===fields.desde&&savedObligation.hasta===fields.hasta){fields.obligacionModo=savedObligation.obligacionModo||'';fields.periodoClases=savedObligation.periodoClases||'';fields.periodoClasesContext=savedObligation.periodoClasesContext||'';}}
     return snapshot;
   }
   async function buildTra01DL01Pdf({management=null}={}){
@@ -769,7 +788,7 @@
     }
     if(!snapshot)snapshot=buildTra01DL01Snapshot(m);
     const {rows=[],institution}=snapshot;
-    if(!rows.length||rows.some(({e})=>!mapping(e,snapshot.reason||reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01CodigoCargo(e,institution,snapshot.reason||reason))){
+    if(!rows.length||rows.some(({e})=>!mapping(e,snapshot.reason||reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01HasCompatibleCode(e,institution,snapshot.reason||reason))){
       throw Error('Revisá turno, situación de revista y código de cargo/nivel en Mi perfil docente para completar el DL-01.');
     }
     const result=await adcDL01BuildPdf(snapshot);
@@ -886,7 +905,7 @@
       sheetStatus.textContent='Preparando DL-01 oficial con tus datos precargados…';
       download.hidden=true;print.disabled=true;
       const obligation=window.adcSchoolObligation?.mount({host:controlsHost,snapshot,allowAnnualAssignments:true,onApply:async()=>{
-        if(window.adcTra01Panel?.getActiveManagement?.()?.id!==m.id||!window.adcTra01Panel?.updateDocumentValues?.('dl01Obligation',{obligacion:fields.obligacion||'',obligacionModo:fields.obligacionModo||'',periodoClases:fields.periodoClases||'',periodoClasesContext:fields.periodoClasesContext||'',desde:fields.desde,hasta:fields.hasta}))throw Error('No se confirmó el guardado en esta gestión.');
+        if(window.adcTra01Panel?.getActiveManagement?.()?.id!==m.id||!window.adcTra01Panel?.updateDocumentValues?.('dl01Obligation',{obligacion:fields.obligacion||'',obligacionEtiquetas:fields.obligacionEtiquetas||[],obligacionModo:fields.obligacionModo||'',periodoClases:fields.periodoClases||'',periodoClasesContext:fields.periodoClasesContext||'',desde:fields.desde,hasta:fields.hasta}))throw Error('No se confirmó el guardado en esta gestión.');
         await renderPdf();
       }});
       if(obligation&&!obligation.ready){pages.replaceChildren();sheetStatus.textContent='Completá el tipo de obligación para preparar el formulario.';document.body.dataset.adcMt2Dl01Ready='true';return true;}
@@ -895,7 +914,7 @@
         document.body.dataset.adcMt2Dl01Ready='true';
         return true;
       }
-      if(!rows.length||rows.some(({e})=>!mapping(e,reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01CodigoCargo(e,institution,reason))){
+      if(!rows.length||rows.some(({e})=>!mapping(e,reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01HasCompatibleCode(e,institution,reason))){
         sheetStatus.textContent='Revisá turno, situación de revista y código de cargo/nivel en Mi perfil docente para completar el DL-01.';
         document.body.dataset.adcMt2Dl01Ready='true';
         return true;

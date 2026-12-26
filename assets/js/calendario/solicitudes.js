@@ -77,15 +77,21 @@ const dutyLabel=new Intl.DateTimeFormat('es-AR',{
 function nextDuty(end,entries,i,now=new Date(),businessOnly=false){
  const parts=Object.fromEntries(chacoClock.formatToParts(now).map(({type,value})=>[type,value]));
  const today=parts.year+'-'+parts.month+'-'+parts.day, time=parts.hour+':'+parts.minute;
- const intervals=entries.flatMap(e=>e.djIntervals||[]).filter(v=>v.start&&v.end&&v.end>v.start&&Number(v.day)>=0&&Number(v.day)<7)
-  .sort((a,b)=>a.start.localeCompare(b.start));
+ const intervals=(entries||[]).flatMap(e=>{
+  const periods=Array.isArray(e?.djPeriods)?e.djPeriods:[];
+  const validSlots=(e?.djIntervals||[]).filter(v=>v.start&&v.end&&v.end>v.start&&Number(v.day)>=0&&Number(v.day)<7).map(v=>({...v,periods}));
+  if(!businessOnly)return validSlots;
+  const coveredDays=new Set(validSlots.map(v=>Number(v.day)));
+  const scheduleSlots=Array.isArray(e?.schedule)?e.schedule.map((n,day)=>Number(n)>0&&!coveredDays.has(day)?{day,start:'23:59',end:'24:00',fromSchedule:true,periods}:null).filter(Boolean):[];
+  return validSlots.concat(scheduleSlots);
+ }).sort((a,b)=>a.start.localeCompare(b.start));
  const first=plus(end,1)>today?plus(end,1):today;
  if(!intervals.length)return null;
  let skipped='';
  for(let k=0;k<366;k++){
-  const d=plus(first,k), slots=intervals.filter(v=>Number(v.day)===(weekday(d)+6)%7), holiday=closed(d,i).length>0||(businessOnly&&([0,6].includes(weekday(d))||adcOLCalendarClosed(d,i)));
-  const slot=holiday?null:slots.find(v=>d!==today||v.end>time);
-  if(slot)return {date:d,time:slot.start,today:d===today,inProgress:d===today&&slot.start<=time,skipped};
+  const d=plus(first,k), slots=intervals.filter(v=>Number(v.day)===(weekday(d)+6)%7&&(!v.periods?.length||v.periods.some(p=>(!p.desde||p.desde<=d)&&(p.modo==='continua'||p.modo==='sin-termino'||!p.hasta||p.hasta>=d)))), holiday=closed(d,i).length>0||(businessOnly&&([0,6].includes(weekday(d))||adcOLCalendarClosed(d,i)));
+  const slot=holiday?null:slots.find(v=>d!==today||v.fromSchedule||v.end>time);
+  if(slot)return {date:d,time:slot.fromSchedule?'':slot.start,today:d===today,inProgress:d===today&&!slot.fromSchedule&&slot.start<=time,skipped};
   if(d===today)skipped=holiday?'Hoy figura como día no laborable para esta institución.':
    slots.length?'Tus horarios de hoy ya terminaron.':'Hoy no tenés una obligación registrada en esta institución.';
  }

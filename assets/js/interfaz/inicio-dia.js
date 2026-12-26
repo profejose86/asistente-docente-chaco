@@ -644,6 +644,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   renderHoliday();
   renderPay();
  }
+ home.querySelectorAll('[data-adc-start-target=tramites2]')[0].addEventListener('click',()=>document.querySelector('[data-mt2-view=new]')?.click());
  home.querySelectorAll('[data-adc-start-target=tramites2]')[1].addEventListener('click',()=>document.querySelector('[data-mt2-view=catalog]')?.click());
  home.querySelector('[data-day-drafts]').onclick=()=>{if(window.tab('tramites2')!==false)document.querySelector('[data-mt2-view="drafts"]')?.click();};
  for(const direction of ['prev','next'])home.querySelector('[data-news-'+direction+']').onclick=()=>home.querySelector('[data-day-news]').scrollBy({left:(direction==='prev'?-1:1)*340,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
