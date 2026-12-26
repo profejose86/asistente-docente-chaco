@@ -31,7 +31,7 @@
       if(segments.some(segment=>Number(segment)===Number(compact)))return 860;
       if(segments.some(segment=>segment.includes(compact)))return 650;
     }
-    if(key)return 0; // No aproximar códigos completos distintos.
+    if(key&&record.code)return 0; // No aproximar códigos completos distintos.
     const titles=[record.title,record.officialName].filter(Boolean).map(normalize);
     const synonyms=(record.keywords||[]).map(normalize);
     if(titles.includes(q))return 900;

@@ -63,10 +63,13 @@ test('OL01-INT Fase 1: Explorador de requisitos clasifica OL-01 sin marcar pendi
     assert.match(await familyCard.innerText(),/Formulario condicional/);
     assert.equal(await familyCard.getByRole('button',{name:'Abrir OL-01'}).count(),1);
 
-    await input.fill('Art 347');
-    const art347Card=explorer.locator('[data-mt2-explorer-group=CONDICIONAL] [data-mt2-explorer-reason="Prórroga de licencia por razones de salud"]');
-    assert.equal(await art347Card.count(),1);
-    assert.match(await art347Card.innerText(),/3919\/2020/);
+    for(const alias of ['Prórroga de licencia médica','Continuidad de licencia médica','Extensión de licencia médica','Articulo 347','Art. 347','Art 347']){
+      await input.fill(alias);
+      assert.equal(await root.locator('#adcMT2Suggestions button').first().locator('span').innerText(),'Prórroga de licencia por razones de salud',alias);
+      const art347Card=explorer.locator('[data-mt2-explorer-group=CONDICIONAL] [data-mt2-explorer-reason="Prórroga de licencia por razones de salud"]');
+      assert.equal(await art347Card.count(),1,alias);
+      assert.match(await art347Card.innerText(),/3919\/2020/,alias);
+    }
 
     // 5. Búsqueda por «Matrimonio» (PENDIENTE): NO destaca OL-01 ni lo presenta como obligatorio
     await input.fill('Matrimonio');

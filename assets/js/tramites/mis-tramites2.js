@@ -541,7 +541,7 @@
       renderExplorer(matchedReasons);
       if(!input.value.trim()){results=[];suggestions.replaceChildren();count.textContent='';hideSuggestions();return;}
       const combined=[];const seen=new Set();
-      for(const record of [...search([...forms,...reasons],input.value),...matchedReasons]){
+      for(const record of [...search([...reasons,...forms],input.value),...matchedReasons]){
         if(seen.has(record.id))continue;
         seen.add(record.id);combined.push(record);
       }

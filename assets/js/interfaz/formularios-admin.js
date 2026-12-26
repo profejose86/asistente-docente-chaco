@@ -3,11 +3,12 @@
  'use strict';
  const names=[
   'Enfermedad o lesión común','Enfermedad de largo tratamiento','Atención de familiar enfermo','Licencia por examen','Maternidad / gravidez',
-  'Prórroga o continuidad de licencia médica','Prórroga Licencia por Razones de Salud','Matrimonio del docente','Duelo familiar','Nacimiento de hijo','Asuntos particulares','Adopción',
+  null,'Prórroga Licencia por Razones de Salud','Matrimonio del docente','Duelo familiar','Nacimiento de hijo','Asuntos particulares','Adopción',
   'Estudio o perfeccionamiento','Concurso de oposición','Donación de sangre','Citación judicial','Violencia de género','Violencia laboral','Representación gremial','Representación mutual','Fuerza mayor o grave asunto de familia','Controles médicos preventivos','Lactancia','Natalicio del docente','Donación de órganos','Donación de plasma','Otros permisos o inasistencias previstos en el régimen docente'
  ];
  names.push('Inasistencias (justificadas)');
- const records=names.map((name,i)=>Object.freeze({id:`ADM-LIC-${String(i+1).padStart(3,'0')}`,order:i+1,priority:i<5?'P1':i<12?'P2':'P3',name}));
+ const records=[];
+ names.forEach((name,i)=>{if(name)records.push(Object.freeze({id:`ADM-LIC-${String(i+1).padStart(3,'0')}`,order:records.length+1,priority:i<5?'P1':i<12?'P2':'P3',name}));});
  const routeNames={'Atención de familiar enfermo':'Enfermedad de un miembro del grupo familiar','Licencia por examen':'Exámenes','Prórroga Licencia por Razones de Salud':'Prórroga de licencia por razones de salud','Inasistencias (justificadas)':'Inasistencias (justificada)'};
  const normalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const node=(tag,text,className)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;};
@@ -27,7 +28,7 @@
  function routeView(record){
   const section=node('section',undefined,'adc-admin-route');section.append(node('h3','Mi trámite paso a paso'));
   const reason=routeNames[record.name]||record.name,route=window.adcAdminRouteInventory?.get?.(reason);
-  if(!route){section.append(node('p','Recorrido pendiente de relevar. Formularios, documentación y orden por verificar.'));if(record.order===6)section.append(node('p','Variante o continuidad: falta identificar el procedimiento principal. No se asocia automáticamente al artículo 347.'));return section;}
+  if(!route){section.append(node('p','Recorrido pendiente de relevar. Formularios, documentación y orden por verificar.'));return section;}
   section.append(node('p','Recorrido implementado en ADC · La asociación y vigencia documental requieren revisión administrativa. Los pasos no indican avance del desarrollo ni presentación del docente.'));
   section.append(node('p','Orden tomado del recorrido actual de ADC. Seleccioná un paso para consultar su detalle.','adc-admin-route-origin'));
   const variants=node('div'),selectLabel=node('label','Variante del recorrido'),select=node('select');select.setAttribute('aria-label','Variante del recorrido');
