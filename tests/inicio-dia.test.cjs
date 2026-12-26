@@ -59,7 +59,7 @@ test('Inicio nuevo: cálculo, coincidencias, vigencia, cierres, noticias, navega
   assert.ok(secondCounter.startsWith('2/'));
  }
  assert.equal(await page.getByText('Para tu próxima clase').count(),1,'La recomendación vuelve a la columna informativa');
- await page.locator('[data-day-pay-open]').click();
+ assert.equal(await page.locator('.adc-day-sidebar>.adc-day-pay').isVisible(),true,'Cobro es una tarjeta independiente');
  assert.equal(await page.locator('[data-day-pay-title]').innerText(),'Próximo cobro');
  assert.equal(await page.locator('.adc-day-pay [data-day-pay-icon] svg').count(),1);
  assert.equal(await page.locator('[data-day-pay] svg.adc-holiday-flag').count(),1);
@@ -74,7 +74,6 @@ test('Inicio nuevo: cálculo, coincidencias, vigencia, cierres, noticias, navega
   await page.getByRole('button',{name:'Siguiente cobro',exact:true}).click();
   assert.ok((await page.locator('[data-day-pay-nav] span').innerText()).startsWith('2/'));
  }
- await page.locator('[data-day-pay-close]').click();
  await page.locator('[data-day-drafts]').click();assert.equal(await page.locator('#adcMT2ViewDrafts').isVisible(),true);await page.locator('#adcTabInicio').click();
  await page.evaluate(()=>adcInicioDay.setNews([{title:'Prueba',source:'Fuente',date:'2026-12-03',url:'https://example.com/noticia'},{title:'Duplicada',url:'https://example.com/noticia'},{title:'Insegura',url:'javascript:alert(1)'}]));assert.equal(await page.locator('[data-day-news] article').count(),1);
  await page.evaluate(()=>{

@@ -34,7 +34,7 @@ test('Actividad admin: tarjetas, responsive, autorización y descarte de respues
   await page.locator('#adcAdminSettings').focus();
   await page.evaluate(async()=>{for(const event of ['SIGNED_IN','TOKEN_REFRESHED','USER_UPDATED']){window.dispatchEvent(new CustomEvent('adc:auth-changed',{detail:{event,userId:activityFixtureUser.id,isAdmin:true}}));await new Promise(resolve=>setTimeout(resolve,0));}});
   assert.equal(await menu.isVisible(),true,'La renovación de la misma cuenta no cierra Admin');assert.equal(await page.locator('#adcAdminSettings').evaluate(e=>e===document.activeElement),true);
-  assert.deepEqual(await menu.locator('button').allTextContents(),['⚙ Ajustes','Actividad de Usuarios','Formularios']);
+  assert.deepEqual(await menu.locator('button').allTextContents(),['⚙ Ajustes','Actividad de Usuarios','Formularios','Feriados nacionales · Laboratorio']);
   await page.keyboard.press('Escape');assert.equal(await menu.isVisible(),false);
   assert.equal(await trigger.getAttribute('aria-expanded'),'false');
   await trigger.press('ArrowDown');assert.equal(await page.locator('#adcAdminSettings').evaluate(node=>node===document.activeElement),true);

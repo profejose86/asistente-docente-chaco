@@ -11,6 +11,7 @@
  function managementKey(source,id){const collection=collections.find(item=>item.array===(source==='long'));if(!['tra01','long'].includes(source)||!id)throw Error('Gestión no válida.');const key=collection.prefix+encodeURIComponent(String(id));if(key.length>1024)throw Error('Identificador de gestión demasiado largo.');return key;}
  const extended=key=>Boolean(managementRecord(key))||['adc_tra01_session_v1','adc_dj01_casilleros_v1'].includes(key);
  function category(key){
+  if(key==='adc_feriados_lab_decisions_v1')return 'sólo local: decisiones experimentales de feriados';
   if(/^adc_admin_license_note_v1:ADM-LIC-[0-9]{3}$/.test(key))return 'sólo local: respaldo de observaciones administrativas';
   if(extended(key))return 'gestiones, último paso y correcciones de formularios (pueden contener datos sensibles)';
   if(key==='adc_dl01_recent_actions_v1')return 'sólo local: historial reciente DL-01';

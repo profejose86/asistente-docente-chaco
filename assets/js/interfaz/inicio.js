@@ -68,11 +68,14 @@
       <aside class="adc-day-sidebar" aria-label="Información para tu jornada">
         <div data-day-weather></div>
         <section class="adc-day-panel adc-day-advice"><p class="adc-day-kicker">PLANIFICÁ TU LLEGADA</p><h2>Para tu próxima clase</h2><p data-day-advice aria-live="polite">Cargá tus horarios para recibir una recomendación.</p><button type="button" class="adc-day-text-link" data-day-location-pending hidden>Completar localidad de la institución →</button></section>
-        <section class="adc-day-panel adc-day-holiday"><header class="adc-holiday-head"><h2 data-day-holiday-title><span class="adc-holiday-cal-icon" aria-hidden="true"></span><span>Próximo feriado</span></h2><div class="adc-holiday-nav" data-day-holiday-nav hidden></div></header><div data-day-holiday></div><button type="button" class="adc-day-text-link" data-day-pay-open>Consultar fechas de cobro →</button></section>
+        <section class="adc-day-panel adc-day-holiday adc-day-pay"><header class="adc-holiday-head"><h2 data-day-pay-title><span class="adc-holiday-cal-icon" data-day-pay-icon aria-hidden="true"></span><span>Próximo cobro</span></h2><div class="adc-holiday-nav" data-day-pay-nav hidden></div></header><div data-day-pay aria-live="polite"></div></section>
+        <section class="adc-day-panel adc-day-holiday"><header class="adc-holiday-head"><h2 data-day-holiday-title><span class="adc-holiday-cal-icon" aria-hidden="true"></span><span>Próximo feriado</span></h2><div class="adc-holiday-nav" data-day-holiday-nav hidden></div></header><div data-day-holiday></div></section>
       </aside>
       <section class="adc-day-news adc-day-panel" aria-labelledby="adcDayNewsTitle"><div class="adc-day-news-head"><div><p class="adc-day-kicker">NOVEDADES PARA DOCENTES</p><h2 id="adcDayNewsTitle">ADC Informa</h2></div><div><button type="button" data-news-prev aria-label="Noticias anteriores">‹</button><button type="button" data-news-next aria-label="Noticias siguientes">›</button></div></div><div class="adc-day-news-track" tabindex="0" aria-label="Publicaciones ADC, usá las flechas para recorrerlas" data-day-news><p class="adc-day-news-empty">Todavía no hay publicaciones. Las novedades aparecerán acá.</p></div></section>
-    </div>
-    <dialog class="adc-day-pay-dialog" data-day-pay-dialog aria-label="Fechas de cobro"><button type="button" class="adc-day-pay-close" data-day-pay-close aria-label="Cerrar fechas de cobro">×</button><section class="adc-day-panel adc-day-holiday adc-day-pay"><header class="adc-holiday-head"><h2 data-day-pay-title><span class="adc-holiday-cal-icon" data-day-pay-icon aria-hidden="true"></span><span>Próximo cobro</span></h2><div class="adc-holiday-nav" data-day-pay-nav hidden></div></header><div data-day-pay aria-live="polite"></div></section></dialog>`;
+    </div>`;
+    const agenda=document.createElement('div');agenda.className='adc-day-agenda';
+    const nextClass=home.querySelector('.adc-day-next');nextClass.before(agenda);
+    agenda.append(nextClass,home.querySelector('.adc-day-holiday:not(.adc-day-pay)'));
     const welcomeArt=document.createElement('img');
     welcomeArt.className='adc-day-welcome-art';welcomeArt.src='assets/img/acceso/image-gen-3.png';welcomeArt.alt='';welcomeArt.width=521;welcomeArt.height=135;
     home.querySelector('.adc-start-welcome').append(welcomeArt);

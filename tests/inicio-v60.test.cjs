@@ -49,7 +49,10 @@ test('Inicio V60: alcance por institución, pronóstico horario, guía, accesos 
   assert.match(await page.locator('[data-day-advice]').innerText(),/desactualizado/);requests.fail=false;await page.clock.setFixedTime(new Date(fixture.NOW));await page.evaluate(()=>adcInicioWeather.refresh());
   await page.locator('[data-day-next] button').first().click();assert.equal(await page.locator('#adcCalendar').isVisible(),true);assert.match(await page.locator('#adcInicioCalendarContext').innerText(),/2026-12-17/);assert.ok(await page.locator('#adcInicioCalendarContext').getAttribute('data-institution-id'));
   await page.locator('#adcTabInicio').click();
-  await page.locator('[data-day-pay-open]').click();assert.equal(await page.locator('[data-day-pay-dialog]').isVisible(),true);await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.adc-day-sidebar>.adc-day-pay').isVisible(),true,'Próximo cobro permanece como tarjeta independiente en la columna derecha');
+  assert.equal(await page.locator('[data-day-pay-dialog]').count(),0);
+  const holidayBeforePay=await page.locator('[data-day-holiday]').innerText();
+  if(await page.locator('[data-day-pay-nav] button').count()>=2){await page.getByRole('button',{name:'Siguiente cobro',exact:true}).click();assert.equal(await page.locator('[data-day-holiday]').innerText(),holidayBeforePay,'Cambiar el slide de cobro no cambia el de feriado');}
   await page.evaluate(()=>adcInicioDay.setNews([null,{title:'Muestra editorial',source:'Fixture local',date:'2026-12-17',description:'Publicación ficticia para verificar el componente.',url:'https://example.com/noticia'},{title:'Duplicada',url:'https://example.com/noticia?utm_source=prueba'},{title:'No admitida',url:'javascript:alert(1)'}]));
   assert.equal(await page.locator('[data-day-news] article').count(),1);await page.locator('[data-day-news]').focus();await page.keyboard.press('ArrowRight');
   const output=process.env.ADC_INICIO_V60_SHOTS;if(output)fs.mkdirSync(output,{recursive:true});
@@ -57,8 +60,14 @@ test('Inicio V60: alcance por institución, pronóstico horario, guía, accesos 
    await page.setViewportSize({width,height:1000});if(await page.locator('html').getAttribute('data-theme')!==theme)await page.locator('#adcThemeSwitch').click();await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`sin desborde ${width}/${theme}`);
    const boxes=await page.evaluate(()=>Object.fromEntries(['welcome','next','shortcuts','sidebar','news'].map(name=>{const el=document.querySelector(name==='welcome'?'.adc-start-welcome':'.adc-day-'+name);return [name,el.getBoundingClientRect().toJSON()];})));
+   const holiday=await page.locator('.adc-day-agenda>.adc-day-holiday').boundingBox();
+   assert.ok(Math.abs(holiday.x-boxes.next.left)<2,'Feriado/Asueto queda alineado con Tu próxima clase');
+   assert.ok(Math.abs(holiday.width-boxes.next.width)<2,'Ambas tarjetas ocupan el mismo ancho');
+   assert.ok(holiday.y>=boxes.next.bottom&&holiday.y-boxes.next.bottom<=21,'Feriado/Asueto queda inmediatamente debajo');
+   const pay=await page.locator('.adc-day-sidebar>.adc-day-pay').boundingBox(),advice=await page.locator('.adc-day-sidebar>.adc-day-advice').boundingBox();
+   assert.ok(pay.y>=advice.y+advice.height,'Cobro queda debajo de Para tu próxima clase');assert.ok(Math.abs(pay.x-advice.x)<2);assert.ok(Math.abs(pay.width-advice.width)<2);
    if(width>=1100){assert.ok(boxes.welcome.right<=boxes.sidebar.left);assert.ok(Math.abs(boxes.welcome.top-boxes.sidebar.top)<2);assert.ok(boxes.next.left<boxes.shortcuts.left);assert.ok(boxes.news.top>=boxes.sidebar.bottom-1);const usable=boxes.next.width+boxes.shortcuts.width+boxes.sidebar.width;assert.ok(Math.abs(boxes.next.width/usable-.32)<.02);assert.ok(Math.abs(boxes.shortcuts.width/usable-.40)<.02);}
-   else if(width<=760){assert.ok(boxes.next.top>=boxes.welcome.bottom-1);assert.ok(boxes.shortcuts.top>=boxes.next.bottom-1);assert.ok(boxes.sidebar.top>=boxes.shortcuts.bottom-1);}
+   else if(width<=760){assert.ok(boxes.next.top>=boxes.welcome.bottom-1);assert.ok(boxes.shortcuts.top>=holiday.y+holiday.height-1);assert.ok(boxes.sidebar.top>=boxes.shortcuts.bottom-1);}
    if(output&&[390,1440].includes(width)){await page.evaluate(()=>window.scrollTo(0,0));await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await page.screenshot({path:path.join(output,`inicio-v60-${width}-${theme}.png`),fullPage:true});}
   }
   await page.evaluate(()=>adcInicioDay.setNews([]));assert.equal(await page.locator('[data-day-news] article').count(),0);assert.equal(await page.locator('[data-news-next]').isDisabled(),true);

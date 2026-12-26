@@ -109,7 +109,7 @@
       else if(event.key==='Tab'&&!adminMenu.hidden){if(event.shiftKey)closeMenu();else{event.preventDefault();settings.focus();}}
     };
     adminMenu.onkeydown=event=>{
-      const items=[settings,button,formsButton],index=items.indexOf(document.activeElement);
+      const items=[...adminMenu.querySelectorAll('button')].filter(item=>!item.hidden&&!item.disabled),index=items.indexOf(document.activeElement);
       if(event.key==='Tab'&&event.shiftKey&&index===0){event.preventDefault();adminTrigger.focus();return;}
       if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){event.preventDefault();items[event.key==='Home'?0:event.key==='End'?items.length-1:(index+(event.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();}
     };

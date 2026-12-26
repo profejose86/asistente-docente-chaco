@@ -36,6 +36,7 @@
     "assets/css/interfaz/cuenta.css",
     "assets/css/interfaz/dialogos.css",
     "assets/css/interfaz/espacio-trabajo.css",
+    "assets/css/interfaz/feriados-laboratorio.css",
     "assets/css/interfaz/fondo.css",
     "assets/css/interfaz/formularios-admin.css",
     "assets/css/interfaz/inicio-clima.css",
@@ -77,6 +78,7 @@
     "assets/datos/cargos-chaco.js",
     "assets/datos/config-publica.js",
     "assets/datos/escuelas-chaco.js",
+    "assets/datos/feriados-experimental.json",
     "assets/datos/formularios-pdf.js",
     "assets/datos/slides-revision.json",
     "assets/formularios/BD-02-pagina-1.png",
@@ -180,6 +182,7 @@
     "assets/js/interfaz/cuenta.js",
     "assets/js/interfaz/dialogos.js",
     "assets/js/interfaz/espacio-trabajo.js",
+    "assets/js/interfaz/feriados-laboratorio.js",
     "assets/js/interfaz/formularios-admin-recorridos.js",
     "assets/js/interfaz/formularios-admin.js",
     "assets/js/interfaz/inicio-clima.js",
@@ -286,6 +289,7 @@
     "docs/actividad-administracion.md",
     "docs/adc-studio.md",
     "docs/ajustes-visuales.md",
+    "docs/api-fer-01.md",
     "docs/archivo/REVIEW_ADC_v60.md",
     "docs/arquitectura-auditoria.md",
     "docs/arquitectura-inventario.json",
@@ -394,6 +398,8 @@
     "tests/editor-herramientas.test.cjs",
     "tests/fecha-manual.test.cjs",
     "tests/fechas-y-perfil.test.cjs",
+    "tests/feriados-experimental.test.cjs",
+    "tests/feriados-laboratorio-browser.test.cjs",
     "tests/fixtures/contact-icon-web.css",
     "tests/fixtures/contact-icon.html",
     "tests/form3-pdf.test.cjs",
@@ -494,6 +500,8 @@
     "tools/dj02-tipografia-preview.cjs",
     "tools/env.cjs",
     "tools/extract-nomenclatura.py",
+    "tools/feriados-experimental.cjs",
+    "tools/feriados-preview.cjs",
     "tools/generar-catalogo-cargos.cjs",
     "tools/importar-ajustes.cjs",
     "tools/inicio-capturas.cjs",
@@ -666,7 +674,8 @@
         "assets/js/interfaz/actividad-admin.js",
         "assets/js/interfaz/formularios-admin-recorridos.js",
         "assets/js/servicios/observaciones-admin.js",
-        "assets/js/interfaz/formularios-admin.js"
+        "assets/js/interfaz/formularios-admin.js",
+        "assets/js/interfaz/feriados-laboratorio.js"
       ],
       "styles": [
         "assets/css/acceso/autenticacion.css",
@@ -717,7 +726,8 @@
         "assets/css/interfaz/inicio-clima.css",
         "assets/css/tramites/largo-tratamiento.css",
         "assets/css/interfaz/actividad-admin.css",
-        "assets/css/interfaz/formularios-admin.css"
+        "assets/css/interfaz/formularios-admin.css",
+        "assets/css/interfaz/feriados-laboratorio.css"
       ]
     }
   ],
@@ -921,6 +931,15 @@
       "storageKeys": []
     },
     {
+      "file": "assets/css/interfaz/feriados-laboratorio.css",
+      "bytes": 959,
+      "lines": 14,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "assets/css/interfaz/fondo.css",
       "bytes": 891,
       "lines": 22,
@@ -949,8 +968,8 @@
     },
     {
       "file": "assets/css/interfaz/inicio-dia.css",
-      "bytes": 20370,
-      "lines": 169,
+      "bytes": 20359,
+      "lines": 168,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1295,6 +1314,15 @@
       "globals": [
         "adcEscuelasChaco"
       ],
+      "storageKeys": []
+    },
+    {
+      "file": "assets/datos/feriados-experimental.json",
+      "bytes": 62,
+      "lines": 6,
+      "generated": false,
+      "functions": [],
+      "globals": [],
       "storageKeys": []
     },
     {
@@ -2086,7 +2114,7 @@
     },
     {
       "file": "assets/js/interfaz/actividad-admin.js",
-      "bytes": 14388,
+      "bytes": 14443,
       "lines": 133,
       "generated": false,
       "functions": [
@@ -2148,6 +2176,21 @@
       "storageKeys": []
     },
     {
+      "file": "assets/js/interfaz/feriados-laboratorio.js",
+      "bytes": 8852,
+      "lines": 103,
+      "generated": false,
+      "functions": [
+        "clear",
+        "authorize",
+        "read",
+        "render",
+        "open"
+      ],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "assets/js/interfaz/formularios-admin-recorridos.js",
       "bytes": 639,
       "lines": 10,
@@ -2160,8 +2203,8 @@
     },
     {
       "file": "assets/js/interfaz/formularios-admin.js",
-      "bytes": 20326,
-      "lines": 154,
+      "bytes": 20166,
+      "lines": 155,
       "generated": false,
       "functions": [
         "closeDetail",
@@ -2211,8 +2254,8 @@
     },
     {
       "file": "assets/js/interfaz/inicio-dia.js",
-      "bytes": 73554,
-      "lines": 837,
+      "bytes": 72991,
+      "lines": 832,
       "generated": false,
       "functions": [
         "nextClasses",
@@ -2269,8 +2312,8 @@
     },
     {
       "file": "assets/js/interfaz/inicio.js",
-      "bytes": 15813,
-      "lines": 141,
+      "bytes": 15762,
+      "lines": 144,
       "generated": false,
       "functions": [],
       "globals": [
@@ -2677,8 +2720,8 @@
     },
     {
       "file": "assets/js/servicios/almacenamiento-usuario.js",
-      "bytes": 13409,
-      "lines": 153,
+      "bytes": 13514,
+      "lines": 154,
       "generated": false,
       "functions": [
         "managementRecord",
@@ -2891,7 +2934,7 @@
     },
     {
       "file": "assets/js/tramites/busqueda-inteligente.js",
-      "bytes": 3138,
+      "bytes": 3151,
       "lines": 56,
       "generated": false,
       "functions": [
@@ -2906,7 +2949,7 @@
     },
     {
       "file": "assets/js/tramites/catalogo-datos.js",
-      "bytes": 34478,
+      "bytes": 34751,
       "lines": 411,
       "generated": false,
       "functions": [
@@ -4019,6 +4062,15 @@
       "storageKeys": []
     },
     {
+      "file": "docs/api-fer-01.md",
+      "bytes": 4611,
+      "lines": 20,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "docs/archivo/REVIEW_ADC_v60.md",
       "bytes": 41382,
       "lines": 376,
@@ -4146,8 +4198,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 76405,
-      "lines": 390,
+      "bytes": 77544,
+      "lines": 394,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4515,7 +4567,7 @@
     },
     {
       "file": "index.html",
-      "bytes": 49013,
+      "bytes": 49154,
       "lines": 171,
       "generated": false,
       "functions": [],
@@ -4598,7 +4650,7 @@
     },
     {
       "file": "tests/actividad-admin-browser.test.cjs",
-      "bytes": 7604,
+      "bytes": 7641,
       "lines": 85,
       "generated": false,
       "functions": [],
@@ -5110,6 +5162,32 @@
       "storageKeys": []
     },
     {
+      "file": "tests/feriados-experimental.test.cjs",
+      "bytes": 3292,
+      "lines": 35,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/feriados-laboratorio-browser.test.cjs",
+      "bytes": 4372,
+      "lines": 35,
+      "generated": false,
+      "functions": [
+        "open"
+      ],
+      "globals": [
+        "ferFixtureUser",
+        "adcUserStorage",
+        "adcAuth"
+      ],
+      "storageKeys": [
+        "adc_feriados_lab_decisions_v1"
+      ]
+    },
+    {
       "file": "tests/fixtures/contact-icon-web.css",
       "bytes": 1894,
       "lines": 27,
@@ -5155,8 +5233,8 @@
     },
     {
       "file": "tests/formularios-admin-browser.test.cjs",
-      "bytes": 17185,
-      "lines": 114,
+      "bytes": 17852,
+      "lines": 118,
       "generated": false,
       "functions": [
         "checkStableSession"
@@ -5303,8 +5381,8 @@
     },
     {
       "file": "tests/inicio-dia.test.cjs",
-      "bytes": 8974,
-      "lines": 93,
+      "bytes": 8991,
+      "lines": 92,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5341,8 +5419,8 @@
     },
     {
       "file": "tests/inicio-v60.test.cjs",
-      "bytes": 8304,
-      "lines": 68,
+      "bytes": 9482,
+      "lines": 77,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5660,8 +5738,8 @@
     },
     {
       "file": "tests/ol01-explorador.test.cjs",
-      "bytes": 7438,
-      "lines": 114,
+      "bytes": 7778,
+      "lines": 117,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -6335,6 +6413,37 @@
       "lines": 108,
       "generated": false,
       "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tools/feriados-experimental.cjs",
+      "bytes": 9733,
+      "lines": 85,
+      "generated": false,
+      "functions": [
+        "normalize",
+        "differences",
+        "allowed",
+        "consult",
+        "update",
+        "adcCopy",
+        "atomic",
+        "run",
+        "render",
+        "createServer"
+      ],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tools/feriados-preview.cjs",
+      "bytes": 1038,
+      "lines": 18,
+      "generated": false,
+      "functions": [
+        "createPreview"
+      ],
       "globals": [],
       "storageKeys": []
     },
@@ -7058,6 +7167,12 @@
       "from": "assets/js/editor/elementos.js",
       "to": "assets/vendor/pdfjs/pdf.min.mjs",
       "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "assets/js/interfaz/feriados-laboratorio.js",
+      "to": "assets/datos/feriados-experimental.json",
+      "kind": "web-asset",
       "exists": true
     },
     {
@@ -8339,6 +8454,18 @@
       "exists": true
     },
     {
+      "from": "index.html",
+      "to": "assets/css/interfaz/feriados-laboratorio.css",
+      "kind": "link",
+      "exists": true
+    },
+    {
+      "from": "index.html",
+      "to": "assets/js/interfaz/feriados-laboratorio.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
       "from": "tests/acceso-ajustes.test.cjs",
       "to": "tests/support/demo-config.cjs",
       "kind": "literal-module",
@@ -8971,6 +9098,24 @@
     {
       "from": "tests/fechas-y-perfil.test.cjs",
       "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/feriados-experimental.test.cjs",
+      "to": "tools/feriados-experimental.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/feriados-laboratorio-browser.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/feriados-laboratorio-browser.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
       "kind": "literal-module",
       "exists": true
     },
@@ -9961,6 +10106,18 @@
     {
       "from": "tools/dj02-tipografia-preview.cjs",
       "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tools/feriados-experimental.cjs",
+      "to": "tools/revisar-calendario.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tools/feriados-preview.cjs",
+      "to": "tools/dev-server.cjs",
       "kind": "literal-module",
       "exists": true
     },
@@ -15704,9 +15861,9 @@
     ]
   },
   "summary": {
-    "files": 498,
-    "ownTextModules": 401,
-    "ownJavaScript": 268,
+    "files": 506,
+    "ownTextModules": 409,
+    "ownJavaScript": 273,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

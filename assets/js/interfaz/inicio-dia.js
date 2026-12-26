@@ -499,11 +499,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   const school=current[0]?.school;
   missing(()=>document.querySelector(`[data-i="${CSS.escape(String(school?.id||''))}"][data-k="localidad"]`)||document.querySelector('#instituciones input'),'Completá la localidad de esta institución para consultar su pronóstico.',()=>Boolean(resolveSchoolLocality(school)));
  };
- const payDialog=home.querySelector('[data-day-pay-dialog]'),payTrigger=home.querySelector('[data-day-pay-open]');
- payTrigger.onclick=()=>{payDialog.showModal();payDialog.querySelector('[data-day-pay-close]').focus();refreshRotations();};
- const closePay=()=>{payDialog.close();payTrigger.focus({preventScroll:true});refreshRotations();};
- payDialog.querySelector('[data-day-pay-close]').onclick=closePay;
- payDialog.addEventListener('cancel',event=>{event.preventDefault();closePay();});
  const calIconHost=home.querySelector('.adc-day-holiday:not(.adc-day-pay) .adc-holiday-cal-icon');if(calIconHost&&!calIconHost.hasChildNodes())calIconHost.append(createCalendarIconSvg());
  const payIconHost=home.querySelector('[data-day-pay-icon]');if(payIconHost&&!payIconHost.hasChildNodes())payIconHost.append(createPayIconSvg());
  const titleText=home.querySelector('[data-day-holiday-title] span:last-child');
@@ -825,9 +820,9 @@ document.addEventListener('DOMContentLoaded',()=>{
  window.addEventListener('adc:editor-admin',syncAdminControls);window.addEventListener('adc:account-locked',()=>{slidesLocked=true;for(const control of adminControls)control.hidden=true;slidesDialog?.close();slidesDialog?.remove();slidesDialog=null;});
  window.addEventListener('adc:home-slides',()=>{rotations.pay.stop();rotations.holiday.stop();refresh();});syncAdminControls();
  document.addEventListener('input',()=>queueMicrotask(()=>{guide.refresh();}));
- window.adcNavigation?.onNavigate(view=>{if(view==='inicio')refresh();else{guide.cancel();if(payDialog.open)payDialog.close();}refreshRotations();});
+ window.adcNavigation?.onNavigate(view=>{if(view==='inicio')refresh();else guide.cancel();refreshRotations();});
  document.addEventListener('change',event=>{if(event.target.closest('#profile,#adcCalendar'))queueMicrotask(refresh);});
- window.addEventListener('adc:account-locked',()=>{if(payDialog.open)payDialog.close();pendingField=null;});
+ window.addEventListener('adc:account-locked',()=>{pendingField=null;});
  document.addEventListener('visibilitychange',refreshRotations);
  window.addEventListener('adc:account-locked',()=>{rotations.pay.stop();rotations.holiday.stop();});
  setInterval(loadReview,300000);loadReview();

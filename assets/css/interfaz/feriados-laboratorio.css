@@ -1,0 +1,13 @@
+.adc-fer-lab[hidden]{display:none!important}
+.adc-fer-notice{padding:16px;border-left:4px solid #dc7223;border-radius:10px;background:#edf3fc;color:#183452}
+.adc-fer-card{padding:20px;margin:16px 0;border:1px solid var(--start-border,#cad7e8);border-radius:16px;overflow-wrap:anywhere;background:var(--start-card,#fff)}
+.adc-fer-card h4{font-size:18px;margin:8px 0}
+.adc-fer-card label{display:block;margin:12px 0}
+.adc-fer-card input[type=url]{display:block;width:100%;box-sizing:border-box;min-height:44px;margin-top:6px}
+.adc-fer-card input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+.adc-fer-state{font-weight:700;color:#2459a9}
+[data-theme=dark] .adc-fer-notice{background:#243b57;color:#ecf3ff}
+[data-theme=dark] .adc-fer-state{color:#a6ceff}
+.adc-fer-actions{display:flex;flex-wrap:wrap;gap:8px}
+.adc-fer-actions button{min-height:44px;margin:0}
+@media(max-width:600px){.adc-fer-card{padding:14px}.adc-fer-actions button{width:100%}}
