@@ -65,6 +65,57 @@ async function run({get,now=new Date(),destination=directory}={}){
  }
  atomic(path.join(destination,'reporte.json'),report);return report;
 }
+const publicReport='https://profejose86.github.io/asistente-docente-chaco/assets/datos/feriados-experimental.json';
+function validPrior(value){
+ if(value?.schemaVersion!==1||!Array.isArray(value.years)||value.years.length>2||!Number.isFinite(Date.parse(value.checkedAt)))throw Error('Informe previo incompatible; no se reinicia el historial');
+ for(const year of [...value.years,...(value.archivedYears||[])]){
+  if(!Number.isInteger(year.year)||!Array.isArray(year.events)||year.events.length>500)throw Error('Historial incompatible');
+  if(year.snapshot){
+   const normalized=normalize(year.snapshot.raw,year.year);
+   if(hash(normalized)!==hash(year.snapshot.records)||year.snapshot.source!==allowed('https://api.argentinadatos.com/v1/feriados/'+year.year))throw Error('Referencia previa inconsistente');
+  }
+  if(year.events.some(event=>!['nuevo','modificado','posible-retiro'].includes(event.kind)||event.id!==hash({kind:event.kind,before:event.before,after:event.after})))throw Error('Novedad previa inconsistente');
+ }
+ return value;
+}
+async function publishedPrevious(){
+ const bytes=await download(publicReport,2*1024*1024,{timeout:12000,check:value=>{if(value!==publicReport)throw Error('Informe público fuera de ruta');return value;}});
+ const value=JSON.parse(bytes.toString('utf8'));
+ if(value.schemaVersion===1&&value.available===false)return null;
+ return validPrior(value);
+}
+async function online({previous=null,get,now=new Date()}={}){
+ if(previous)validPrior(previous);
+ const argentinaDate=date=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Argentina/Buenos_Aires'}).format(new Date(date));
+ const today=argentinaDate(now),year=Number(today.slice(0,4));
+ // Un control diario; los fallos pueden reintentarse después de tres horas.
+ if(previous&&argentinaDate(previous.checkedAt)===today&&previous.years.some(row=>row.year===year)&&
+   (previous.years.every(row=>row.ok)||now-Date.parse(previous.checkedAt)<3*3600000))return previous;
+ const report={schemaVersion:1,available:true,mode:'public-review-only',checkedAt:now.toISOString(),schedule:'Consulta diaria desde las 07:00 de Argentina; GitHub puede demorar el inicio',years:[],archivedYears:[],adc:adcCopy()};
+ const oldYears=[...(previous?.years||[]),...(previous?.archivedYears||[])];
+ for(const value of [year,year+1]){
+  const prior=oldYears.find(row=>row.year===value);
+  try{
+   const snapshot=await consult(value,{get,now});
+   if(prior?.snapshot&&snapshot.records.length<prior.snapshot.records.length*0.8)throw Error('Respuesta en cuarentena por caída anómala de registros');
+   const state=update(prior,snapshot);
+   if(state.events.length>500)throw Error('Historial requiere archivo administrativo antes de continuar');
+   report.years.push({year:value,ok:true,initial:!prior?.snapshot,...state});
+  }catch(error){report.years.push({year:value,ok:false,error:error.message,snapshot:prior?.snapshot||null,events:prior?.events||[]});}
+ }
+ report.archivedYears=oldYears.filter(row=>![year,year+1].includes(row.year));
+ if(report.archivedYears.length>5)throw Error('Historial requiere respaldo y archivo; no se elimina automáticamente');
+ return report;
+}
+async function publishReport(){
+ // Si no se puede recuperar el historial público, se detiene la publicación: nunca arrancar de cero silenciosamente.
+ const result=await online({previous:await publishedPrevious()});
+ const destination=path.join(root,'dist/assets/datos/feriados-experimental.json');
+ fs.mkdirSync(path.dirname(destination),{recursive:true});atomic(destination,result);
+ console.log(JSON.stringify({checkedAt:result.checkedAt,years:result.years.map(row=>({year:row.year,ok:row.ok,pending:row.events.length}))}));
+ if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'\n## API-FER-01\nInforme público de revisión generado. No modifica el calendario ni guarda decisiones administrativas.\n');
+ return result;
+}
 const escape=value=>String(value??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function render(report){
  const rows=report.years.map(year=>`<section><h2>${year.year}</h2><p>${year.ok?(year.initial?'Primera referencia guardada. No se anuncian altas sin un conjunto previo.':'Comparación completada.'):'No se pudo consultar: '+escape(year.error)}</p><p>Última consulta válida: ${escape(year.snapshot?.checkedAt)} · ${year.snapshot?.records.length||0} registros</p><h3>Novedades de la API pendientes</h3>${year.events.length?year.events.map(event=>`<article><strong>${escape(event.kind)}</strong><p>Anterior: ${escape(JSON.stringify(event.before))}</p><p>Nuevo: ${escape(JSON.stringify(event.after))}</p><p>Detección: ${escape(event.detectedAt)} · ${escape(event.source)}</p><p>${escape(event.territory)} · Verificación provincial: pendiente</p></article>`).join(''):'<p>Sin novedades registradas.</p>'}<details><summary>Comparar con la copia escolar ADC</summary><p>${escape(report.adc.scope)}. Las diferencias de denominación no prueban un cambio legal; la ausencia tampoco implica eliminación.</p>${(year.snapshot?.records||[]).map(row=>{const matches=report.adc.year===year.year?report.adc.events.filter(event=>event.date<=row.date&&row.date<=event.end):[];return `<article><strong>${escape(row.date)} · ${escape(row.name)}</strong><p>API: ${escape(row.originalCategory)} → ${escape(row.category)}</p><p>ADC: ${report.adc.year!==year.year?'Sin copia de este año':matches.length?matches.map(event=>escape(event.name)).join(' / '):'Sin coincidencia en esta copia parcial'}</p></article>`;}).join('')}</details></section>`).join('');
@@ -76,9 +127,10 @@ function createServer(report){return http.createServer((req,res)=>{
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});res.end(render(report));
  });}
 if(require.main===module)(async()=>{
- if(process.argv.includes('--serve')){
+ if(process.argv.includes('--publish-report')){await publishReport();}
+ else if(process.argv.includes('--serve')){
   const report=JSON.parse(fs.readFileSync(path.join(directory,'reporte.json'),'utf8'));
   createServer(report).listen(8941,'127.0.0.1',()=>console.log('ADC API-FER-01: http://127.0.0.1:8941/'));
  }else{const report=await run();console.log(JSON.stringify(report.years.map(row=>({year:row.year,ok:row.ok,error:row.error,records:row.snapshot?.records.length,pending:row.events.length}))));if(report.years.some(row=>!row.ok))process.exitCode=1;}
 })().catch(error=>{console.error(error.message);process.exitCode=1;});
-module.exports={normalize,differences,allowed,consult,update,run,render,createServer};
+module.exports={normalize,differences,allowed,consult,update,run,render,createServer,online,validPrior,publishedPrevious,publishReport};

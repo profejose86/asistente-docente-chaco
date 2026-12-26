@@ -734,8 +734,8 @@
   "modules": [
     {
       "file": ".github/workflows/pages.yml",
-      "bytes": 3116,
-      "lines": 93,
+      "bytes": 3317,
+      "lines": 96,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2177,15 +2177,20 @@
     },
     {
       "file": "assets/js/interfaz/feriados-laboratorio.js",
-      "bytes": 8852,
-      "lines": 103,
+      "bytes": 14674,
+      "lines": 165,
       "generated": false,
       "functions": [
         "clear",
         "authorize",
         "read",
+        "official",
+        "validateDecisions",
+        "validateReport",
+        "notify",
         "render",
-        "open"
+        "open",
+        "refreshReport"
       ],
       "globals": [],
       "storageKeys": []
@@ -2312,11 +2317,14 @@
     },
     {
       "file": "assets/js/interfaz/inicio.js",
-      "bytes": 15762,
-      "lines": 144,
+      "bytes": 17017,
+      "lines": 158,
       "generated": false,
-      "functions": [],
+      "functions": [
+        "renderNotices"
+      ],
       "globals": [
+        "adcNotifications",
         "tab"
       ],
       "storageKeys": []
@@ -4063,8 +4071,8 @@
     },
     {
       "file": "docs/api-fer-01.md",
-      "bytes": 4611,
-      "lines": 20,
+      "bytes": 7492,
+      "lines": 32,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4198,7 +4206,7 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 77544,
+      "bytes": 77636,
       "lines": 394,
       "generated": false,
       "functions": [],
@@ -4585,7 +4593,7 @@
     },
     {
       "file": "package.json",
-      "bytes": 2153,
+      "bytes": 2190,
       "lines": 36,
       "generated": false,
       "functions": [],
@@ -5163,8 +5171,8 @@
     },
     {
       "file": "tests/feriados-experimental.test.cjs",
-      "bytes": 3292,
-      "lines": 35,
+      "bytes": 5165,
+      "lines": 49,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5172,8 +5180,8 @@
     },
     {
       "file": "tests/feriados-laboratorio-browser.test.cjs",
-      "bytes": 4372,
-      "lines": 35,
+      "bytes": 6707,
+      "lines": 49,
       "generated": false,
       "functions": [
         "open"
@@ -5950,8 +5958,8 @@
     },
     {
       "file": "tests/sincronizacion.test.cjs",
-      "bytes": 10767,
-      "lines": 84,
+      "bytes": 11247,
+      "lines": 89,
       "generated": false,
       "functions": [
         "device",
@@ -6418,8 +6426,8 @@
     },
     {
       "file": "tools/feriados-experimental.cjs",
-      "bytes": 9733,
-      "lines": 85,
+      "bytes": 13767,
+      "lines": 137,
       "generated": false,
       "functions": [
         "normalize",
@@ -6430,6 +6438,10 @@
         "adcCopy",
         "atomic",
         "run",
+        "validPrior",
+        "publishedPrevious",
+        "online",
+        "publishReport",
         "render",
         "createServer"
       ],

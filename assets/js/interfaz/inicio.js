@@ -44,6 +44,20 @@
       else{notifPanel.style.top='';if(returnFocus)notifBtn.focus({preventScroll:true})}
     };
     notifBtn.addEventListener('click',()=>setNotifOpen(notifPanel.hidden));
+    const notices=new Map(),noticeHost=document.createElement('div');noticeHost.className='adc-notif-live-items';notifPanel.append(noticeHost);
+    function renderNotices(){
+      noticeHost.replaceChildren();
+      for(const notice of notices.values()){
+        const item=document.createElement('section'),title=document.createElement('h3'),message=document.createElement('p'),action=document.createElement('button');
+        item.className='adc-notif-category';title.textContent=notice.title;message.textContent=notice.message;action.type='button';action.textContent=notice.actionLabel;
+        action.onclick=()=>{setNotifOpen(false);notice.onOpen();};item.append(title,message,action);noticeHost.append(item);
+      }
+      notifPanel.querySelector('[data-adc-notif-empty]').hidden=notices.size>0;
+      notifWrap.querySelector('[data-adc-notif-dot]').hidden=notices.size===0;
+      notifBtn.setAttribute('aria-label',notices.size?'Notificaciones · Hay novedades':'Notificaciones');
+    }
+    window.adcNotifications=Object.freeze({set(id,notice){if(notice)notices.set(id,notice);else notices.delete(id);renderNotices();}});
+    window.addEventListener('adc:account-locked',()=>{notices.clear();renderNotices();setNotifOpen(false);});
     document.addEventListener('click',event=>{if(!notifPanel.hidden&&!notifWrap.contains(event.target))setNotifOpen(false)});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!notifPanel.hidden){event.preventDefault();setNotifOpen(false,{returnFocus:true})}});
     window.addEventListener('resize',positionNotifPanel,{passive:true});

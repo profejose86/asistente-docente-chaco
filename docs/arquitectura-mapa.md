@@ -270,13 +270,13 @@ Hojas de estilo en orden de carga:
 | `assets/js/interfaz/cuenta.js` | 70 | 3 | `adcAccount` |
 | `assets/js/interfaz/dialogos.js` | 45 | 4 | `adcDialogs` |
 | `assets/js/interfaz/espacio-trabajo.js` | 92 | 3 |  |
-| `assets/js/interfaz/feriados-laboratorio.js` | 103 | 5 |  |
+| `assets/js/interfaz/feriados-laboratorio.js` | 165 | 10 |  |
 | `assets/js/interfaz/formularios-admin-recorridos.js` | 10 | 0 | `adcAdminRouteInventory` |
 | `assets/js/interfaz/formularios-admin.js` | 155 | 12 | `adcAdminForms` |
 | `assets/js/interfaz/inicio-clima.js` | 578 | 15 | `adcInicioWeather` |
 | `assets/js/interfaz/inicio-dia.js` | 832 | 35 | `adcInicioDay` |
 | `assets/js/interfaz/inicio-local.js` | 19 | 0 | `adcUserStorage` |
-| `assets/js/interfaz/inicio.js` | 144 | 0 | `tab` |
+| `assets/js/interfaz/inicio.js` | 158 | 1 | `adcNotifications`, `tab` |
 | `assets/js/interfaz/navegacion.js` | 70 | 6 | `tab`, `adcNavigation` |
 | `assets/js/interfaz/sesion.js` | 45 | 2 |  |
 | `assets/js/interfaz/sincronizacion.js` | 89 | 2 | `adcSyncUI` |
@@ -384,8 +384,8 @@ Hojas de estilo en orden de carga:
 | `tests/editor-herramientas.test.cjs` | 48 | 3 | `__editorAuditCreate` |
 | `tests/fecha-manual.test.cjs` | 76 | 0 |  |
 | `tests/fechas-y-perfil.test.cjs` | 86 | 0 |  |
-| `tests/feriados-experimental.test.cjs` | 35 | 0 |  |
-| `tests/feriados-laboratorio-browser.test.cjs` | 35 | 1 | `ferFixtureUser`, `adcUserStorage`, `adcAuth` |
+| `tests/feriados-experimental.test.cjs` | 49 | 0 |  |
+| `tests/feriados-laboratorio-browser.test.cjs` | 49 | 1 | `ferFixtureUser`, `adcUserStorage`, `adcAuth` |
 | `tests/form3-pdf.test.cjs` | 54 | 0 | `form3Lines` |
 | `tests/form6-pdf.test.cjs` | 54 | 0 | `form6Lines` |
 | `tests/formularios-admin-browser.test.cjs` | 118 | 1 | `formsFixtureUser`, `adcAuth`, `adcTra01Panel`, `removeWorkflowGuard`, `resolveFormsAuth`, `pendingFormsOpen` |
@@ -446,7 +446,7 @@ Hojas de estilo en orden de carga:
 | `tests/reubicacion-pdf.test.cjs` | 37 | 0 |  |
 | `tests/sincronizacion-browser.test.cjs` | 99 | 2 | `adcConfig` |
 | `tests/sincronizacion-rls.test.cjs` | 35 | 0 |  |
-| `tests/sincronizacion.test.cjs` | 84 | 2 |  |
+| `tests/sincronizacion.test.cjs` | 89 | 2 |  |
 | `tests/slides-revision.test.cjs` | 67 | 3 |  |
 | `tests/sr01-pdf.test.cjs` | 28 | 1 | `srLines` |
 | `tests/studio-alineacion.test.cjs` | 12 | 0 |  |
@@ -483,7 +483,7 @@ Hojas de estilo en orden de carga:
 | `tools/dj02-tipografia-preview.cjs` | 32 | 2 |  |
 | `tools/env.cjs` | 31 | 2 |  |
 | `tools/extract-nomenclatura.py` | 108 | 0 |  |
-| `tools/feriados-experimental.cjs` | 85 | 10 |  |
+| `tools/feriados-experimental.cjs` | 137 | 14 |  |
 | `tools/feriados-preview.cjs` | 18 | 1 |  |
 | `tools/generar-catalogo-cargos.cjs` | 66 | 3 | `adcCargosChaco` |
 | `tools/importar-ajustes.cjs` | 24 | 1 |  |

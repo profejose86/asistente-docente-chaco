@@ -28,6 +28,8 @@ jobs:
         with:
           node-version: '24'
       - run: mkdir -p dist/assets/datos
+      - name: Consultar feriados nacionales para revisión administrativa
+        run: node tools/feriados-experimental.cjs --publish-report
       - name: Revisar calendario escolar oficial
         run: node tools/revisar-calendario.cjs --publish-report
       - name: Corroborar fuentes y novedades de todos los slides
@@ -38,6 +40,7 @@ jobs:
           path: |
             dist/assets/datos/calendario-revision-2026.json
             dist/assets/datos/slides-revision.json
+            dist/assets/datos/feriados-experimental.json
           if-no-files-found: error
           retention-days: 7
   build:

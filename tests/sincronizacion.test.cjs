@@ -26,6 +26,11 @@ test('Historial reciente DL-01 permanece local y no es sincronizable',()=>{
  d.store.setItem(key,'{"version":1,"items":[]}');assert.equal(d.store.getItem(key),'{"version":1,"items":[]}');
  assert.equal(d.store.entries().some(row=>row.key===key),false);
 });
+test('Decisiones de feriados y sus respaldos permanecen por cuenta y fuera de sincronización',()=>{
+ const d=device(),key='adc_feriados_lab_decisions_v1',raw='{"version":1,"revision":0,"records":{}}';
+ assert.equal(d.store.syncable(key),false);d.store.setItem(key,raw);d.store.backup(key,raw);
+ assert.equal(d.store.entries().some(row=>row.key===key),false);d.store.bind(b);assert.equal(d.store.getItem(key),null);d.store.bind(a);assert.equal(d.store.getItem(key),raw);
+});
 
 test('Respaldo de observaciones administrativas queda fuera de sincronización docente',()=>{
  const d=device(),key='adc_admin_license_note_v1:ADM-LIC-001';assert.match(d.store.category(key),/^sólo local:/);assert.equal(d.store.syncable(key),false);
