@@ -754,7 +754,7 @@
     }
     const snapshot={fields,institution:scopedInstitution,rows,reason};
     const savedObligation=m.documents?.dl01Obligation?.values;
-    if(savedObligation){fields.obligacion=savedObligation.obligacion||'';if(savedObligation.desde===fields.desde&&savedObligation.hasta===fields.hasta){fields.periodoClases=savedObligation.periodoClases||'';fields.periodoClasesContext=savedObligation.periodoClasesContext||'';}}
+    if(savedObligation){fields.obligacion=savedObligation.obligacion||'';if(savedObligation.desde===fields.desde&&savedObligation.hasta===fields.hasta){fields.obligacionModo=savedObligation.obligacionModo||'';fields.periodoClases=savedObligation.periodoClases||'';fields.periodoClasesContext=savedObligation.periodoClasesContext||'';}}
     return snapshot;
   }
   async function buildTra01DL01Pdf({management=null}={}){
@@ -885,8 +885,8 @@
     const renderPdf=async()=>{
       sheetStatus.textContent='Preparando DL-01 oficial con tus datos precargados…';
       download.hidden=true;print.disabled=true;
-      const obligation=window.adcSchoolObligation?.mount({host:controlsHost,snapshot,onApply:async()=>{
-        if(window.adcTra01Panel?.getActiveManagement?.()?.id!==m.id||!window.adcTra01Panel?.updateDocumentValues?.('dl01Obligation',{obligacion:fields.obligacion||'',periodoClases:fields.periodoClases||'',periodoClasesContext:fields.periodoClasesContext||'',desde:fields.desde,hasta:fields.hasta}))throw Error('No se confirmó el guardado en esta gestión.');
+      const obligation=window.adcSchoolObligation?.mount({host:controlsHost,snapshot,allowAnnualAssignments:true,onApply:async()=>{
+        if(window.adcTra01Panel?.getActiveManagement?.()?.id!==m.id||!window.adcTra01Panel?.updateDocumentValues?.('dl01Obligation',{obligacion:fields.obligacion||'',obligacionModo:fields.obligacionModo||'',periodoClases:fields.periodoClases||'',periodoClasesContext:fields.periodoClasesContext||'',desde:fields.desde,hasta:fields.hasta}))throw Error('No se confirmó el guardado en esta gestión.');
         await renderPdf();
       }});
       if(obligation&&!obligation.ready){pages.replaceChildren();sheetStatus.textContent='Completá el tipo de obligación para preparar el formulario.';document.body.dataset.adcMt2Dl01Ready='true';return true;}

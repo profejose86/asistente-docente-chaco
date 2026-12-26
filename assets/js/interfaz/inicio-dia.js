@@ -9,13 +9,21 @@ function nextClasses(schools,now=new Date()){
  for(let n=0;n<366;n++){
   const date=plus(today,n);if(!date.startsWith('2026-'))break;
   const day=(new Date(date+'T12:00:00Z').getUTCDay()+6)%7;
-  for(const school of schools){
-   if(window.adcOLCalendarClosed?.(date,school))continue;
+  for(const school of Array.isArray(schools)?schools:[]){
+   const context={...school,locality:resolveSchoolLocality(school)};
+   if(window.adcOLCalendarClosed?.(date,context,{strictLocation:true}))continue;
+   const level=normText(school.level).replace('secundaria','secundario').replace('primaria','primario');
+   // Sólo cierres explícitos del catálogo: no transformar efemérides o mesas en suspensiones.
+   if((window.adcSchoolCalendar2026?.events||[]).some(event=>event.start<=date&&date<=(event.end||event.start)&&(event.level==='comun'||event.level===level)&&!(/sin suspensi[oó]n/i.test(event.label))&&(event.closed===true||/receso (?:escolar|de invierno)|suspensi[oó]n de (?:clases|actividades)/i.test(event.label))))continue;
    for(const entry of school.entries||[]){
     const periods=entry.djPeriods||[];
-    if(periods.length&&!periods.some(p=>(!p.desde||p.desde<=date)&&(p.modo==='continua'||!p.hasta||p.hasta>=date)))continue;
-    for(const slot of entry.djIntervals||[]){
-     if(Number(slot.day)!==day||!/^\d{2}:\d{2}$/.test(slot.start)||!/^\d{2}:\d{2}$/.test(slot.end)||slot.end<=slot.start||(date===today&&slot.end<=time))continue;
+    if(periods.length&&!periods.some(p=>(!p.desde||p.desde<=date)&&(p.modo==='continua'||p.modo==='sin-termino'||!p.hasta||p.hasta>=date)))continue;
+    const validTime=value=>typeof adcParseHHMM==='function'?adcParseHHMM(value)!==null:/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+    const slots=(entry.djIntervals||[]).filter(slot=>Number(slot.day)===day&&validTime(slot.start)&&validTime(slot.end)&&slot.end>slot.start).map(slot=>({...slot})).sort((a,b)=>a.start.localeCompare(b.start));
+    const merged=[];
+    for(const slot of slots){const previous=merged.at(-1);if(previous&&slot.start<=previous.end)previous.end=previous.end>slot.end?previous.end:slot.end;else merged.push(slot);}
+    for(const slot of merged){
+     if(date===today&&slot.end<=time)continue;
      found.push({school,entry,date,start:slot.start,end:slot.end,inProgress:date===today&&slot.start<=time,covered:!!window.adcOLCalendarCoverage?.(date,school)});
     }
    }
@@ -277,7 +285,7 @@ function upcomingMilestones(schools=[],now=new Date()){
    const day=plus(today,n);
    if(day>limit)break;
    for(const school of contexts){
-    for(const e of window.adcRequestCalendarView.eventsForInstitution(day,school)||[])pushCalendarEvent(day,e);
+    for(const e of window.adcRequestCalendarView.eventsForInstitution(day,school,{strictLocation:true})||[])pushCalendarEvent(day,e);
    }
   }
  }
@@ -437,7 +445,7 @@ function editorialItems(card,items,now=new Date()){
  }
  return result;
 }
-window.adcInicioDay={nextClasses,upcomingMilestones,upcomingPayments,resolveSchoolLocality,slideId,
+window.adcInicioDay={nextClasses,upcomingMilestones,upcomingPayments,resolveSchoolLocality,normalizeLocalityKey,slideId,
  verificationSnapshot(card,item){return window.adcSlideReview.snapshot({...item,headline:item.headline||formatSpanishDate(item.start),sourceLabel:item.sourceLabel||(card==='holiday'?'Resolución / Calendario':'Fuente oficial')});},
  verificationItems(now=new Date()){
   const contexts=CHACO_LOCALITY_EVENTS.map(item=>({localidad:item.locality})).concat(['Inicial','Primario','Secundario','Superior'].map(level=>({level})));
@@ -466,9 +474,36 @@ document.addEventListener('DOMContentLoaded',()=>{
  let slidesLocked=false;
  const admin=()=>!slidesLocked&&Boolean(window.adcEditorAccess?.isAdmin?.());
  const profile=document.getElementById('profile');
- const guide=window.adcGuidedValidation.createBlocking({root:profile,collect:()=>pendingField&&!pendingField.value.trim()?[{key:'inicio',message:'Completá este dato para personalizar Inicio.',controls:[pendingField],reveal:()=>{window.tab('profile');for(let p=pendingField.parentElement;p;p=p.parentElement){if(p.hidden)p.hidden=false;if(p.tagName==='DETAILS')p.open=true;}}}]:[]});
- function missing(field){pendingField=field;if(window.tab('profile')===false)return;guide.check();}
- function openCalendar(date,school){if(window.tab('calendar')===false)return;window.adcCalendarSelect?.(date);const detail=node('p',school.name+' · '+date);detail.id='adcInicioCalendarContext';document.getElementById(detail.id)?.remove();document.getElementById('adcCalendar').prepend(detail);}
+ function revealPending(control){
+  const parents=[];for(let p=control?.parentElement;p&&p!==profile;p=p.parentElement)parents.unshift(p);
+  for(const p of parents){
+   if(p.hidden&&p.dataset.instPanel&&typeof perfilToggleInstitucion==='function')perfilToggleInstitucion(Number(p.dataset.instPanel));
+   else if(p.hidden&&p.dataset.cargoPanel&&typeof perfilToggleCargo==='function')perfilToggleCargo(p.dataset.cargoPanel);
+   else if(p.hidden&&p.dataset.horariosPanel&&typeof perfilToggleHorarios==='function')perfilToggleHorarios(p.dataset.horariosPanel);
+   else if(p.hidden)p.hidden=false;
+   if(p.tagName==='DETAILS')p.open=true;
+  }
+ }
+ const guide=window.adcGuidedValidation.createBlocking({root:profile,collect:()=>{
+  if(!pendingField||pendingField.valid())return [];
+  const control=pendingField.resolve();
+  return control?[{key:'inicio',message:pendingField.message,controls:[control],reveal:()=>revealPending(control)}]:[];
+ }});
+ function missing(resolve,message='Completá este dato para personalizar Inicio.',valid){
+  pendingField={resolve:typeof resolve==='function'?resolve:()=>resolve,message,valid:valid||(()=>Boolean((typeof resolve==='function'?resolve():resolve)?.value?.trim()))};
+  if(window.tab('profile')===false)return;guide.check();
+ }
+ function openCalendar(date,school){if(window.tab('calendar')===false)return;window.adcCalendarSelect?.(date);const detail=node('p',school.name+' · '+date);detail.id='adcInicioCalendarContext';detail.dataset.institutionId=school.id||'';document.getElementById(detail.id)?.remove();document.getElementById('adcCalendar').prepend(detail);}
+ home.querySelector('[data-day-profile-pending]').onclick=()=>missing(()=>document.getElementById('perfilNombres'),'Completá tu nombre para personalizar Inicio.');
+ home.querySelector('[data-day-location-pending]').onclick=()=>{
+  const school=current[0]?.school;
+  missing(()=>document.querySelector(`[data-i="${CSS.escape(String(school?.id||''))}"][data-k="localidad"]`)||document.querySelector('#instituciones input'),'Completá la localidad de esta institución para consultar su pronóstico.',()=>Boolean(resolveSchoolLocality(school)));
+ };
+ const payDialog=home.querySelector('[data-day-pay-dialog]'),payTrigger=home.querySelector('[data-day-pay-open]');
+ payTrigger.onclick=()=>{payDialog.showModal();payDialog.querySelector('[data-day-pay-close]').focus();refreshRotations();};
+ const closePay=()=>{payDialog.close();payTrigger.focus({preventScroll:true});refreshRotations();};
+ payDialog.querySelector('[data-day-pay-close]').onclick=closePay;
+ payDialog.addEventListener('cancel',event=>{event.preventDefault();closePay();});
  const calIconHost=home.querySelector('.adc-day-holiday:not(.adc-day-pay) .adc-holiday-cal-icon');if(calIconHost&&!calIconHost.hasChildNodes())calIconHost.append(createCalendarIconSvg());
  const payIconHost=home.querySelector('[data-day-pay-icon]');if(payIconHost&&!payIconHost.hasChildNodes())payIconHost.append(createPayIconSvg());
  const titleText=home.querySelector('[data-day-holiday-title] span:last-child');
@@ -577,17 +612,30 @@ document.addEventListener('DOMContentLoaded',()=>{
   link.target='_blank';link.rel='noopener noreferrer';
   target.append(dateEl,typeEl);
   if(item.detail)target.append(detailEl);
+  if(item.kind==='asueto-administrativo'||/por confirmar|pendiente de cotejo/i.test(item.detail||''))target.append(node('p','Aplicación a confirmar'));
+  if(/dirdocumentacion\.educacion\.chaco\.gob\.ar/.test(item.source||'')&&window.adcSchoolCalendar2026?.reviewedAt)target.append(node('small','Calendario revisado: '+window.adcSchoolCalendar2026.reviewedAt));
   target.append(b,link,createFlagSvg(item.flag||KIND_META[item.kind]?.flag||'chaco'));
   paintReview('holiday',target,item);
  }
  function refresh(){
   const schools=typeof inst==='undefined'?[]:inst;current=nextClasses(schools);const area=home.querySelector('[data-day-next]');area.replaceChildren();
-  if(!current.length){area.append(node('p',schools.some(i=>(i.entries||[]).some(e=>e.djIntervals?.length))?'No hay una próxima clase dentro del calendario disponible (2026).':'Cargá tus horarios para ver tu próxima clase'));const b=node('button','Completar horarios');b.type='button';b.onclick=()=>missing(document.querySelector('[data-horarios-panel] select:not([disabled]),[data-horarios-panel] input:not([type=hidden]):not([disabled])')||document.querySelector('#instituciones input')||document.getElementById('perfilNombres'));area.append(b);}
+  if(!current.length){
+   const hasHours=schools.some(i=>(i.entries||[]).some(e=>e.djIntervals?.length));
+   area.append(node('p',hasHours?'No hay una próxima clase dentro del calendario disponible (2026).':'Cargá tus horarios para ver tu próxima clase'));
+   const b=node('button',hasHours?'Revisar vigencias y calendario':schools.length?'Completar horarios':'Agregar una institución');b.type='button';
+   b.onclick=()=>{
+    if(hasHours){window.tab('profile');return;}
+    const hasEntries=schools.some(i=>i.entries?.length);
+    if(!schools.length)missing(()=>document.querySelector('button[onclick^="addInst"]')||document.getElementById('perfilNombres'),'Agregá una institución y sus cargos para organizar tu jornada.',()=>typeof inst!=='undefined'&&inst.length>0);
+    else missing(()=>document.querySelector('[data-horarios-panel] .adc-24-clock[data-clock-field="start"] [data-clock-hour]')||document.querySelector('#instituciones input'),hasEntries?'Completá el horario de inicio y finalización de tu cargo.':'Agregá un cargo o una asignatura con sus horarios.',()=>typeof inst!=='undefined'&&inst.some(i=>(i.entries||[]).some(e=>(e.djIntervals||[]).some(s=>s.start&&s.end))));
+   };area.append(b);
+  }
   if(current.length>1)area.append(node('strong','Coincidencia de horarios · '+current.length+' clases'));
-  for(const c of current){const article=node('article','');const courseTxt=typeof djCourseOrdinal==='function'?djCourseOrdinal(c.entry.course)||'':c.entry.course||'';article.append(node('h3',c.school.name||'Institución sin nombre'),node('p',c.entry.subject||c.entry.cargoName||'Cargo sin indicar'));if(courseTxt)article.append(node('p',courseTxt));article.append(node('strong',(c.inProgress?'En curso · ':'')+c.date+' · '+c.start+' a '+c.end));if(!c.covered)article.append(node('p','Aplicación del calendario institucional a confirmar.'));const b=node('button','Ver detalle de la clase');b.type='button';b.onclick=()=>openCalendar(c.date,c.school);article.append(b);area.append(article);}
-  window.adcInicioDay.current=current;window.dispatchEvent(new CustomEvent('adc:inicio-class',{detail:current[0]||null}));
+  for(const c of current){const article=node('article','');const courseTxt=typeof djCourseOrdinal==='function'?djCourseOrdinal(c.entry.course)||'':c.entry.course||'';article.append(node('h3',c.school.name||'Institución sin nombre'),node('p',c.entry.subject||c.entry.cargoName||'Cargo sin indicar'));if(courseTxt)article.append(node('p',courseTxt));article.append(node('strong',(c.inProgress?'En curso · ':'')+formatSpanishDate(c.date)+' · '+c.start+' a '+c.end));if(!c.covered)article.append(node('p','Aplicación del calendario institucional a confirmar.'));const b=node('button','Ver detalle de la clase');b.type='button';b.onclick=()=>openCalendar(c.date,c.school);article.append(b);area.append(article);}
+  home.querySelector('[data-day-location-pending]').hidden=!current.length||Boolean(resolveSchoolLocality(current[0].school));
+  window.adcInicioDay.current=current;window.dispatchEvent(new CustomEvent('adc:inicio-class',{detail:current[0]?{...current[0],school:{...current[0].school,localidad:resolveSchoolLocality(current[0].school)}}:null}));
   const now=new Date(),today=clock.format(now).slice(0,10);
-  allMilestones=editorialItems('holiday',upcomingMilestones(schools,now),now);allPayments=editorialItems('pay',upcomingPayments(now),now);
+  allMilestones=editorialItems('holiday',upcomingMilestones(current[0]?[current[0].school]:schools,now),now);allPayments=editorialItems('pay',upcomingPayments(now),now);
   milestones=allMilestones.filter(item=>selected('holiday',item)).map(item=>edited('holiday',item));
   payments=allPayments.filter(item=>selected('pay',item)).map(item=>edited('pay',item));
   if(today!==lastToday||holidayIndex>=milestones.length)holidayIndex=0;
@@ -600,8 +648,29 @@ document.addEventListener('DOMContentLoaded',()=>{
  home.querySelector('[data-day-drafts]').onclick=()=>{if(window.tab('tramites2')!==false)document.querySelector('[data-mt2-view="drafts"]')?.click();};
  for(const direction of ['prev','next'])home.querySelector('[data-news-'+direction+']').onclick=()=>home.querySelector('[data-day-news]').scrollBy({left:(direction==='prev'?-1:1)*340,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
  // Fuente futura: setNews([{title,source,date,description,url}]). Sólo enlaces https y sin duplicados.
- window.adcInicioDay.setNews=items=>{const track=home.querySelector('[data-day-news]'),seen=new Set();track.replaceChildren();for(const item of items){let url;try{url=new URL(item.url);if(url.protocol!=='https:'||seen.has(url.href))continue;}catch{continue;}seen.add(url.href);const a=node('article',''),link=node('a',item.title);link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';a.append(link,node('p',item.source+' · '+item.date),node('p',item.description||''));track.append(a);}if(!track.children.length)track.append(node('p','Todavía no hay publicaciones.'));};
+ window.adcInicioDay.setNews=items=>{
+  const track=home.querySelector('[data-day-news]'),seen=new Set();track.replaceChildren();
+  for(const item of Array.isArray(items)?items:[]){
+   if(!item||!String(item.title||'').trim())continue;
+   let url;try{url=new URL(item.url);if(url.protocol!=='https:')continue;}catch{continue;}
+   const canonical=new URL(url);canonical.hash='';for(const key of [...canonical.searchParams.keys()])if(/^utm_|^(fbclid|gclid)$/i.test(key))canonical.searchParams.delete(key);
+   if(seen.has(canonical.href))continue;seen.add(canonical.href);
+   const article=node('article',''),link=node('a',item.title);link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
+   if(item.image){try{const imageUrl=new URL(item.image);if(imageUrl.protocol==='https:'){const image=document.createElement('img');image.src=imageUrl.href;image.alt=item.imageAlt||'';image.loading='lazy';image.referrerPolicy='no-referrer';article.append(image);}}catch{}}
+   article.append(link,node('p',(item.source||'Fuente no informada')+' · '+(item.date||'Fecha no informada')),node('p',item.description||''));track.append(article);
+  }
+  const empty=!track.children.length;
+  if(empty){const message=node('p','Todavía no hay publicaciones. Las novedades aparecerán acá.');message.className='adc-day-news-empty';track.append(message);}
+  home.querySelector('[data-news-prev]').disabled=home.querySelector('[data-news-next]').disabled=empty;
+ };
+ window.adcInicioDay.setNews([]);
  window.adcInicioDay.setPayments=items=>{customPayments=Array.isArray(items)?items.filter(x=>x&&typeof x.start==='string'):null;payIndex=0;rotations.pay.stop();refresh();};
+ home.querySelector('[data-day-news]').addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)||event.target.closest('a,button'))return;
+  event.preventDefault();const track=event.currentTarget;
+  if(event.key==='Home'||event.key==='End')track.scrollTo({left:event.key==='Home'?0:track.scrollWidth,behavior:'instant'});
+  else track.scrollBy({left:(event.key==='ArrowLeft'?-1:1)*340,behavior:motion.matches?'instant':'smooth'});
+ });
  function openSlides(card,trigger){
   if(!admin())return;
   slidesDialog?.remove();
@@ -755,7 +824,9 @@ document.addEventListener('DOMContentLoaded',()=>{
  window.addEventListener('adc:editor-admin',syncAdminControls);window.addEventListener('adc:account-locked',()=>{slidesLocked=true;for(const control of adminControls)control.hidden=true;slidesDialog?.close();slidesDialog?.remove();slidesDialog=null;});
  window.addEventListener('adc:home-slides',()=>{rotations.pay.stop();rotations.holiday.stop();refresh();});syncAdminControls();
  document.addEventListener('input',()=>queueMicrotask(()=>{guide.refresh();}));
- window.adcNavigation?.onNavigate(view=>{if(view==='inicio')refresh();else guide.cancel();refreshRotations();});
+ window.adcNavigation?.onNavigate(view=>{if(view==='inicio')refresh();else{guide.cancel();if(payDialog.open)payDialog.close();}refreshRotations();});
+ document.addEventListener('change',event=>{if(event.target.closest('#profile,#adcCalendar'))queueMicrotask(refresh);});
+ window.addEventListener('adc:account-locked',()=>{if(payDialog.open)payDialog.close();pendingField=null;});
  document.addEventListener('visibilitychange',refreshRotations);
  window.addEventListener('adc:account-locked',()=>{rotations.pay.stop();rotations.holiday.stop();});
  setInterval(loadReview,300000);loadReview();

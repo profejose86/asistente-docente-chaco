@@ -15,13 +15,14 @@ const weekday=d=>new Date(d+'T12:00:00Z').getUTCDay();
 function plus(d,n){const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
 const names={'01-01':'Año Nuevo','03-24':'Memoria por la Verdad y la Justicia','04-02':'Malvinas','05-01':'Día del Trabajo','05-25':'Revolución de Mayo','06-20':'General Manuel Belgrano','07-09':'Independencia','12-08':'Inmaculada Concepción','12-25':'Navidad'};
 const movable={'2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Viernes Santo','2027-06-21':'General Martín Miguel de Güemes','2027-08-16':'General José de San Martín','2027-10-11':'Diversidad Cultural','2027-11-20':'Soberanía Nacional (traslado pendiente de confirmar)'};
-function matches(e,i){
+function matches(e,i,{strictLocation=false}={}){
  if(e.scope==='Nacional')return true;
  if(!i)return false;
  if(e.scope==='Provincia del Chaco')return true;
  const [kind,...parts]=e.scope.split(':');
  const prop={Localidad:'locality',Institución:'name',Nivel:'level'}[kind];
- return Boolean(prop&&norm(prop==='locality'?i?.locality||$('adcCalendarLocality').value:i?.[prop])&&norm(prop==='locality'?i?.locality||$('adcCalendarLocality').value:i[prop])===norm(parts.join(':').trim()));
+ const value=prop==='locality'?(strictLocation?(i?.localidad||i?.locality||''):(i?.locality||$('adcCalendarLocality').value)):i?.[prop];
+ return Boolean(prop&&norm(value)&&norm(value)===norm(parts.join(':').trim()));
 }
 function events(d){
  const list=catalog.events.filter(e=>e.date===d);
@@ -30,8 +31,9 @@ function events(d){
  list.push(...adcCalEvents.filter(([a,b])=>a<=d&&d<=b).map(([, ,label])=>({label,scope:'Institución: IES San Fernando Rey',source:'Calendario institucional 2026 incluido en ADC',closed:/^(feriado|asueto)/i.test(label),type:'Escolar',ies:true})));
  return list;
 }
-function closed(d,i){return events(d).filter(e=>e.closed&&(e.ies?isIES(i):matches(e,i)))}
-window.adcOLCalendarClosed=(d,i)=>closed(d,i).length>0||(d.startsWith('2026-')&&adcSummaryHolidays2026.has(d.slice(5)));
+function closed(d,i,options){return events(d).filter(e=>e.closed&&(e.ies?isIES(i):matches(e,i,options)))}
+// Inicio pide alcance estricto; los consumidores históricos conservan su comportamiento.
+window.adcOLCalendarClosed=(d,i,options)=>closed(d,i,options).length>0||(d.startsWith('2026-')&&adcSummaryHolidays2026.has(d.slice(5)));
 // Cobertura conocida, no se confunde una lista nacional parcial con un calendario escolar completo.
 window.adcOLCalendarCoverage=(d,i)=>d.startsWith('2026-')&&isIES(i);
 // Feriados nacionales de 2026 que no cubre la base de fechas fijas.
@@ -193,7 +195,7 @@ function render(){
  renderMonthView($('adcCalMonths'),Number(year.value),openMonth,{from:$('desde').value,until:$('hasta').value,selectedDay:day.value,pickEnd,years:Array.from(year.options,option=>Number(option.value))});
  $('adcCalStatus').textContent=calendarStatus(Number(year.value),school());showDay();
 }
-window.adcRequestCalendarView=Object.freeze({render:renderMonthView,status:calendarStatus,firstSchoolObligation,eventsForInstitution(day,institution){return events(day).filter(event=>event.ies?isIES(institution):matches(event,institution)).map(event=>({...event,date:day}));},nextPresentation(end,institution,now=new Date()){
+window.adcRequestCalendarView=Object.freeze({render:renderMonthView,status:calendarStatus,firstSchoolObligation,eventsForInstitution(day,institution,options){return events(day).filter(event=>event.ies?isIES(institution):matches(event,institution,options)).map(event=>({...event,date:day}));},nextPresentation(end,institution,now=new Date()){
  if(!date(end)||!institution)return null;
  const duty=nextDuty(end,institution.entries||[],institution,now,true);
  return duty?{...duty,covered:adcOLCalendarCoverage(duty.date,institution)}:null;

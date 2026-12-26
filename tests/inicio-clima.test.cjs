@@ -23,8 +23,8 @@ test('Clima: localidades, caché, errores, Light/Dark y móvil',{timeout:60000},
   await page.locator('#adcTabInicio').click();assert.equal(calls,2);
   assert.equal(await card.locator('[data-weather-days] p').count(),8);assert.equal(await card.locator('[data-weather-days]').innerText().then(text=>text.includes('Ayer')&&text.includes('Hoy')),true);assert.equal(await card.locator('[data-weather-hours]').isVisible(),false,'Las próximas horas quedan plegadas en un detalle secundario');
   await card.locator('[data-weather-hours-details] summary').click();assert.equal(await card.locator('[data-weather-hours] p').count(),6);assert.equal(await card.locator('[data-weather-hours]').isVisible(),true);
-  const hoursFit=await card.evaluate(el=>{const c=el.getBoundingClientRect(),p=el.querySelector('.adc-weather-hours-popup').getBoundingClientRect();return p.top>=c.top&&p.bottom<=c.bottom+1&&p.left>=c.left&&p.right<=c.right+1&&el.scrollHeight<=el.clientHeight+2;});
-  assert.equal(hoursFit,true,'Popup de próximas horas contenido dentro del box visible');
+  const hoursFit=await card.evaluate(el=>{const p=el.querySelector('.adc-weather-hours-popup').getBoundingClientRect();return p.top>=0&&p.bottom<=innerHeight+1&&p.left>=0&&p.right<=innerWidth+1;});
+  assert.equal(hoursFit,true,'Popup de próximas horas contenido en el viewport, sin recortar resultados');
   await card.locator('[data-weather-hours] p').first().click();
   assert.equal(await card.locator('[data-weather-hours] p').first().evaluate(el=>el.classList.contains('is-selected')),true);
   assert.equal(await card.locator('.adc-sky-cloud.c1').evaluate(el=>getComputedStyle(el).animationName),'none');
@@ -81,7 +81,7 @@ test('Clima: localidades, caché, errores, Light/Dark y móvil',{timeout:60000},
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 });
 
-test('Clima: prioriza la localidad de la próxima clase y usa geolocalización como alternativa',{timeout:60000},async()=>{
+test('Clima: prioriza la localidad escolar y sólo usa el dispositivo por elección explícita',{timeout:60000},async()=>{
  const server=require('../tools/motor01-preview.cjs').createMotor01Server();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({channel:'chrome',headless:true});
  try{
@@ -92,13 +92,16 @@ test('Clima: prioriza la localidad de la próxima clase y usa geolocalización c
   await page.route('https://geocoding-api.open-meteo.com/**',route=>route.fulfill({json:{results:[{name:'Resistencia',country_code:'AR',admin1:'Provincia del Chaco',feature_code:'PPL',latitude:-27.46,longitude:-58.98}]}}));
   await page.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1`);
   const card=page.locator('#adcInicioClima');
+  assert.equal(forecasts.length,0,'Sin clase no inventa ubicación ni consulta el dispositivo');
+  await card.locator('[data-weather-location] summary').click();
+  await card.locator('[data-weather-use-device]').click();
   await page.waitForFunction(()=>document.querySelector('[data-weather-place]')?.textContent.includes('Ubicación de este dispositivo'));
-  assert.equal(forecasts[0]?.latitude,'-27.45','Sin clase, consulta la ubicación del dispositivo');
+  assert.equal(forecasts[0]?.latitude,'-27.45','Consulta el dispositivo tras elegir esa opción');
   await page.evaluate(()=>window.dispatchEvent(new CustomEvent('adc:inicio-class',{detail:{school:{id:'school-weather',name:'Escuela de prueba',localidad:'Resistencia'},date:'2026-12-03',start:'10:00',end:'11:00'}})));
   await page.waitForFunction(()=>document.querySelector('[data-weather-place]')?.textContent.includes('Resistencia, Chaco'));
   assert.equal(forecasts.at(-1)?.latitude,'-27.46','Con clase próxima, prioriza la localidad de la institución');
   await page.evaluate(()=>window.dispatchEvent(new CustomEvent('adc:inicio-class',{detail:null})));
-  await page.waitForFunction(()=>document.querySelector('[data-weather-place]')?.textContent.includes('Ubicación de este dispositivo'));
-  assert.ok(forecasts.some(item=>item.latitude==='-27.45'),'Sin localidad escolar, vuelve a usar la ubicación en caché del dispositivo');
+  await page.waitForFunction(()=>document.querySelector('[data-weather-place]')?.textContent.includes('Ubicación pendiente'));
+  assert.match(await card.innerText(),/Elegí una localidad/,'Sin contexto ofrece completar la localidad');
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 });

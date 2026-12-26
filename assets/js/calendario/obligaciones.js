@@ -36,7 +36,7 @@
   const outside=state==='outside'||state==='unknown'&&confirmed(snapshot)==='fuera';
   return outside?String(fields.obligacion||'').trim():'';
  }
- function mount({host,snapshot,onApply}){
+ function mount({host,snapshot,onApply,allowAnnualAssignments=false}){
   host.querySelector(':scope > [data-adc-obligation]')?.remove();
   const result=assess(snapshot),fields=snapshot.fields,account=window.adcUserStorage?.scope?.();
   if(['inside','irrelevant'].includes(result.state))return {ready:true};
@@ -79,7 +79,7 @@
   const actions=document.createElement('div');actions.className='adc-obligation-actions';
   const action=document.createElement('button');action.type='button';action.className='adc-obligation-primary';action.textContent='Aplicar al formulario';
   const annualAction=document.createElement('button');annualAction.type='button';annualAction.className='adc-obligation-secondary';annualAction.textContent='Cargar con mis asignaturas anuales';
-  annualAction.hidden=!(normalize(snapshot.reason)==='enfermedad o lesion comun'&&(result.state==='outside'||result.state==='unknown'));
+  annualAction.hidden=!((allowAnnualAssignments||normalize(snapshot.reason)==='enfermedad o lesion comun')&&(result.state==='outside'||result.state==='unknown'));
   actions.append(action,annualAction);
   const status=document.createElement('p');status.setAttribute('role','status');
   const update=()=>{const outside=result.state==='outside'||confirmation?.value==='fuera';label.hidden=note.hidden=!outside;input.required=outside&&fields.obligacionModo!=='anuales';action.disabled=Boolean(confirmation&&!confirmation.value)||outside&&!input.value.trim();};

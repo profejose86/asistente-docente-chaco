@@ -94,8 +94,7 @@ body.adc-inicio-shell .adc-weather[data-weather-scene=clear-night]{border-color:
 .adc-weather-head [data-weather-location]>summary{display:inline-flex;align-items:center;min-height:26px;padding:3px 8px;border:1px solid #9cb9db;border-radius:8px;background:rgba(255,255,255,.86);font-size:.74rem;white-space:nowrap;list-style:none}
 .adc-weather-head [data-weather-location]>summary::-webkit-details-marker{display:none}
 .adc-weather-location-panel,.adc-weather-hours-popup{position:absolute;z-index:26;box-sizing:border-box;display:flex;flex-direction:column;gap:5px;padding:9px 11px;border:1px solid #9cb9db;border-radius:14px;background:rgba(255,255,255,.98);backdrop-filter:blur(6px);color:#12365f;box-shadow:0 12px 28px rgba(17,43,75,.22);overflow:hidden}
-.adc-weather-location-panel{left:10px;right:10px;top:82px;bottom:8px}
-.adc-weather-hours-popup{inset:0;z-index:25}
+.adc-weather-location-panel,.adc-weather-hours-popup{position:fixed;z-index:2200;left:12px;right:auto;top:12px;bottom:auto;width:min(370px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
 .adc-weather-popup-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding-bottom:4px;border-bottom:1px solid rgba(156,185,219,.45)}
 .adc-weather-popup-head strong{font-size:.86rem;line-height:1.2}
 .adc-weather button.adc-weather-popup-close{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;min-width:26px;min-height:26px;padding:0;margin:0;border-radius:7px;border:1px solid #b91c1c;background:#dc2626;color:#fff;font-size:.82rem;font-weight:800;line-height:1}
@@ -114,7 +113,7 @@ body.adc-inicio-shell .adc-weather[data-weather-scene=clear-night]{border-color:
 .adc-weather .adc-weather-search input{flex:1;min-width:0;min-height:32px;padding:4px 9px;font-size:.82rem}
 .adc-weather .adc-weather-search button{flex:none;min-height:32px;padding:4px 11px;font-size:.8rem}
 .adc-weather [data-weather-search-status]{margin:0;font-size:.74rem;line-height:1.2;flex:none}
-.adc-weather [data-weather-results]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:5px;flex:1;min-height:0;overflow-y:auto;align-content:start;padding-right:2px}
+.adc-weather [data-weather-results]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:5px;flex:0 1 auto;min-height:0;max-height:220px;overflow-y:auto;align-content:start;padding-right:2px}
 .adc-weather [data-weather-results] button{min-height:30px;padding:4px 8px;font-size:.75rem;text-align:left;line-height:1.2}
 .adc-weather .adc-weather-hours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:1;min-height:0;overflow-y:auto;align-content:start;padding-right:2px}
 .adc-weather .adc-weather-hour-item{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 6px;margin:0;padding:7px 9px 10px;border:1px solid #b8d1ee;border-radius:11px;background:rgba(255,255,255,.88);cursor:pointer;min-width:0;overflow:hidden;transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease}

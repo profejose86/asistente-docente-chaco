@@ -57,6 +57,14 @@ test('MT2 justificada: escuela, fecha única y presentación sin consultar revis
     await page.evaluate(()=>adcMT2Documents.openTra01DL01({management:adcTra01Panel.getManagement(adcTra01Panel.getActiveManagement().id)}));
     await page.waitForSelector('#adcMT2DL01Pages canvas',{timeout:30000});
     assert.equal(await page.locator('[data-adc-obligation]:visible textarea').inputValue(),'Período de recuperatorio de diciembre','Retomar restaura la obligación');
+    await obligation.getByRole('button',{name:'Cargar con mis asignaturas anuales',exact:true}).click();
+    await page.waitForSelector('#adcMT2DL01Pages canvas',{timeout:30000});
+    assert.equal(await page.evaluate(()=>adcTra01Panel.getActiveManagement().documents.dl01Obligation.values.obligacionModo),'anuales');
+    await page.evaluate(()=>adcMT2Documents.openTra01DL01({management:adcTra01Panel.getManagement(adcTra01Panel.getActiveManagement().id)}));
+    await page.waitForSelector('#adcMT2DL01Pages canvas',{timeout:30000});
+    assert.match(await obligation.locator('.adc-obligation-summary').innerText(),/Asignaturas anuales/,'Retomar conserva el modo anual');
+    await obligation.getByRole('button',{name:'Aplicar al formulario',exact:true}).click();
+    await page.waitForSelector('#adcMT2DL01Pages canvas',{timeout:30000});
     assert.equal(await page.evaluate(()=>document.body.dataset.adcMt2Dl01Ready),'true');
     assert.equal(await page.evaluate(()=>document.getElementById('license').classList.contains('hide')),true,'No se muestra la pantalla de carga manual del DL-01');
     assert.match(await page.locator('#adcMT2DL01Title').innerText(),/DL-01/);

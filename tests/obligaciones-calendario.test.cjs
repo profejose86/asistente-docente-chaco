@@ -53,15 +53,21 @@ test('Obligaciones DL-01: pregunta fuera de clases, PDF, persistencia, perfil in
   assert.equal((await text()).match(/---/g)?.length||0,0);
   await box.getByRole('button',{name:'Aplicar al formulario'}).click();
   await page.waitForSelector('#adcMT2DL01Pages canvas');
-  const double=await page.evaluate(async()=>{
+  const layouts=await page.evaluate(async()=>{
     const snapshot=structuredClone(adcMotor01Drafts.load('dl01-mt2').state.snapshot);
     snapshot.rows=Array.from({length:3},()=>structuredClone(snapshot.rows[0]));
-    const result=await adcDL01BuildPdf(snapshot),base=new URL('assets/vendor/pdfjs/',location.href).href,pdfjs=await import(base+'pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';
-    const pdf=await pdfjs.getDocument({data:result.pdf,isEvalSupported:false}).promise;let dashes=0;
-    for(let index=1;index<=pdf.numPages;index++)dashes+=(await(await pdf.getPage(index)).getTextContent()).items.filter(item=>item.str==='---').length;
-    const pages=pdf.numPages;await pdf.destroy();return {pages,dashes};
+    const base=new URL('assets/vendor/pdfjs/',location.href).href,pdfjs=await import(base+'pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';
+    async function inspect(){
+      const result=await adcDL01BuildPdf(snapshot),pdf=await pdfjs.getDocument({data:result.pdf,isEvalSupported:false}).promise;let dashes=0;
+      for(let index=1;index<=pdf.numPages;index++)dashes+=(await(await pdf.getPage(index)).getTextContent()).items.filter(item=>item.str==='---').length;
+      const pages=pdf.numPages;await pdf.destroy();return {pages,dashes};
+    }
+    const obligation=await inspect();
+    snapshot.fields.obligacionModo='anuales';
+    return {obligation,annual:await inspect()};
   });
-  assert.deepEqual(double,{pages:2,dashes:9},'El formato de dos hojas aplica los guiones en las tres casillas de cada materia');
+  assert.deepEqual(layouts.obligation,{pages:1,dashes:3},'La obligación usa una sola caja en una hoja, aun con tres asignaturas');
+  assert.deepEqual(layouts.annual,{pages:2,dashes:0},'Las tres asignaturas anuales conservan dos hojas y sus datos originales');
   assert.equal(await page.evaluate(()=>JSON.stringify(inst)),profile);
   for(const width of [1440,390]){await page.setViewportSize({width,height:950});for(const theme of ['light','dark']){await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);await box.scrollIntoViewIfNeeded();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:`output/obligacion-${width}-${theme}.png`});}}
   await page.reload();await page.evaluate(profile=>{inst=JSON.parse(profile);adcSetSharedField('perfilApellidos','PRUEBA');adcSetSharedField('perfilNombres','ANA');adcSetSharedField('dni','30123456');$('sexo').value='F';},profile);await page.evaluate(()=>adcMT2Documents.openPendingIllness());await page.waitForSelector('#adcMT2DL01Pages canvas');

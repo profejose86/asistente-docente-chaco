@@ -5,6 +5,8 @@
     const home = document.getElementById('adcInicio');
     if (!home) return;
     const interval = 60 * 60 * 1000, cache = new Map();
+    // Criterios explícitos y revisables; son consejos, nunca alertas oficiales.
+    const criteria=Object.freeze({rainProbability:50,heatCelsius:32,coldCelsius:12,maxCacheAgeMs:interval});
     let place = null, devicePlace = null, controller, searchController, classContext=null, contextVersion=0, lastContextKey=null, manualOverride=false;
     const advice=home.querySelector('[data-day-advice]');
     const card = document.createElement('section');
@@ -124,6 +126,17 @@
     const slideToday = el('[data-weather-slide="today"]'), slideWeek = el('[data-weather-slide="week"]');
     const hoursDetails = el('[data-weather-hours-details]'), locationDetails = el('[data-weather-location]');
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    function positionWeatherPopup(){
+      for(const [details,panel] of [[locationDetails,el('.adc-weather-location-panel')],[hoursDetails,el('.adc-weather-hours-popup')]]){
+        if(!details.open)continue;
+        const anchor=details.querySelector('summary').getBoundingClientRect(),rect=panel.getBoundingClientRect();
+        panel.style.left=Math.max(12,Math.min(innerWidth-rect.width-12,anchor.right-rect.width))+'px';
+        const below=anchor.bottom+8;
+        panel.style.top=Math.max(12,Math.min(innerHeight-rect.height-12,below+rect.height<=innerHeight-12?below:anchor.top-rect.height-8))+'px';
+      }
+    }
+    window.addEventListener('resize',positionWeatherPopup);
+    window.addEventListener('scroll',positionWeatherPopup,{capture:true,passive:true});
     let gustTimer = null, slideIndex = 0, slideTimer = null, slideHovered = false, hasForecast = false;
     function stopSlideRotation() {
       if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
@@ -164,10 +177,12 @@
         hoursDetails.open = false;
         requestAnimationFrame(() => el('#adcClimaSearch')?.focus({ preventScroll: true }));
       }
+      positionWeatherPopup();
       syncSlideRotation(true);
     });
     hoursDetails.addEventListener('toggle', () => {
       if (hoursDetails.open) locationDetails.open = false;
+      positionWeatherPopup();
       syncSlideRotation(true);
     });
     el('[data-weather-location-close]').addEventListener('click', () => {
@@ -215,7 +230,8 @@
       const {data, fetched} = entry, c = data.current, d = data.daily;
       if(advice){
         const context=classContext, location=context?.school.localidad||context?.school.locality;
-        advice.textContent=place.source==='device'?(location?'Se muestra el tiempo de este dispositivo en lugar de la localidad escolar.':'No hay próxima clase con localidad; se muestra el tiempo de este dispositivo.'):!context?'Cargá tus horarios para recibir una recomendación.':!location?'Completá la localidad de tu institución en Mi perfil docente.':place.name.toLocaleLowerCase('es')!==location.trim().toLocaleLowerCase('es')?'La localidad consultada no coincide con la próxima institución.':failed||Date.now()-fetched>=interval?'Pronóstico desactualizado. Se actualizará automáticamente.':recommend(data,context);
+        const localityKey=window.adcInicioDay?.normalizeLocalityKey||normKey;
+        advice.textContent=place.source==='device'?(location?'Se muestra el tiempo del dispositivo; falta el pronóstico de la institución.':'No hay próxima clase con localidad; se muestra el tiempo de este dispositivo.'):!context?'Cargá tus horarios para recibir una recomendación.':!location?'Completá la localidad de tu institución en Mi perfil docente.':localityKey(place.name)!==localityKey(location)?'La localidad consultada no coincide con la próxima institución.':failed||Date.now()-fetched>=interval?'Pronóstico desactualizado. Revisá la conexión y actualizalo antes de salir.':recommend(data,context);
       }
       const liveInfo = weatherInfo(c.weather_code, c.time);
       card.dataset.weatherScene = liveInfo.scene;
@@ -377,7 +393,7 @@
       syncSlideRotation();
     }
     async function load(force=false) {
-      if(!place){hasForecast=false;stopSlideRotation();slideNav.hidden=true;applySlide(0,false);status.textContent='Buscando automáticamente la localidad de tu próxima clase o la ubicación del dispositivo…';el('[data-weather-place]').textContent='📍 Localidad automática';current.replaceChildren();hoursDetails.hidden=true;hoursDetails.open=false;el('[data-weather-details]').hidden=true;return;}
+      if(!place){hasForecast=false;stopSlideRotation();slideNav.hidden=true;applySlide(0,false);status.textContent='Elegí una localidad o completá la ubicación de tu institución para consultar el pronóstico.';el('[data-weather-place]').textContent='📍 Ubicación pendiente';current.replaceChildren();hoursDetails.hidden=true;hoursDetails.open=false;el('[data-weather-details]').hidden=true;if(advice)advice.textContent=classContext?'Completá la localidad de tu institución para preparar una recomendación.':'Cargá tus horarios para recibir una recomendación.';return;}
       const key=`${place.latitude},${place.longitude}`, saved=cache.get(key);
       controller?.abort();controller=null;card.removeAttribute('aria-busy');
       if(!force&&saved&&Date.now()-saved.fetched<interval){render(saved);return;}
@@ -417,6 +433,7 @@
         button.addEventListener('click', () => selectManualPlace(p));
         resultHost.append(button);
       }
+      positionWeatherPopup();
     }
     async function runLocalitySearch(rawQuery) {
       clearTimeout(searchDebounce);
@@ -481,10 +498,20 @@
     });
     // Criterio revisable: probabilidad horaria >= 50 % durante la clase => paraguas.
     function recommend(data,c){
-      const indices=data.hourly.time.map((t,i)=>({t,i})).filter(({t})=>t.slice(0,10)===c.date&&t.slice(11,16)<=c.end&&t.slice(11,16)>=c.start.slice(0,2)+':00');
+      if(!c||!Array.isArray(data?.hourly?.time))return 'No hay pronóstico por hora disponible para preparar una recomendación.';
+      const start=Date.parse(c.date+'T'+c.start+':00-03:00'),end=Date.parse(c.date+'T'+c.end+':00-03:00');
+      const indices=data.hourly.time.map((t,i)=>({t,i,start:Date.parse(t+'-03:00')})).filter(slot=>slot.start<end&&slot.start+3600000>start).sort((a,b)=>a.start-b.start);
       if(!indices.length)return 'El pronóstico por hora no cubre todavía la fecha de tu próxima clase.';
-      const rainy=indices.find(({i})=>data.hourly.precipitation_probability[i]>=50);
-      return rainy?'☔ Llevá un paraguas a '+c.school.name+'. Probabilidad de lluvia '+data.hourly.precipitation_probability[rainy.i]+' % cerca de las '+rainy.t.slice(11,16)+'.':'🌤️ Para '+c.school.name+' ('+c.start+' a '+c.end+'), la probabilidad horaria de lluvia es menor al 50 %. Revisá el pronóstico antes de salir.';
+      if(indices[0].start>start||indices.at(-1).start+3600000<end||indices.some((slot,i)=>i&&slot.start!==indices[i-1].start+3600000))return 'La cobertura horaria es parcial para esta clase. Consultá el pronóstico antes de salir.';
+      const rainy=indices.find(({i})=>Number.isFinite(data.hourly.precipitation_probability?.[i])&&data.hourly.precipitation_probability[i]>=criteria.rainProbability);
+      const location=c.school.localidad||c.school.locality||'',where=c.school.name+(location?' · '+location:'');
+      if(rainy)return '☔ Llevá un paraguas a '+where+'. Probabilidad de lluvia '+data.hourly.precipitation_probability[rainy.i]+' % durante la franja de las '+rainy.t.slice(11,16)+' ('+c.start+' a '+c.end+').';
+      const hot=indices.find(({i})=>Number.isFinite(data.hourly.temperature_2m?.[i])&&data.hourly.temperature_2m[i]>=criteria.heatCelsius);
+      if(hot)return '🌡️ Llevá agua a '+where+'. Se prevén '+number(data.hourly.temperature_2m[hot.i])+' °C durante la franja de las '+hot.t.slice(11,16)+' ('+c.start+' a '+c.end+').';
+      const cold=indices.find(({i})=>Number.isFinite(data.hourly.temperature_2m?.[i])&&data.hourly.temperature_2m[i]<=criteria.coldCelsius);
+      if(cold)return '🧥 Llevá abrigo a '+where+'. Se prevén '+number(data.hourly.temperature_2m[cold.i])+' °C durante la franja de las '+cold.t.slice(11,16)+' ('+c.start+' a '+c.end+').';
+      if(indices.some(({i})=>!Number.isFinite(data.hourly.precipitation_probability?.[i])))return 'Faltan datos horarios de lluvia para esta clase. Revisá el pronóstico antes de salir.';
+      return '🌤️ Para '+where+' ('+c.start+' a '+c.end+'), la probabilidad horaria de lluvia es menor al '+criteria.rainProbability+' %. Revisá el pronóstico antes de salir.';
     }
     async function useDeviceLocation(version,force=false){
       controller?.abort();controller=null;place=null;load();
@@ -516,23 +543,24 @@
         const exact=chacoResults.find(p=>normKey(p.name)===normKey(locality)||stripCityPrefix(p.name)===targetNorm||(localFallback&&stripCityPrefix(p.name)===stripCityPrefix(localFallback.name)));
         if(exact){place={...exact,name:exact.name.replace(/^Ciudad de\s+/i,''),source:'school'};load();return;}
       }catch{
-        if(version===contextVersion&&!localFallback)status.textContent='No se pudo ubicar la localidad escolar; se intentará usar la ubicación del dispositivo.';
+        if(version===contextVersion&&!localFallback)status.textContent='No se pudo ubicar la localidad escolar. Elegí otra localidad o revisá el dato en tu perfil.';
       }
       if(version===contextVersion&&localFallback){
         place={name:localFallback.name,latitude:localFallback.latitude,longitude:localFallback.longitude,source:'school'};
         load();return;
       }
-      if(version===contextVersion)await useDeviceLocation(version);
+      // El dispositivo sólo se consulta tras pulsar su botón; nunca se sustituye
+      // silenciosamente la localidad de la institución por otra ubicación.
     }
     function updateClassContext(nextContext){
       classContext=nextContext;
       const locality=(classContext?.school.localidad||classContext?.school.locality||'').trim();
-      const contextKey=classContext?`${classContext.school.id||classContext.school.name}|${locality}|${classContext.date}|${classContext.start}`:'no-class';
+      const contextKey=classContext?`${classContext.school.id}|${classContext.school.name}|${locality}|${classContext.date}|${classContext.start}|${classContext.end}`:'no-class';
       if(contextKey===lastContextKey){if(!manualOverride)load();return;}
       lastContextKey=contextKey;manualOverride=false;
       const version=++contextVersion;
       if(locality)useSchoolLocation(locality,version);
-      else useDeviceLocation(version);
+      else{controller?.abort();controller=null;place=null;load();}
     }
     window.addEventListener('adc:inicio-class',event=>updateClassContext(event.detail));
     el('[data-weather-use-device]').addEventListener('click',()=>{manualOverride=true;locationDetails.open=false;useDeviceLocation(++contextVersion,true);});
@@ -542,6 +570,7 @@
     document.addEventListener('visibilitychange',refreshIfVisible);
     window.addEventListener('online',refreshIfVisible);
     setInterval(refreshIfVisible,interval);
+    window.adcInicioWeather=Object.freeze({recommend,criteria,refresh:()=>load(true)});
     updateClassContext(window.adcInicioDay?.current?.[0]||null);
     refreshIfVisible();
   },{once:true});
