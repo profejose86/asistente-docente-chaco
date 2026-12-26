@@ -231,8 +231,8 @@ Hojas de estilo en orden de carga:
 | `assets/js/acceso/visibilidad-clave.js` | 25 | 1 |  |
 | `assets/js/calendario/calendario.js` | 990 | 22 |  |
 | `assets/js/calendario/niveles.js` | 71 | 4 | `adcCalendarLevels` |
-| `assets/js/calendario/obligaciones.js` | 126 | 5 | `adcSchoolObligation` |
-| `assets/js/calendario/solicitudes.js` | 380 | 20 | `adcOLCalendarClosed`, `adcOLCalendarCoverage`, `adcRequestDaySummary`, `adcRequestCalendarView`, `adcDateSnapshot`, `adcStoreIssuedDates` |
+| `assets/js/calendario/obligaciones.js` | 179 | 6 | `adcSchoolObligation` |
+| `assets/js/calendario/solicitudes.js` | 386 | 20 | `adcOLCalendarClosed`, `adcOLCalendarCoverage`, `adcRequestDaySummary`, `adcRequestCalendarView`, `adcDateSnapshot`, `adcStoreIssuedDates` |
 | `assets/js/core/cursos.js` | 45 | 4 | `adcAcademic` |
 | `assets/js/core/estado.js` | 4 | 0 |  |
 | `assets/js/core/fechas.js` | 157 | 9 |  |
@@ -271,7 +271,7 @@ Hojas de estilo en orden de carga:
 | `assets/js/interfaz/formularios-admin-recorridos.js` | 10 | 0 | `adcAdminRouteInventory` |
 | `assets/js/interfaz/formularios-admin.js` | 154 | 12 | `adcAdminForms` |
 | `assets/js/interfaz/inicio-clima.js` | 578 | 15 | `adcInicioWeather` |
-| `assets/js/interfaz/inicio-dia.js` | 836 | 35 | `adcInicioDay` |
+| `assets/js/interfaz/inicio-dia.js` | 837 | 35 | `adcInicioDay` |
 | `assets/js/interfaz/inicio-local.js` | 19 | 0 | `adcUserStorage` |
 | `assets/js/interfaz/inicio.js` | 141 | 0 | `tab` |
 | `assets/js/interfaz/navegacion.js` | 70 | 6 | `tab`, `adcNavigation` |
@@ -325,14 +325,14 @@ Hojas de estilo en orden de carga:
 | `assets/js/tramites/formularios-oficiales.js` | 1561 | 57 | `adcSetSharedField`, `adcOfficialForms`, `tab`, `adcMotor01Pilot` |
 | `assets/js/tramites/interinos-revision.js` | 60 | 5 | `adcInterinosReview` |
 | `assets/js/tramites/largo-tratamiento.js` | 2011 | 59 | `adcDL01ShowPreview`, `adcLongTreatment` |
-| `assets/js/tramites/mis-tramites2-documentos.js` | 944 | 37 | `tab`, `adcMT2Documents` |
+| `assets/js/tramites/mis-tramites2-documentos.js` | 963 | 39 | `tab`, `adcMT2Documents` |
 | `assets/js/tramites/mis-tramites2-vista-previa.js` | 787 | 22 | `adcMT2Preview` |
-| `assets/js/tramites/mis-tramites2.js` | 1403 | 54 | `adcMT2Tabs` |
+| `assets/js/tramites/mis-tramites2.js` | 1413 | 54 | `adcMT2Tabs` |
 | `assets/js/tramites/mnc-adaptadores.js` | 49 | 1 |  |
 | `assets/js/tramites/ol01.js` | 872 | 49 | `adcOLDrafts` |
 | `assets/js/tramites/sc01.js` | 757 | 26 | `adcSC01Open`, `adcSC01Drafts` |
 | `assets/js/tramites/solicitudes.js` | 120 | 7 |  |
-| `assets/js/tramites/tra01-recorrido.js` | 2306 | 64 | `djRender`, `adcDL01ShowPreview`, `dj02Open`, `adcTra01Panel` |
+| `assets/js/tramites/tra01-recorrido.js` | 2308 | 64 | `djRender`, `adcDL01ShowPreview`, `dj02Open`, `adcTra01Panel` |
 | `supabase/migrations/202611130001_adc_tester_profiles.sql` | 36 | 0 |  |
 | `supabase/migrations/202611140001_adc_user_records.sql` | 54 | 0 |  |
 | `supabase/migrations/202611140002_adc_sync_conflict_http.sql` | 22 | 0 |  |
@@ -412,14 +412,16 @@ Hojas de estilo en orden de carga:
 | `tests/motor01-piloto.test.cjs` | 116 | 0 | `originalPilotStore`, `adcUserStorage` |
 | `tests/motor01-tij01.test.cjs` | 46 | 0 |  |
 | `tests/motor01-vpi-fase1.test.cjs` | 388 | 0 | `adcConfig` |
-| `tests/mt2-enfermedad.test.cjs` | 277 | 0 | `mt2Navigation`, `tab` |
+| `tests/mt2-enfermedad-apertura.test.cjs` | 78 | 0 |  |
+| `tests/mt2-enfermedad.test.cjs` | 285 | 0 | `mt2Navigation`, `tab`, `illnessDocumentsOriginal`, `adcMT2Documents` |
 | `tests/mt2-examenes.test.cjs` | 375 | 0 |  |
-| `tests/mt2-justificada.test.cjs` | 75 | 0 |  |
+| `tests/mt2-justificada.test.cjs` | 95 | 0 |  |
 | `tests/navegacion.test.cjs` | 179 | 1 |  |
 | `tests/notificaciones-campana.test.cjs` | 119 | 0 |  |
-| `tests/obligaciones-calendario.test.cjs` | 83 | 0 |  |
+| `tests/obligaciones-calendario.test.cjs` | 89 | 1 |  |
+| `tests/obligaciones-etiquetas.test.cjs` | 56 | 0 |  |
 | `tests/ol01-columnas.test.cjs` | 142 | 1 |  |
-| `tests/ol01-encabezado-alineacion.test.cjs` | 60 | 0 |  |
+| `tests/ol01-encabezado-alineacion.test.cjs` | 69 | 0 |  |
 | `tests/ol01-explorador.test.cjs` | 114 | 0 |  |
 | `tests/ol01-guia.test.cjs` | 159 | 1 | `olPrintCalls` |
 | `tests/ol01-int-etapa10.test.cjs` | 278 | 0 |  |
@@ -740,7 +742,7 @@ Hojas de estilo en orden de carga:
 | `tools/env.cjs` | `tests/supabase-config.test.cjs`, `tools/build.cjs`, `tools/configurar-supabase.cjs`, `tools/publicar.cjs`, `tools/sync-staging.cjs` |
 | `tools/generar-catalogo-cargos.cjs` | `tests/cargos-chaco.test.cjs` |
 | `tools/local-editor-bridge.cjs` | `tests/documento-fondo.test.cjs`, `tests/local-editor-bridge.test.cjs`, `tests/local-editor-ui.test.cjs`, `tools/dev-server.cjs` |
-| `tools/motor01-preview.cjs` | `tests/actividad-admin-browser.test.cjs`, `tests/calendario-niveles.test.cjs`, `tests/cuenta-menu.test.cjs`, `tests/dialogos-adc.test.cjs`, `tests/dj01-casilleros.test.cjs`, `tests/dj01-continuar-contexto.test.cjs`, `tests/dj01-orden-cargos.test.cjs`, `tests/dj01-profile-review.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/dl01-formato-hojas.test.cjs`, `tests/fechas-y-perfil.test.cjs`, `tests/formularios-admin-browser.test.cjs`, `tests/inicio-clima.test.cjs`, `tests/inicio-dia.test.cjs`, `tests/inicio-slides-rotacion.test.cjs`, `tests/inicio-v60.test.cjs`, `tests/inicio.test.cjs`, `tests/largo-tratamiento-institucion.test.cjs`, `tests/largo-tratamiento.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/mt2-examenes.test.cjs`, `tests/mt2-justificada.test.cjs`, `tests/navegacion.test.cjs`, `tests/notificaciones-campana.test.cjs`, `tests/obligaciones-calendario.test.cjs`, `tests/ol01-columnas.test.cjs`, `tests/ol01-encabezado-alineacion.test.cjs`, `tests/ol01-explorador.test.cjs`, `tests/ol01-int-etapa10.test.cjs`, `tests/ol01-recorrido-contexto.test.cjs`, `tests/ol01-tra01-fase2.test.cjs`, `tests/ol01-tra01-fase3.test.cjs`, `tests/paso-a-paso-vista-limpia.test.cjs`, `tests/perfil-deshacer.test.cjs`, `tests/perfil-horarios-prestacion.test.cjs`, `tests/prorroga-salud-recorrido.test.cjs`, `tests/tra01-descargar-imprimir-todo.test.cjs`, `tests/tra01-gestiones-hub.test.cjs`, `tests/tra01-institucion.test.cjs`, `tests/tra01-paso-a-paso.test.cjs`, `tests/tramites-navegacion.test.cjs`, `tests/tramites-subnav-scroll.test.cjs`, `tools/dj02-tipografia-preview.cjs`, `tools/inicio-capturas.cjs`, `tools/inicio-preview.cjs` |
+| `tools/motor01-preview.cjs` | `tests/actividad-admin-browser.test.cjs`, `tests/calendario-niveles.test.cjs`, `tests/cuenta-menu.test.cjs`, `tests/dialogos-adc.test.cjs`, `tests/dj01-casilleros.test.cjs`, `tests/dj01-continuar-contexto.test.cjs`, `tests/dj01-orden-cargos.test.cjs`, `tests/dj01-profile-review.test.cjs`, `tests/dj01-vpi-maestro.test.cjs`, `tests/dj02-vpi-prueba.test.cjs`, `tests/dl01-formato-hojas.test.cjs`, `tests/fechas-y-perfil.test.cjs`, `tests/formularios-admin-browser.test.cjs`, `tests/inicio-clima.test.cjs`, `tests/inicio-dia.test.cjs`, `tests/inicio-slides-rotacion.test.cjs`, `tests/inicio-v60.test.cjs`, `tests/inicio.test.cjs`, `tests/largo-tratamiento-institucion.test.cjs`, `tests/largo-tratamiento.test.cjs`, `tests/mis-tramites2-documentos.test.cjs`, `tests/mis-tramites2-vista-previa.test.cjs`, `tests/mis-tramites2.test.cjs`, `tests/motor01-acc1-fase2.test.cjs`, `tests/motor01-piloto.test.cjs`, `tests/motor01-tij01.test.cjs`, `tests/motor01-vpi-fase1.test.cjs`, `tests/mt2-enfermedad-apertura.test.cjs`, `tests/mt2-enfermedad.test.cjs`, `tests/mt2-examenes.test.cjs`, `tests/mt2-justificada.test.cjs`, `tests/navegacion.test.cjs`, `tests/notificaciones-campana.test.cjs`, `tests/obligaciones-calendario.test.cjs`, `tests/obligaciones-etiquetas.test.cjs`, `tests/ol01-columnas.test.cjs`, `tests/ol01-encabezado-alineacion.test.cjs`, `tests/ol01-explorador.test.cjs`, `tests/ol01-int-etapa10.test.cjs`, `tests/ol01-recorrido-contexto.test.cjs`, `tests/ol01-tra01-fase2.test.cjs`, `tests/ol01-tra01-fase3.test.cjs`, `tests/paso-a-paso-vista-limpia.test.cjs`, `tests/perfil-deshacer.test.cjs`, `tests/perfil-horarios-prestacion.test.cjs`, `tests/prorroga-salud-recorrido.test.cjs`, `tests/tra01-descargar-imprimir-todo.test.cjs`, `tests/tra01-gestiones-hub.test.cjs`, `tests/tra01-institucion.test.cjs`, `tests/tra01-paso-a-paso.test.cjs`, `tests/tramites-navegacion.test.cjs`, `tests/tramites-subnav-scroll.test.cjs`, `tools/dj02-tipografia-preview.cjs`, `tools/inicio-capturas.cjs`, `tools/inicio-preview.cjs` |
 | `tools/publicar.cjs` | `tests/publicacion.test.cjs` |
 | `tools/revisar-calendario.cjs` | `tests/calendario-revision.test.cjs`, `tools/revisar-slides.cjs` |
 | `tools/revisar-slides.cjs` | `tests/slides-revision.test.cjs` |

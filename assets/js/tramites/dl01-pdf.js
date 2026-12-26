@@ -177,7 +177,7 @@ async function generatePDF(){
  if(adcDL01ObligationDraft.key!==obligationKey)adcDL01ObligationDraft={key:obligationKey,fields:{}};
  const outputFields={...Object.fromEntries(adcPDFRequestFields.map(id=>[id,$(id).value])),...adcDL01ObligationDraft.fields};
  const obligation=window.adcSchoolObligation?.mount({host:$('license'),snapshot:{fields:outputFields,institution:r.i,rows:r.rows,reason:selected},onApply:async()=>{
-  adcDL01ObligationDraft.fields={obligacion:outputFields.obligacion,periodoClases:outputFields.periodoClases,periodoClasesContext:outputFields.periodoClasesContext};
+  adcDL01ObligationDraft.fields={obligacion:outputFields.obligacion,obligacionEtiquetas:outputFields.obligacionEtiquetas,periodoClases:outputFields.periodoClases,periodoClasesContext:outputFields.periodoClasesContext};
   adcInvalidatePDF(true);await generatePDF();
  }});
  if(obligation&&!obligation.ready){adcInvalidatePDF(true);return;}

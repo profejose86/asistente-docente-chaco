@@ -427,12 +427,14 @@
     "tests/motor01-piloto.test.cjs",
     "tests/motor01-tij01.test.cjs",
     "tests/motor01-vpi-fase1.test.cjs",
+    "tests/mt2-enfermedad-apertura.test.cjs",
     "tests/mt2-enfermedad.test.cjs",
     "tests/mt2-examenes.test.cjs",
     "tests/mt2-justificada.test.cjs",
     "tests/navegacion.test.cjs",
     "tests/notificaciones-campana.test.cjs",
     "tests/obligaciones-calendario.test.cjs",
+    "tests/obligaciones-etiquetas.test.cjs",
     "tests/ol01-columnas.test.cjs",
     "tests/ol01-encabezado-alineacion.test.cjs",
     "tests/ol01-explorador.test.cjs",
@@ -1163,8 +1165,8 @@
     },
     {
       "file": "assets/css/tramites/dl01.css",
-      "bytes": 7527,
-      "lines": 79,
+      "bytes": 10884,
+      "lines": 102,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1199,8 +1201,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 103173,
-      "lines": 842,
+      "bytes": 104614,
+      "lines": 850,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1471,14 +1473,15 @@
     },
     {
       "file": "assets/js/calendario/obligaciones.js",
-      "bytes": 9631,
-      "lines": 126,
+      "bytes": 15667,
+      "lines": 179,
       "generated": false,
       "functions": [
         "periods",
         "assess",
         "description",
         "mount",
+        "renderTags",
         "savePending"
       ],
       "globals": [
@@ -1488,8 +1491,8 @@
     },
     {
       "file": "assets/js/calendario/solicitudes.js",
-      "bytes": 24233,
-      "lines": 380,
+      "bytes": 24882,
+      "lines": 386,
       "generated": false,
       "functions": [
         "plus",
@@ -2208,8 +2211,8 @@
     },
     {
       "file": "assets/js/interfaz/inicio-dia.js",
-      "bytes": 73405,
-      "lines": 836,
+      "bytes": 73554,
+      "lines": 837,
       "generated": false,
       "functions": [
         "nextClasses",
@@ -2322,7 +2325,7 @@
     },
     {
       "file": "assets/js/interfaz/tramites-navegacion.js",
-      "bytes": 21105,
+      "bytes": 21204,
       "lines": 245,
       "generated": false,
       "functions": [
@@ -3338,7 +3341,7 @@
     },
     {
       "file": "assets/js/tramites/dl01-pdf.js",
-      "bytes": 19350,
+      "bytes": 19403,
       "lines": 244,
       "generated": false,
       "functions": [
@@ -3591,8 +3594,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 68345,
-      "lines": 944,
+      "bytes": 69863,
+      "lines": 963,
       "generated": false,
       "functions": [
         "getDL01IllnessDraft",
@@ -3600,6 +3603,8 @@
         "clearDL01IllnessDraft",
         "readDL01Recent",
         "writeDL01Recent",
+        "dl01AffectedWithIntervals",
+        "dl01HasCompatibleCode",
         "dl01InstitutionOptions",
         "dl01SnapshotForInstitution",
         "ensureDL01WorkspaceLayout",
@@ -3675,8 +3680,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2.js",
-      "bytes": 110587,
-      "lines": 1403,
+      "bytes": 111215,
+      "lines": 1413,
       "generated": false,
       "functions": [
         "paintGestionesSync",
@@ -3756,7 +3761,7 @@
     },
     {
       "file": "assets/js/tramites/ol01.js",
-      "bytes": 2083940,
+      "bytes": 2083975,
       "lines": 872,
       "generated": false,
       "functions": [
@@ -3880,8 +3885,8 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 111025,
-      "lines": 2306,
+      "bytes": 111214,
+      "lines": 2308,
       "generated": false,
       "functions": [
         "buildBlueprintSteps",
@@ -4141,8 +4146,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 74027,
-      "lines": 384,
+      "bytes": 76405,
+      "lines": 390,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5553,14 +5558,25 @@
       ]
     },
     {
+      "file": "tests/mt2-enfermedad-apertura.test.cjs",
+      "bytes": 4987,
+      "lines": 78,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "tests/mt2-enfermedad.test.cjs",
-      "bytes": 29479,
-      "lines": 277,
+      "bytes": 30152,
+      "lines": 285,
       "generated": false,
       "functions": [],
       "globals": [
         "mt2Navigation",
-        "tab"
+        "tab",
+        "illnessDocumentsOriginal",
+        "adcMT2Documents"
       ],
       "storageKeys": []
     },
@@ -5575,8 +5591,8 @@
     },
     {
       "file": "tests/mt2-justificada.test.cjs",
-      "bytes": 5944,
-      "lines": 75,
+      "bytes": 8007,
+      "lines": 95,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5604,8 +5620,19 @@
     },
     {
       "file": "tests/obligaciones-calendario.test.cjs",
-      "bytes": 9330,
-      "lines": 83,
+      "bytes": 9637,
+      "lines": 89,
+      "generated": false,
+      "functions": [
+        "inspect"
+      ],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/obligaciones-etiquetas.test.cjs",
+      "bytes": 6523,
+      "lines": 56,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5624,8 +5651,8 @@
     },
     {
       "file": "tests/ol01-encabezado-alineacion.test.cjs",
-      "bytes": 5352,
-      "lines": 60,
+      "bytes": 5917,
+      "lines": 69,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -9362,6 +9389,12 @@
       "exists": true
     },
     {
+      "from": "tests/mt2-enfermedad-apertura.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
       "from": "tests/mt2-enfermedad.test.cjs",
       "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
@@ -9423,6 +9456,12 @@
     },
     {
       "from": "tests/obligaciones-calendario.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/obligaciones-etiquetas.test.cjs",
       "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
       "exists": true
@@ -15665,9 +15704,9 @@
     ]
   },
   "summary": {
-    "files": 496,
-    "ownTextModules": 399,
-    "ownJavaScript": 266,
+    "files": 498,
+    "ownTextModules": 401,
+    "ownJavaScript": 268,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

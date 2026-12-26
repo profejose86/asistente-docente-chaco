@@ -57,9 +57,21 @@ test('MT2 justificada: escuela, fecha única y presentación sin consultar revis
     await page.evaluate(()=>adcMT2Documents.openTra01DL01({management:adcTra01Panel.getManagement(adcTra01Panel.getActiveManagement().id)}));
     await page.waitForSelector('#adcMT2DL01Pages canvas',{timeout:30000});
     assert.equal(await page.locator('[data-adc-obligation]:visible textarea').inputValue(),'Período de recuperatorio de diciembre','Retomar restaura la obligación');
-    await obligation.getByRole('button',{name:'Cargar con mis asignaturas anuales',exact:true}).click();
+    const originalProfile=await page.evaluate(()=>JSON.stringify(inst));
+    const annualButton=obligation.getByRole('button',{name:'Cargar con mis asignaturas anuales',exact:true});
+    assert.equal(await annualButton.isVisible(),true,'Justificada ofrece las asignaturas anuales');
+    await annualButton.click();
     await page.waitForSelector('#adcMT2DL01Pages canvas',{timeout:30000});
     assert.equal(await page.evaluate(()=>adcTra01Panel.getActiveManagement().documents.dl01Obligation.values.obligacionModo),'anuales');
+    const annualPdfText=await page.evaluate(async()=>{
+      const base=new URL('assets/vendor/pdfjs/',location.href).href,pdfjs=await import(base+'pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';
+      const link=document.querySelector('#adcMT2DL01Workspace a[download]'),data=await(await fetch(link.href)).arrayBuffer(),pdf=await pdfjs.getDocument({data,isEvalSupported:false}).promise,words=[];
+      for(let page=1;page<=pdf.numPages;page++)words.push(...(await(await pdf.getPage(page)).getTextContent()).items.map(item=>item.str));
+      await pdf.destroy();return words.join(' ');
+    });
+    assert.match(annualPdfText,/Matemática/,'El PDF vuelve a cargar la materia del perfil');
+    assert.doesNotMatch(annualPdfText,/Período de recuperatorio|---/,'El modo anual recupera los datos de curso y horas en lugar de los guiones');
+    assert.equal(await page.evaluate(()=>JSON.stringify(inst)),originalProfile,'Cambiar de modo no modifica el Perfil Docente');
     await page.evaluate(()=>adcMT2Documents.openTra01DL01({management:adcTra01Panel.getManagement(adcTra01Panel.getActiveManagement().id)}));
     await page.waitForSelector('#adcMT2DL01Pages canvas',{timeout:30000});
     assert.match(await obligation.locator('.adc-obligation-summary').innerText(),/Asignaturas anuales/,'Retomar conserva el modo anual');
