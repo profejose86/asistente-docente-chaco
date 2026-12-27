@@ -260,12 +260,34 @@ test('Duelo: variables por situación de revista y recorrido completo de 4 pasos
     assert.equal(layoutMetrics.saveAboveMain, true);
     assert.equal(layoutMetrics.saveText, 'Guardar y Volver a Mis Trámites Comenzados');
 
-    // Verificar texto sugerido de la nota con las 3 situaciones de revista y edición en vivo
+    // Verificar texto sugerido de la nota con las 3 situaciones de revista, sin "Aclaración:" y alineaciones predeterminadas
     const initialNoteText = await page.locator('[data-duelo-note-textarea]').inputValue();
     assert.match(initialNoteText, /fallecimiento de familiar \(madre\)/i);
     assert.match(initialNoteText, /Titular \(Didáctica General[\s\S]*\), Interino \(Pedagogía[\s\S]*\) y Suplente \(Práctica Docente I[\s\S]*\)/);
     assert.match(initialNoteText, /Art\. 320 inc\. f\), Art\. 334 inc\. e\) y Art\. 343 inc\. e\)/);
     assert.match(initialNoteText, /Certificado de Defunción/);
+    assert.doesNotMatch(initialNoteText, /Aclaraci[oó]n\s*:/i, 'Elimina la palabra "Aclaración:" del pie de firma');
+    assert.match(initialNoteText, /Firma:\s*_+\nRODRÍGUEZ, MARÍA LAURA\nDNI N\.º: 31\.444\.555/);
+
+    const defaultAligns = await page.evaluate(() => {
+      const paras = [...document.querySelectorAll('#adcMT2DueloNote [data-duelo-note-rich] p')]
+        .filter(p => p.textContent.trim().length > 0)
+        .map(p => [p.textContent.trim().slice(0, 22), p.dataset.align]);
+      return paras;
+    });
+    assert.deepEqual(defaultAligns, [
+      ['RESISTENCIA, 18 de nov', 'right'],
+      ['Al/A la Sr./Sra. Recto', 'left'],
+      ['IES San Fernando Rey', 'left'],
+      ['S / D', 'left'],
+      ['Ref.: Solicitud de per', 'justify'],
+      ['Tengo el agrado de dir', 'justify'],
+      ['A tal efecto, acompaño', 'justify'],
+      ['Sin otro particular, s', 'justify'],
+      ['Firma: _______________', 'right'],
+      ['RODRÍGUEZ, MARÍA LAURA', 'right'],
+      ['DNI N.º: 31.444.555', 'right']
+    ]);
 
     await page.locator('[data-duelo-note-editor] .adc-obligation-toggle').click();
 

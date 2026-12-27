@@ -116,30 +116,79 @@
       ? `por el término de ${groupDays} (${daysWords(groupDays)}) ${unitLabel}, `
       : '';
 
-    return [
+    return buildSuggestedParagraphsFromParts({
       dateLine,
-      '',
       authority,
       schoolName,
-      'S / D',
-      '',
-      'Ref.: Solicitud de permiso por duelo (Ley N.º 647-E).',
-      '',
-      `Tengo el agrado de dirigirme a usted, ${fullName}, DNI N.º ${dni}, ${roleClause}, a fin de solicitar permiso especial con goce íntegro de haberes por fallecimiento de familiar (${relationName}), encuadrado en ${articlePhrase} de la Ley N.º 647-E — Estatuto del Docente de la Provincia del Chaco, ${durationPhrase}a usufructuar desde el ${desde} hasta el ${hasta} inclusive.`,
-      '',
-      'A tal efecto, acompaño Formulario DL-01, Declaración Jurada de Licencias Anteriores (Formulario DJ-02) y copia del Certificado de Defunción correspondiente.',
-      '',
-      'Sin otro particular, saludo a usted muy atentamente.',
-      '',
-      '',
-      'Firma: ____________________________________',
-      `Aclaración: ${fullName}`,
-      `DNI N.º: ${dni}`
-    ].join('\n');
+      fullName,
+      dni,
+      roleClause,
+      relationName,
+      articlePhrase,
+      durationPhrase,
+      desde,
+      hasta
+    }).map(p => p.text).join('\n');
+  }
+
+  function buildSuggestedParagraphsFromParts({
+    dateLine,
+    authority,
+    schoolName,
+    fullName,
+    dni,
+    roleClause,
+    relationName,
+    articlePhrase,
+    durationPhrase,
+    desde,
+    hasta
+  }) {
+    return [
+      { text: dateLine, align: 'right' },
+      { text: '', align: 'left' },
+      { text: authority, align: 'left' },
+      { text: schoolName, align: 'left' },
+      { text: 'S / D', align: 'left' },
+      { text: '', align: 'justify' },
+      { text: 'Ref.: Solicitud de permiso por duelo (Ley N.º 647-E).', align: 'justify' },
+      { text: '', align: 'justify' },
+      {
+        text: `Tengo el agrado de dirigirme a usted, ${fullName}, DNI N.º ${dni}, ${roleClause}, a fin de solicitar permiso especial con goce íntegro de haberes por fallecimiento de familiar (${relationName}), encuadrado en ${articlePhrase} de la Ley N.º 647-E — Estatuto del Docente de la Provincia del Chaco, ${durationPhrase}a usufructuar desde el ${desde} hasta el ${hasta} inclusive.`,
+        align: 'justify'
+      },
+      { text: '', align: 'justify' },
+      {
+        text: 'A tal efecto, acompaño Formulario DL-01, Declaración Jurada de Licencias Anteriores (Formulario DJ-02) y copia del Certificado de Defunción correspondiente.',
+        align: 'justify'
+      },
+      { text: '', align: 'justify' },
+      { text: 'Sin otro particular, saludo a usted muy atentamente.', align: 'justify' },
+      { text: '', align: 'right' },
+      { text: '', align: 'right' },
+      { text: 'Firma: __________________________', align: 'right' },
+      { text: fullName, align: 'right' },
+      { text: `DNI N.º: ${dni}`, align: 'right' }
+    ];
+  }
+
+  function inferFormalParagraphAligns(lines) {
+    const firstNonEmpty = lines.findIndex(line => line.trim().length > 0);
+    const firmaIdx = lines.findIndex(line => /^Firma\s*:/i.test(line.trim()));
+    const sdIdx = lines.findIndex((line, idx) => idx > firstNonEmpty && /^S\s*\/\s*D\.?$/i.test(line.trim()));
+    const refIdx = lines.findIndex((line, idx) => idx > firstNonEmpty && /^Ref\.:/i.test(line.trim()));
+    const recipientEnd = sdIdx >= 0 ? sdIdx : (refIdx > firstNonEmpty + 1 ? refIdx - 1 : firstNonEmpty + 4);
+
+    return lines.map((_, idx) => {
+      if (idx === firstNonEmpty) return 'right';
+      if (firmaIdx >= 0 && idx >= firmaIdx) return 'right';
+      if (firstNonEmpty >= 0 && idx > firstNonEmpty && idx <= recipientEnd) return 'left';
+      return 'justify';
+    });
   }
 
   const VALID_ALIGNS = new Set(['left', 'justify', 'right']);
-  const normalizeAlign = value => VALID_ALIGNS.has(value) ? value : 'left';
+  const normalizeAlign = (value, fallback = 'left') => VALID_ALIGNS.has(value) ? value : fallback;
 
   const ALIGN_ICONS = Object.freeze({
     left: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 10h12M3 14h18M3 18h10"/></svg>',
@@ -149,14 +198,23 @@
 
   function currentNoteParagraphs(m) {
     const saved = m?.documents?.[DOC]?.values;
-    const rawText = (saved && Object.hasOwn(saved, 'texto') && String(saved.texto || '').trim())
-      ? String(saved.texto)
-      : buildSuggestedNoteText(m);
-    const lines = rawText.replace(/\r\n?/g, '\n').split('\n');
-    const savedAligns = Array.isArray(saved?.aligns) ? saved.aligns : [];
+    const hasSavedText = Boolean(saved && Object.hasOwn(saved, 'texto') && String(saved.texto || '').trim());
+    const rawText = hasSavedText ? String(saved.texto) : buildSuggestedNoteText(m);
+    let lines = rawText.replace(/\r\n?/g, '\n').split('\n');
+    const isV2 = saved?.alignmentVersion === 2;
+    if (!isV2) {
+      const firmaIdx = lines.findIndex(line => /^Firma\s*:/i.test(line.trim()));
+      if (firmaIdx >= 0) {
+        lines = lines.map((line, idx) =>
+          idx > firmaIdx ? line.replace(/^\s*Aclaraci[oó]n\s*:\s*/i, '') : line
+        );
+      }
+    }
+    const inferred = inferFormalParagraphAligns(lines);
+    const savedAligns = isV2 && Array.isArray(saved?.aligns) ? saved.aligns : null;
     return lines.map((text, idx) => ({
       text,
-      align: normalizeAlign(savedAligns[idx])
+      align: savedAligns ? normalizeAlign(savedAligns[idx], inferred[idx] || 'justify') : inferred[idx]
     }));
   }
 
@@ -679,8 +737,13 @@
     resetBtn.onclick = async () => {
       const m = window.adcTra01Panel?.getActiveManagement?.();
       if (!m) return;
-      const suggestedLines = buildSuggestedNoteText(m).split('\n').map(text => ({ text, align: 'left' }));
-      renderParagraphsToRich(richEditor, textarea, suggestedLines);
+      const suggestedLines = buildSuggestedNoteText(m).split('\n');
+      const suggestedAligns = inferFormalParagraphAligns(suggestedLines);
+      renderParagraphsToRich(
+        richEditor,
+        textarea,
+        suggestedLines.map((text, idx) => ({ text, align: suggestedAligns[idx] }))
+      );
       lastTargetBlocks = [];
       syncToolbarPressed();
       await saveCurrentText(true);
@@ -744,9 +807,9 @@
     }
     const prevDoc = window.adcTra01Panel?.getDocumentValues?.(DOC) || {};
     const prevAligns = Array.isArray(prevDoc.aligns) ? prevDoc.aligns : [];
-    const sameAligns = prevAligns.length === aligns.length && prevAligns.every((a, i) => a === aligns[i]);
+    const sameAligns = prevDoc.alignmentVersion === 2 && prevAligns.length === aligns.length && prevAligns.every((a, i) => a === aligns[i]);
     if (prevDoc.texto !== texto || !sameAligns) {
-      if (!window.adcTra01Panel?.updateDocumentValues?.(DOC, { texto, aligns })) {
+      if (!window.adcTra01Panel?.updateDocumentValues?.(DOC, { texto, aligns, alignmentVersion: 2 })) {
         if (editStatus) editStatus.textContent = 'No se pudo guardar el texto en este dispositivo.';
         return false;
       }
