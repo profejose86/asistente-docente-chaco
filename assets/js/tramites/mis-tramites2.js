@@ -584,14 +584,15 @@
       return items;
     }
     function answer(key,value){session.answers[key]=value;session.index++;renderAssistant();}
-    function buildProfilePostsForSchool(school,{excludeSuplente=false}={}){
+    function buildProfilePostsForSchool(school,{excludeSuplente=false,dueloRelationTuple=null,excludeUnconfirmedDuelo=false}={}){
       const posts={},revistasByPost=[];
       if(!school||!Array.isArray(school.entries))return {posts,revistasByPost,distinctRevistas:[]};
       school.entries.forEach((entry,idx)=>{
         const uid=entry.djUid||String(idx);
         const revista=String(entry.revista||'').trim();
         const label=entry.type==='cargo'?(entry.cargoName||`Cargo ${idx+1}`):(entry.subject||`Asignatura ${idx+1}`);
-        const included=!(excludeSuplente&&revista==='Suplente');
+        const unconfirmedDuelo=Boolean(excludeUnconfirmedDuelo&&dueloRelationTuple&&typeof adcDueloCode==='function'&&!adcDueloCode(revista,dueloRelationTuple)[0]);
+        const included=!(excludeSuplente&&revista==='Suplente')&&!unconfirmedDuelo;
         posts[`${school.id}:${uid}`]={included,schoolId:String(school.id),uid,revista,turno:entry.turno||''};
         revistasByPost.push({uid,label,revista:revista||'Sin completar',turno:entry.turno||'',included});
       });
@@ -623,9 +624,9 @@
         document.body.append(d);d.showModal();cont.focus();
       });
     }
-    async function launchTra01WithOL01({reason,ol01Status,requestKind='first',school=null,desde='',hasta='',presentacion='',dias='',trigger=returnFocus}){
+    async function launchTra01WithOL01({reason,ol01Status,requestKind='first',school=null,desde='',hasta='',presentacion='',dias='',relation='',dueloRelationTuple=null,excludeUnconfirmedDuelo=false,allowUnconfirmedDuelo=false,trigger=returnFocus}){
       const excludeSuplente=reason==='Exámenes';
-      const profileInfo=buildProfilePostsForSchool(school,{excludeSuplente});
+      const profileInfo=buildProfilePostsForSchool(school,{excludeSuplente,dueloRelationTuple,excludeUnconfirmedDuelo});
       const instId=school?String(school.id):'';
       const instName=school?.name||'';
       const fmtIso=iso=>/^\d{4}-\d{2}-\d{2}$/.test(String(iso||''))?String(iso).split('-').reverse().join('/'):'';
@@ -643,23 +644,26 @@
         managementId=`tra01:${reason}:${instId||'general'}:${requestKind}:${Date.now()}`;
       }
       if(window.adcTra01Panel?.getManagement?.(managementId))managementId+=':'+crypto.randomUUID();
-      const firstStep=reason==='Exámenes'?'nota-examen':reason==='Prórroga de licencia por razones de salud'?'nota-pedido':'ol01';
+      const firstStep=reason==='Exámenes'?'nota-examen':reason==='Duelo'?'nota-duelo':reason==='Prórroga de licencia por razones de salud'?'nota-pedido':'ol01';
+      const dl01Payload={institutionId:instId,desde,hasta,presentacion,dias,pago:'con'};
+      if(relation)dl01Payload.relation=relation;
+      if(allowUnconfirmedDuelo)dl01Payload.allowUnconfirmedDuelo=true;
       const management=window.adcTra01Panel?.startManagement?.({
         id:managementId,
         reason,
         ol01Status,
         requestKind,
-        title:reason==='Exámenes'?'Exámenes':`${reason} · OL-01`,
+        title:reason==='Exámenes'?'Exámenes':reason==='Duelo'?(relation?`Duelo (${relation})`:'Duelo'):`${reason} · OL-01`,
         institutionId:instId,
         institutionName:instName,
         period,
-        dl01:{institutionId:instId,desde,hasta,presentacion,dias,pago:'con'},
+        dl01:dl01Payload,
         posts:profileInfo.posts,
         revistasByPost:profileInfo.revistasByPost,
         activeStep:firstStep
-      })||{id:managementId,reason,kind:requestKind,dl01:{institutionId:instId,desde,hasta,presentacion,dias,pago:'con'},posts:profileInfo.posts};
+      })||{id:managementId,reason,kind:requestKind,dl01:dl01Payload,posts:profileInfo.posts};
       closeAssistant();
-      if(firstStep==='nota-examen'||firstStep==='nota-pedido'){
+      if(firstStep==='nota-examen'||firstStep==='nota-duelo'||firstStep==='nota-pedido'){
         let ok=false;
         try{ok=Boolean(await window.adcTra01Panel?.openStepById?.(firstStep,trigger));}catch(error){}
         if(!ok)root.querySelector('[data-adc-start-status]').textContent='No se pudo abrir la Nota de solicitud. Revisá los avisos de guardado e intentá nuevamente.';
@@ -824,6 +828,10 @@
       }
       if(record.reason==='Exámenes'){
         startExams(record,trigger);
+        return;
+      }
+      if(record.reason==='Duelo'){
+        startDuelo(record,trigger);
         return;
       }
       if(record.reason==='Enfermedad de un miembro del grupo familiar'||record.reason==='Prórroga de licencia por razones de salud'){
@@ -1328,6 +1336,352 @@
           }
         };
         (daysInput||from).focus();
+      }
+      renderStep1();
+    }
+    function startDuelo(record,trigger){
+      window.adcTramiteNavigation?.reason(record.reason);
+      hideSuggestions();returnFocus=trigger;title.textContent=record.title;
+      const schools=(typeof inst!=='undefined'&&Array.isArray(inst)?inst:[]).filter(item=>String(item?.name||'').trim());
+      const relations=typeof adcDueloRelations!=='undefined'&&Array.isArray(adcDueloRelations)?adcDueloRelations:[];
+      const state={schoolId:'',relation:'',from:'',until:'',manualDate:''};
+      function describeEntry(entry,idx){
+        const course=window.adcAcademic?.course?.(entry)||'';
+        const name=entry.type==='cargo'
+          ?(String(entry.cargoName||'').trim()||`Cargo ${idx+1}`)
+          :([String(entry.subject||'').trim()||`Asignatura ${idx+1}`,course].filter(Boolean).join(' · '));
+        const hrs=entry.type==='cargo'?'Cargo':(Number(entry.hours)>0?`${entry.hours} hs cátedra`:'Horas cátedra');
+        const turno=String(entry.turno||'').trim();
+        return `${name} (${hrs}${turno?` · Turno ${turno}`:''})`;
+      }
+      function computeDueloEndDate(startIso,daysCount,institution){
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(String(startIso||''))||!daysCount||daysCount<1)return null;
+        const startMs=Date.parse(`${startIso}T12:00:00Z`);
+        if(!Number.isFinite(startMs))return null;
+        const skipped=[];
+        let remaining=daysCount;
+        for(let offset=0;offset<366;offset++){
+          const dt=new Date(startMs+offset*86400000);
+          const iso=dt.toISOString().slice(0,10);
+          const wd=dt.getUTCDay();
+          const isClosed=wd===0||wd===6||Boolean(window.adcOLCalendarClosed?.(iso,institution));
+          if(isClosed){skipped.push(iso);continue;}
+          if(--remaining===0){
+            return {until:iso,skipped,covered:Boolean(window.adcOLCalendarCoverage?.(iso,institution))};
+          }
+        }
+        return null;
+      }
+      function renderStep1(){
+        progress.textContent='Paso 1 de 4';
+        body.replaceChildren();footer.replaceChildren();
+        const schoolLabel=el('label','¿En qué institución vas a presentar?'),school=el('select');
+        school.id='adcMT2DueloSchool';school.required=true;schoolLabel.htmlFor=school.id;
+        school.append(new Option('Seleccioná una institución',''),...schools.map(item=>new Option(item.name,String(item.id))));
+        if(state.schoolId&&schools.some(item=>String(item.id)===state.schoolId))school.value=state.schoolId;
+
+        const relLabel=el('label','¿Cuál es tu vínculo con la persona fallecida?'),relSelect=el('select');
+        relSelect.id='adcMT2DueloRelation';relSelect.required=true;relLabel.htmlFor=relSelect.id;
+        relSelect.append(new Option('Seleccioná el parentesco',''));
+        for(const [groupNum,groupTitle] of [[1,'Hasta 8 días (1.º grado / cónyuge / afines)'],[2,'Hasta 2 días (2.º grado / cuñados)'],[3,'1 día (3.º y 4.º grado)']]){
+          const groupItems=relations.filter(r=>r[1]===groupNum);
+          if(!groupItems.length)continue;
+          const og=document.createElement('optgroup');og.label=groupTitle;
+          for(const [name] of groupItems)og.append(new Option(name,name));
+          relSelect.append(og);
+        }
+        if(state.relation&&relations.some(([name])=>name===state.relation))relSelect.value=state.relation;
+
+        body.append(schoolLabel,school,relLabel,relSelect);
+        if(!schools.length){
+          body.append(el('p','Agregá una institución y sus cargos en tu perfil docente para continuar.','mt2-muted'));
+          const profile=button('Completar perfil docente','mt2-open');
+          profile.onclick=()=>{closeAssistant();tab('profile');};
+          footer.append(profile);
+        }else{
+          const next=button('Continuar','mt2-open');
+          const sync=()=>{next.disabled=!school.value||!relSelect.value;};
+          sync();
+          school.onchange=sync;relSelect.onchange=sync;
+          next.onclick=()=>{state.schoolId=school.value;state.relation=relSelect.value;renderStep2();};
+          footer.append(next);
+        }
+        if(!dialog.open)dialog.showModal();
+        (school.value?relSelect:school).focus();
+      }
+      function renderStep2(){
+        const institution=schools.find(item=>String(item.id)===state.schoolId);
+        const relationTuple=relations.find(([name])=>name===state.relation)||null;
+        if(!institution||!relationTuple){renderStep1();return;}
+        progress.textContent='Paso 2 de 4';
+        body.replaceChildren();footer.replaceChildren();
+        const entries=Array.isArray(institution.entries)?institution.entries:[];
+        const card=el('section',undefined,'mt2-exam-card');
+        card.dataset.mt2DueloCard='';
+        const kicker=el('p',`${institution.name} · Vínculo: ${relationTuple[0]}`,'mt2-exam-school');
+        if(!entries.length){
+          const h=el('h3','Falta cargar cargos u horas en esta institución');h.tabIndex=-1;
+          const desc=el('p','Agregá tus asignaturas o cargos con su situación de revista (Titular, Interino o Suplente) en Mi perfil docente para determinar el encuadre de Duelo.','mt2-muted');
+          card.append(kicker,h,desc);body.append(card);
+          const backBtn=button('Volver atrás','mt2-secondary');backBtn.onclick=renderStep1;
+          const profileBtn=button('Completar perfil docente','mt2-open');profileBtn.onclick=()=>{closeAssistant();tab('profile');};
+          footer.append(backBtn,profileBtn);
+          h.focus({preventScroll:true});
+          return;
+        }
+        const daysCount=[0,8,2,1][relationTuple[1]]||1;
+        const indexed=entries.map((entry,idx)=>{
+          const revista=String(entry?.revista||'').trim();
+          const legal=typeof adcDueloCode==='function'?adcDueloCode(revista,relationTuple):['',''];
+          return {entry,idx,revista,legal};
+        });
+        const titularEntries=indexed.filter(item=>item.revista==='Titular');
+        const interinoEntries=indexed.filter(item=>item.revista==='Interino');
+        const suplenteEntries=indexed.filter(item=>item.revista==='Suplente');
+        const otherEntries=indexed.filter(item=>!['Titular','Interino','Suplente'].includes(item.revista));
+        const validRevEntries=[...titularEntries,...interinoEntries,...suplenteEntries];
+        const confirmedEntries=validRevEntries.filter(item=>Boolean(item.legal[0]));
+        const reviewEntries=validRevEntries.filter(item=>!item.legal[0]);
+        const distinctGroups=[titularEntries.length,interinoEntries.length,suplenteEntries.length,otherEntries.length].filter(n=>n>0).length;
+
+        let headingText='',leadText='';
+        if(!validRevEntries.length){
+          headingText='Falta indicar tu situación de revista en el perfil';
+          leadText='Completá Titular, Interino o Suplente en los cargos de esta institución en Mi perfil docente para continuar.';
+        }else if(confirmedEntries.length&&!reviewEntries.length&&distinctGroups===1){
+          const onlyRev=confirmedEntries[0].revista;
+          const unit=onlyRev==='Suplente'?(daysCount===1?'día hábil':'días hábiles'):(daysCount===1?'día laborable':'días laborables');
+          headingText=`Situación ${onlyRev}: ${daysCount} ${unit} con goce de haberes`;
+          leadText=`Encuadre automático por fallecimiento de ${relationTuple[0].toLowerCase()} según tus cargos en Mi Perfil Docente:`;
+        }else if(confirmedEntries.length){
+          headingText='Días y encuadre según tu situación de revista';
+          leadText='Analizamos cada situación de revista declarada en esta institución para aplicar el artículo y código correspondiente:';
+        }else{
+          headingText=`Vínculo sujeto a confirmación administrativa (${daysCount} ${daysCount===1?'día':'días'})`;
+          leadText=`Para situación ${[...new Set(reviewEntries.map(x=>x.revista))].join(' / ')} y vínculo «${relationTuple[0]}», confirmá el código con Secretaría. Podés preparar igualmente la Nota, el DL-01 y la DJ-02.`;
+        }
+        const h=el('h3',headingText);h.tabIndex=-1;
+        const lead=el('p',leadText,'mt2-muted');
+        const groups=el('div',undefined,'mt2-exam-groups');
+        function appendGroup({key,titleText,badgeText,normText='',items,excluded=false,noteText=''}){
+          const g=el('div',undefined,'mt2-exam-group '+(excluded?'is-excluded':'is-eligible'));
+          g.dataset.mt2DueloGroup=key;
+          const head=el('div',undefined,'mt2-exam-group-head');
+          head.append(el('strong',titleText),el('span',badgeText,'mt2-exam-badge'));
+          g.append(head);
+          if(normText)g.append(el('small',normText,'mt2-exam-norm'));
+          const ul=el('ul',undefined,'mt2-exam-list');
+          for(const text of items)ul.append(el('li',text));
+          g.append(ul);
+          if(noteText)g.append(el('p',noteText,'mt2-exam-note'));
+          groups.append(g);
+        }
+        for(const [rev,list,defaultArt,unitSingular,unitPlural] of [
+          ['Titular',titularEntries,'320-F','día laborable','días laborables'],
+          ['Interino',interinoEntries,'334-E','día laborable','días laborables'],
+          ['Suplente',suplenteEntries,'343-E','día hábil','días hábiles']
+        ]){
+          if(!list.length)continue;
+          const [code,art]=list[0].legal;
+          const unit=daysCount===1?unitSingular:unitPlural;
+          if(code){
+            appendGroup({
+              key:rev,
+              titleText:`Horas / cargos como ${rev}`,
+              badgeText:`${daysCount} ${unit} · Con goce`,
+              normText:`Ley 647-E · Art. ${art} (Código de permiso ${code})`,
+              items:list.map(({entry,idx})=>describeEntry(entry,idx))
+            });
+          }else{
+            appendGroup({
+              key:rev,
+              titleText:`Horas / cargos como ${rev}`,
+              badgeText:'Confirmar con Secretaría',
+              normText:`Ley 647-E · Art. ${defaultArt} · Código no confirmado automáticamente para «${relationTuple[0]}»`,
+              items:list.map(({entry,idx})=>describeEntry(entry,idx)),
+              excluded:confirmedEntries.length>0,
+              noteText:confirmedEntries.length
+                ?'Se precargarán automáticamente tus cargos con código confirmado. Consultá en Secretaría si corresponde incluir este cargo.'
+                :'Se preparará la documentación dejando la celda de código en el DL-01 para confirmar con Secretaría.'
+            });
+          }
+        }
+        if(otherEntries.length){
+          appendGroup({
+            key:'SinRevista',
+            titleText:'Horas / cargos sin situación de revista',
+            badgeText:'Pendiente en perfil',
+            items:otherEntries.map(({entry,idx})=>describeEntry(entry,idx)),
+            excluded:true
+          });
+        }
+        card.append(kicker,h,lead,groups);
+        if((titularEntries.length||interinoEntries.length)&&suplenteEntries.length&&confirmedEntries.length>1){
+          card.append(el('p','Combinás cargos Titulares/Interinos (días laborables) y Suplentes (días hábiles). Cada cargo llevará su propio código y artículo oficial en el DL-01 y en la Nota de Solicitud.','mt2-tra01-vars-norm'));
+        }
+        body.append(card);
+        const backBtn=button('Volver atrás','mt2-secondary');
+        backBtn.onclick=renderStep1;
+        footer.append(backBtn);
+        if(validRevEntries.length){
+          const usableEntries=confirmedEntries.length?confirmedEntries.map(x=>x.entry):reviewEntries.map(x=>x.entry);
+          const excludeUnconfirmedDuelo=confirmedEntries.length>0&&reviewEntries.length>0;
+          const allowUnconfirmedDuelo=confirmedEntries.length===0&&reviewEntries.length>0;
+          const nextBtn=button('Continuar','mt2-open');
+          nextBtn.onclick=()=>renderStep3And4(institution,relationTuple,daysCount,usableEntries,{excludeUnconfirmedDuelo,allowUnconfirmedDuelo});
+          footer.append(nextBtn);
+        }else{
+          const profileBtn=button('Completar perfil docente','mt2-open');
+          profileBtn.onclick=()=>{closeAssistant();tab('profile');};
+          footer.append(profileBtn);
+        }
+        h.focus({preventScroll:true});
+      }
+      function renderStep3And4(institution,relationTuple,daysCount,eligibleEntries,{excludeUnconfirmedDuelo,allowUnconfirmedDuelo}){
+        progress.textContent='Paso 3 de 4';
+        const form=el('form'),dates=el('div',undefined,'mt2-license-dates');
+        const from=el('input'),until=el('input');
+        from.type=until.type='date';from.required=until.required=true;
+        from.id='adcMT2DueloFrom';until.id='adcMT2DueloUntil';
+        for(const [field,text] of [[from,'Desde'],[until,'Hasta']]){
+          const wrapper=el('label',text);wrapper.htmlFor=field.id;wrapper.append(field);dates.append(wrapper);
+        }
+        const autoNote=el('p',`Vínculo: ${relationTuple[0]} · Corresponden ${daysCount} ${daysCount===1?'día':'días'} con goce de haberes. Elegí Desde para sugerir Hasta automáticamente.`,'mt2-muted');
+        autoNote.setAttribute('role','status');
+        const feedback=el('p');feedback.setAttribute('role','status');
+        const submit=button('Ir a Trámite','mt2-open');submit.type='submit';
+        form.append(el('p',`${institution.name} · Vínculo: ${relationTuple[0]}`,'mt2-muted'),autoNote,dates,feedback,submit);
+        body.replaceChildren(form);footer.replaceChildren();
+        const presentation=el('section',undefined,'mt2-presentation'),presentationDate=el('p'),presentationHint=el('p',undefined,'mt2-muted');
+        presentation.id='adcMT2DueloPresentation';presentation.setAttribute('aria-live','polite');
+        presentation.append(el('strong','Fecha generada automática para que presentes esta documentación en esta institución según tu próxima obligación'),presentationDate,presentationHint);
+        const manualLabel=el('label','O querés ingresar manualmente cuando vas a presentar.'),manualDate=el('input'),manualRow=el('div',undefined,'mt2-presentation-manual');
+        manualDate.type='date';manualDate.lang='es-AR';manualDate.id='adcMT2DueloPresentationManual';
+        manualDate.setAttribute('form','adcMT2DueloForm');manualLabel.htmlFor=manualDate.id;
+        manualDate.setAttribute('aria-label','O querés ingresar manualmente cuando vas a presentar. (dd/mm/aaaa)');
+        manualRow.append(manualDate);manualLabel.append(manualRow);
+        presentation.append(manualLabel);footer.append(presentation);
+        form.id='adcMT2DueloForm';submit.setAttribute('form',form.id);footer.append(submit);
+
+        const hasEligibleSchedule=eligibleEntries.some(e=>(e.djIntervals||[]).some(slot=>slot.start&&slot.end&&slot.end>slot.start)||(e.schedule||[]).some(n=>Number(n)>0));
+        const scopedInstitution=hasEligibleSchedule?{...institution,entries:eligibleEntries}:institution;
+        addIllnessCalendar({form,from,until,institution:scopedInstitution,submit,presentationDate,presentationHint,idPrefix:'adcMT2Duelo'});
+        const daysInput=form.querySelector('#adcMT2DueloDays');
+        if(daysInput?.closest('label'))daysInput.closest('label').hidden=true;
+
+        let lastAutoUntil='',manualUntilOverride=false;
+        const syncDueloEnd=()=>{
+          until.min=from.value;until.setCustomValidity('');
+          if(!from.value)return;
+          const calc=computeDueloEndDate(from.value,daysCount,scopedInstitution);
+          if(calc&&(!manualUntilOverride||!until.value||until.value===lastAutoUntil)){
+            until.value=calc.until;
+            lastAutoUntil=calc.until;
+            until.dispatchEvent(new Event('change',{bubbles:true}));
+          }
+          if(calc){
+            const skippedTxt=calc.skipped.length?` Se omitieron días no laborables: ${calc.skipped.map(d=>d.split('-').reverse().join('/')).join(', ')}.`:'';
+            const covTxt=calc.covered?'':' Verificá feriados o asuetos locales con tu establecimiento.';
+            autoNote.textContent=`Sugerencia por ${relationTuple[0]} (${daysCount} ${daysCount===1?'día':'días'}): Hasta ${calc.until.split('-').reverse().join('/')}.${skippedTxt}${covTxt}`;
+          }
+        };
+        from.addEventListener('change',syncDueloEnd);
+        until.addEventListener('input',()=>{manualUntilOverride=until.value!==lastAutoUntil;until.setCustomValidity('');});
+
+        const period=el('div'),summary=el('div',undefined,'mt2-illness-summary'),backToStep2=button('Volver atrás','mt2-secondary'),follow=button('Seguir','mt2-illness-confirm'),accept=button('Aceptar','mt2-illness-confirm'),editPeriod=button('Volver atrás','mt2-secondary');
+        for(const node of Array.from(form.children))if(node!==feedback)period.append(node);
+        form.prepend(period);summary.hidden=true;form.append(summary);
+        presentation.hidden=true;submit.hidden=true;submit.disabled=true;
+        footer.prepend(backToStep2,follow);
+        const presentationOptions=el('div',undefined,'mt2-presentation-options');
+        presentationOptions.append(accept,manualLabel);presentation.append(presentationOptions);
+        editPeriod.hidden=true;
+        const presentationActions=el('div',undefined,'mt2-presentation-actions');
+        presentationActions.append(editPeriod,submit);presentation.append(presentationActions);
+
+        if(state.from){from.value=state.from;syncDueloEnd();}
+        if(state.until&&state.until!==until.value){until.value=state.until;manualUntilOverride=true;until.dispatchEvent(new Event('input',{bubbles:true}));}
+        if(state.manualDate)manualDate.value=state.manualDate;
+
+        backToStep2.onclick=()=>{state.from=from.value;state.until=until.value;state.manualDate=manualDate.value;renderStep2();};
+
+        let presentationStep=false,accepted=false,opening=false;
+        const hasPresentation=()=>Boolean((manualDate.value&&manualDate.checkValidity())||accepted||presentationDate.dataset.date);
+        function validatePeriod(){
+          until.setCustomValidity(until.value&&until.value<from.value?'Hasta debe ser igual o posterior a Desde.':'');
+          return form.reportValidity();
+        }
+        follow.onclick=()=>{
+          if(!validatePeriod())return;
+          state.from=from.value;state.until=until.value;
+          presentationStep=true;accepted=false;
+          period.hidden=true;summary.hidden=false;presentation.hidden=false;submit.hidden=false;
+          backToStep2.hidden=true;follow.hidden=true;editPeriod.hidden=false;
+          presentation.insertBefore(feedback,presentationActions);feedback.textContent='';
+          summary.replaceChildren(
+            el('p',`${institution.name} · Vínculo: ${relationTuple[0]}`,'mt2-muted'),
+            el('strong',`${daysCount} ${daysCount===1?'día':'días'} por duelo (con goce de haberes)`),
+            el('p',`Desde ${from.value.split('-').reverse().join('/')} al ${until.value.split('-').reverse().join('/')}`)
+          );
+          progress.textContent='Paso 4 de 4';
+          accept.disabled=!presentationDate.dataset.date;
+          submit.disabled=!hasPresentation();
+          accept.setAttribute('aria-pressed','false');
+          (submit.disabled?manualDate:submit).focus();
+        };
+        accept.onclick=()=>{
+          if(!presentationDate.dataset.date)return;
+          manualDate.value='';accepted=true;submit.disabled=false;
+          accept.setAttribute('aria-pressed','true');
+          form.requestSubmit(submit);
+        };
+        const syncManualDate=()=>{
+          accepted=false;accept.setAttribute('aria-pressed','false');
+          state.manualDate=manualDate.value;
+          submit.disabled=!hasPresentation();
+        };
+        manualDate.oninput=syncManualDate;manualDate.onchange=syncManualDate;
+        editPeriod.onclick=()=>{
+          presentationStep=false;form.append(feedback);feedback.textContent='';
+          period.hidden=false;summary.hidden=true;presentation.hidden=true;submit.hidden=true;
+          backToStep2.hidden=false;follow.hidden=false;editPeriod.hidden=true;
+          progress.textContent='Paso 3 de 4';
+          from.focus();
+        };
+        form.onsubmit=async event=>{
+          event.preventDefault();
+          if(!presentationStep){follow.click();return;}
+          if(!manualDate.value&&presentationDate.dataset.date&&manualDate.validity?.badInput)manualDate.value='';
+          if(!form.reportValidity()||!hasPresentation()||opening)return;
+          if(until.value<from.value){until.setCustomValidity('Hasta debe ser igual o posterior a Desde.');until.reportValidity();return;}
+          opening=true;submit.disabled=true;accept.disabled=true;
+          feedback.textContent='Preparando Mi trámite paso a paso de Duelo…';
+          try{
+            await launchTra01WithOL01({
+              reason:record.reason,
+              ol01Status:'NO_CORRESPONDE',
+              requestKind:'first',
+              school:institution,
+              desde:from.value,
+              hasta:until.value,
+              dias:String(daysCount),
+              relation:relationTuple[0],
+              dueloRelationTuple:relationTuple,
+              excludeUnconfirmedDuelo,
+              allowUnconfirmedDuelo,
+              presentacion:manualDate.value||presentationDate.dataset.date||'',
+              trigger:returnFocus
+            });
+          }catch(error){
+            feedback.textContent=error.message;
+            root.querySelector('[data-adc-start-status]').textContent=error.message;
+          }finally{
+            opening=false;
+            submit.disabled=!hasPresentation();
+            accept.disabled=!presentationDate.dataset.date;
+          }
+        };
+        from.focus();
       }
       renderStep1();
     }

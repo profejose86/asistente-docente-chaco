@@ -313,14 +313,14 @@ window.adcOL01ExplorerCatalog=(()=>{
    searchAliases:Object.freeze(['matrimonio hijo','casamiento hijo','boda hijo'])
   }),
   'Duelo':Object.freeze({
-   state:'PENDIENTE',
-   summary:'Permiso por fallecimiento de familiar (8, 2 o 1 días laborables según grado de parentesco).',
+   state:'NO_CORRESPONDE',
+   summary:'Permiso por fallecimiento de familiar (8, 2 o 1 días laborables/hábiles según grado de parentesco y situación de revista).',
    norm:'Ley 647-E · Arts. 320-F (Tit.), 334-E (Int.), 343-E (Sup.)',
-   confirmedForms:Object.freeze(['DL-01']),
+   confirmedForms:Object.freeze(['Nota','DL-01','DJ-02']),
    conditionalForms:Object.freeze([]),
-   docs:Object.freeze(['Acta o certificado de defunción']),
-   condition:'DL-01 está configurado en ADC; la exigencia de OL-01 permanece pendiente de verificación.',
-   searchAliases:Object.freeze(['duelo','duelo familiar','fallecimiento','sepelio'])
+   docs:Object.freeze(['Copia de Certificado de Defunción']),
+   condition:'Recorrido paso a paso configurado en ADC: Nota Solicitud de Licencia de Duelo, DL-01, DJ-02 y copia del Certificado de Defunción.',
+   searchAliases:Object.freeze(['duelo','duelo familiar','fallecimiento','sepelio','certificado de defuncion','certificado de difuncion'])
   }),
   'Natalicio':Object.freeze({
    state:'PENDIENTE',

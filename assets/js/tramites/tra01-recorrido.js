@@ -209,6 +209,58 @@
       ];
     }
 
+    if (reason === 'Duelo') {
+      return [
+        {
+          id: 'nota-duelo',
+          kind: 'form',
+          formId: 'nota-duelo',
+          code: 'Nota',
+          label: 'Nota Solicitud de Licencia de Duelo',
+          source: 'Ley 647-E · Arts. 320-F (Tit.) / 334-E (Int.) / 343-E (Sup.)',
+          note: 'Nota formal precargada según tu situación de revista, vínculo y período',
+          actionHint: 'Abrir nota',
+          state: 'Pendiente',
+          done: false
+        },
+        {
+          id: 'dl01',
+          kind: 'form',
+          formId: 'dl01',
+          code: 'DL-01',
+          label: 'DL-01 Solicitud de Licencia',
+          source: 'Ley 647-E · Arts. 320-F (Tit.) / 334-E (Int.) / 343-E (Sup.)',
+          note: 'Formulario oficial con código de permiso por situación de revista y parentesco',
+          state: 'Pendiente',
+          done: false
+        },
+        {
+          id: 'dj02',
+          kind: 'form',
+          formId: 'dj02',
+          code: 'DJ-02',
+          label: 'DJ-02 Licencias Anteriores',
+          source: 'Catálogo oficial MECCyT · Relevamiento ADC',
+          note: 'Declaración jurada de licencias anteriores precargada desde tu Perfil Docente',
+          state: 'Pendiente',
+          done: false
+        },
+        {
+          id: 'certificado-defuncion',
+          kind: 'external-doc',
+          code: '',
+          label: 'Copia de "Certificado de Difunción"',
+          source: 'Ley 647-E · Arts. 320-F / 334-E / 343-E',
+          note: 'Documentación respaldatoria externa para presentar en el establecimiento',
+          refTitle: 'Copia de "Certificado de Difunción" · Documentación externa',
+          refCaption: 'Documento emitido por Registro Civil o autoridad competente. ADC no almacena copias de actas personales.',
+          refText: 'Presentá en tu establecimiento una copia legible del Certificado o Acta de Defunción junto con la Nota Solicitud de Licencia de Duelo, el Formulario DL-01 y la Declaración Jurada DJ-02.',
+          state: 'Pendiente',
+          done: false
+        }
+      ];
+    }
+
     if (reason === 'Inasistencias (justificada)') {
       // La inasistencia justificada no constituye licencia: el recorrido relevado se limita al DL-01.
       return [
@@ -610,7 +662,7 @@
     }));
 
     const ol01Status = config.ol01Status || window.adcOL01ExplorerCatalog?.resolve?.(reason)?.state || 'CONFIRMADO';
-    const defaultStep = config.activeStep || existing?.activeStep || (reason === 'Enfermedad o lesión común' ? 'dl01' : reason === 'Prórroga de licencia por razones de salud' ? 'nota-pedido' : 'ol01');
+    const defaultStep = config.activeStep || existing?.activeStep || (reason === 'Enfermedad o lesión común' ? 'dl01' : reason === 'Duelo' ? 'nota-duelo' : reason === 'Prórroga de licencia por razones de salud' ? 'nota-pedido' : 'ol01');
     activeManagement = {
       id,
       reason,
@@ -986,9 +1038,35 @@
         root.dataset.docTra01 = 'true';
         mount.hidden = false;
         ensure({ container: mount, titleId: cfg.titleId });
+        if (cfg.formId === 'dj02') {
+          const section = root.querySelector(':scope > section');
+          const preview = document.getElementById('dj02Preview');
+          const steps = getSharedSteps();
+          const idx = steps.findIndex(s => s.formId === 'dj02');
+          const nextStep = idx >= 0 ? steps[idx + 1] : null;
+          let nextRow = section?.querySelector('[data-dj02-tra01-next-row]');
+          if (section && preview && nextStep) {
+            if (!nextRow) {
+              nextRow = document.createElement('div');
+              nextRow.className = 'mt2-dl01-next-row';
+              nextRow.dataset.dj02Tra01NextRow = '';
+              nextRow.innerHTML = '<button type="button" class="mt2-dl01-next-btn" data-dj02-next-step><span>Continuar al Siguiente Paso</span><span aria-hidden="true">›</span></button>';
+              preview.before(nextRow);
+            }
+            nextRow.hidden = false;
+            const btn = nextRow.querySelector('[data-dj02-next-step]');
+            btn.onclick = () => openStepById(nextStep.id, btn);
+          } else if (nextRow) {
+            nextRow.hidden = true;
+          }
+        }
       } else {
         root.removeAttribute('data-doc-tra01');
         mount.hidden = true;
+        if (cfg.formId === 'dj02') {
+          const nextRow = root.querySelector('[data-dj02-tra01-next-row]');
+          if (nextRow) nextRow.hidden = true;
+        }
       }
     }
   }
@@ -1042,6 +1120,19 @@
           setActiveSession({source:'tra01',id:management.id,step:'nota-pedido',open:true});
           syncOlPanel();syncAllPanels();openSimpleViewer(step,trigger);return true;
         } finally { openingFromTra01=false; }
+      }
+      if (step.formId === 'nota-duelo') {
+        activeFormId = 'nota-duelo';
+        syncOlPanel();
+        if (!window.adcDueloNote?.open) throw Error('La nota de duelo no está disponible.');
+        openingFromTra01 = true;
+        try {
+          const ok = window.adcDueloNote.open({ management, trigger });
+          syncAllPanels();
+          return ok;
+        } finally {
+          openingFromTra01 = false;
+        }
       }
       if (step.formId === 'nota-examen') {
         activeFormId = 'nota-examen';
@@ -1162,7 +1253,7 @@
       title: `${record.reason}${record.requestKind === 'extension' ? ' · Prórroga' : ''}`,
       markOpen: true
     });
-    const targetForm = record.activeStep || (record.reason === 'Enfermedad o lesión común' ? 'dl01' : 'ol01');
+    const targetForm = record.activeStep || (record.reason === 'Enfermedad o lesión común' ? 'dl01' : record.reason === 'Duelo' ? 'nota-duelo' : 'ol01');
     if (targetForm === 'dl01' && record.reason === 'Enfermedad o lesión común') {
       if (record.illnessSnapshot && window.adcMT2Documents?.openIllness) {
         await window.adcMT2Documents.openIllness({ savedSnapshot: record.illnessSnapshot, managementId: record.id });
@@ -1579,7 +1670,7 @@
             <small class="mt2-tra01-note"></small>
             <small class="mt2-tra01-source" hidden></small>
           </span>`;
-        const stepNumber=!workflow&&panelContext.reason==='Prórroga de licencia por razones de salud'?String(currentSteps.indexOf(item)+1).padStart(2,'0')+' - ':'';
+        const stepNumber=!workflow&&['Prórroga de licencia por razones de salud','Duelo'].includes(panelContext.reason)?String(currentSteps.indexOf(item)+1).padStart(2,'0')+' - ':'';
         rowBtn.querySelector('strong').textContent = stepNumber+item.label;
         const badges = rowBtn.querySelector('.mt2-tra01-badges');
         if (item.code && !workflow) {
@@ -1810,6 +1901,8 @@
       if(previousStepId==='nota-pedido'){
         window.adcMT2Documents?.open?.('ol01',{reason,fromTra01:true,management});
         activeFormId='nota-pedido';if(management)management.activeStep='nota-pedido';
+      } else if (previousStepId === 'nota-duelo' && window.adcDueloNote?.open) {
+        window.adcDueloNote.open({ management });
       } else if (previousStepId === 'nota-examen' && window.adcExamNote?.open) {
         window.adcExamNote.open({ management });
       } else if (previousStepId === 'dl01') {
@@ -1907,6 +2000,7 @@
     if (step.formId === 'ol01') return 'OL-01_solicitud-de-licencia.pdf';
     if (step.formId === 'dj01') return 'DJ-01_cargos-y-horarios.pdf';
     if (step.formId === 'dj02') return 'DJ-02_declaracion-jurada-licencias.pdf';
+    if (step.formId === 'nota-duelo') return 'Nota-solicitud-licencia-duelo.pdf';
     if (step.formId === 'nota-examen') return 'Nota-solicitud-licencia-examenes.pdf';
     return `${bundleSlug(step.code || step.label)}.pdf`;
   }
@@ -1933,6 +2027,10 @@
     if (item.formId === 'dl01') {
       if (!window.adcMT2Documents?.buildTra01DL01Pdf) throw Error('El generador de DL-01 no está disponible.');
       return window.adcMT2Documents.buildTra01DL01Pdf({ management });
+    }
+    if (item.formId === 'nota-duelo') {
+      if (!window.adcDueloNote?.buildPdf) throw Error('El generador de la nota de duelo no está disponible.');
+      return window.adcDueloNote.buildPdf(management);
     }
     if (item.formId === 'nota-examen') {
       if (!window.adcExamNote?.buildPdf) throw Error('El generador de la nota no está disponible.');
@@ -2208,7 +2306,7 @@
     navHookBound = true;
     window.adcNavigation.onNavigate(next => {
       if (openingFromTra01) return;
-      if (activeFormId && !((next === 'ol01' && ['ol01','nota-pedido'].includes(activeFormId)) || (next === 'dj' && activeFormId === 'dj01') || (next === 'license' && activeFormId === 'dl01') || (next === 'dj02' && activeFormId === 'dj02') || (next === 'tramites2' && (activeFormId === 'dl01' || activeFormId === 'nota-examen')))) {
+      if (activeFormId && !((next === 'ol01' && ['ol01','nota-pedido'].includes(activeFormId)) || (next === 'dj' && activeFormId === 'dj01') || (next === 'license' && activeFormId === 'dl01') || (next === 'dj02' && activeFormId === 'dj02') || (next === 'tramites2' && (activeFormId === 'dl01' || activeFormId === 'nota-examen' || activeFormId === 'nota-duelo')))) {
         activeFormId = null;
         syncOlPanel();
         if (next === 'dj' && typeof window.djRender === 'function') window.djRender();
@@ -2267,7 +2365,7 @@
   window.adcTra01Panel = Object.freeze({
     // Consulta de definiciones, sin abrir gestiones ni leer datos docentes.
     getDefinition(reason, requestKind = 'first') {
-      if (!['Enfermedad o lesión común','Exámenes','Inasistencias (justificada)','Enfermedad de un miembro del grupo familiar','Prórroga de licencia por razones de salud'].includes(reason)) return null;
+      if (!['Enfermedad o lesión común','Exámenes','Duelo','Inasistencias (justificada)','Enfermedad de un miembro del grupo familiar','Prórroga de licencia por razones de salud'].includes(reason)) return null;
       return structuredClone(buildBlueprintSteps(reason, requestKind));
     },
     changeInstitution,

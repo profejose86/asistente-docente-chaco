@@ -15,7 +15,7 @@ test('ADM-LIC-01 fase 1: permisos, lista, búsqueda, teclado, temas y móvil',{t
   await page.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1&adc-inicio=1`);
   const root=page.locator('#adcAdminForms'),trigger=page.locator('#adcAdminTrigger'),entry=page.locator('#adcAdminFormsTab');
   await trigger.waitFor({state:'visible'});assert.equal(await page.evaluate(()=>adcNavigation.go('admin-forms')),false,'La ruta directa exige autorización previa');
-  await trigger.press('ArrowUp');assert.equal(await entry.evaluate(e=>e===document.activeElement),true);await entry.press('Home');await page.keyboard.press('End');assert.equal(await entry.evaluate(e=>e===document.activeElement),true);await entry.press('Enter');
+  await trigger.press('ArrowUp');assert.equal(await entry.evaluate(e=>e===document.activeElement),true);await entry.press('Home');await page.keyboard.press('End');await page.keyboard.press('ArrowUp');assert.equal(await entry.evaluate(e=>e===document.activeElement),true);await entry.press('Enter');
   await root.waitFor({state:'visible'});assert.equal(await root.locator('tbody tr').count(),27);
   const ids=await root.locator('tbody tr').evaluateAll(rows=>rows.map(r=>r.dataset.adminLicense));assert.equal(new Set(ids).size,27);assert.equal(ids.includes('ADM-LIC-006'),false);assert.equal(ids.includes('ADM-LIC-029'),false);
   assert.deepEqual(await root.locator('tbody tr .adc-admin-launch').allTextContents(),Array.from({length:27},(_,i)=>String(i+1)));
@@ -62,6 +62,7 @@ test('ADM-LIC-01 fase 1: permisos, lista, búsqueda, teclado, temas y móvil',{t
    ['Enfermedad o lesión común',['DL-01','OL-01','DJ-01','Certificado médico','Dictamen realizado por SIE']],
    ['Enfermedad de largo tratamiento',['DL-01','OL-01','DJ-01','Nota de solicitud de licencia','Certificado médico','Dictamen médico — SIE']],
    ['Licencia por examen',['Nota','DL-01','OL-01','DJ-02','Constancia de examen firmada']],
+   ['Duelo familiar',['Nota','DL-01','DJ-02','Copia de "Certificado de Difunción"']],
    ['Inasistencias (justificadas)',['DL-01']]
   ];
   for(const [name,codes] of routes){
@@ -72,7 +73,7 @@ test('ADM-LIC-01 fase 1: permisos, lista, búsqueda, teclado, temas y móvil',{t
    for(const width of [390,1440]){await page.setViewportSize({width,height:1000});assert.equal(await detail.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);await page.screenshot({path:`output/admin-recorrido-${codes.length}-${width}.png`});}
    await page.keyboard.press('Escape');assert.equal(await page.getByRole('dialog').count(),0);
   }
-  for(const name of ['Matrimonio del docente','Duelo familiar']){await root.getByRole('button',{name:`Ver gestión: ${name}`,exact:true}).click();assert.equal(await page.getByRole('dialog').locator('.adc-admin-route-steps').count(),0);assert.match(await page.getByRole('dialog').innerText(),/Recorrido pendiente de relevar/);await page.keyboard.press('Escape');}
+  for(const name of ['Matrimonio del docente','Nacimiento de hijo']){await root.getByRole('button',{name:`Ver gestión: ${name}`,exact:true}).click();assert.equal(await page.getByRole('dialog').locator('.adc-admin-route-steps').count(),0);assert.match(await page.getByRole('dialog').innerText(),/Recorrido pendiente de relevar/);await page.keyboard.press('Escape');}
   const firstEntry=root.getByRole('button',{name:'Ver gestión: Enfermedad o lesión común',exact:true});
   await firstEntry.click();await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).fill('Revisar el orden de los documentos');await page.getByRole('button',{name:'Guardar observaciones',exact:true}).click();await page.waitForFunction(()=>document.querySelector('[data-admin-note-status]')?.textContent.startsWith('Guardado y verificado'));await page.keyboard.press('Escape');await firstEntry.click();await page.waitForFunction(()=>document.querySelector('[data-admin-note-status]')?.textContent.startsWith('Observaciones recuperadas'));assert.equal(await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).inputValue(),'Revisar el orden de los documentos');await page.keyboard.press('Escape');
   await root.getByRole('button',{name:'Ver gestión: Inasistencias (justificadas)',exact:true}).click();assert.equal(await page.getByRole('dialog').getByLabel('Observaciones',{exact:true}).inputValue(),'');await page.keyboard.press('Escape');

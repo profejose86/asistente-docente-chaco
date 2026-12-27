@@ -25,7 +25,7 @@ test('Mis trámites: menú, jerarquía real, guardas, borradores y adaptación',
   await page.locator('#adcTabInicio').click();assert.equal(await menu.isVisible(),false);await trigger.click();assert.equal(await menu.isVisible(),true);
   assert.match(await menu.locator('[data-adc-tramites-section=guided]').innerText(),/Trámites comenzados.*Seguí gestionando el trámite que ya empezaste/s);
   await select('guided');assert.equal(await page.locator('.mt2-dialog').isVisible(),true);assert.match(await page.locator('.mt2-dialog .adc-tramites-breadcrumbs').innerText(),/Trámites comenzados/);
-  await page.locator('#adcMT2GuidedReason').selectOption({label:'Duelo'});await page.locator('.mt2-dialog').getByRole('button',{name:'Comenzar',exact:true}).click();assert.match(await page.locator('.mt2-dialog').innerText(),/Pregunta 1/);await page.locator('.mt2-dialog-close').click();
+  await page.locator('#adcMT2GuidedReason').selectOption({label:'Duelo'});await page.locator('.mt2-dialog').getByRole('button',{name:'Comenzar',exact:true}).click();assert.match(await page.locator('.mt2-dialog').innerText(),/Paso 1 de 4/);await page.locator('.mt2-dialog-close').click();
   await select('new');assert.equal(await page.locator('.mt2-view-tabs').isVisible(),false);assert.match(await crumb.innerText(),/Mis trámites.*Trámite Nuevo/s);
   for(const width of [390,1440]){await page.setViewportSize({width,height:1000});await page.screenshot({path:path.join(output,`tramite-nuevo-${width}.png`),fullPage:true});}await page.setViewportSize({width:1440,height:1000});
   await page.locator('[data-mt2-reason-category="Licencias por razones de salud"]').click();assert.match(await crumb.innerText(),/Licencias por razones de salud/);

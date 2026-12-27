@@ -225,6 +225,7 @@
     adapters.set(definition.id,adapter);return adapter;
   }
   function release(){
+    window.adcDueloNote?.close?.();
     document.body.removeAttribute('data-adc-mt2-dl01-ready');document.querySelectorAll('[data-mt2-dl01-aux]').forEach(node=>node.removeAttribute('data-mt2-dl01-aux'));
     owned?.acc1?.destroy?.();
     if(owned?.adapter)owned.adapter.disable();
@@ -237,6 +238,7 @@
     // DL-01 siempre requiere motivo; no reutilizar silenciosamente una solicitud anterior.
     if(id==='dl01'&&(!reason||!adcDL01Ready.has(reason)))return false;
     if(owned&&window.tab('tramites2')===false)return false;
+    window.adcDueloNote?.close?.();
     if((id==='dj01'||id==='ol01'||id==='dl01'||id==='dj02')&&!fromTra01)window.adcTra01Panel?.setActiveForm?.(null);
     const previous=owned;
     const result=id==='ol01'&&fromTra01&&management?adcOLStartFromManagement(management,reason)!==false:id==='incapacidad'&&window.adcMotor01Pilot?adcMotor01Pilot.abrir().estado==='abierto':definition?definition.open(reason)!==false:id==='bd02'?adcBD02Open()!==false:adcOfficialForms.open(id,{trigger,smartViewer:true});
@@ -261,7 +263,18 @@
       if(mismatch)window.adcDJ01Casilleros?.applyDraftField?.('dj01-p2-presentada',mismatch);
       else window.adcDJ01Casilleros?.applyManagementContext?.(management);
     }
-    if(id==='dj02')document.getElementById('adcDJ02FromSelector').hidden=!reason;
+    if(id==='dj02'){
+      document.getElementById('adcDJ02FromSelector').hidden=fromTra01||!reason;
+      if(fromTra01&&management?.institutionName){
+        const sel=document.getElementById('dj02Presentada');
+        const targetName=String(management.institutionName).trim();
+        if(sel&&targetName){
+          if(![...sel.options].some(opt=>opt.value===targetName))sel.append(new Option(targetName,targetName));
+          sel.value=targetName;
+          window.dj02Preview?.();
+        }
+      }
+    }
     if(previous?.adapter)previous.adapter.disable();
     const adapter=definition?attach(definition):null;adapter?.enable();
     owned={id,view:definition?.view||(id==='bd02'?'bd02':'official'),adapter};
@@ -736,11 +749,24 @@
     if(id.startsWith('dj01:'))return window.adcDJ01Drafts?.delete?.(id.slice('dj01:'.length))||{ok:false,error:'No está disponible la eliminación de DJ-01.'};
     return {ok:false,error:'Tipo de borrador desconocido.'};
   }
+  function dl01HasLegalFraming(e,snapshot,fallbackReason){
+    const reason=snapshot?.reason||fallbackReason||'';
+    if(reason==='Duelo'){
+      if(!snapshot?.dueloRelation)return false;
+      const [code]=typeof adcDueloCode==='function'?adcDueloCode(e.revista,snapshot.dueloRelation):[''];
+      return Boolean(code||snapshot.allowUnconfirmedDuelo);
+    }
+    return Boolean(mapping(e,reason,'con')[0]);
+  }
   function buildTra01DL01Snapshot(m){
     if(!m)throw Error('No hay una gestión activa para preparar DL-01.');
     const reason=m.reason||'Exámenes';
     const isJustified=reason==='Inasistencias (justificada)';
     const d=m.dl01||{};
+    const dueloRelation=reason==='Duelo'&&typeof adcDueloRelations!=='undefined'
+      ?(adcDueloRelations.find(([name])=>name===(d.relation||''))||null)
+      :null;
+    const allowUnconfirmedDuelo=Boolean(d.allowUnconfirmedDuelo);
     const institution=(typeof inst!=='undefined'&&Array.isArray(inst)?inst:[]).find(item=>String(item.id)===String(d.institutionId||m.institutionId||''))||null;
     if(!institution?.name?.trim())throw Error('Elegí una institución del perfil docente.');
     const profileField=id=>document.getElementById(id)?.value?.trim()||'';
@@ -761,6 +787,7 @@
       const uid=entry.djUid||String(idx);
       const post=postsMap[`${institution.id}:${uid}`];
       if(reason==='Exámenes'&&entry.revista==='Suplente')return false;
+      if(reason==='Duelo'&&dueloRelation&&!allowUnconfirmedDuelo&&typeof adcDueloCode==='function'&&!adcDueloCode(entry.revista,dueloRelation)[0]&&!post)return false;
       return post?Boolean(post.included):true;
     });
     const scopedInstitution={...institution,entries:eligibleEntries};
@@ -771,7 +798,7 @@
         h:e.type==='cargo'?'':String(Number(e.hours)||(e.schedule||[]).reduce((sum,v)=>sum+(Number(v)||0),0)||'')
       }));
     }
-    const snapshot={fields,institution:scopedInstitution,rows,reason};
+    const snapshot={fields,institution:scopedInstitution,rows,reason,dueloRelation,allowUnconfirmedDuelo};
     const savedObligation=m.documents?.dl01Obligation?.values;
     if(savedObligation){fields.obligacion=savedObligation.obligacion||'';fields.obligacionEtiquetas=Array.isArray(savedObligation.obligacionEtiquetas)?savedObligation.obligacionEtiquetas.slice():[];if(savedObligation.desde===fields.desde&&savedObligation.hasta===fields.hasta){fields.obligacionModo=savedObligation.obligacionModo||'';fields.periodoClases=savedObligation.periodoClases||'';fields.periodoClasesContext=savedObligation.periodoClasesContext||'';}}
     return snapshot;
@@ -788,7 +815,7 @@
     }
     if(!snapshot)snapshot=buildTra01DL01Snapshot(m);
     const {rows=[],institution}=snapshot;
-    if(!rows.length||rows.some(({e})=>!mapping(e,snapshot.reason||reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01HasCompatibleCode(e,institution,snapshot.reason||reason))){
+    if(!rows.length||rows.some(({e})=>!dl01HasLegalFraming(e,snapshot,reason)||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01HasCompatibleCode(e,institution,snapshot.reason||reason))){
       throw Error('Revisá turno, situación de revista y código de cargo/nivel en Mi perfil docente para completar el DL-01.');
     }
     const result=await adcDL01BuildPdf(snapshot);
@@ -802,6 +829,7 @@
     const isJustified=reason==='Inasistencias (justificada)';
     if(window.tab('tramites2')===false)throw Error('No se pudo confirmar el guardado del documento anterior.');
     window.adcExamNote?.close?.();
+    window.adcDueloNote?.close?.();
     if(owned)release();
     const root=document.getElementById('adcTramites2');
     let workspace=document.getElementById('adcMT2DL01Workspace');
@@ -861,12 +889,17 @@
     };
     download.addEventListener('click',()=>{window.adcTra01Panel?.markFormActivity?.('dl01','Descarga iniciada');recordJustifiedOutput('download');});
     const print=document.createElement('button');print.type='button';print.className='mt2-secondary';print.textContent='Imprimir DL-01';print.disabled=true;
-    const nextBtn=document.createElement('button');nextBtn.type='button';nextBtn.className='mt2-open';nextBtn.textContent='Continuar a OL-01 →';
-    nextBtn.onclick=()=>window.adcTra01Panel?.openStepById?.('ol01',nextBtn);
-    // Si el recorrido no incluye OL-01 (p. ej. justificada) no se ofrece un paso inexistente.
-    const hasOl01Step=!Array.isArray(m.steps)||m.steps.some(step=>step.id==='ol01');
-    if(hasOl01Step)toolbar.append(download,print,nextBtn);else toolbar.append(download,print);
-    if(hasOl01Step){
+    const stepsList=Array.isArray(m.steps)?m.steps:null;
+    const dl01StepIdx=stepsList?stepsList.findIndex(step=>step.id==='dl01'):-1;
+    const nextTra01Step=stepsList
+      ?(dl01StepIdx>=0?stepsList[dl01StepIdx+1]||null:stepsList.find(step=>step.id==='ol01')||null)
+      :{id:'ol01',code:'OL-01'};
+    const nextBtn=document.createElement('button');nextBtn.type='button';nextBtn.className='mt2-open';
+    nextBtn.textContent=`Continuar a ${nextTra01Step?.code||'siguiente paso'} →`;
+    if(nextTra01Step)nextBtn.onclick=()=>window.adcTra01Panel?.openStepById?.(nextTra01Step.id,nextBtn);
+    // Si el recorrido no tiene paso posterior al DL-01 (p. ej. justificada) no se ofrece un paso inexistente.
+    if(nextTra01Step)toolbar.append(download,print,nextBtn);else toolbar.append(download,print);
+    if(nextTra01Step){
       const nextRow=document.createElement('div');
       nextRow.className='mt2-dl01-next-row';
       nextRow.innerHTML='<button type="button" class="mt2-dl01-next-btn" data-dl01-next-step><span>Continuar al Siguiente Paso</span><span aria-hidden="true">›</span></button>';
@@ -875,7 +908,7 @@
         visibleNext.disabled=true;
         try{
           if(await window.adcSchoolObligation?.savePending?.()===false)return;
-          window.adcTra01Panel?.openStepById?.('ol01',visibleNext);
+          window.adcTra01Panel?.openStepById?.(nextTra01Step.id,visibleNext);
         }finally{visibleNext.disabled=false;}
       };
       viewerCard.before(nextRow);
@@ -888,7 +921,9 @@
     const normFoot=document.createElement('p');normFoot.className='adc-long-source';
     normFoot.textContent=isJustified
       ?'Inasistencia justificada: no constituye licencia y tiene tope anual propio según tu situación de revista. «Preparado» no equivale a presentado ni aprobado.'
-      :'Encuadre de referencia aplicado en hoja: Ley 647-E · Arts. 318-H (Tit.) / 333-D (Int.). «Preparado» no equivale a presentado ni aprobado.';
+      :reason==='Duelo'
+        ?'Encuadre de referencia aplicado en hoja: Ley 647-E · Arts. 320-F (Tit.) / 334-E (Int.) / 343-E (Sup.) · Permiso por duelo con goce de haberes. «Preparado» no equivale a presentado ni aprobado.'
+        :'Encuadre de referencia aplicado en hoja: Ley 647-E · Arts. 318-H (Tit.) / 333-D (Int.). «Preparado» no equivale a presentado ni aprobado.';
     const printFrame=document.createElement('iframe');printFrame.hidden=true;printFrame.title='Copia de impresión DL-01';
     viewerCard.append(toolbar,sheetStatus,pagesScroll,normFoot,printFrame);
 
@@ -914,7 +949,7 @@
         document.body.dataset.adcMt2Dl01Ready='true';
         return true;
       }
-      if(!rows.length||rows.some(({e})=>!mapping(e,reason,'con')[0]||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01HasCompatibleCode(e,institution,reason))){
+      if(!rows.length||rows.some(({e})=>!dl01HasLegalFraming(e,snapshot,reason)||!turnoNormalizado(e.turno)||turnoNormalizado(e.turno)==='Otro'||!dl01HasCompatibleCode(e,institution,reason))){
         sheetStatus.textContent='Revisá turno, situación de revista y código de cargo/nivel en Mi perfil docente para completar el DL-01.';
         document.body.dataset.adcMt2Dl01Ready='true';
         return true;

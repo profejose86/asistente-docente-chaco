@@ -235,6 +235,7 @@
     "assets/js/tramites/dl01-interfaz.js",
     "assets/js/tramites/dl01-pdf.js",
     "assets/js/tramites/dl01-reglas.js",
+    "assets/js/tramites/duelo-nota.js",
     "assets/js/tramites/examenes-nota.js",
     "assets/js/tramites/formularios-oficiales-datos.js",
     "assets/js/tramites/formularios-oficiales.js",
@@ -433,6 +434,7 @@
     "tests/motor01-piloto.test.cjs",
     "tests/motor01-tij01.test.cjs",
     "tests/motor01-vpi-fase1.test.cjs",
+    "tests/mt2-duelo.test.cjs",
     "tests/mt2-enfermedad-apertura.test.cjs",
     "tests/mt2-enfermedad.test.cjs",
     "tests/mt2-examenes.test.cjs",
@@ -670,6 +672,7 @@
         "assets/js/documentos/zip-store.js",
         "assets/js/tramites/largo-tratamiento.js",
         "assets/js/tramites/examenes-nota.js",
+        "assets/js/tramites/duelo-nota.js",
         "assets/js/servicios/actividad-usuario.js",
         "assets/js/interfaz/actividad-admin.js",
         "assets/js/interfaz/formularios-admin-recorridos.js",
@@ -1220,8 +1223,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 104614,
-      "lines": 850,
+      "bytes": 110330,
+      "lines": 880,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -2208,7 +2211,7 @@
     },
     {
       "file": "assets/js/interfaz/formularios-admin.js",
-      "bytes": 20166,
+      "bytes": 20191,
       "lines": 155,
       "generated": false,
       "functions": [
@@ -2376,8 +2379,8 @@
     },
     {
       "file": "assets/js/interfaz/tramites-navegacion.js",
-      "bytes": 21204,
-      "lines": 245,
+      "bytes": 21472,
+      "lines": 247,
       "generated": false,
       "functions": [
         "navigate",
@@ -2957,7 +2960,7 @@
     },
     {
       "file": "assets/js/tramites/catalogo-datos.js",
-      "bytes": 34751,
+      "bytes": 34899,
       "lines": 411,
       "generated": false,
       "functions": [
@@ -3441,6 +3444,30 @@
       "storageKeys": []
     },
     {
+      "file": "assets/js/tramites/duelo-nota.js",
+      "bytes": 18075,
+      "lines": 407,
+      "generated": false,
+      "functions": [
+        "formatArticleLabel",
+        "defaultArticleForRevista",
+        "buildSuggestedNoteText",
+        "currentNoteText",
+        "buildPdf",
+        "ensureDom",
+        "saveCurrentText",
+        "savePending",
+        "renderPreview",
+        "close",
+        "isOpen",
+        "open"
+      ],
+      "globals": [
+        "adcDueloNote"
+      ],
+      "storageKeys": []
+    },
+    {
       "file": "assets/js/tramites/examenes-nota.js",
       "bytes": 35428,
       "lines": 823,
@@ -3645,8 +3672,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 69863,
-      "lines": 963,
+      "bytes": 71839,
+      "lines": 998,
       "generated": false,
       "functions": [
         "getDL01IllnessDraft",
@@ -3685,6 +3712,7 @@
         "listDrafts",
         "openDraft",
         "deleteDraft",
+        "dl01HasLegalFraming",
         "buildTra01DL01Snapshot",
         "buildTra01DL01Pdf",
         "openTra01DL01"
@@ -3731,8 +3759,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2.js",
-      "bytes": 111215,
-      "lines": 1413,
+      "bytes": 133924,
+      "lines": 1767,
       "generated": false,
       "functions": [
         "paintGestionesSync",
@@ -3778,6 +3806,14 @@
         "validatePeriod",
         "startExams",
         "describeEntry",
+        "renderStep1",
+        "renderStep2",
+        "appendGroup",
+        "renderStep3And4",
+        "validatePeriod",
+        "startDuelo",
+        "describeEntry",
+        "computeDueloEndDate",
         "renderStep1",
         "renderStep2",
         "appendGroup",
@@ -3936,8 +3972,8 @@
     },
     {
       "file": "assets/js/tramites/tra01-recorrido.js",
-      "bytes": 111214,
-      "lines": 2308,
+      "bytes": 115638,
+      "lines": 2406,
       "generated": false,
       "functions": [
         "buildBlueprintSteps",
@@ -4575,7 +4611,7 @@
     },
     {
       "file": "index.html",
-      "bytes": 49154,
+      "bytes": 49210,
       "lines": 171,
       "generated": false,
       "functions": [],
@@ -5241,8 +5277,8 @@
     },
     {
       "file": "tests/formularios-admin-browser.test.cjs",
-      "bytes": 17852,
-      "lines": 118,
+      "bytes": 17943,
+      "lines": 119,
       "generated": false,
       "functions": [
         "checkStableSession"
@@ -5582,8 +5618,8 @@
     },
     {
       "file": "tests/mis-tramites2.test.cjs",
-      "bytes": 17584,
-      "lines": 103,
+      "bytes": 17335,
+      "lines": 101,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -5642,6 +5678,18 @@
         "adc-supabase-auth",
         "adc-auth-local-owner"
       ]
+    },
+    {
+      "file": "tests/mt2-duelo.test.cjs",
+      "bytes": 17768,
+      "lines": 341,
+      "generated": false,
+      "functions": [
+        "extractPdfStreamsText",
+        "listZipFileNames"
+      ],
+      "globals": [],
+      "storageKeys": []
     },
     {
       "file": "tests/mt2-enfermedad-apertura.test.cjs",
@@ -6240,7 +6288,7 @@
     },
     {
       "file": "tests/tramites-navegacion.test.cjs",
-      "bytes": 8065,
+      "bytes": 8066,
       "lines": 55,
       "generated": false,
       "functions": [],
@@ -8425,6 +8473,12 @@
     },
     {
       "from": "index.html",
+      "to": "assets/js/tramites/duelo-nota.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
+      "from": "index.html",
       "to": "assets/css/interfaz/actividad-admin.css",
       "kind": "link",
       "exists": true
@@ -9541,6 +9595,18 @@
     },
     {
       "from": "tests/motor01-vpi-fase1.test.cjs",
+      "to": "assets/js/editor/ajustes-proyecto-datos.js",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/mt2-duelo.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/mt2-duelo.test.cjs",
       "to": "assets/js/editor/ajustes-proyecto-datos.js",
       "kind": "literal-module",
       "exists": true
@@ -15869,13 +15935,63 @@
           "file": "assets/js/editor/editor.js",
           "line": 1035
         }
+      ],
+      [
+        {
+          "file": "assets/js/tramites/duelo-nota.js",
+          "line": 374
+        },
+        {
+          "file": "assets/js/tramites/examenes-nota.js",
+          "line": 783
+        }
+      ],
+      [
+        {
+          "file": "assets/js/tramites/duelo-nota.js",
+          "line": 375
+        },
+        {
+          "file": "assets/js/tramites/examenes-nota.js",
+          "line": 784
+        }
+      ],
+      [
+        {
+          "file": "assets/js/tramites/duelo-nota.js",
+          "line": 392
+        },
+        {
+          "file": "assets/js/tramites/examenes-nota.js",
+          "line": 798
+        }
+      ],
+      [
+        {
+          "file": "assets/js/tramites/duelo-nota.js",
+          "line": 393
+        },
+        {
+          "file": "assets/js/tramites/examenes-nota.js",
+          "line": 799
+        }
+      ],
+      [
+        {
+          "file": "assets/js/tramites/duelo-nota.js",
+          "line": 394
+        },
+        {
+          "file": "assets/js/tramites/examenes-nota.js",
+          "line": 800
+        }
       ]
     ]
   },
   "summary": {
-    "files": 506,
-    "ownTextModules": 409,
-    "ownJavaScript": 273,
+    "files": 508,
+    "ownTextModules": 411,
+    "ownJavaScript": 275,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

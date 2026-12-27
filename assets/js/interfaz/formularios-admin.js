@@ -9,7 +9,7 @@
  names.push('Inasistencias (justificadas)');
  const records=[];
  names.forEach((name,i)=>{if(name)records.push(Object.freeze({id:`ADM-LIC-${String(i+1).padStart(3,'0')}`,order:records.length+1,priority:i<5?'P1':i<12?'P2':'P3',name}));});
- const routeNames={'Atención de familiar enfermo':'Enfermedad de un miembro del grupo familiar','Licencia por examen':'Exámenes','Prórroga Licencia por Razones de Salud':'Prórroga de licencia por razones de salud','Inasistencias (justificadas)':'Inasistencias (justificada)'};
+ const routeNames={'Atención de familiar enfermo':'Enfermedad de un miembro del grupo familiar','Licencia por examen':'Exámenes','Prórroga Licencia por Razones de Salud':'Prórroga de licencia por razones de salud','Duelo familiar':'Duelo','Inasistencias (justificadas)':'Inasistencias (justificada)'};
  const normalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const node=(tag,text,className)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;};
  let root,content,status,search,priority,owner=null,generation=0,authorizationRequest=0,dialog,detailMode='inline',returnDetailFocus=true;

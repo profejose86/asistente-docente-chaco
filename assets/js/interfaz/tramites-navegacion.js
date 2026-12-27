@@ -31,7 +31,7 @@
   const visibleStepPanel=()=>[...document.querySelectorAll('[data-tra01-panel]')].find(panel=>panel.getClientRects().length&&!panel.closest('[hidden]'));
   stepExit.onclick=async()=>{
    stepExit.disabled=true;
-   try{if(await window.adcSchoolObligation?.savePending?.()===false)return;
+   try{if(await window.adcSchoolObligation?.savePending?.()===false||await window.adcDueloNote?.savePending?.()===false)return;
     const panel=visibleStepPanel(),action=panel?.querySelector('[data-tra01-save-exit]');
     if(action){action.click();const status=panel.querySelector('[data-tra01-exit-status]');if(status?.textContent){status.scrollIntoView({block:'center'});status.tabIndex=-1;status.focus();}}
    }finally{stepExit.disabled=false;}
@@ -119,6 +119,8 @@
   }
   function activeStepFormTarget(){
    const shown=el=>Boolean(el&&!el.hidden&&!el.closest('.hide,[hidden]')&&el.getClientRects().length);
+   const dueloMain=document.querySelector('#adcMT2DueloNote > .mt2-duelo-note-main');
+   if(shown(dueloMain))return {spaceEl:dueloMain,topEl:dueloMain,rightEl:dueloMain};
    const exam=document.getElementById('adcMT2ExamNote');
    if(shown(exam))return {spaceEl:exam,topEl:exam,rightEl:exam};
    const dl01=document.getElementById('adcMT2DL01Workspace');
@@ -153,7 +155,7 @@
    const stackedLongOL=target.spaceEl.id==='adcOL'&&document.body.hasAttribute('data-adc-long-active')&&matchMedia('(max-width:900px)').matches;
    const stackedDL01=target.spaceEl.id==='adcMT2DL01Workspace'&&matchMedia('(max-width:900px)').matches;
    const sideEl=panel&&!stackedLongOL&&!stackedDL01&&!target.spaceEl.contains(panel)&&!panel.contains(target.spaceEl)
-    ?(panel.closest('#adcLongTreatmentSide,#olTra01Mount,#examNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#djTra01Mount')||panel)
+    ?(panel.closest('#adcLongTreatmentSide,#olTra01Mount,#examNoteTra01Mount,#dueloNoteTra01Mount,#licenseTra01Mount,#dj02Tra01Mount,#djTra01Mount')||panel)
     :null;
    clearStepExitSpace(target.spaceEl,sideEl);
    let rightRect=target.rightEl.getBoundingClientRect();
@@ -231,7 +233,7 @@
   tabs.onChange(section=>{context={origin:section,category:null,reason:null,form:null,draft:null};schedule();});
   nav.onNavigate(next=>{if(next!=='tramites2'&&!['official','dj','dj02','ol01','sc01','bd02','license'].includes(next))context={origin:root.dataset.mt2View||'new',category:null,reason:null,form:null,draft:null};schedule();});
   new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['data-adc-mt2-document','data-adc-mt2-reason','data-adc-mt2-dl01-ready','data-adc-long-active','data-adc-long-doc-code','data-adc-long-doc-desc']});
-  new MutationObserver(requestStepExit).observe(document.body,{attributes:true,attributeFilter:['data-adc-exam-note','data-adc-long-dj']});
+  new MutationObserver(requestStepExit).observe(document.body,{attributes:true,attributeFilter:['data-adc-exam-note','data-adc-duelo-note','data-adc-long-dj']});
   new MutationObserver(schedule).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['open','aria-pressed','data-adc-form-id']});
   new MutationObserver(requestStepExit).observe(root,{subtree:true,attributes:true,attributeFilter:['hidden']});
   const stepModes=new MutationObserver(schedule),stepVisibility=new MutationObserver(requestStepExit);
