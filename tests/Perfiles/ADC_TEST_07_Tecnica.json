@@ -1,0 +1,155 @@
+{
+  "adcTransferDraft": {
+    "destinations": [],
+    "origins": [],
+    "resolution": "",
+    "from": "",
+    "affectedFrom": "",
+    "until": "",
+    "article": "7-D"
+  },
+  "inicioActividad": "2017-03-01",
+  "antiguedadModo": "auto",
+  "djHistory": [],
+  "nombre": "Aguirre, Sebastián",
+  "apellidos": "Aguirre",
+  "nombres": "Sebastián",
+  "dni": "95000007",
+  "correo": "adc.prueba07@example.invalid",
+  "sexo": "M",
+  "perfilDJ": {
+    "clase": "1992",
+    "domicilio": "Calle Ficticia ADC",
+    "localidad": "Barranqueras",
+    "titulo": "Profesor de Educación Técnico Profesional",
+    "otorgado": "Institución formadora ficticia (prueba ADC)",
+    "registro": "",
+    "antiguedad": "",
+    "numeroCalle": "107",
+    "unidad": "",
+    "manzana": "",
+    "barrio": "Barrio de prueba ADC",
+    "codigoPostal": "3503",
+    "departamento": "San Fernando",
+    "telefonoFijo": "",
+    "nacimiento": "1992-09-01",
+    "celular": ""
+  },
+  "inst": [
+    {
+      "id": 1,
+      "name": "ADC TEST - Escuela Técnica N° 906 (FICTICIA)",
+      "cue": "",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Barranqueras",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Secundario",
+      "entries": [
+        {
+          "type": "cargo",
+          "course": "",
+          "subject": "",
+          "cargoName": "Auxiliar de trabajos prácticos",
+          "cargoCode": "",
+          "revista": "Interino",
+          "turno": "Mañana",
+          "schedule": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest07-e001",
+          "djIntervals": [
+            {
+              "day": 0,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 1,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 2,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 3,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 4,
+              "start": "08:00",
+              "end": "12:00"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest07-e001-p1",
+              "desde": "2023-03-01",
+              "hasta": "",
+              "modo": "continua"
+            }
+          ]
+        },
+        {
+          "type": "asignatura",
+          "course": "4 2",
+          "subject": "Tecnología de los Materiales",
+          "cargoName": "",
+          "cargoCode": "",
+          "revista": "Interino",
+          "turno": "Tarde",
+          "schedule": [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest07-e002",
+          "djIntervals": [
+            {
+              "day": 1,
+              "start": "14:00",
+              "end": "14:40"
+            },
+            {
+              "day": 1,
+              "start": "14:40",
+              "end": "15:20"
+            },
+            {
+              "day": 1,
+              "start": "15:20",
+              "end": "16:00"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest07-e002-p1",
+              "desde": "2024-03-01",
+              "hasta": "",
+              "modo": "continua"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

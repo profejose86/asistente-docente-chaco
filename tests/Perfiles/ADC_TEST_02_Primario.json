@@ -1,0 +1,167 @@
+{
+  "adcTransferDraft": {
+    "destinations": [],
+    "origins": [],
+    "resolution": "",
+    "from": "",
+    "affectedFrom": "",
+    "until": "",
+    "article": "7-D"
+  },
+  "inicioActividad": "2016-03-01",
+  "antiguedadModo": "auto",
+  "djHistory": [],
+  "nombre": "Acosta, Martín",
+  "apellidos": "Acosta",
+  "nombres": "Martín",
+  "dni": "95000002",
+  "correo": "adc.prueba02@example.invalid",
+  "sexo": "M",
+  "perfilDJ": {
+    "clase": "1990",
+    "domicilio": "Calle Ficticia ADC",
+    "localidad": "Barranqueras",
+    "titulo": "Profesor de Educación Primaria",
+    "otorgado": "Institución formadora ficticia (prueba ADC)",
+    "registro": "",
+    "antiguedad": "",
+    "numeroCalle": "102",
+    "unidad": "",
+    "manzana": "",
+    "barrio": "Barrio de prueba ADC",
+    "codigoPostal": "3503",
+    "departamento": "San Fernando",
+    "telefonoFijo": "",
+    "nacimiento": "1990-10-03",
+    "celular": ""
+  },
+  "inst": [
+    {
+      "id": 1,
+      "name": "ADC TEST - Escuela Primaria N° 902 (FICTICIO)",
+      "cue": "",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Barranqueras",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Primario",
+      "entries": [
+        {
+          "type": "cargo",
+          "course": "",
+          "subject": "",
+          "cargoName": "Maestro de grado",
+          "cargoCode": "",
+          "revista": "Interino",
+          "turno": "Mañana",
+          "schedule": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest02-e001",
+          "djIntervals": [
+            {
+              "day": 0,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 1,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 2,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 3,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 4,
+              "start": "08:00",
+              "end": "12:00"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest02-e001-p1",
+              "desde": "2024-03-01",
+              "hasta": "",
+              "modo": "continua"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "ADC TEST - Escuela Primaria N° 903 (FICTICIO)",
+      "cue": "",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Resistencia",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Primario",
+      "entries": [
+        {
+          "type": "cargo",
+          "course": "",
+          "subject": "",
+          "cargoName": "Maestro de materias especiales",
+          "cargoCode": "",
+          "revista": "Suplente",
+          "turno": "Tarde",
+          "schedule": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest02-e002",
+          "djIntervals": [
+            {
+              "day": 1,
+              "start": "14:00",
+              "end": "16:00"
+            },
+            {
+              "day": 3,
+              "start": "14:00",
+              "end": "16:00"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest02-e002-p1",
+              "desde": "2026-08-03",
+              "hasta": "2026-12-18",
+              "modo": "fecha"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "adcTransferDraft": {
+    "destinations": [],
+    "origins": [],
+    "resolution": "",
+    "from": "",
+    "affectedFrom": "",
+    "until": "",
+    "article": "7-D"
+  },
+  "inicioActividad": "2012-03-01",
+  "antiguedadModo": "auto",
+  "djHistory": [],
+  "nombre": "Fernández, Luciana",
+  "apellidos": "Fernández",
+  "nombres": "Luciana",
+  "dni": "95000001",
+  "correo": "adc.prueba01@example.invalid",
+  "sexo": "F",
+  "perfilDJ": {
+    "clase": "1988",
+    "domicilio": "Calle Ficticia ADC",
+    "localidad": "Resistencia",
+    "titulo": "Profesora de Educación Inicial",
+    "otorgado": "Institución formadora ficticia (prueba ADC)",
+    "registro": "",
+    "antiguedad": "",
+    "numeroCalle": "101",
+    "unidad": "",
+    "manzana": "",
+    "barrio": "Barrio de prueba ADC",
+    "codigoPostal": "3500",
+    "departamento": "San Fernando",
+    "telefonoFijo": "",
+    "nacimiento": "1988-06-12",
+    "celular": ""
+  },
+  "inst": [
+    {
+      "id": 1,
+      "name": "ADC TEST - Jardín de Infantes N° 901 (FICTICIO)",
+      "cue": "",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Resistencia",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Inicial",
+      "entries": [
+        {
+          "type": "cargo",
+          "course": "",
+          "subject": "",
+          "cargoName": "Maestro de sección",
+          "cargoCode": "",
+          "revista": "Titular",
+          "turno": "Mañana",
+          "schedule": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest01-e001",
+          "djIntervals": [
+            {
+              "day": 0,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 1,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 2,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 3,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 4,
+              "start": "08:00",
+              "end": "12:00"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest01-e001-p1",
+              "desde": "2013-03-01",
+              "hasta": "",
+              "modo": "continua"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

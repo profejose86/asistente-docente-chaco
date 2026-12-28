@@ -1,0 +1,167 @@
+{
+  "adcTransferDraft": {
+    "destinations": [],
+    "origins": [],
+    "resolution": "",
+    "from": "",
+    "affectedFrom": "",
+    "until": "",
+    "article": "7-D"
+  },
+  "inicioActividad": "2009-03-01",
+  "antiguedadModo": "auto",
+  "djHistory": [],
+  "nombre": "Sosa, Natalia",
+  "apellidos": "Sosa",
+  "nombres": "Natalia",
+  "dni": "95000008",
+  "correo": "adc.prueba08@example.invalid",
+  "sexo": "F",
+  "perfilDJ": {
+    "clase": "1985",
+    "domicilio": "Calle Ficticia ADC",
+    "localidad": "Resistencia",
+    "titulo": "Profesora de Bibliotecología",
+    "otorgado": "Institución formadora ficticia (prueba ADC)",
+    "registro": "",
+    "antiguedad": "",
+    "numeroCalle": "108",
+    "unidad": "",
+    "manzana": "",
+    "barrio": "Barrio de prueba ADC",
+    "codigoPostal": "3500",
+    "departamento": "San Fernando",
+    "telefonoFijo": "",
+    "nacimiento": "1985-01-21",
+    "celular": ""
+  },
+  "inst": [
+    {
+      "id": 1,
+      "name": "ADC TEST - Biblioteca Escolar N° 907 (FICTICIA)",
+      "cue": "",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Resistencia",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Primario",
+      "entries": [
+        {
+          "type": "cargo",
+          "course": "",
+          "subject": "",
+          "cargoName": "Bibliotecario",
+          "cargoCode": "",
+          "revista": "Titular",
+          "turno": "Mañana",
+          "schedule": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest08-e001",
+          "djIntervals": [
+            {
+              "day": 0,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 1,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 2,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 3,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 4,
+              "start": "08:00",
+              "end": "12:00"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest08-e001-p1",
+              "desde": "2013-03-01",
+              "hasta": "",
+              "modo": "continua"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "ADC TEST - Escuela Secundaria N° 904 (FICTICIA)",
+      "cue": "",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Fontana",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Secundario",
+      "entries": [
+        {
+          "type": "cargo",
+          "course": "",
+          "subject": "",
+          "cargoName": "Bibliotecario",
+          "cargoCode": "",
+          "revista": "Interino",
+          "turno": "Tarde",
+          "schedule": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest08-e002",
+          "djIntervals": [
+            {
+              "day": 1,
+              "start": "14:00",
+              "end": "17:00"
+            },
+            {
+              "day": 3,
+              "start": "14:00",
+              "end": "17:00"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest08-e002-p1",
+              "desde": "2026-03-01",
+              "hasta": "",
+              "modo": "continua"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

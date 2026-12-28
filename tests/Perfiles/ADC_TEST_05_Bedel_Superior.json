@@ -1,0 +1,172 @@
+{
+  "adcTransferDraft": {
+    "destinations": [],
+    "origins": [],
+    "resolution": "",
+    "from": "",
+    "affectedFrom": "",
+    "until": "",
+    "article": "7-D"
+  },
+  "inicioActividad": "2011-03-15",
+  "antiguedadModo": "auto",
+  "djHistory": [],
+  "nombre": "Duarte, Carolina",
+  "apellidos": "Duarte",
+  "nombres": "Carolina",
+  "dni": "95000005",
+  "correo": "adc.prueba05@example.invalid",
+  "sexo": "F",
+  "perfilDJ": {
+    "clase": "1986",
+    "domicilio": "Calle Ficticia ADC",
+    "localidad": "Resistencia",
+    "titulo": "Profesora en Ciencias de la Educación",
+    "otorgado": "Institución formadora ficticia (prueba ADC)",
+    "registro": "",
+    "antiguedad": "",
+    "numeroCalle": "105",
+    "unidad": "",
+    "manzana": "",
+    "barrio": "Barrio de prueba ADC",
+    "codigoPostal": "3500",
+    "departamento": "San Fernando",
+    "telefonoFijo": "",
+    "nacimiento": "1986-05-09",
+    "celular": ""
+  },
+  "inst": [
+    {
+      "id": 1,
+      "name": "IES \"San Fernando Rey\"",
+      "cue": "220002300",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Resistencia",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Superior",
+      "entries": [
+        {
+          "type": "cargo",
+          "course": "",
+          "subject": "",
+          "cargoName": "Bedel",
+          "cargoCode": "",
+          "revista": "Titular",
+          "turno": "Mañana",
+          "schedule": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest05-e001",
+          "djIntervals": [
+            {
+              "day": 0,
+              "start": "07:30",
+              "end": "12:30"
+            },
+            {
+              "day": 1,
+              "start": "07:30",
+              "end": "12:30"
+            },
+            {
+              "day": 2,
+              "start": "07:30",
+              "end": "12:30"
+            },
+            {
+              "day": 3,
+              "start": "07:30",
+              "end": "12:30"
+            },
+            {
+              "day": 4,
+              "start": "07:30",
+              "end": "12:30"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest05-e001-p1",
+              "desde": "2015-03-01",
+              "hasta": "",
+              "modo": "continua"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "ADC TEST - Instituto Superior N° 905 (FICTICIO)",
+      "cue": "",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Presidencia Roca",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Superior",
+      "entries": [
+        {
+          "type": "asignatura",
+          "course": "2 1",
+          "subject": "Pedagogía",
+          "cargoName": "",
+          "cargoCode": "",
+          "revista": "Interino",
+          "turno": "Noche",
+          "schedule": [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest05-e002",
+          "djIntervals": [
+            {
+              "day": 1,
+              "start": "19:00",
+              "end": "19:40"
+            },
+            {
+              "day": 1,
+              "start": "19:40",
+              "end": "20:20"
+            },
+            {
+              "day": 1,
+              "start": "20:20",
+              "end": "21:00"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest05-e002-p1",
+              "desde": "2026-03-01",
+              "hasta": "",
+              "modo": "continua"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

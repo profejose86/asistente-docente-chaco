@@ -1,7 +1,21 @@
 function date(s){if(!s)return null;let [y,m,d]=s.split('-').map(Number);let v=new Date(y,m-1,d,12);return v.getFullYear()===y&&v.getMonth()===m-1&&v.getDate()===d?v:null}
 function fmt(s){return s?s.split('-').reverse().join('/'):''}
 function affected(){return adcDL01Affected(inst.find(i=>String(i.id)===$('escuelaSelect').value),$('desde').value,$('hasta').value)}
-function adcDL01Affected(i,from,until){let a=date(from),b=date(until);if(!i||!a||!b||b<a)return [];let count=Math.round((b-a)/86400000)+1;if(count>366)return [];return i.entries.map(e=>{let h=0,dates=[];for(let k=0;k<count;k++){let d=new Date(a);d.setDate(d.getDate()+k);let weekday=(d.getDay()+6)%7;if(weekday>=5)continue;let n=Number(e.schedule[weekday]||0);if(n>0){h+=n;dates.push(d.toLocaleDateString('es-AR'))}}return {e,h,dates}}).filter(x=>x.h>0)}
+function adcDL01Employment(e,iso){
+ const periods=e.djPeriods||[];let uncertain=!periods.length;
+ for(const p of periods){
+  const from=djNormalizePeriodDate(p.desde),until=djNormalizePeriodDate(p.hasta);
+  if(adcProfilePeriodIssue(p)){uncertain=true;continue;}
+  // Una baja conocida excluye fechas posteriores aun si falta el alta.
+  if(until&&iso>until||from&&iso<from)continue;
+  if(!from||p.modo==='fecha'&&!until){uncertain=true;continue;}
+  if(!until&&!['continua','sin-termino'].includes(p.modo)){uncertain=true;continue;}
+  return 'vigente';
+ }
+ return uncertain?'revisar':'fuera';
+}
+function adcDL01NeedsReview(row){return (row.dates||[]).some(value=>{const [day,month,year]=value.split('/');return adcDL01Employment(row.e,`${year}-${month.padStart(2,'0')}-${day.padStart(2,'0')}`)==='revisar';});}
+function adcDL01Affected(i,from,until){let a=date(from),b=date(until);if(!i||!a||!b||b<a)return [];let count=Math.round((b-a)/86400000)+1;if(count>366)return [];return i.entries.map(e=>{let h=0,dates=[];for(let k=0;k<count;k++){let d=new Date(a);d.setDate(d.getDate()+k);let weekday=(d.getDay()+6)%7;if(weekday>=5)continue;const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,employment=adcDL01Employment(e,iso);if(employment==='fuera')continue;let n=adcProfileQuantity(e.schedule?.[weekday]);if(n!==null&&n>0){h+=n;dates.push(d.toLocaleDateString('es-AR'))}}return {e,h,dates}}).filter(x=>x.h>0)}
 function classify(reason=selected){if(reason==='Inasistencias (justificada)')return 'inasistencia';if(reason==='Duelo')return 'permiso';return 'licencia'}
 function mapping(e, reason=selected, pay=$('pago').value){if(reason==='Exámenes')return {Titular:['291','318-H'],Interino:['292','333-D']}[e.revista]||['',''];if(reason==='Asuntos particulares')return e.revista==='Titular'?['231','318-A']:['',''];if(reason==='Inasistencias (justificada)'){let p=pay;if(e.revista==='Titular'&&p==='con')return ['2131','323'];if(e.revista==='Titular'&&p==='sin')return ['2132','323'];if(e.revista==='Interino'&&p==='con')return ['2133','336'];if(e.revista==='Suplente'&&p==='con')return ['2134','345'];}if(reason==='Enfermedad o lesión común'){return {Titular:['111','309-B 1'],Interino:['113','331-A'],Suplente:['114','340-A']}[e.revista]||['',''];}if(reason==='Enfermedad de largo tratamiento'){if(pay==='con')return {Titular:['121','309-B 2'],Interino:['125','331-B'],Suplente:['127','340-B']}[e.revista]||['',''];if(pay==='medio')return {Titular:['122','309-B 2'],Interino:['126','331-B'],Suplente:['128','340-B']}[e.revista]||['',''];}return ['','']}
 const adcDueloRelations=[
@@ -89,7 +103,7 @@ function dl01CodigoCargo(e,i,motivo=selected){
  if(nivel||e.type!=='cargo'||motivo==='Inasistencias (justificada)')return nivel;
  return String(e.cargoCode||'').trim();
 }
-function review(){adcRequestFields();adcDurationLegend();let rows=affected(),i=inst.find(i=>String(i.id)===$('escuelaSelect').value),messages=[];if(!$('nombre').value.trim()||!adcPersonalValid($('dni').value,7,8))messages.push('Faltan nombre o DNI válidos en Mi perfil docente.');if(!date($('desde').value)||!date($('hasta').value)||$('hasta').value<$('desde').value)messages.push('Elegí fechas válidas.');if(!i)messages.push('Agregá una institución.');if(i&&!i.name.trim())messages.push('Falta nombre de institución.');if(!rows.length)messages.push('No se encontraron cursos/cargos afectados en esas fechas.');if(rows.some(x=>x.e.type!=='cargo'&&(!turnoNormalizado(x.e.turno)||turnoNormalizado(x.e.turno)==='Otro')))messages.push('Verificá el turno de cada asignatura/cargo en Mi perfil docente.');for(const {e} of rows){
+function review(){adcRequestFields();adcDurationLegend();let rows=affected(),i=inst.find(i=>String(i.id)===$('escuelaSelect').value),messages=[];if(!$('nombre').value.trim()||!adcPersonalValid($('dni').value,7,8))messages.push('Faltan nombre o DNI válidos en Mi perfil docente.');if(!date($('desde').value)||!date($('hasta').value)||$('hasta').value<$('desde').value)messages.push('Elegí fechas válidas.');if(!i)messages.push('Agregá una institución.');if(i&&!i.name.trim())messages.push('Falta nombre de institución.');if(!rows.length)messages.push('No se encontraron cursos/cargos afectados en esas fechas.');if(rows.some(adcDL01NeedsReview))messages.push('Revisá las fechas de alta y baja de los cargos: no se pudo determinar su vigencia. Los registros se conservaron.');if(i?.entries.some(e=>!adcProfileScheduleValid(e.schedule)))messages.push('Revisá las cantidades de horas o días de prestación en Mi perfil docente.');if(rows.some(x=>x.e.type!=='cargo'&&(!turnoNormalizado(x.e.turno)||turnoNormalizado(x.e.turno)==='Otro')))messages.push('Verificá el turno de cada asignatura/cargo en Mi perfil docente.');for(const {e} of rows){
  if(e.type!=='cargo')continue;
  const fields=[];
  if(!String(e.cargoName||'').trim())fields.push('nombre del cargo');

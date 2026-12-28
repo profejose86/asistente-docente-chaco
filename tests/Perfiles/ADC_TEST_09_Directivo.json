@@ -1,0 +1,165 @@
+{
+  "adcTransferDraft": {
+    "destinations": [],
+    "origins": [],
+    "resolution": "",
+    "from": "",
+    "affectedFrom": "",
+    "until": "",
+    "article": "7-D"
+  },
+  "inicioActividad": "1999-03-01",
+  "antiguedadModo": "auto",
+  "djHistory": [],
+  "nombre": "Silva, Gabriela",
+  "apellidos": "Silva",
+  "nombres": "Gabriela",
+  "dni": "95000009",
+  "correo": "adc.prueba09@example.invalid",
+  "sexo": "F",
+  "perfilDJ": {
+    "clase": "1976",
+    "domicilio": "Calle Ficticia ADC",
+    "localidad": "Resistencia",
+    "titulo": "Profesora en Ciencias de la Educación",
+    "otorgado": "Institución formadora ficticia (prueba ADC)",
+    "registro": "",
+    "antiguedad": "",
+    "numeroCalle": "",
+    "unidad": "",
+    "manzana": "",
+    "barrio": "Barrio de prueba ADC",
+    "codigoPostal": "3500",
+    "departamento": "San Fernando",
+    "telefonoFijo": "",
+    "nacimiento": "1976-07-27",
+    "celular": ""
+  },
+  "inst": [
+    {
+      "id": 1,
+      "name": "IES \"San Fernando Rey\"",
+      "cue": "220002300",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Resistencia",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Superior",
+      "entries": [
+        {
+          "type": "cargo",
+          "course": "",
+          "subject": "",
+          "cargoName": "Rector",
+          "cargoCode": "",
+          "revista": "Titular",
+          "turno": "Mañana",
+          "schedule": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest09-e001",
+          "djIntervals": [
+            {
+              "day": 0,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 1,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 2,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 3,
+              "start": "08:00",
+              "end": "12:00"
+            },
+            {
+              "day": 4,
+              "start": "08:00",
+              "end": "12:00"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest09-e001-p1",
+              "desde": "2019-03-01",
+              "hasta": "",
+              "modo": "continua"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "ADC TEST - Instituto Superior N° 905 (FICTICIO)",
+      "cue": "",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Presidencia Roca",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Superior",
+      "entries": [
+        {
+          "type": "asignatura",
+          "course": "3 1",
+          "subject": "Didáctica General",
+          "cargoName": "",
+          "cargoCode": "",
+          "revista": "Interino",
+          "turno": "Noche",
+          "schedule": [
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest09-e002",
+          "djIntervals": [
+            {
+              "day": 2,
+              "start": "19:00",
+              "end": "19:40"
+            },
+            {
+              "day": 2,
+              "start": "19:40",
+              "end": "20:20"
+            },
+            {
+              "day": 2,
+              "start": "20:20",
+              "end": "21:00"
+            }
+          ],
+          "djPeriods": []
+        }
+      ]
+    }
+  ]
+}

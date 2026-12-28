@@ -106,6 +106,7 @@ async function adcDL01BuildPdf({fields,institution,rows,reason,dueloRelation=nul
    }
   }
   let pagesGenerated=0,warnings=[];
+  if(r.rows.some(adcDL01NeedsReview))warnings.push('Revisá las fechas de alta y baja de los cargos: no se pudo determinar su vigencia. Los registros se conservaron.');
   const effectiveRows=obligation?r.rows.slice(0,1):r.rows;
   for(let start=0;start<Math.max(1,effectiveRows.length);start+=5){
    let batch=effectiveRows.slice(start,start+5),two=effectiveRows.length>2; // 1-2 materias: formato de 1 hoja; 3 o más: formato de 2 hojas en todos los grupos

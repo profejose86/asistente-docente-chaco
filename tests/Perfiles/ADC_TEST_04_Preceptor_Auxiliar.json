@@ -1,0 +1,172 @@
+{
+  "adcTransferDraft": {
+    "destinations": [],
+    "origins": [],
+    "resolution": "",
+    "from": "",
+    "affectedFrom": "",
+    "until": "",
+    "article": "7-D"
+  },
+  "inicioActividad": "2008-03-01",
+  "antiguedadModo": "auto",
+  "djHistory": [],
+  "nombre": "Medina, Ricardo",
+  "apellidos": "Medina",
+  "nombres": "Ricardo",
+  "dni": "95000004",
+  "correo": "adc.prueba04@example.invalid",
+  "sexo": "M",
+  "perfilDJ": {
+    "clase": "1983",
+    "domicilio": "Calle Ficticia ADC",
+    "localidad": "Resistencia",
+    "titulo": "Profesor de Historia",
+    "otorgado": "Institución formadora ficticia (prueba ADC)",
+    "registro": "",
+    "antiguedad": "",
+    "numeroCalle": "104",
+    "unidad": "",
+    "manzana": "",
+    "barrio": "Barrio de prueba ADC",
+    "codigoPostal": "3500",
+    "departamento": "San Fernando",
+    "telefonoFijo": "",
+    "nacimiento": "1983-08-24",
+    "celular": ""
+  },
+  "inst": [
+    {
+      "id": 1,
+      "name": "EES N° 83 \"Ernesto Guevara de la Serna\"",
+      "cue": "",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Resistencia",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Secundario",
+      "entries": [
+        {
+          "type": "cargo",
+          "course": "",
+          "subject": "",
+          "cargoName": "Auxiliar docente",
+          "cargoCode": "",
+          "revista": "Titular",
+          "turno": "Mañana",
+          "schedule": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest04-e001",
+          "djIntervals": [
+            {
+              "day": 0,
+              "start": "07:30",
+              "end": "12:00"
+            },
+            {
+              "day": 1,
+              "start": "07:30",
+              "end": "12:00"
+            },
+            {
+              "day": 2,
+              "start": "07:30",
+              "end": "12:00"
+            },
+            {
+              "day": 3,
+              "start": "07:30",
+              "end": "12:00"
+            },
+            {
+              "day": 4,
+              "start": "07:30",
+              "end": "12:00"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest04-e001-p1",
+              "desde": "2010-03-01",
+              "hasta": "",
+              "modo": "continua"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "EES N°150 \"Carlos A. Zamudio\"",
+      "cue": "220212800",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Resistencia",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Secundario",
+      "entries": [
+        {
+          "type": "asignatura",
+          "course": "5 1",
+          "subject": "Historia",
+          "cargoName": "",
+          "cargoCode": "",
+          "revista": "Interino",
+          "turno": "Tarde",
+          "schedule": [
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest04-e002",
+          "djIntervals": [
+            {
+              "day": 2,
+              "start": "15:00",
+              "end": "15:40"
+            },
+            {
+              "day": 2,
+              "start": "15:40",
+              "end": "16:20"
+            },
+            {
+              "day": 2,
+              "start": "16:20",
+              "end": "17:00"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest04-e002-p1",
+              "desde": "2024-04-01",
+              "hasta": "",
+              "modo": "continua"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

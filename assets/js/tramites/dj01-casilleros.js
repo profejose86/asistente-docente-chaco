@@ -2006,6 +2006,12 @@
   }
 
   async function buildPdf(snapshotOverride = null) {
+    const validationRows = snapshotOverride?.rows || (typeof djSnapshotRows === 'function' ? djSnapshotRows() : []);
+    if (validationRows.some(row => row.hours === null || (row.hours !== '' && (!Number.isFinite(Number(row.hours)) || Number(row.hours) < 0 || !Number.isInteger(Number(row.hours)))) || [...(row.periods || []), row.period].filter(Boolean).some(period => adcProfilePeriodIssue(period)))) {
+      throw new Error('Revisá las cantidades y fechas laborales antes de generar el PDF. Podés conservar un borrador.');
+    }
+    const uids = validationRows.map(row => row.uid).filter(Boolean);
+    if (new Set(uids).size !== uids.length) throw new Error('Hay cargos con la misma identificación. Revisá el respaldo antes de generar el PDF.');
     if (!window.PDFLib) throw new Error('PDFLib no está disponible.');
     const rawBytes = await ensurePdfBytes();
     const pdf = await PDFLib.PDFDocument.load(rawBytes.slice(0));

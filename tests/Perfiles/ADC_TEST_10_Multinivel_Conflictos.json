@@ -1,0 +1,274 @@
+{
+  "adcTransferDraft": {
+    "destinations": [],
+    "origins": [],
+    "resolution": "",
+    "from": "",
+    "affectedFrom": "",
+    "until": "",
+    "article": "7-D"
+  },
+  "inicioActividad": "2010-03-01",
+  "antiguedadModo": "auto",
+  "djHistory": [],
+  "nombre": "Molina, Alejandro",
+  "apellidos": "Molina",
+  "nombres": "Alejandro",
+  "dni": "95000010",
+  "correo": "adc.prueba10@example.invalid",
+  "sexo": "M",
+  "perfilDJ": {
+    "clase": "1987",
+    "domicilio": "Calle Ficticia ADC",
+    "localidad": "Barranqueras",
+    "titulo": "Profesor de Inglés",
+    "otorgado": "Institución formadora ficticia (prueba ADC)",
+    "registro": "",
+    "antiguedad": "",
+    "numeroCalle": "110",
+    "unidad": "",
+    "manzana": "",
+    "barrio": "Barrio de prueba ADC",
+    "codigoPostal": "3503",
+    "departamento": "San Fernando",
+    "telefonoFijo": "",
+    "nacimiento": "1987-12-05",
+    "celular": ""
+  },
+  "inst": [
+    {
+      "id": 1,
+      "name": "EES N°150 \"Carlos A. Zamudio\"",
+      "cue": "220212800",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Resistencia",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Secundario",
+      "entries": [
+        {
+          "type": "asignatura",
+          "course": "3 1",
+          "subject": "Lengua Extranjera Inglés",
+          "cargoName": "",
+          "cargoCode": "",
+          "revista": "Titular",
+          "turno": "Mañana",
+          "schedule": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest10-e001",
+          "djIntervals": [
+            {
+              "day": 0,
+              "start": "08:00",
+              "end": "08:40"
+            },
+            {
+              "day": 0,
+              "start": "08:40",
+              "end": "09:20"
+            },
+            {
+              "day": 0,
+              "start": "09:20",
+              "end": "10:00"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest10-e001-p1",
+              "desde": "2016-03-01",
+              "hasta": "",
+              "modo": "continua"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "EES N° 83 \"Ernesto Guevara de la Serna\"",
+      "cue": "",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Resistencia",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Secundario",
+      "entries": [
+        {
+          "type": "asignatura",
+          "course": "2 2",
+          "subject": "Lengua Extranjera Inglés",
+          "cargoName": "",
+          "cargoCode": "",
+          "revista": "Suplente",
+          "turno": "Mañana",
+          "schedule": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest10-e002",
+          "djIntervals": [
+            {
+              "day": 0,
+              "start": "08:40",
+              "end": "09:20"
+            },
+            {
+              "day": 0,
+              "start": "09:20",
+              "end": "10:00"
+            },
+            {
+              "day": 0,
+              "start": "10:00",
+              "end": "10:40"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest10-e002-p1",
+              "desde": "2026-08-01",
+              "hasta": "",
+              "modo": "sin-termino"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "IES \"San Fernando Rey\"",
+      "cue": "220002300",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Resistencia",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Superior",
+      "entries": [
+        {
+          "type": "asignatura",
+          "course": "1 1",
+          "subject": "Inglés I",
+          "cargoName": "",
+          "cargoCode": "",
+          "revista": "Interino",
+          "turno": "Noche",
+          "schedule": [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest10-e003",
+          "djIntervals": [
+            {
+              "day": 3,
+              "start": "19:00",
+              "end": "19:40"
+            },
+            {
+              "day": 3,
+              "start": "19:40",
+              "end": "20:20"
+            },
+            {
+              "day": 3,
+              "start": "20:20",
+              "end": "21:00"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest10-e003-p1",
+              "desde": "2025-03-01",
+              "hasta": "",
+              "modo": "continua"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "ADC TEST - Instituto Superior N° 905 (FICTICIO)",
+      "cue": "",
+      "direccion": "",
+      "telefono": "",
+      "correo": "",
+      "localidad": "Presidencia Roca",
+      "contactoFuente": "",
+      "contactoFecha": "",
+      "contactoNombre": "",
+      "contactoVerificar": "",
+      "office": "",
+      "level": "Superior",
+      "entries": [
+        {
+          "type": "cargo",
+          "course": "",
+          "subject": "",
+          "cargoName": "Bedel",
+          "cargoCode": "",
+          "revista": "Suplente",
+          "turno": "Tarde",
+          "schedule": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "djUid": "dj-adctest10-e004",
+          "djIntervals": [
+            {
+              "day": 2,
+              "start": "13:00",
+              "end": "17:00"
+            }
+          ],
+          "djPeriods": [
+            {
+              "id": "dj-adctest10-e004-p1",
+              "desde": "2026-08-01",
+              "hasta": "",
+              "modo": "sin-termino"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

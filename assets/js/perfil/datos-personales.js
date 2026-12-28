@@ -120,6 +120,10 @@ function adcSharedEditorHTML(){const fields=[['nombre','Nombre y apellido'],['dn
 function adcDeclarationState(){
  const missing=adcMissingFields();const rows=djSnapshotRows();const issues=adcDjTransferMode()?adcTransferIssues():[];
  if(!rows.length)issues.push('No hay cargos seleccionados');
+ for(const item of djEntries().filter(djSelected)){
+  issues.push(...adcProfileEntryIssues(item.e).map(message=>`${djCourseDisplay(item.e)} — ${message}`));
+  if(djEntries().filter(x=>x.key===item.key).length>1)issues.push('Hay cargos con identificaciones repetidas.');
+ }
  if($('perfilClase').value&&!adcPersonalValid($('perfilClase').value,4))issues.push('Revisá el año de la fecha de nacimiento.');
  if($('perfilNacimiento')?.value&&!adcBirthDate($('perfilNacimiento').value))issues.push('Revisá la fecha de nacimiento: debe ser válida y no futura.');
  rows.forEach((r,i)=>{

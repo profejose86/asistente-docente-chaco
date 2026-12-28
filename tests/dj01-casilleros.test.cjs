@@ -404,10 +404,27 @@ test('DJ01-CAS-01 Prueba A: autoajuste, centrado, Shift+Enter, rayas -------, ag
     const domInput = page.locator('#djSheet2 [data-dj01-input="dj01-p2-domicilio"]');
     const domPrev = await domInput.inputValue();
     await domInput.fill('');
-    const reviewCheck = await page.evaluate(() => djReviewPending().map(item => ({ key: item.key, insideSheet2: Boolean(item.controls?.[0]?.closest?.('#djSheet2')) })));
-    const domPending = reviewCheck.find(item => item.key === 'dj01-p2-domicilio');
-    assert.ok(domPending && domPending.insideSheet2, 'djReviewPending apunta directamente al casillero dentro del formulario Hoja 2');
+    const reviewCheck = await page.evaluate(() => {
+      const field = document.querySelector('#djSheet2 [data-dj01-input="dj01-p2-domicilio"]');
+      return djReviewPending().map(item => ({
+        key: item.key, fieldId: item.fieldId, message: item.message,
+        insideSheet2: Boolean(item.controls?.[0]?.closest?.('#djSheet2')),
+        exactControl: item.controls?.[0] === field,
+        resolvesBoth: djValidationField('domicilio') === field && djValidationField('dj01-p2-domicilio') === field
+      }));
+    });
+    const domPendings = reviewCheck.filter(item => item.key === 'domicilio' || item.fieldId === 'dj01-p2-domicilio');
+    assert.equal(domPendings.length, 1, 'Un domicilio vacío genera una sola inconsistencia');
+    const domPending = domPendings[0];
+    assert.equal(domPending.key, 'domicilio', 'Se conserva la clave lógica histórica');
+    assert.equal(domPending.fieldId, 'dj01-p2-domicilio', 'El contrato identifica explícitamente el casillero ACC1');
+    assert.equal(domPending.message, 'Domicilio — Falta completar.');
+    assert.ok(domPending.insideSheet2 && domPending.exactControl && domPending.resolvesBoth, 'Las dos referencias resuelven al mismo control real de Hoja 2');
+    await page.evaluate(() => djValidateAction('domicilio-contract', null));
+    await page.locator('.dj01-validation-list li').filter({ hasText: 'Domicilio — Falta completar.' }).getByRole('button', { name: 'Corregir', exact: true }).click();
+    assert.equal(await domInput.evaluate(field => document.activeElement === field), true, 'Corregir enfoca el domicilio real');
     await domInput.fill(domPrev);
+    assert.equal(await page.evaluate(() => djReviewPending().some(item => item.key === 'domicilio' || item.fieldId === 'dj01-p2-domicilio')), false, 'Completar el domicilio retira la inconsistencia');
     assert.equal(await page.locator('#djSheet2 [data-dj01-receipt="1"]').count(), 3);
 
     // 8. Exportar PDF aplanado

@@ -437,6 +437,7 @@
     });
     const pages=workspace.querySelector('.mt2-dl01-pages');pages.replaceChildren();workspace.hidden=false;
     workspace.querySelector('[data-mt2-dl01-context]').textContent=`${snapshot.institution.name} · Desde ${fmt(from)} · Hasta ${fmt(until)}`;
+    if(snapshot.rows.some(adcDL01NeedsReview))workspace.querySelector('[data-mt2-dl01-context]').textContent+=' · Revisá las fechas de alta y baja: hay cargos cuya vigencia requiere revisión.';
     let navigation=workspace.querySelector('.mt2-dl01-navigation');
     if(!navigation){navigation=document.createElement('div');navigation.className='mt2-dl01-navigation';}
     workspace.querySelector('[data-mt2-dl01-context]').after(navigation);
