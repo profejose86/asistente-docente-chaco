@@ -170,6 +170,8 @@
  }
  window.adcDJ01Conflicts={
   getActive:active,
+  getAll:()=>conflicts(),
+  isAcknowledged:id=>Boolean(acknowledgements[id]),
   palette,
   colorCount:()=>active().length,
   jumpTo:(uid,idx=null,day=null)=>typeof djFocusCourseInterval==='function'?djFocusCourseInterval(uid,idx,day):false

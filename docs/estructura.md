@@ -1,5 +1,95 @@
 # Estructura y ejecución
 
+## Seguimiento maestro — Etapa 2 verificada (28/12/2026)
+
+**Estado actual:** implementado el motor interno de inconsistencias y verificado localmente en `pruebas/validacion-laboral-etapa-1`, sobre la base `e0e937a` de las etapas 1 y 1.1. En la inspección inicial de este cierre, tanto HEAD como la rama remota seguían en `e0e937a`; los cuatro módulos, la prueba nueva y el informe de Etapa 2 estaban sin commit. Este cierre incorpora esos archivos y esta documentación a la rama de prueba mediante un commit separado de la base. El registro histórico anterior se conserva más abajo.
+
+### Alcance implementado
+
+El motor `window.adcInconsistencies`, también disponible como `window.adcGuidedValidation.inconsistencies`, reside en el módulo existente `assets/js/core/validacion-guiada.js`. Reutiliza los validadores F01–F04, datos del Perfil Docente y detectores de DJ-01/DL-01; no agrega otro motor visual, HTML, CSS, navegación ni un nuevo formato de respaldo. Se conservan `create`, `controls` y `createBlocking`.
+
+Los únicos adaptadores añadidos son `getAll` / `isAcknowledged` en `dj01-conflictos.js`, `adcDJ01Guide.getIssues` en `dj01-guia.js`, y el registro de éxito o rechazo de importaciones desde `perfil/respaldos.js`. La importación mantiene sus validaciones y mensajes; un respaldo rechazado conserva los datos anteriores. Las pruebas están en [motor-inconsistencias.test.cjs](../tests/motor-inconsistencias.test.cjs) y la evidencia detallada en [RESULTADOS_TESTING.md](../tests/RESULTADOS_TESTING.md).
+
+### Decisiones del contrato
+
+- **Identidad y contexto:** cada registro expone `id`, `code`, `title`, `message`, `source`, `institutionId`, `entryId`, `fieldId`, `formId` y `ruleId`. No se introducen datos personales en `id`, `code`, `fieldId` ni `ruleId`. Se mantiene el contrato de domicilio de DJ-01: clave lógica `domicilio`, campo físico `dj01-p2-domicilio`.
+- **Gravedad:** `severity` distingue `error`, `warning` e `info`. Los errores bloquean la finalización y no admiten confirmación como advertencias. La posibilidad de seguir editando se expresa mediante `canContinueEditing`.
+- **Ciclo de vida:** `status` usa `pending`, `reviewed` y `resolved`; el bloqueo no es un estado de esa inconsistencia, sino `blocksFinalization`. La decisión documental `canFinalize(formId, context)` distingue `blocked`, `review_required` y `ready`. `canFinalize: true` indica ausencia de bloqueantes: puede coexistir con `review_required`, por lo que los consumidores futuros deben respetar también las advertencias pendientes.
+- **Confirmaciones:** únicamente las advertencias revisables admiten `confirmReview`. Sólo se persisten confirmaciones explícitas en `sessionStorage`, clave `adc_inconsistencies_reviews_v1`, con aislamiento por cuenta, huella de los datos y caducidad de 24 horas. Un cambio de datos o bloqueo de cuenta invalida la confirmación; las alertas derivables no se guardan como datos del perfil ni se sincronizan con Supabase.
+- **Consulta e integración:** la API ofrece consulta de activos/resueltos, contexto, filtros, agrupaciones, contadores, revalidación y decisión de salida por formulario/contexto. `inspectBackup`, `recordImportFailure`, `recordImportSuccess` y `getLastImportResult` describen los rechazos de importación sin reemplazar el perfil previo.
+- **Activación acotada:** la lógica se consulta bajo demanda, además del registro de importaciones. Que exista `canFinalize` no significa que todos los botones de todos los formularios ya lo invoquen.
+
+### Pruebas realizadas y límites
+
+En este cierre se repitieron las verificaciones focalizadas en Chrome headless, servidor demo en loopback y servicios externos bloqueados:
+
+| Verificación | Resultado |
+| --- | --- |
+| Motor de inconsistencias: contrato, severidades, ciclo de vida, confirmaciones, filtros, aislamiento documental e importaciones | 8 PASS (7 subpruebas y contenedora) |
+| Regresión F01–F04, diez perfiles, importación/exportación, borradores y carga manual | 24 PASS (23 subpruebas y contenedora) |
+| Validación DJ-01 | 2 PASS |
+| Revisión compartida DJ-01 | 1 PASS |
+| DJ-01 Casilleros, sólo Prueba A: domicilio y PDF aplanado | 1 PASS |
+| Formato de hojas DL-01 | 1 PASS |
+| Arquitectura | 2 PASS |
+| **Total de este cierre** | **39 PASS, 0 FAIL, 0 BLOCKED**, según el contador de Node |
+
+También se ejecutó `architecture:check` y se revisó `git diff --check`. Los diez JSON originales conservaron sus hashes. No se ejecutó toda la suite, no se verificó producción ni se certificaron dispositivos móviles físicos, impresión física o normativa externa. Los dos fallos históricos reservados para Etapa 6 no forman parte de las 39 pruebas aprobadas ni se consideran resueltos.
+
+### Integraciones pendientes y candados
+
+- **Etapas 3 y 4, pendientes de autorización:** tarjetas/paneles visuales, presentación de agrupaciones y contadores, acciones de revisión y conexión de la interfaz con la API. No se implementan en este cierre.
+- **Etapa 5:** integración amplia de salidas y avisos de OL-01, DJ-02, SC-01, BD-02, formularios genéricos, Exámenes y recorridos TRA-01, reutilizando sus contratos y sin sustituir controles de forma indiscriminada.
+- **Etapa 6:** aclarar el escenario de dos páginas de `dl01-interfaz.test.cjs:174` que obtuvo una; actualizar la expectativa histórica del resumen DJ-01 oculto, sin restaurarlo. Se conserva la evidencia previa detallada en el cierre de Etapas 1 y 1.1.
+- **Modo Candado:** `main` local y remoto permanecen en `5f4ea029d518978f8f691cec58e73a1dba66dd79`; sin merge, despliegue, cambios al workflow de Pages, servicios remotos ni modificaciones del trámite de Duelo. El motor puede consultar reglas existentes de DL-01, pero no se conecta automáticamente a las acciones del recorrido de Duelo.
+- **Trazabilidad:** la entrega de este cierre informa el hash del nuevo commit y verifica su igualdad con la referencia remota de [la rama de prueba](https://github.com/profejose86/asistente-docente-chaco/tree/pruebas/validacion-laboral-etapa-1). No se incluye el ZIP local de perfiles ni se inicia la Etapa 3.
+
+## Seguimiento maestro — cierre de Etapas 1 y 1.1 (28/12/2026, registro histórico)
+
+Esta referencia vigente del proyecto registra el cierre técnico de ambas etapas. No se localizó un archivo independiente denominado «Documento Maestro»; se conserva aquí la actualización, sin crear otro documento paralelo. La evidencia detallada, los escenarios y las limitaciones están en [RESULTADOS_TESTING.md](../tests/RESULTADOS_TESTING.md).
+
+### Estado y trazabilidad al cierre de Etapas 1 y 1.1
+
+- **Commit de las correcciones:** [`e0e937a`](https://github.com/profejose86/asistente-docente-chaco/commit/e0e937adb6270193bb88efbc8ccaca95c0b8d6da), `fix: validar datos laborales y vincular domicilio DJ-01`.
+- **Rama de prueba local y remota:** [`pruebas/validacion-laboral-etapa-1`](https://github.com/profejose86/asistente-docente-chaco/tree/pruebas/validacion-laboral-etapa-1). El commit y su push a esta rama están completados.
+- **Producción:** sin merge a `main` ni publicación en GitHub Pages. `main` permanece en `5f4ea029d518978f8f691cec58e73a1dba66dd79` al guardar este cierre.
+- **Esta actualización documental:** guardada localmente en la rama de prueba, después del commit citado; no está incluida en `e0e937a`. No se hizo un nuevo commit ni push para guardarla.
+- **Etapa 2:** no iniciada; requiere una nueva autorización. Los dos pendientes de Etapa 6 se conservan separados del contrato de domicilio ya resuelto.
+
+### Resultados de Etapa 1 — correcciones y validación preventiva
+
+| Área | Resultado comprobado |
+| --- | --- |
+| F01 — vigencia laboral | **PASS.** DL-01 consulta los períodos de designación, respeta altas y bajas inclusivas, contempla varios períodos y designaciones sin término y excluye cargos finalizados. La vigencia desconocida conserva el registro con aviso de revisión. |
+| F02 — cantidades | **PASS.** Se rechazan respaldos con cantidades no numéricas, no finitas, negativas o fraccionarias y arreglos de horarios inválidos antes de reemplazar el perfil. DJ-01 conserva lo pendiente sin calcular NaN ni habilitar una salida final inválida. |
+| F03 — fechas laborales | **PASS.** Se detectan fechas civiles inexistentes y períodos invertidos; la importación inválida conserva el perfil previo. La edición incorrecta puede mantenerse como borrador, pero bloquea la salida final. |
+| F04 — identificadores | **PASS.** Se rechazan identificadores de cargos duplicados, incluso entre instituciones; no se regeneran identidades históricas y los cargos válidos mantienen selección independiente. |
+| Carga manual | **PASS.** Se comprobaron valores negativos, vacíos, válidos y corrección posterior en controles reales, con pantalla de escritorio y ancho móvil emulado; sin convertir errores silenciosamente a cero ni inventar máximos legales. |
+
+La prueba focalizada registró **24 PASS** según Node (23 subpruebas y su contenedora). Los diez perfiles originales conservaron sus hashes y aprobaron importación, exportación, conservación de horarios y generación técnica del PDF DJ-01. Con las regresiones relacionadas, el registro de Etapa 1 fue de **34 PASS y 3 FAIL preexistentes**; no se certificó toda la aplicación ni la validez normativa de los trámites.
+
+### Resultados de Etapa 1.1 — contrato de identificadores DJ-01
+
+Se resolvió la discrepancia del domicilio, uno de los tres fallos anteriores, sin renombrar claves históricas ni cambiar el diseño o el JSON:
+
+- **Clave lógica definitiva de la inconsistencia:** `domicilio`.
+- **Campo real de Hoja 2:** `dj01-p2-domicilio`, declarado explícitamente como `fieldId` en el resultado transitorio de validación.
+- **Correspondencia:** `djValidationFieldIds` vincula ambas referencias con el mismo control DOM. La referencia completa anterior sigue funcionando; no se agrega este metadato a respaldos ni borradores.
+- **Comprobación funcional:** un domicilio vacío produce un único aviso «Domicilio — Falta completar.»; «Corregir» enfoca el campo real y completarlo retira la inconsistencia.
+
+Resultado de las pruebas focalizadas y de regresión de esta etapa: **28 PASS, 0 FAIL**, incluyendo la prueba contenedora citada. Aprobaron Prueba A de DJ-01, las dos pruebas de validación, la revisión compartida y la regresión F01–F04. También aprobaron `architecture:check` y `git diff --check`. Estos conteos incluyen pruebas repetidas entre etapas y no deben sumarse como casos únicos.
+
+### Pendientes reservados para Etapa 6
+
+| Pendiente | Evidencia e impacto | Acción prevista |
+| --- | --- | --- |
+| DL-01 — cantidad de páginas | En `tests/dl01-interfaz.test.cjs:174` se esperaba un PDF de dos páginas y se obtuvo uno. El mismo fallo se reprodujo con el código anterior; la prueba específica de formatos aprobó. Gravedad media provisional: no se demostró pérdida de materias. | Aclarar la relación entre escenario, expectativa y salida antes de certificar ese recorrido; corregir la causa comprobada, sin alterar arbitrariamente el PDF oficial. |
+| DJ-01 — expectativa del resumen | La comprobación histórica de `tests/dj01-casilleros.test.cjs:636` esperaba visible `#djProfileLiveSummary`, oculto por el comportamiento aprobado para evitar duplicación. Gravedad baja; no hay perjuicio funcional demostrado. | Actualizar la expectativa de la prueba para respetar el comportamiento aprobado, sin restaurar el panel eliminado. |
+
+Las líneas anteriores son las referencias históricas del informe; pueden desplazarse al ampliar las pruebas. Ambos pendientes están documentados y no fueron corregidos ni reejecutados en Etapa 1.1. En este cierre documental tampoco se ejecutaron nuevas pruebas funcionales.
+
+**Límites conservados:** verificaciones locales con datos ficticios, servidor demo y servicios externos bloqueados. No se certificaron producción, impresión física, dispositivos móviles reales ni todos los navegadores. Las plantillas, navegación, formatos JSON, Supabase y demás formularios mantienen sus contratos. El PDF del informe exportado previamente corresponde a la auditoría anterior a las correcciones y no reemplaza el registro Markdown actualizado.
+
 API-FER-01 ofrece revisión online desde Admin y un aviso agregado en NOT-01, exclusivo del administrador. `tools/feriados-experimental.cjs --publish-report` genera el informe público en el job de fuentes de Pages; consulta diariamente el año actual y siguiente, conserva referencias e historial desde el informe público anterior y no modifica el calendario. El navegador lee ese informe cada cinco minutos, nunca consulta ArgentinaDatos por docente. Las decisiones siguen sólo en `adcUserStorage`, con exportación y recuperación confirmada por cuenta. No cambia formularios, TRA, PDF ni Supabase. Detalles y límites en [api-fer-01.md](api-fer-01.md).
 
 En Inicio, Próximo Feriado/Asueto se ubica inmediatamente debajo de Tu próxima clase, en la misma columna y con el mismo ancho. Ambas tarjetas se agrupan en `.adc-day-agenda`. Próximo Cobro es una tarjeta independiente y visible en la columna derecha, debajo de Para tu próxima clase; mantiene su selección editorial y su rotación separadas de Feriado/Asueto. Las recomendaciones conservan su propia tarjeta. El orden se mantiene en escritorio, tablet y celular, reutilizando las tarjetas y sus controles existentes.

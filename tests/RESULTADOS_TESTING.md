@@ -1,5 +1,66 @@
 # ADC — Resultados de testing de 10 perfiles ficticios
 
+## Etapa 2/6: motor central de inconsistencias (28/12/2026)
+
+**Verificación de cierre y guardado en rama de prueba:** antes del commit de Etapa 2, HEAD y el remoto de `pruebas/validacion-laboral-etapa-1` seguían en `e0e937a`; los archivos de esta etapa estaban sin guardar en Git. En este cierre se repitieron las siete suites indicadas más abajo: **39 PASS, 0 FAIL, 0 BLOCKED** (incluidas las dos contenedoras). También aprobó `architecture:check`. El alcance, las decisiones de contrato y las integraciones pendientes se actualizaron en [docs/estructura.md](../docs/estructura.md), conservando el historial. Se guarda y sube un commit separado a la rama de prueba, sin modificar `main`, Pages ni el trámite de Duelo. La frase «sin commits/push» del registro de implementación siguiente describe el momento previo a este cierre; no su estado posterior. El ZIP original se conserva fuera del commit y la Etapa 3 no se inicia.
+
+**Estado: PASS.** Implementada únicamente la lógica interna del motor centralizado (`window.adcInconsistencies` y `window.adcGuidedValidation.inconsistencies`) dentro del módulo núcleo existente `assets/js/core/validacion-guiada.js`. Sin tarjetas visuales, paneles nuevos, navegación guiada, cambios HTML/CSS, cambios en los diez perfiles originales, cambios en `AGENTS.md` ni commits/push/publicación.
+
+### Archivos creados o modificados
+
+- **Modificados (mínimos y reversibles):**
+  - `assets/js/core/validacion-guiada.js`: agrega `window.adcInconsistencies` (y `window.adcGuidedValidation.inconsistencies`) preservando intactos `create`, `controls` y `createBlocking`.
+  - `assets/js/tramites/dj01-conflictos.js`: expone `getAll()` e `isAcknowledged(id)` en `window.adcDJ01Conflicts` para reutilizar el detector sin duplicarlo.
+  - `assets/js/tramites/dj01-guia.js`: publica `window.adcDJ01Guide = Object.freeze({ getIssues: () => issues() })`.
+  - `assets/js/perfil/respaldos.js`: invoca `recordImportFailure` y `recordImportSuccess` en `importJSONFile`, sin cambiar el formato JSON ni los mensajes existentes.
+- **Creados:**
+  - `tests/motor-inconsistencias.test.cjs`: pruebas focalizadas para los 12 requisitos de la Etapa 2.
+- **Actualizados:**
+  - `tests/RESULTADOS_TESTING.md` (esta sección superior; resultados históricos preservados).
+
+### Contrato común y decisión de estado vs bloqueo
+
+Cada inconsistencia normalizada expone: `id`, `code`, `severity` (`error | warning | info`), `status` (`pending | reviewed | resolved`), `title`, `message`, `source`, `institutionId`, `entryId`, `fieldId`, `formId`, `ruleId`, `reviewable`, `canContinueEditing` y `blocksFinalization` (sin PII en `id`, `code`, `fieldId` ni `ruleId`).
+
+**Decisión sobre `blocked`:** el estado por inconsistencia no duplica `'blocked'`, porque el bloqueo de salida se modela de forma ortogonal con `blocksFinalization: boolean` (evitando mezclar ciclo de vida con gravedad o bloqueo). A nivel operativo/documental, `canFinalize(formId, context)` devuelve `status: 'blocked' | 'review_required' | 'ready'`, y `inspectBackup()` / `getLastImportResult()` devuelven `status: 'blocked'` cuando una importación JSON inválida fue detenida preservando el perfil previo.
+
+### Persistencia acotada de confirmaciones
+
+- No se persisten alertas derivables en `localStorage` ni en `sessionStorage`.
+- Sólo se persisten confirmaciones explícitas (`confirmReview`) en `sessionStorage` bajo `adc_inconsistencies_reviews_v1`, aisladas por `scope` de cuenta, con caducidad de 24 horas (`REVIEW_TTL_MS`) y huella (`fingerprint`). Al cambiar los datos relacionados, expirar o dispararse `adc:account-locked`, la confirmación se invalida automáticamente.
+
+### Validadores y módulos conectados
+
+- Perfil Docente (`adcPersonalValid`, `adcBirthDate`, `perfilInicioActividad`, opcionales `perfilNumeroCalle` y `perfilRegistro`).
+- Instituciones, cargos y horarios (F01 vigencia laboral, F02 cantidades/estructura `schedule`, F03 fechas civiles y períodos invertidos, F04 unicidad `djUid`, opcional `office`).
+- DJ-01 (`adcDJ01Conflicts.getAll` / `isAcknowledged`, `adcDJ01Guide.getIssues`, `adcDjTransferMode` / `adcTransferIssues`, `djReviewPending` preservando el contrato `domicilio` → `dj01-p2-domicilio`).
+- DL-01 (`adcDL01Affected`, `adcDL01NeedsReview`, `mapping`, `turnoNormalizado`, `dl01CodigoCargo`, `adcDueloRelation`).
+- Importación de respaldos JSON (`validateProfileBackup` / `importJSONFile` con `inspectBackup`, `recordImportFailure`, `recordImportSuccess` y `getLastImportResult`).
+
+### API disponible para las etapas 3 y 4
+
+`getActive`, `getAll`, `getResolved`, `getById`, `getContext`, `filter`, `groupBy` (`severity`, `institution`, `entry`, `form`, `source`, `code`, `related`), `count`, `countPending`, `canFinalize`, `revalidate`, `confirmReview`, `clearReview`, `inspectBackup`, `recordImportFailure`, `recordImportSuccess`, `getLastImportResult` y `resetState`.
+
+### Pruebas ejecutadas (entorno local aislado con Chrome headless)
+
+| Suite / comprobación | Resultado | Notas |
+| --- | --- | --- |
+| `tests/motor-inconsistencias.test.cjs` | **8 PASS** (7 subpruebas + contenedora) | F01–F04, contrato sin PII, severidades `error`/`warning`/`info`, `dj01-p2-domicilio`, transiciones `pending → resolved`, rechazo de confirmación en `error`/`info`, confirmación e invalidación por cambio/bloqueo de cuenta, filtros/agrupaciones/contadores, bloqueo aislado por documento/institución, los 10 perfiles originales intactos y respaldos inválidos conservando el perfil previo. |
+| `tests/perfil-validacion-preventiva.test.cjs` | **24 PASS** (23 subpruebas + contenedora) | Sin regresiones en Etapa 1; hashes SHA-256 de los 10 JSON intactos. |
+| `tests/dj01-validacion.test.cjs` | **2 PASS** | Contrato y validadores DJ-01 conservados. |
+| `tests/dj01-casilleros.test.cjs` (`Prueba A`) | **1 PASS** | Contrato de domicilio y PDF aplanado conservados. |
+| `tests/dj01-profile-review.test.cjs` | **1 PASS** | Revisión compartida DJ-01 conservada. |
+| `tests/dl01-formato-hojas.test.cjs` | **1 PASS** | Formato de 1 y 2 hojas DL-01 conservado. |
+| `tests/arquitectura.test.cjs` | **2 PASS** | Dependencias y orden de carga intactos. |
+| `node tools/auditar-arquitectura.cjs --check` | **PASS** | `missingLiteralReferences: 0`, `duplicateLoads: 0`, `prefixUnsafe: 0`, `caseCollisions: 0`, `identicalAssetGroups: 0`. |
+| `git diff --check` | **PASS** | Sin conflictos ni errores de formato. |
+| **Total único ejecutado** | **39 PASS, 0 FAIL, 0 BLOCKED** | Sin pruebas online ni modificación de servicios remotos. |
+
+### Riesgos / efectos colaterales y pendientes para Etapa 5
+
+- **Riesgo bajo:** `adcInconsistencies` se ejecuta sólo bajo demanda (o al importar un respaldo en `importJSONFile`); no altera los flujos visuales ni las validaciones actuales de DJ-01/DL-01.
+- **Pendientes para Etapa 5 (integración extensa de formularios):** conectar automáticamente la interfaz visual de OL-01, DJ-02, SC-01, BD-02, formularios oficiales genéricos, recorrido de Exámenes y asistentes TRA-01 (incluyendo la sustitución controlada de sus paneles de aviso existentes cuando la Etapa 3/4 lo apruebe). El trámite por **Duelo** permanece bajo MODO CANDADO y no se modificó.
+
 ## Etapa 1.1: contrato de domicilio DJ-01 (28/12/2026)
 
 **Estado: PASS.** Resuelta exclusivamente la discrepancia histórica de `dj01-casilleros.test.cjs:409`; los resultados de Etapa 1 que siguen se mantienen como registro histórico.

@@ -64,4 +64,4 @@ function validateProfileBackup(d){
   if(uid)seen.set(uid,label);
  }));
 }
-function importJSONFile(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);validateProfileBackup(d);applyData(d);window.adcDialogs.alert('Respaldo importado; guardalo si querés conservarlo')}catch(e){window.adcDialogs.alert(e.profileValidation?e.message:'Archivo JSON no válido')}};r.readAsText(f)}
+function importJSONFile(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);validateProfileBackup(d);applyData(d);window.adcInconsistencies?.recordImportSuccess?.();window.adcDialogs.alert('Respaldo importado; guardalo si querés conservarlo')}catch(e){window.adcInconsistencies?.recordImportFailure?.(r.result,e);window.adcDialogs.alert(e.profileValidation?e.message:'Archivo JSON no válido')}};r.readAsText(f)}

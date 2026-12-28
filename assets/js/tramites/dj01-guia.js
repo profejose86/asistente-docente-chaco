@@ -180,6 +180,7 @@
  const oldChange=profileIntervalChange;profileIntervalChange=function(...args){const r=oldChange.apply(this,args);profilePaint();djHoursPaint();return r};
  const oldUpdD=updD;updD=function(...args){const r=oldUpdD.apply(this,args);profilePaint();djHoursPaint();return r};
  const oldDJ=djRender;djRender=function(...args){const r=oldDJ.apply(this,args);djHoursPaint();return r};
+ window.adcDJ01Guide=Object.freeze({getIssues:()=>issues()});
  profilePaint();
 })();
 
