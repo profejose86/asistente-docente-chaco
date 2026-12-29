@@ -1,5 +1,26 @@
 # Estructura y ejecución
 
+## Plan maestro y seguimiento — Etapa 3 verificada (28/12/2026)
+
+| Etapa | Alcance | Estado |
+| --- | --- | --- |
+| 1 | Correcciones F01–F04 y validación preventiva (incluye 1.1: contrato `domicilio` → `dj01-p2-domicilio`) | Completada (`e0e937a`) |
+| 2 | Motor central de inconsistencias (`window.adcInconsistencies`) | Completada (`87bbbdd`) |
+| 3 | Centro visual y tarjetas en Perfil Docente («Revisión de tus datos») | Implementada y verificada localmente (sin commit ni push) |
+| 4 | Navegación guiada y resolución de inconsistencias («Resolver», «Resolver siguiente», «Volver al trámite», confirmación de excepciones y foco) | Pendiente de autorización |
+| 5 | Integración con otros trámites (OL-01, DJ-02, SC-01, BD-02, Exámenes y TRA-01) | Pendiente |
+| 6 | Testing final, móviles físicos, fallos preexistentes DL-01/DJ-01 (`dl01-interfaz.test.cjs:174` y `dj01-casilleros.test.cjs:636`) y fallo intermitente de temporización DJ-01 (`dj01-casilleros.test.cjs` Prueba A: `fechaBtn.isVisible()` en `@media print` bajo carga concurrente) | Pendiente |
+
+### Alcance implementado en Etapa 3
+
+- **Módulo nuevo:** `assets/js/interfaz/inconsistencias.js` (cargado al final de `index.html` y montado como `<div id="adcInconsistencyCenter" role="region" aria-labelledby="adcInconsistencyCenterTitle">` antes de `#profile > section`, conservando intactos `presentacion.js`, `#profile > section:first-child` y los avisos históricos).
+- **Estilos:** ampliado `assets/css/interfaz/validacion-guiada.css` con estilos para claro/oscuro (`html[data-theme=dark]`), íconos y etiquetas textuales de gravedad (sin depender únicamente del color), adaptación móvil (`320px`/`390px`), foco visible y exclusión en `@media print`.
+- **Reutilización estricta:** consume `window.adcInconsistencies` (`revalidate()`, `getActive()`, `groupBy('institution')`, `count()`) sin duplicar reglas ni modificar el motor de Etapa 2.
+- **Presentación y acciones:** resumen compacto contraído por defecto; se expande únicamente con «Ver revisión» y se contrae con «Seguir editando» o `Escape` sin alterar datos ni confirmar advertencias. En ausencia de inconsistencias muestra un mensaje discreto que no afirma completitud total ni validez normativa. Agrupa por «Datos personales y generales» y por institución/cargo, ordenando primero errores (rojo), luego advertencias (naranja, diferenciando pendientes de revisadas) y por último informaciones (azul). Indica explícitamente cuando un error impide finalizar un documento. No incluye botones reservados para la Etapa 4.
+- **Mapa arquitectónico:** regenerados `docs/arquitectura-inventario.json` y `docs/arquitectura-mapa.md` con `node tools/auditar-arquitectura.cjs` (`--check` sin incidencias).
+- **Verificación local:** ver detalle en [RESULTADOS_TESTING.md](../tests/RESULTADOS_TESTING.md). `tests/inconsistencias-ui.test.cjs`: **7 PASS, 0 FAIL**; suites de regresión (`motor-inconsistencias`, `perfil-validacion-preventiva`, `perfil-normal`, `dj01-validacion`, `dj01-profile-review`, `dj01-casilleros` Prueba A, `dl01-formato-hojas`, `mis-tramites2` y `arquitectura`): **41 PASS, 0 FAIL**.
+- **Modo Candado:** sin cambios en `validacion-guiada.js`, navegación, otros trámites, Supabase, **Duelo**, `AGENTS.md` ni los 10 JSON originales. Sin commit, push ni publicación; `main` permanece en `5f4ea02`. No se inició la Etapa 4.
+
 ## Seguimiento maestro — Etapa 2 verificada (28/12/2026)
 
 **Estado actual:** implementado el motor interno de inconsistencias y verificado localmente en `pruebas/validacion-laboral-etapa-1`, sobre la base `e0e937a` de las etapas 1 y 1.1. En la inspección inicial de este cierre, tanto HEAD como la rama remota seguían en `e0e937a`; los cuatro módulos, la prueba nueva y el informe de Etapa 2 estaban sin commit. Este cierre incorpora esos archivos y esta documentación a la rama de prueba mediante un commit separado de la base. El registro histórico anterior se conserva más abajo.

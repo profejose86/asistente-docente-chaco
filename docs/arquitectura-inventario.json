@@ -185,6 +185,7 @@
     "assets/js/interfaz/feriados-laboratorio.js",
     "assets/js/interfaz/formularios-admin-recorridos.js",
     "assets/js/interfaz/formularios-admin.js",
+    "assets/js/interfaz/inconsistencias.js",
     "assets/js/interfaz/inicio-clima.js",
     "assets/js/interfaz/inicio-dia.js",
     "assets/js/interfaz/inicio-local.js",
@@ -430,6 +431,7 @@
     "tests/mis-tramites2-documentos.test.cjs",
     "tests/mis-tramites2-vista-previa.test.cjs",
     "tests/mis-tramites2.test.cjs",
+    "tests/motor-inconsistencias.test.cjs",
     "tests/motor01-acc1-fase2.test.cjs",
     "tests/motor01-piloto.test.cjs",
     "tests/motor01-tij01.test.cjs",
@@ -459,8 +461,21 @@
     "tests/perfil-deshacer.test.cjs",
     "tests/perfil-horarios-prestacion.test.cjs",
     "tests/perfil-normal.test.cjs",
+    "tests/perfil-validacion-preventiva.test.cjs",
+    "tests/Perfiles/ADC_10_perfiles_prueba_v1.zip",
+    "tests/Perfiles/ADC_TEST_01_Inicial.json",
+    "tests/Perfiles/ADC_TEST_02_Primario.json",
+    "tests/Perfiles/ADC_TEST_03_Suplente_Secundario.json",
+    "tests/Perfiles/ADC_TEST_04_Preceptor_Auxiliar.json",
+    "tests/Perfiles/ADC_TEST_05_Bedel_Superior.json",
+    "tests/Perfiles/ADC_TEST_06_Secretaria.json",
+    "tests/Perfiles/ADC_TEST_07_Tecnica.json",
+    "tests/Perfiles/ADC_TEST_08_Bibliotecaria.json",
+    "tests/Perfiles/ADC_TEST_09_Directivo.json",
+    "tests/Perfiles/ADC_TEST_10_Multinivel_Conflictos.json",
     "tests/prorroga-salud-recorrido.test.cjs",
     "tests/publicacion.test.cjs",
+    "tests/RESULTADOS_TESTING.md",
     "tests/reubicacion-pdf.test.cjs",
     "tests/sincronizacion-browser.test.cjs",
     "tests/sincronizacion-rls.test.cjs",
@@ -678,7 +693,8 @@
         "assets/js/interfaz/formularios-admin-recorridos.js",
         "assets/js/servicios/observaciones-admin.js",
         "assets/js/interfaz/formularios-admin.js",
-        "assets/js/interfaz/feriados-laboratorio.js"
+        "assets/js/interfaz/feriados-laboratorio.js",
+        "assets/js/interfaz/inconsistencias.js"
       ],
       "styles": [
         "assets/css/acceso/autenticacion.css",
@@ -1052,8 +1068,8 @@
     },
     {
       "file": "assets/css/interfaz/validacion-guiada.css",
-      "bytes": 2694,
-      "lines": 23,
+      "bytes": 11441,
+      "lines": 110,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1223,8 +1239,8 @@
     },
     {
       "file": "assets/css/tramites/mis-tramites2.css",
-      "bytes": 110330,
-      "lines": 880,
+      "bytes": 113195,
+      "lines": 905,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -1652,8 +1668,8 @@
     },
     {
       "file": "assets/js/core/validacion-guiada.js",
-      "bytes": 13006,
-      "lines": 205,
+      "bytes": 64747,
+      "lines": 1380,
       "generated": false,
       "functions": [
         "create",
@@ -1670,9 +1686,41 @@
         "createBlocking",
         "hide",
         "clear",
-        "refresh"
+        "refresh",
+        "loadReviews",
+        "saveReviews",
+        "makeRecord",
+        "safeQuantity",
+        "safeScheduleValid",
+        "safeNormalizeDate",
+        "safePeriodIssue",
+        "safeCivilDateNotFuture",
+        "safeEntryLabel",
+        "buildEntryRef",
+        "collectProfileIssues",
+        "collectInstitutionIssuesFromList",
+        "collectDJ01Issues",
+        "resolveDL01Context",
+        "collectDL01Issues",
+        "applyReviewStates",
+        "evaluate",
+        "isRelevantToForm",
+        "matchesCriteria",
+        "summarizeList",
+        "revalidate",
+        "queryItems",
+        "groupBy",
+        "confirmReview",
+        "clearReview",
+        "canFinalize",
+        "getContext",
+        "inspectBackup",
+        "recordImportFailure",
+        "resetState",
+        "recordImportSuccess"
       ],
       "globals": [
+        "adcInconsistencies",
         "adcGuidedValidation"
       ],
       "storageKeys": []
@@ -2234,6 +2282,38 @@
       "storageKeys": []
     },
     {
+      "file": "assets/js/interfaz/inconsistencias.js",
+      "bytes": 19863,
+      "lines": 534,
+      "generated": false,
+      "functions": [
+        "el",
+        "makeSvgIcon",
+        "findInstitution",
+        "findEntryLabel",
+        "institutionDisplayName",
+        "entryDisplayName",
+        "formLabel",
+        "sortItems",
+        "worstSeverity",
+        "countPendingBySeverity",
+        "buildInstitutionGroups",
+        "renderCard",
+        "buildSignature",
+        "renderChips",
+        "render",
+        "scheduleRefresh",
+        "expand",
+        "collapse",
+        "bindObservers",
+        "mount"
+      ],
+      "globals": [
+        "adcInconsistencyCenter"
+      ],
+      "storageKeys": []
+    },
+    {
       "file": "assets/js/interfaz/inicio-clima.js",
       "bytes": 43976,
       "lines": 578,
@@ -2552,8 +2632,8 @@
     },
     {
       "file": "assets/js/perfil/datos-personales.js",
-      "bytes": 11266,
-      "lines": 144,
+      "bytes": 11545,
+      "lines": 148,
       "generated": false,
       "functions": [
         "adcBirthDate",
@@ -2602,8 +2682,8 @@
     },
     {
       "file": "assets/js/perfil/instituciones.js",
-      "bytes": 20435,
-      "lines": 199,
+      "bytes": 21080,
+      "lines": 213,
       "generated": false,
       "functions": [
         "turnoNormalizado",
@@ -2668,8 +2748,8 @@
     },
     {
       "file": "assets/js/perfil/respaldos.js",
-      "bytes": 6058,
-      "lines": 36,
+      "bytes": 8256,
+      "lines": 68,
       "generated": false,
       "functions": [
         "data",
@@ -2678,6 +2758,11 @@
         "applyData",
         "restoreTestProfile",
         "exportJSON",
+        "adcProfileQuantity",
+        "adcProfileScheduleValid",
+        "adcProfileScheduleTotal",
+        "adcProfilePeriodIssue",
+        "adcProfileEntryIssues",
         "validateProfileBackup",
         "importJSONFile"
       ],
@@ -2975,8 +3060,8 @@
     },
     {
       "file": "assets/js/tramites/dj01-casilleros.js",
-      "bytes": 143287,
-      "lines": 2788,
+      "bytes": 144046,
+      "lines": 2794,
       "generated": false,
       "functions": [
         "loadStore",
@@ -3066,8 +3151,8 @@
     },
     {
       "file": "assets/js/tramites/dj01-conflictos.js",
-      "bytes": 18160,
-      "lines": 205,
+      "bytes": 18240,
+      "lines": 207,
       "generated": false,
       "functions": [
         "conflicts",
@@ -3102,8 +3187,8 @@
     },
     {
       "file": "assets/js/tramites/dj01-guia.js",
-      "bytes": 17549,
-      "lines": 186,
+      "bytes": 17612,
+      "lines": 187,
       "generated": false,
       "functions": [
         "issues",
@@ -3113,7 +3198,9 @@
         "djHoursPaint",
         "checkAdd"
       ],
-      "globals": [],
+      "globals": [
+        "adcDJ01Guide"
+      ],
       "storageKeys": []
     },
     {
@@ -3147,8 +3234,8 @@
     },
     {
       "file": "assets/js/tramites/dj01.js",
-      "bytes": 500158,
-      "lines": 1405,
+      "bytes": 500589,
+      "lines": 1417,
       "generated": false,
       "functions": [
         "djUid",
@@ -3395,8 +3482,8 @@
     },
     {
       "file": "assets/js/tramites/dl01-pdf.js",
-      "bytes": 19403,
-      "lines": 244,
+      "bytes": 19573,
+      "lines": 245,
       "generated": false,
       "functions": [
         "adcPDFRequestKey",
@@ -3420,13 +3507,15 @@
     },
     {
       "file": "assets/js/tramites/dl01-reglas.js",
-      "bytes": 9859,
-      "lines": 109,
+      "bytes": 11080,
+      "lines": 123,
       "generated": false,
       "functions": [
         "date",
         "fmt",
         "affected",
+        "adcDL01Employment",
+        "adcDL01NeedsReview",
         "adcDL01Affected",
         "classify",
         "mapping",
@@ -3445,16 +3534,29 @@
     },
     {
       "file": "assets/js/tramites/duelo-nota.js",
-      "bytes": 18075,
-      "lines": 407,
+      "bytes": 37811,
+      "lines": 919,
       "generated": false,
       "functions": [
         "formatArticleLabel",
         "defaultArticleForRevista",
         "buildSuggestedNoteText",
+        "buildSuggestedParagraphsFromParts",
+        "inferFormalParagraphAligns",
+        "currentNoteParagraphs",
         "currentNoteText",
+        "safePdfText",
+        "splitOversizedWord",
+        "layoutNoteParagraphs",
         "buildPdf",
+        "renderParagraphsToRich",
+        "readParagraphsFromRich",
+        "ensureRichParagraphBlocks",
+        "isAtStartOfBlock",
+        "closestParagraphInRich",
+        "getSelectedParagraphElements",
         "ensureDom",
+        "readCurrentEditorModel",
         "saveCurrentText",
         "savePending",
         "renderPreview",
@@ -3672,8 +3774,8 @@
     },
     {
       "file": "assets/js/tramites/mis-tramites2-documentos.js",
-      "bytes": 71839,
-      "lines": 998,
+      "bytes": 72037,
+      "lines": 999,
       "generated": false,
       "functions": [
         "getDL01IllnessDraft",
@@ -4242,8 +4344,8 @@
     },
     {
       "file": "docs/estructura.md",
-      "bytes": 77636,
-      "lines": 394,
+      "bytes": 89907,
+      "lines": 484,
       "generated": false,
       "functions": [],
       "globals": [],
@@ -4611,7 +4713,7 @@
     },
     {
       "file": "index.html",
-      "bytes": 49210,
+      "bytes": 49271,
       "lines": 171,
       "generated": false,
       "functions": [],
@@ -4958,8 +5060,8 @@
     },
     {
       "file": "tests/dj01-casilleros.test.cjs",
-      "bytes": 54150,
-      "lines": 836,
+      "bytes": 55570,
+      "lines": 853,
       "generated": false,
       "functions": [
         "seedDJ01TwoRows"
@@ -5277,7 +5379,7 @@
     },
     {
       "file": "tests/formularios-admin-browser.test.cjs",
-      "bytes": 17943,
+      "bytes": 17980,
       "lines": 119,
       "generated": false,
       "functions": [
@@ -5618,13 +5720,29 @@
     },
     {
       "file": "tests/mis-tramites2.test.cjs",
-      "bytes": 17335,
+      "bytes": 17362,
       "lines": 101,
       "generated": false,
       "functions": [],
       "globals": [],
       "storageKeys": [
         "adc-sc01-borrador-v1"
+      ]
+    },
+    {
+      "file": "tests/motor-inconsistencias.test.cjs",
+      "bytes": 23536,
+      "lines": 416,
+      "generated": false,
+      "functions": [
+        "importProfile"
+      ],
+      "globals": [
+        "testNotices",
+        "adcInconsistencies"
+      ],
+      "storageKeys": [
+        "adc_v08"
       ]
     },
     {
@@ -5681,8 +5799,8 @@
     },
     {
       "file": "tests/mt2-duelo.test.cjs",
-      "bytes": 17768,
-      "lines": 341,
+      "bytes": 25205,
+      "lines": 477,
       "generated": false,
       "functions": [
         "extractPdfStreamsText",
@@ -5944,6 +6062,111 @@
       "storageKeys": []
     },
     {
+      "file": "tests/perfil-validacion-preventiva.test.cjs",
+      "bytes": 9930,
+      "lines": 126,
+      "generated": false,
+      "functions": [
+        "importProfile"
+      ],
+      "globals": [
+        "testNotices"
+      ],
+      "storageKeys": [
+        "adc_v08"
+      ]
+    },
+    {
+      "file": "tests/Perfiles/ADC_TEST_01_Inicial.json",
+      "bytes": 2573,
+      "lines": 112,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/Perfiles/ADC_TEST_02_Primario.json",
+      "bytes": 3861,
+      "lines": 168,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/Perfiles/ADC_TEST_03_Suplente_Secundario.json",
+      "bytes": 6132,
+      "lines": 268,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/Perfiles/ADC_TEST_04_Preceptor_Auxiliar.json",
+      "bytes": 3935,
+      "lines": 173,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/Perfiles/ADC_TEST_05_Bedel_Superior.json",
+      "bytes": 3945,
+      "lines": 173,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/Perfiles/ADC_TEST_06_Secretaria.json",
+      "bytes": 3946,
+      "lines": 173,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/Perfiles/ADC_TEST_07_Tecnica.json",
+      "bytes": 3617,
+      "lines": 156,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/Perfiles/ADC_TEST_08_Bibliotecaria.json",
+      "bytes": 3827,
+      "lines": 168,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/Perfiles/ADC_TEST_09_Directivo.json",
+      "bytes": 3769,
+      "lines": 166,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/Perfiles/ADC_TEST_10_Multinivel_Conflictos.json",
+      "bytes": 6291,
+      "lines": 275,
+      "generated": false,
+      "functions": [],
+      "globals": [],
+      "storageKeys": []
+    },
+    {
       "file": "tests/prorroga-salud-recorrido.test.cjs",
       "bytes": 7471,
       "lines": 88,
@@ -5962,6 +6185,17 @@
       "generated": false,
       "functions": [],
       "globals": [],
+      "storageKeys": []
+    },
+    {
+      "file": "tests/RESULTADOS_TESTING.md",
+      "bytes": 525414,
+      "lines": 16215,
+      "generated": false,
+      "functions": [],
+      "globals": [
+        "adcDJ01Guide"
+      ],
       "storageKeys": []
     },
     {
@@ -8532,6 +8766,12 @@
       "exists": true
     },
     {
+      "from": "index.html",
+      "to": "assets/js/interfaz/inconsistencias.js",
+      "kind": "script",
+      "exists": true
+    },
+    {
       "from": "tests/acceso-ajustes.test.cjs",
       "to": "tests/support/demo-config.cjs",
       "kind": "literal-module",
@@ -9510,6 +9750,12 @@
       "exists": true
     },
     {
+      "from": "tests/motor-inconsistencias.test.cjs",
+      "to": "tools/motor01-preview.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
       "from": "tests/motor01-acc1-fase2.test.cjs",
       "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
@@ -9818,6 +10064,12 @@
     {
       "from": "tests/perfil-normal.test.cjs",
       "to": "tests/support/demo-config.cjs",
+      "kind": "literal-module",
+      "exists": true
+    },
+    {
+      "from": "tests/perfil-validacion-preventiva.test.cjs",
+      "to": "tools/motor01-preview.cjs",
       "kind": "literal-module",
       "exists": true
     },
@@ -15939,7 +16191,7 @@
       [
         {
           "file": "assets/js/tramites/duelo-nota.js",
-          "line": 374
+          "line": 880
         },
         {
           "file": "assets/js/tramites/examenes-nota.js",
@@ -15949,7 +16201,7 @@
       [
         {
           "file": "assets/js/tramites/duelo-nota.js",
-          "line": 375
+          "line": 881
         },
         {
           "file": "assets/js/tramites/examenes-nota.js",
@@ -15959,7 +16211,7 @@
       [
         {
           "file": "assets/js/tramites/duelo-nota.js",
-          "line": 392
+          "line": 904
         },
         {
           "file": "assets/js/tramites/examenes-nota.js",
@@ -15969,7 +16221,7 @@
       [
         {
           "file": "assets/js/tramites/duelo-nota.js",
-          "line": 393
+          "line": 905
         },
         {
           "file": "assets/js/tramites/examenes-nota.js",
@@ -15979,7 +16231,7 @@
       [
         {
           "file": "assets/js/tramites/duelo-nota.js",
-          "line": 394
+          "line": 906
         },
         {
           "file": "assets/js/tramites/examenes-nota.js",
@@ -15989,9 +16241,9 @@
     ]
   },
   "summary": {
-    "files": 508,
-    "ownTextModules": 411,
-    "ownJavaScript": 275,
+    "files": 523,
+    "ownTextModules": 425,
+    "ownJavaScript": 278,
     "vendorFiles": 35,
     "missingLiteralReferences": 0,
     "duplicateLoads": 0,

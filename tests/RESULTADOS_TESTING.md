@@ -1,5 +1,50 @@
 # ADC — Resultados de testing de 10 perfiles ficticios
 
+## Etapa 3/6: centro visual de inconsistencias en Perfil Docente (28/12/2026)
+
+**Estado: PASS (local, sin commit/push/publicación).** Implementada exclusivamente la capa visual «Revisión de tus datos» en Perfil Docente reutilizando `window.adcInconsistencies` de la Etapa 2. Sin botones ni lógica de resolución guiada (Etapa 4), sin cambios en el motor (`validacion-guiada.js`), sin cambios en `presentacion.js`, otros trámites, Supabase, **Duelo**, `AGENTS.md` ni los 10 perfiles JSON originales. `main` permanece intacta en `5f4ea02`.
+
+### Archivos creados o modificados
+
+- **Creado:** `assets/js/interfaz/inconsistencias.js` (montaje como `<div id="adcInconsistencyCenter">` antes de `1. Datos personales` para preservar `#profile > section:first-child`; consumo de `revalidate()`, `getActive()`, `groupBy('institution')` y `count()`; actualización en vivo sin duplicados por firma determinista; acciones exclusivas «Ver revisión» / «Seguir editando» y `Escape`).
+- **Modificado:** `assets/css/interfaz/validacion-guiada.css` (tarjetas rojo/naranja/azul con ícono + texto, distinción de advertencias revisadas, aviso «Impide finalizar documento», temas claro/oscuro, responsive 320px/390px y `@media print`).
+- **Modificado:** `index.html` (una sola etiqueta `<script src="assets/js/interfaz/inconsistencias.js"></script>` al final del documento).
+- **Regenerados:** `docs/arquitectura-inventario.json` y `docs/arquitectura-mapa.md` (`node tools/auditar-arquitectura.cjs`).
+- **Creado:** `tests/inconsistencias-ui.test.cjs`.
+- **Actualizados:** `docs/estructura.md` (plan completo 1–6 y seguimiento de Etapa 3) y `tests/RESULTADOS_TESTING.md` (esta sección superior; histórico preservado).
+
+### Pruebas ejecutadas (Chrome headless local, servicios externos bloqueados)
+
+| Suite / comprobación | Resultado | Notas |
+| --- | --- | --- |
+| `tests/inconsistencias-ui.test.cjs` | **7 PASS** (6 subpruebas + contenedora) | Ubicación/estado contraído y ausencia de botones de Etapa 4; comparación exacta contra `adcInconsistencies` en los 10 perfiles originales; estado vacío discreto sin afirmar completitud; múltiples gravedades rojo/naranja/azul + bloqueo + advertencia revisada separada del contador pendiente + edición en vivo sin duplicados; teclado (`Enter`/`Space`/`Escape` devolviendo foco a «Ver revisión») sin modificar datos; `@media print` oculto; contrato `domicilio` → `dj01-p2-domicilio` y hashes SHA-256 de los 10 JSON intactos. |
+| `tests/motor-inconsistencias.test.cjs` | **8 PASS** | Motor de Etapa 2 sin regresiones. |
+| `tests/perfil-validacion-preventiva.test.cjs` | **24 PASS** | F01–F04, los 10 perfiles y carga manual sin regresiones. |
+| `tests/perfil-normal.test.cjs` | **1 PASS** | Distribución de Perfil Docente en 320–1440px, claro/oscuro e IDs únicos intactos. |
+| `tests/dj01-validacion.test.cjs` | **2 PASS** | Validadores DJ-01 intactos. |
+| `tests/dj01-profile-review.test.cjs` | **1 PASS** | Revisión compartida DJ-01 intacta. |
+| `tests/dj01-casilleros.test.cjs` (`Prueba A`) | **1 PASS** | Contrato `domicilio` → `dj01-p2-domicilio`, impresión y PDF aplanado intactos. (En la primera corrida concurrente falló por temporización en `fechaBtn.isVisible()` bajo carga; al reejecutarlo en serie aprobó 1/1 y se verificó `display: none` en impresión.) |
+| `tests/dl01-formato-hojas.test.cjs` | **1 PASS** | Formato de hojas DL-01 intacto. |
+| `tests/mis-tramites2.test.cjs` | **1 PASS** | Snapshot `before.profile === after.profile` y navegación MT2 intactos. |
+| `tests/arquitectura.test.cjs` | **2 PASS** | Referencias, orden de carga y secretos excluidos intactos. |
+| `node tools/auditar-arquitectura.cjs --check` | **PASS** | `missingLiteralReferences: 0`, `duplicateLoads: 0`, `prefixUnsafe: 0`, `caseCollisions: 0`, `identicalAssetGroups: 0`. |
+| `git diff --check` | **PASS** | Sin errores de formato ni espacios residuales. |
+| **Total ejecutado** | **48 PASS, 0 FAIL, 0 BLOCKED** | Verificación exclusivamente local (sin pruebas online ni móviles físicos). |
+
+### Capturas generadas (en `output/etapa3-inconsistencias/`, ignorado por Git)
+
+- `estado-vacio-escritorio-claro.png` (1440px, claro, sin inconsistencias automáticas)
+- `panel-expandido-escritorio-claro.png` (1440px, claro, rojo/naranja/azul + advertencia revisada)
+- `panel-expandido-escritorio-oscuro.png` (1440px, oscuro)
+- `panel-expandido-movil-light.png` (390px, claro, sin desborde horizontal)
+- `panel-expandido-movil-dark.png` (390px, oscuro, sin desborde horizontal)
+
+### Pendientes y límites
+
+- **Etapa 4 (pendiente de autorización):** navegación guiada y resolución («Resolver», «Resolver siguiente», «Volver al trámite», confirmación explícita de excepciones, enfoque y desplazamiento al campo).
+- **Etapa 5:** integración con OL-01, DJ-02, SC-01, BD-02, Exámenes y TRA-01.
+- **Etapa 6:** pruebas finales, móviles físicos, impresión física, fallos preexistentes `dl01-interfaz.test.cjs:174` y `dj01-casilleros.test.cjs:636`, y fallo intermitente de temporización en `dj01-casilleros.test.cjs` (`Prueba A`: `fechaBtn.isVisible()` en `@media print` bajo carga concurrente; en serie aprobó 1/1).
+
 ## Etapa 2/6: motor central de inconsistencias (28/12/2026)
 
 **Verificación de cierre y guardado en rama de prueba:** antes del commit de Etapa 2, HEAD y el remoto de `pruebas/validacion-laboral-etapa-1` seguían en `e0e937a`; los archivos de esta etapa estaban sin guardar en Git. En este cierre se repitieron las siete suites indicadas más abajo: **39 PASS, 0 FAIL, 0 BLOCKED** (incluidas las dos contenedoras). También aprobó `architecture:check`. El alcance, las decisiones de contrato y las integraciones pendientes se actualizaron en [docs/estructura.md](../docs/estructura.md), conservando el historial. Se guarda y sube un commit separado a la rama de prueba, sin modificar `main`, Pages ni el trámite de Duelo. La frase «sin commits/push» del registro de implementación siguiente describe el momento previo a este cierre; no su estado posterior. El ZIP original se conserva fuera del commit y la Etapa 3 no se inicia.
