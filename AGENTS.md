@@ -8,6 +8,7 @@
 
 ## Contratos que deben conservarse
 
+- Fachada única vigente: usar siempre la del sitio publicado (logo ADC, navegación superior, tema, notificaciones y controles de cuenta según permisos) también en demos, vistas locales y pruebas visuales. `interfaz/inicio.js` se monta sin depender de `adc-inicio=1`; `adc-inicio=0` no debe reactivar la cabecera histórica. Conservar ocultos los nodos históricos requeridos por el arranque y los índices de ADC Studio; no usarlos como referencia visual ni eliminarlos sin verificar dependencias. La fachada no autentica ni concede permisos de Admin. Comparaciones visuales: misma fachada, pantalla, perfil ficticio, tema, resolución y preferencias, sin franjas de demostración.
 - Mantener identidad visual, accesibilidad, navegación, responsive y comportamiento aprobado. Preservar IDs del DOM, nombres públicos `adc*`, orden de scripts, claves/versiones de almacenamiento, correcciones del usuario y borradores históricos.
 - DJ-01, DJ-02, OL-01, SC-01 y DL-01 son implementaciones protegidas: no reescribir sus plantillas ni módulos específicos sin un pedido explícito para ese formulario. Una auditoría general no levanta esta protección.
 - Para MNC reutilizar `core/mnc.js`, sus adaptadores y la geometría de 0,5 mm / 70%. Para años y divisiones usar `core/cursos.js`. Para validación guiada, `core/validacion-guiada.js`.

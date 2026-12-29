@@ -1,6 +1,43 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
 const {chromium}=require(path.join(os.homedir(),'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
-test('Inicio: fachada aislada, navegación real, temas, perfil y borrador preservados',{timeout:90000},async()=>{
+test('Fachada única: sin parámetro, adc-inicio=0 y adc-inicio=1 conservan la misma cabecera y los permisos',{timeout:90000},async()=>{
+  const server=require('../tools/motor01-preview.cjs').createMotor01Server();
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try{
+    const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+    await page.route(/^https:\/\//,route=>route.abort());
+    await page.route('**/assets/datos/ajustes-pagina.json',route=>route.fulfill({json:require('../assets/js/editor/ajustes-proyecto-datos.js').empty()}));
+    const base=`http://127.0.0.1:${server.address().port}/adc/index.html`;
+    const profile=JSON.parse(fs.readFileSync(path.join(__dirname,'Perfiles/ADC_TEST_01_Inicial.json'),'utf8'));
+    const expected=new Map();
+    for(const query of ['?adc-preview=1','?adc-preview=1&adc-inicio=0','?adc-preview=1&adc-inicio=1']){
+      await page.goto(base+query);await page.locator('.adc-start-header').waitFor();
+      await page.evaluate(p=>applyData(p),profile);await page.locator('#tabP').click();
+      const dataBefore=await page.evaluate(()=>JSON.stringify(data()));
+      await page.locator('#adcTabInicio').click();await page.locator('#tabP').click();
+      assert.equal(await page.evaluate(()=>JSON.stringify(data())),dataBefore,'Navegar conserva el perfil');
+      for(const width of [1440,390])for(const theme of ['light','dark']){
+        await page.setViewportSize({width,height:1000});
+        if(await page.locator('html').getAttribute('data-theme')!==theme)await page.locator('#adcThemeSwitch').click();
+        const state=await page.evaluate(()=>{
+          const header=document.querySelector('body > header.adc-start-header'),box=header.getBoundingClientRect();
+          const old=document.querySelector('body > .wrap > header.adc-theme-header');
+          return {count:document.querySelectorAll('body > header.adc-start-header').length,shell:document.body.classList.contains('adc-inicio-shell'),oldHidden:!!old&&getComputedStyle(old).display==='none',navInside:header.contains(document.getElementById('tabP')),themeInside:header.contains(document.getElementById('adcThemeSwitch')),logo:header.querySelector('.adc-start-logo')?.getAttribute('src'),width:box.width,height:box.height,background:getComputedStyle(header).backgroundColor,theme:document.documentElement.dataset.theme,authMode:window.adcConfig.authMode,adminAuthorized:document.body.classList.contains('adc-activity-authorized')};
+        });
+        assert.equal(state.count,1);assert.equal(state.shell,true);assert.equal(state.oldHidden,true);
+        assert.equal(state.navInside,true);assert.equal(state.themeInside,true);assert.equal(state.adminAuthorized,false);
+        assert.equal(state.authMode,'demo');assert.equal(state.theme,theme);assert.equal(Math.round(state.width),width);
+        const key=width+'/'+theme;
+        if(expected.has(key))assert.deepEqual(state,expected.get(key),'La URL no habilita otra fachada');else expected.set(key,state);
+      }
+    }
+    await page.goto(base);await page.waitForURL(/ADC_Ingreso_Editable\.html/);
+    assert.match(page.url(),/ADC_Ingreso_Editable\.html/,'La fachada no elimina el requisito de acceso demo');
+  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+});
+
+test('Inicio: fachada vigente, navegación real, temas, perfil y borrador preservados',{timeout:90000},async()=>{
   const server=require('../tools/motor01-preview.cjs').createMotor01Server();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const browser=await chromium.launch({channel:'chrome',headless:true}),output=fs.mkdtempSync(path.join(os.tmpdir(),'adc-inicio-'));
   try{
@@ -8,7 +45,7 @@ test('Inicio: fachada aislada, navegación real, temas, perfil y borrador preser
     await page.route(/^https:\/\//,r=>r.abort());
     await page.route('**/assets/datos/ajustes-pagina.json',r=>r.fulfill({json:require('../assets/js/editor/ajustes-proyecto-datos.js').empty()}));
     const base=`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1`;
-    await page.goto(base);assert.equal(await page.locator('#adcInicio').count(),0);assert.equal(await page.locator('#profile').isVisible(),true);
+    await page.goto(base);assert.equal(await page.locator('#adcInicio').isVisible(),true);assert.equal(await page.locator('#profile').isVisible(),false);
     const key='adc-official-form-incapacidad-draft-v1',draft=JSON.stringify({schemaVersion:2,values:{apellido:'Prueba inicio',nombres:'Ana',dni:'30123456'},marked:[]});
     await page.evaluate(([key,value])=>{localStorage.setItem(key,value);localStorage.setItem('adc-official-form-cf01-draft-v1','conservar')},[key,draft]);
     await page.goto(base+'&adc-inicio=1&adc-motor01=incapacidad');

@@ -1,7 +1,6 @@
-// Fachada en revisión: las rutas, los datos y los documentos pertenecen a ADC.
+// Fachada vigente única: se monta igual en local y publicada, sin parámetro opt-in.
+// Los nodos históricos ocultos conservan las referencias de arranque y ADC Studio.
 (() => {
-  const inicioParam=new URL(location.href).searchParams.get('adc-inicio');
-  if(window.adcConfig?.authMode==='supabase'?inicioParam==='0':inicioParam!=='1')return;
   document.addEventListener('DOMContentLoaded',()=>{
     const wrap=document.querySelector('body > .wrap'),nav=wrap.querySelector('.adc-main-nav');
     const header=document.createElement('header');header.className='adc-start-header';

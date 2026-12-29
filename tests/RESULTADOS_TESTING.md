@@ -1,5 +1,86 @@
 # ADC — Resultados de testing de 10 perfiles ficticios
 
+**Cierre Git autorizado — 29/12/2026:** se incluyen la Etapa 4, la decisión de fachada única, sus pruebas y documentación en un commit de `pruebas/validacion-laboral-etapa-1`, con push a esa misma rama. Las menciones «sin commit/push» en las secciones siguientes describen sus verificaciones anteriores a este cierre. Se conservan los resultados y fallos documentados; este guardado no significa publicación ni aprobación de toda la suite. `main`, Pages y Duelo siguen bajo candado. El ZIP original de perfiles permanece local y fuera del commit.
+
+## Fachada única vigente — 29/12/2026
+
+**Implementado localmente por autorización del propietario:** la fachada publicada se monta siempre desde `assets/js/interfaz/inicio.js`. Se retiró la condición que en demo requería `adc-inicio=1` y permitía la cabecera histórica con `adc-inicio=0`. Ambos valores históricos ahora usan la misma fachada. Los nodos antiguos continúan ocultos como soporte de arranque y ADC Studio; no se eliminaron IDs ni se modificaron estilos de la fachada, formularios, Supabase, autenticación o permisos.
+
+La decisión permanente se agregó a `AGENTS.md`, `docs/estructura.md` y `docs/inicio-fachada.md`. En `tests/inicio.test.cjs` se actualizó el estado de inicio esperado y se agregó una prueba funcional de las tres variantes de URL. En la preparación de `tests/inconsistencias-ui.test.cjs` se navega explícitamente a Perfil Docente porque la fachada vigente abre Inicio; se conservaron sus comprobaciones, incluida la de unicidad global de IDs.
+
+### Pruebas relacionadas ejecutadas
+
+Comando: `node --require <adaptador-temporal-Chrome> --test --test-concurrency=2 tests/inicio.test.cjs tests/cuenta-menu.test.cjs tests/inconsistencias-ui.test.cjs tests/inconsistencias-navegacion.test.cjs tests/motor-inconsistencias.test.cjs tests/perfil-validacion-preventiva.test.cjs tests/tramites-navegacion.test.cjs tests/tramites-subnav-scroll.test.cjs`.
+
+| Suite | Resultado |
+| --- | --- |
+| `inicio.test.cjs` | 2 PASS. Fachada única sin parámetro / `0` / `1`, una sola cabecera visible, logo y controles en su ubicación vigente, temas claro/oscuro, 1440 y 390 px, navegación conservando perfil, demo sin Admin y redirección de acceso intacta; recorrido previo de Inicio, temas y borradores conservado. |
+| `cuenta-menu.test.cjs` | 1 PASS. Menú de cuenta, temas, móvil emulado y cierre. |
+| `inconsistencias-navegacion.test.cjs` | 7 PASS, incluida contenedora. |
+| `motor-inconsistencias.test.cjs` | 8 PASS, incluida contenedora. |
+| `perfil-validacion-preventiva.test.cjs` | 24 PASS, incluida contenedora; diez perfiles originales intactos. |
+| `tramites-navegacion.test.cjs` | 1 PASS. |
+| `inconsistencias-ui.test.cjs` | 5 PASS y 2 FAIL: falla el caso de unicidad global de IDs y su contenedora. |
+| `tramites-subnav-scroll.test.cjs` | 1 PASS y 1 FAIL: desborde de OL-01 guiado a 1440 px. |
+| **Total Node** | **52 pruebas: 49 PASS, 3 FAIL**, con las contenedoras indicadas. Dos hallazgos diferentes; no tres defectos independientes. |
+| `architecture:check` / `git diff --check` | PASS / PASS. |
+
+### Fallos contrastados con el arranque anterior
+
+1. **Unicidad global:** se repite el ID SVG `adcFlagShineCh` en dos gradientes creados por Inicio. Se comprobó tanto con la fachada predeterminada nueva como sirviendo `inicio.js` desde HEAD y activando la fachada anterior mediante `adc-inicio=1`. La comprobación de IDs de `inconsistencias-ui.test.cjs` se mantuvo y continúa en FAIL; no se debilitó para aprobar. No hay cambio de datos ni perjuicio visual demostrado por esa repetición. Corrección fuera del alcance de esta decisión, registrada para revisión final.
+2. **OL-01 guiado:** la prueba de apilado conserva el fallo «OL-01 guiado 1440 · ancho adaptable» en `tramites-subnav-scroll.test.cjs:58`. Se repitió con `inicio.js` original de HEAD servido sólo en memoria, obteniendo el mismo `true !== false`. No se modificó OL-01 ni se alteró su diseño para corregirlo como efecto secundario.
+
+El contraste utilizó un adaptador temporal de lectura de `inicio.js`, sin checkout, cambios de rama ni escritura de fuentes originales. Las pruebas fueron locales, con servidor demo y servicios externos bloqueados; no se certifica sesión real de Supabase, producción o móviles físicos. Los cambios locales previos de Etapa 4 se conservaron. `main`, Pages y Duelo permanecen intactos. No se hizo commit, push ni publicación de esta decisión.
+
+## Etapa 4/6: navegación guiada y resolución en Perfil Docente (28/12/2026)
+
+**Estado: PASS (local, sin commit/push/publicación).** Implementada la resolución guiada, confirmación explícita de advertencias revisables, «Resolver siguiente» y regreso al origen sobre el motor y diseño de las etapas 2 y 3. Sin cambios en `validacion-guiada.js`, `index.html`, `presentacion.js`, Supabase, **Duelo**, `AGENTS.md` ni los 10 perfiles JSON originales. `main` permanece intacta en `5f4ea02`.
+
+### Archivos creados o modificados
+
+- **Modificados:**
+  - `assets/js/interfaz/inconsistencias.js`: mapeo determinista de `fieldId` (`perfil`, `inst:<id>:office`, `entry:<ref>:schedule|interval|period|turno|cargoName`, DJ-01 Hoja 2 incluyendo `domicilio` → `dj01-p2-domicilio`, DL-01); protección ante destinos ambiguos/F04 (`ENTRY_DUPLICATE_UID`) o inexistentes; expansión automática de acordeones sin perder borradores; barra guía `#adcGuidanceBar` (con firma determinista para preservar foco al revalidar) con **«Volver a revisión»** / **«Volver al trámite»**, **«Resolver siguiente»**, **«Confirmar revisión»** (solo advertencias `reviewable` pendientes) y **«Seguir editando»**; confirmación inline en tarjetas con explicación previa y reutilización de `confirmReview()`; API pública ampliada (`canResolve`, `resolve`, `resolveNext`, `returnToOrigin`, `closeGuidance`, `getActiveGuidance`) lista para Etapa 5 sin desplegar todavía el panel en otros trámites.
+  - `assets/css/interfaz/validacion-guiada.css`: estilos de acciones de tarjeta, caja de confirmación inline, barra guía `#adcGuidanceBar` (claro/oscuro, móvil `390px`, `@media print`) y resaltado temporal `.adc-inc-target` / `.adc-inc-target-pulse` respetando `prefers-reduced-motion: reduce`.
+  - `tests/inconsistencias-ui.test.cjs`: actualizada la lista blanca de botones del Centro para admitir los botones autorizados de Etapa 4.
+- **Creado:** `tests/inconsistencias-navegacion.test.cjs`.
+- **Actualizados:** `docs/estructura.md` y `tests/RESULTADOS_TESTING.md` (histórico preservado).
+
+### Pruebas ejecutadas (Chrome headless local, servicios externos bloqueados)
+
+| Suite / comprobación | Resultado | Notas |
+| --- | --- | --- |
+| `tests/inconsistencias-navegacion.test.cjs` | **7 PASS** (6 subpruebas + contenedora) | Resolver DNI inválido → corregir → multi-resolución (`PROFILE_DNI_INVALID` + `DL01_IDENTITY_REQUIRED`) → volver conservando borrador; múltiples instituciones/cargos (F02 en `inst[1]` / `uid-b2` sin abrir `inst[0]`, F03 en DJ-01, contrato `domicilio` → `dj01-p2-domicilio`); «Resolver siguiente» priorizando rojo → naranja → azul y callback reutilizable `Volver al trámite`; confirmación explícita de advertencia revisable, cancelación, invalidación al editar y rechazo en error rojo / sin botón en informativos; destino ambiguo F04 sin «Resolver» ni navegación incorrecta; `prefers-reduced-motion`, `Escape` preservando foco en barra guía, móvil `390px` claro/oscuro sin desborde, `@media print`, `canResolve` en los 10 perfiles y hashes SHA-256 intactos. |
+| `tests/inconsistencias-ui.test.cjs` | **7 PASS** | Centro visual de Etapa 3 y microajustes (`avisos informativos`, 2 columnas en `390px`, 1 en `320px`) sin regresiones. |
+| `tests/motor-inconsistencias.test.cjs` | **8 PASS** | Motor de Etapa 2 sin regresiones. |
+| `tests/perfil-validacion-preventiva.test.cjs` | **24 PASS** | Etapa 1 (F01–F04, 10 perfiles y carga manual) sin regresiones. |
+| `tests/perfil-normal.test.cjs` | **1 PASS** | Distribución de Perfil Docente intacta. |
+| `tests/dj01-validacion.test.cjs` | **2 PASS** | Validadores DJ-01 intactos. |
+| `tests/dj01-profile-review.test.cjs` | **1 PASS** | Revisión compartida DJ-01 intacta. |
+| `tests/dj01-casilleros.test.cjs` (`Prueba A`) | **1 PASS** | Reejecutada en serie; contrato de domicilio, impresión y PDF aplanado intactos. |
+| `tests/dl01-formato-hojas.test.cjs` | **1 PASS** | Formato de hojas DL-01 intacto. |
+| `tests/mis-tramites2.test.cjs` | **1 PASS** | Snapshot `before.profile === after.profile` y navegación MT2 intactos. |
+| `tests/arquitectura.test.cjs` | **2 PASS** | Dependencias y orden de carga intactos. |
+| `node tools/auditar-arquitectura.cjs --check` | **PASS** | `missingLiteralReferences: 0`, `duplicateLoads: 0`, `prefixUnsafe: 0`, `caseCollisions: 0`, `identicalAssetGroups: 0`. |
+| `git diff --check` | **PASS** | Sin errores de formato. |
+| **Total ejecutado** | **55 PASS, 0 FAIL, 0 BLOCKED** | Verificación exclusivamente local (sin pruebas online ni móviles físicos). |
+
+### Destinos verificados y efecto colateral corregido durante las pruebas
+
+- **Destinos verificados:** `dni`, `perfilNumeroCalle`, `perfilRegistro`, `inst:<id>:office`, `entry:<ref>:schedule:<day>` (multi-institución y acordeones contraídos), `entry:<ref>:period:<ref>:<desde|hasta>` (DJ-01), `dj01-p2-domicilio` / `domicilio` (Hoja 2 DJ-01), `dj01-p2-presentada`, `dl01` (`desde`, `hasta`, `escuelaSelect`), y exclusión segura de `ENTRY_DUPLICATE_UID` (F04).
+- **Corrección preventiva aplicada:** en la primera corrida de Etapa 4, `renderGuidanceBar()` reconstruía el DOM en cada refresco y hacía perder el foco antes de `Escape`. Se agregó firma determinista y restauración de foco por `data-adc-gb-action`, resolviéndolo de raíz.
+
+### Capturas del recorrido (en `output/etapa4-navegacion/`, ignorado por Git)
+
+- `1-revision-tarjetas-etapa4.png`
+- `2-resolver-campo-resaltado-escritorio.png`
+- `3-corregido-barra-guia-escritorio.png`
+- `4-resolver-movil-light.png`
+
+### Pendientes
+
+- **Etapa 5:** integración controlada del panel y contrato `Volver al trámite` en OL-01, DJ-02, SC-01, BD-02, Exámenes y TRA-01.
+- **Etapa 6:** pruebas finales, móviles físicos, impresión física, fallos preexistentes `dl01-interfaz.test.cjs:174` y `dj01-casilleros.test.cjs:636`, y temporización intermitente de `dj01-casilleros.test.cjs` (`Prueba A`).
+
 ## Etapa 3/6: centro visual de inconsistencias en Perfil Docente (28/12/2026)
 
 **Estado: PASS (local, sin commit/push/publicación).** Implementada exclusivamente la capa visual «Revisión de tus datos» en Perfil Docente reutilizando `window.adcInconsistencies` de la Etapa 2. Sin botones ni lógica de resolución guiada (Etapa 4), sin cambios en el motor (`validacion-guiada.js`), sin cambios en `presentacion.js`, otros trámites, Supabase, **Duelo**, `AGENTS.md` ni los 10 perfiles JSON originales. `main` permanece intacta en `5f4ea02`.

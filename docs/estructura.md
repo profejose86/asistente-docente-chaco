@@ -1,17 +1,36 @@
 # Estructura y ejecución
 
-## Plan maestro y seguimiento — Etapa 3 verificada (28/12/2026)
+## Fachada única vigente — decisión del 29/12/2026
+
+Por autorización del propietario, la referencia visual válida para ADC es la fachada del sitio publicado: logo y marca ADC, navegación superior, selector de tema, notificaciones y controles de cuenta según sus permisos reales. Esta fachada se monta siempre desde `interfaz/inicio.js`, tanto en producción como en modo demo/local, sin requerir `adc-inicio=1`. Los enlaces antiguos que contienen ese parámetro siguen funcionando; `adc-inicio=0` ya no habilita una apariencia alternativa.
+
+La cabecera histórica queda anulada como opción visible. Sus nodos originales y los controles trasladados a la fachada vigente conservan sus IDs por compatibilidad con el arranque, formularios y referencias `base-*` de ADC Studio. No se eliminan sus estilos generales ni se reescriben plantillas: las reglas existentes de `.adc-inicio-shell` ocultan la cabecera antigua y mantienen una sola navegación visible. El prototipo archivado conserva su valor histórico, no es una referencia de aceptación visual.
+
+No se modifica la autenticación, `adc-preview`, Supabase, almacenamiento ni permisos administrativos. La demo continúa usando datos ficticios y no concede acceso a una cuenta real. Toda comparación visual debe usar la misma fachada, pantalla, perfil ficticio, tema, resolución y preferencias, sin franjas añadidas. La comparación anterior sin fachada de Inicio no acreditaba equivalencia con la sesión publicada. Ver [la referencia de fachada](inicio-fachada.md) y la regla permanente en `AGENTS.md`.
+
+Verificación local de esta decisión: aprobaron la prueba de fachada única (URLs sin parámetro y con valores `0` / `1`, claro/oscuro, 1440 y 390 px, sin permisos Admin en demo y con la redirección de acceso conservada), navegación de Inicio, menú de cuenta, motor y regresiones F01–F04, resolución guiada y navegación principal de trámites. La batería relacionada registró 49 PASS y 3 FAIL según Node: dos fallos corresponden al caso de unicidad global de IDs y su contenedora, por el gradiente SVG `adcFlagShineCh` repetido; el tercero corresponde al desborde de OL-01 guiado a 1440 px. Ambos hallazgos se reprodujeron con el arranque anterior servido desde HEAD, sin cambiar de rama ni modificar módulos protegidos. Se documentan como pendientes, no como pruebas aprobadas. `architecture:check` y `git diff --check` aprobaron; detalles en [RESULTADOS_TESTING.md](../tests/RESULTADOS_TESTING.md). Sin commit, push, publicación ni modificación de `main` en este cambio.
+
+## Plan maestro y seguimiento — cierre de Etapa 4 y fachada vigente (29/12/2026)
 
 | Etapa | Alcance | Estado |
 | --- | --- | --- |
 | 1 | Correcciones F01–F04 y validación preventiva (incluye 1.1: contrato `domicilio` → `dj01-p2-domicilio`) | Completada (`e0e937a`) |
 | 2 | Motor central de inconsistencias (`window.adcInconsistencies`) | Completada (`87bbbdd`) |
-| 3 | Centro visual y tarjetas en Perfil Docente («Revisión de tus datos») | Implementada y verificada localmente (sin commit ni push) |
-| 4 | Navegación guiada y resolución de inconsistencias («Resolver», «Resolver siguiente», «Volver al trámite», confirmación de excepciones y foco) | Pendiente de autorización |
+| 3 | Centro visual y tarjetas en Perfil Docente («Revisión de tus datos») | Completada (`5b63fd5`) |
+| 4 | Navegación guiada y resolución de inconsistencias («Resolver», «Resolver siguiente», «Volver a revisión» / «Volver al trámite», confirmación explícita de advertencias revisables y foco) | Implementada y verificada localmente; incorporada al cierre Git autorizado en la rama de prueba junto con la fachada única. Fallos pendientes conservados en el informe. |
 | 5 | Integración con otros trámites (OL-01, DJ-02, SC-01, BD-02, Exámenes y TRA-01) | Pendiente |
 | 6 | Testing final, móviles físicos, fallos preexistentes DL-01/DJ-01 (`dl01-interfaz.test.cjs:174` y `dj01-casilleros.test.cjs:636`) y fallo intermitente de temporización DJ-01 (`dj01-casilleros.test.cjs` Prueba A: `fechaBtn.isVisible()` en `@media print` bajo carga concurrente) | Pendiente |
 
-### Alcance implementado en Etapa 3
+### Alcance implementado en Etapa 4
+
+- **Archivos actualizados:** ampliados [inconsistencias.js](../assets/js/interfaz/inconsistencias.js) y [validacion-guiada.css](../assets/css/interfaz/validacion-guiada.css) sin crear otro motor, sin tocar `index.html`, `validacion-guiada.js`, `presentacion.js`, Supabase, **Duelo** ni los 10 perfiles JSON.
+- **Resolución exacta (`Resolver`):** usa `fieldId`, `institutionId`, `entryId` y el contexto del motor para abrir acordeones contraídos (institución, cargo y horarios en `#profile`; acordeones de período y Hoja 2 en DJ-01, preservando `domicilio` → `dj01-p2-domicilio`; controles de DL-01). Desplaza suavemente (`auto` con `prefers-reduced-motion: reduce`), enfoca con `{ preventScroll: true }` y aplica resaltado temporal `.adc-inc-target` (pulso de 2s desactivado con movimiento reducido, oculto en `@media print`). No modifica datos automáticamente. Los casos ambiguos o sin control único editable (p. ej. `ENTRY_DUPLICATE_UID`, F04) no muestran «Resolver» y explican cómo continuar sin navegar a un campo equivocado.
+- **Barra guía reutilizable (`#adcGuidanceBar`) y «Resolver siguiente»:** prioriza `error` → `warning` → `info`, excluye resueltas y revisadas válidamente, no cambia de campo mientras el docente escribe, preserva foco mediante firma determinista al revalidar, ofrece **«Volver a revisión»** o **«Volver al trámite»** (vía contrato `origin: { type: 'tramite', label, restore }` preparado para Etapa 5 sin desplegar aún el panel en otros trámites) y guarda borradores con `window.adcProfileDraft?.save?.()`.
+- **Confirmación explícita:** botón **«Confirmar revisión»** únicamente en advertencias `reviewable` pendientes, con explicación previa de consecuencia y opciones **«Confirmar»** / **«Cancelar»**. Reutiliza `confirmReview()` y su invalidación automática al cambiar datos. Los errores rojos y avisos informativos no ofrecen confirmación.
+- **Pruebas:** [inconsistencias-navegacion.test.cjs](../tests/inconsistencias-navegacion.test.cjs) (**7 PASS**) y regresiones de etapas 1–3 (**48 PASS**). Total: **55 PASS, 0 FAIL, 0 BLOCKED**. Detalle y capturas en [RESULTADOS_TESTING.md](../tests/RESULTADOS_TESTING.md).
+- **Modo Candado:** `main` permanece en `5f4ea02`; sin commit, push ni publicación; no se inició la Etapa 5.
+
+### Alcance implementado en Etapa 3 (referencia)
 
 - **Módulo nuevo:** `assets/js/interfaz/inconsistencias.js` (cargado al final de `index.html` y montado como `<div id="adcInconsistencyCenter" role="region" aria-labelledby="adcInconsistencyCenterTitle">` antes de `#profile > section`, conservando intactos `presentacion.js`, `#profile > section:first-child` y los avisos históricos).
 - **Estilos:** ampliado `assets/css/interfaz/validacion-guiada.css` con estilos para claro/oscuro (`html[data-theme=dark]`), íconos y etiquetas textuales de gravedad (sin depender únicamente del color), adaptación móvil (`320px`/`390px`), foco visible y exclusión en `@media print`.

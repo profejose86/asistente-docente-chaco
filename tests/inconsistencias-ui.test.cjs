@@ -32,6 +32,8 @@ test('Etapa 3: centro visual de inconsistencias en Perfil Docente', { timeout: 1
 
     await page.goto(`http://127.0.0.1:${server.address().port}/adc/index.html?adc-preview=1`);
     await page.waitForFunction(() => Boolean(window.adcInconsistencies && window.adcInconsistencyCenter));
+    // La fachada vigente abre Inicio; esta suite verifica explícitamente Perfil.
+    await page.locator('#tabP').click();
     await page.evaluate(() => {
       window.testNotices = [];
       window.adcDialogs.alert = async message => { window.testNotices.push(message); };
@@ -166,10 +168,9 @@ test('Etapa 3: centro visual de inconsistencias en Perfil Docente', { timeout: 1
         if (comparison.activeCount === 0) {
           assert.match(comparison.emptyText, /no implica que todos tus datos estén completos/i, `mensaje discreto P${i + 1}`);
         }
-        // Ningún botón reservado para Etapa 4
+        // Botones autorizados en el Centro (Etapa 4 agrega Resolver / Resolver siguiente / Confirmar revisión)
         for (const label of comparison.buttons) {
-          assert.doesNotMatch(label, /Resolver|Volver al trámite|Confirmar excepción/i, `sin botones Etapa 4 P${i + 1}`);
-          assert.match(label, /^(Ver revisión|Seguir editando)$/);
+          assert.match(label, /^(Ver revisión|Seguir editando|Resolver|Resolver siguiente|Confirmar revisión|Confirmar|Cancelar)$/);
         }
       }
     });

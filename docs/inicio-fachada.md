@@ -1,4 +1,10 @@
-# Inicio — fachada en revisión
+# Inicio — fachada vigente
+
+## Regla vigente desde el 29/12/2026
+
+La fachada publicada es la única referencia visual válida para producción, demos, vistas locales y pruebas. Se monta siempre, sin depender del parámetro `adc-inicio`; los valores históricos `1` y `0` no cambian la apariencia. La cabecera anterior permanece oculta únicamente como soporte técnico de referencias de arranque y ADC Studio. No representa una alternativa visual autorizada. Las menciones posteriores a activación opcional o «modo clásico» se conservan como historial y quedan sustituidas por esta decisión.
+
+Los controles de cuenta y Admin siguen sujetos a autenticación y autorización reales. Para comparar diseños se igualan pantalla, perfil ficticio, tema, resolución y preferencias; no se añaden franjas a las capturas. No se cambian estilos de la fachada aprobada ni plantillas PDF.
 
 ## Pronóstico meteorológico (03/12/2026)
 

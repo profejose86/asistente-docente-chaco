@@ -113,3 +113,70 @@ html[data-theme=dark] #adcInconsistencyCenter .adc-inc-close-btn:focus-visible{o
  #adcInconsistencyCenter .adc-inc-counters{grid-template-columns:minmax(0,1fr)}
 }
 @media print{#adcInconsistencyCenter{display:none!important}}
+
+/* Etapa 4/6: Navegación guiada, acciones de tarjeta y resaltado temporal. */
+#adcInconsistencyCenter .adc-inc-intro-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+#adcInconsistencyCenter .adc-inc-intro-row .adc-inc-intro{margin:0;flex:1 1 260px}
+#adcInconsistencyCenter .adc-inc-card-note{margin:6px 0 0;padding:6px 9px;border-radius:6px;background:#f1f5f9;border-left:3px solid #64748b;font-size:.82rem;line-height:1.4;color:#334155}
+#adcInconsistencyCenter .adc-inc-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#adcInconsistencyCenter .adc-inc-confirm-box,.adc-guidance-bar .adc-gb-confirm{margin-top:8px;padding:9px 11px;border-radius:8px;border:1px solid #d97706;background:#fffbeb;color:#78350f;font-size:.84rem;line-height:1.4}
+#adcInconsistencyCenter .adc-inc-confirm-box p,.adc-guidance-bar .adc-gb-confirm p{margin:0 0 8px}
+#adcInconsistencyCenter .adc-inc-confirm-actions,.adc-guidance-bar .adc-gb-confirm-actions{display:flex;gap:8px;flex-wrap:wrap}
+.adc-inc-btn{min-height:36px;padding:6px 12px;border-radius:8px;font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.adc-inc-btn-primary{background:#1d4ed8;color:#ffffff;border:1px solid #1e40af}
+.adc-inc-btn-primary:hover{background:#1e40af}
+.adc-inc-btn-confirm{background:#b45309;color:#ffffff;border:1px solid #92400e}
+.adc-inc-btn-confirm:hover{background:#92400e}
+.adc-inc-btn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+
+.adc-guidance-bar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10040;box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-height:46dvh;overflow:auto;padding:12px 14px;border-radius:12px;border:1px solid #94a3b8;border-left-width:5px;background:#ffffff;color:#0f172a;box-shadow:0 8px 28px rgba(15,23,42,.22);font:14px/1.4 Arial,sans-serif}
+.adc-guidance-bar[hidden]{display:none!important}
+.adc-guidance-bar[data-severity=error]{border-left-color:#b91c1c}
+.adc-guidance-bar[data-severity=warning]{border-left-color:#c2410c}
+.adc-guidance-bar[data-severity=info]{border-left-color:#1d4ed8}
+.adc-guidance-bar[data-status=resolved]{border-left-color:#15803d;background:#f0fdf4}
+.adc-guidance-bar .adc-gb-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.adc-guidance-bar .adc-gb-title{font-size:.95rem;color:#0f172a}
+.adc-guidance-bar .adc-gb-resolved{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:6px;background:#dcfce7;color:#14532d;font-size:.78rem;font-weight:700;line-height:1.3}
+.adc-guidance-bar .adc-gb-message,.adc-guidance-bar .adc-gb-hint,.adc-guidance-bar .adc-gb-note{margin:0 0 6px;font-size:.87rem;color:#1e293b}
+.adc-guidance-bar .adc-gb-hint{color:#334155;font-style:italic}
+.adc-guidance-bar .adc-gb-note{font-weight:600;color:#1e3a8a}
+.adc-guidance-bar .adc-gb-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.adc-guidance-bar .adc-inc-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:6px;font-size:.78rem;font-weight:700;line-height:1.3}
+.adc-guidance-bar .adc-inc-icon-wrap{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center}
+.adc-guidance-bar .adc-inc-icon{width:15px;height:15px;display:block}
+.adc-guidance-bar .adc-inc-badge-error{background:#fee2e2;color:#7f1d1d}
+.adc-guidance-bar .adc-inc-badge-warning{background:#ffedd5;color:#7c2d12}
+.adc-guidance-bar .adc-inc-badge-info{background:#dbeafe;color:#1e3a8a}
+.adc-guidance-bar .adc-inc-state.is-reviewed{display:inline-flex;padding:2px 8px;border-radius:6px;background:#e2e8f0;color:#334155;font-size:.76rem;font-weight:700}
+
+.adc-inc-target{outline:3px solid #d97706!important;outline-offset:3px;border-radius:6px;scroll-margin-block:120px}
+.adc-inc-target-pulse{animation:adcIncPulse .5s ease-in-out 4}
+@keyframes adcIncPulse{50%{outline-color:#fbbf24;box-shadow:0 0 0 5px rgba(217,119,6,.32)}}
+@media(prefers-reduced-motion:reduce){.adc-inc-target-pulse{animation:none}}
+
+html[data-theme=dark] #adcInconsistencyCenter .adc-inc-card-note{background:#1c2a3f;border-left-color:#94a3b8;color:#cbd5e1}
+html[data-theme=dark] #adcInconsistencyCenter .adc-inc-confirm-box,
+html[data-theme=dark] .adc-guidance-bar .adc-gb-confirm{background:#3b260b;border-color:#f59e0b;color:#fde68a}
+html[data-theme=dark] .adc-inc-btn-primary{background:#2563eb;border-color:#60a5fa;color:#ffffff}
+html[data-theme=dark] .adc-inc-btn-confirm{background:#c2410c;border-color:#fb923c;color:#ffffff}
+html[data-theme=dark] .adc-inc-btn:focus-visible{outline-color:#93c5fd}
+html[data-theme=dark] .adc-guidance-bar{background:#162235;border-color:#445a78;color:#e5edf8;box-shadow:0 10px 30px rgba(0,0,0,.48)}
+html[data-theme=dark] .adc-guidance-bar[data-status=resolved]{background:#122c1f;border-left-color:#4ade80}
+html[data-theme=dark] .adc-guidance-bar .adc-gb-title{color:#f8fafc}
+html[data-theme=dark] .adc-guidance-bar .adc-gb-resolved{background:#14532d;color:#bbf7d0}
+html[data-theme=dark] .adc-guidance-bar .adc-gb-message{color:#e2e8f0}
+html[data-theme=dark] .adc-guidance-bar .adc-gb-hint{color:#cbd5e1}
+html[data-theme=dark] .adc-guidance-bar .adc-gb-note{color:#93c5fd}
+html[data-theme=dark] .adc-guidance-bar .adc-inc-badge-error{background:#5f1f1f;color:#fecaca}
+html[data-theme=dark] .adc-guidance-bar .adc-inc-badge-warning{background:#5c2f0e;color:#fed7aa}
+html[data-theme=dark] .adc-guidance-bar .adc-inc-badge-info{background:#1d3b6b;color:#dbeafe}
+html[data-theme=dark] .adc-guidance-bar .adc-inc-state.is-reviewed{background:#334155;color:#e2e8f0}
+
+@media(max-width:600px){
+ .adc-guidance-bar{width:calc(100vw - 16px);padding:10px 12px;max-height:48dvh}
+ .adc-guidance-bar .adc-gb-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .adc-guidance-bar .adc-inc-btn{white-space:normal;text-align:center;font-size:.82rem;padding:6px 8px}
+ #adcInconsistencyCenter .adc-inc-intro-row .adc-inc-btn{width:100%}
+}
+@media print{.adc-guidance-bar{display:none!important}.adc-inc-target{outline:none!important;box-shadow:none!important}}
